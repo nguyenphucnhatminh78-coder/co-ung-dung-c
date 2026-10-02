@@ -1812,6 +1812,22 @@ html:not(.js) .progress {
   font-weight: 700;
 }
 
+.nz-svg .nz-fill {
+  stroke: none;
+}
+
+.nz-svg .nz-edge {
+  stroke-width: 2;
+}
+
+.nz-svg .nz-edge.is-pos {
+  stroke: var(--primary);
+}
+
+.nz-svg .nz-edge.is-neg {
+  stroke: var(--red);
+}
+
 .nz-svg .section-mark {
   stroke: #7c3aed;
   stroke-width: 2.5;

@@ -43,6 +43,21 @@ Nguồn chuyên môn vẫn là các file `01_TINH_HOC.md`, `02_KEO_NEN.md`, `03_
 - Dấu dùng trong tính toán chỉ lấy từ lựa chọn Kéo (+)/Nén (−) của người dùng.
 - Biểu đồ kết thúc tại trục: "Tại cuối thanh, biểu đồ trở về trục theo quy tắc của phương pháp vẽ nhanh."
 
+### B.2. Ứng suất σ_z, tên điểm và điểm đổi tiết diện — phiên bản hiện tại
+
+Đây là quy ước triển khai website do giảng viên xác nhận, không phải đoạn trích nguyên văn từ giáo trình.
+
+- Đơn vị dùng trong phiên bản Kéo – nén hiện tại:
+  - `N_z`: kN
+  - `F`: cm²
+  - `σ_z`: kN/cm²
+- Các điểm đặc biệt trên thanh được đặt tên `A, B, C, D, …` theo thứ tự từ đầu tự do đến ngàm.
+- Các khoảng giữa hai điểm liên tiếp luôn gọi là `AB, BC, CD, …`.
+- Điểm đổi tiết diện tạo ranh giới đoạn, kể cả khi `N_z` không thay đổi tại điểm đó.
+- Điểm đổi tiết diện không tạo bước nhảy `N_z`.
+- Nếu `N_z` không đổi nhưng `F` đổi thì `σ_z` có thể đổi.
+- Cho phép điểm đặt lực và điểm đổi tiết diện trùng vị trí.
+
 ## C. Xoắn
 
 - Người dùng chọn chiều mômen:

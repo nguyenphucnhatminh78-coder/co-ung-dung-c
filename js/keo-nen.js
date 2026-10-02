@@ -154,9 +154,31 @@
     return nameAt(pts, x0) + nameAt(pts, x1);
   }
 
-  // Các điểm chỉ đổi tiết diện (không có lực) nằm bên trong khoảng (x0, x1)
-  function pureChangesInside(pts, x0, x1) {
-    return pts.filter(function (p) { return p.change && !p.force && p.x > x0 + EPS && p.x < x1 - EPS; });
+  /* Chia các đoạn Nz tại điểm chỉ đổi tiết diện (không có lực) để mọi nơi đều gọi AB, BC, …
+   * Không đổi kết quả Nz: hai đoạn con có cùng Nz, không có bước nhảy ở giữa.
+   * Đoạn con nằm sau điểm đổi tiết diện có viaSection = tên điểm đó.
+   */
+  function splitAtSections(res, pts) {
+    var cuts = pts.filter(function (p) { return p.change && !p.force; });
+    if (!cuts.length) return res;
+    var pieces = [];
+    var segments = [];
+    res.pieces.forEach(function (pc) {
+      if (pc.type !== "seg") { pieces.push(pc); return; }
+      var inner = cuts.filter(function (c) { return c.x > pc.x0 + EPS && c.x < pc.x1 - EPS; });
+      var xs = [pc.x0].concat(inner.map(function (c) { return c.x; })).concat([pc.x1]);
+      for (var i = 0; i + 1 < xs.length; i++) {
+        var sg = { type: "seg", x0: xs[i], x1: xs[i + 1], n0: pc.n0, n1: pc.n1, index: segments.length,
+          jumpBefore: i === 0 ? pc.jumpBefore : null, viaSection: i === 0 ? null : inner[i - 1].name };
+        pieces.push(sg);
+        segments.push(sg);
+      }
+    });
+    var out = {};
+    Object.keys(res).forEach(function (k) { out[k] = res[k]; });
+    out.pieces = pieces;
+    out.segments = segments;
+    return out;
   }
 
   /* ===================== Ứng suất pháp σz = Nz / F ===================== */
@@ -640,11 +662,11 @@
     textNz(gD, X0 - 52, dg.titleY, "Biểu đồ ", " (kN)", "nz-t", "start");
     text(gD, X0 - 52, dg.titleY + 21, "dương ở trên trục · âm ở dưới trục", "nz-cap", "start");
 
-    // Đường gióng tại các điểm chia đoạn
+    // Đường gióng tại các điểm chia đoạn (vạch đổi tiết diện vẽ sau, nằm trên biểu đồ)
     if (dg.maxPos + dg.maxNeg > 0) {
       pts.forEach(function (pt) {
-        el("line", { x1: X(pt.x), y1: AY - dg.maxPos - 4, x2: X(pt.x), y2: AY + dg.maxNeg + 4,
-          "class": pt.change && !pt.force ? "section-mark" : "grid-line" }, gD);
+        if (pt.change && !pt.force) return;
+        el("line", { x1: X(pt.x), y1: AY - dg.maxPos - 4, x2: X(pt.x), y2: AY + dg.maxNeg + 4, "class": "grid-line" }, gD);
       });
     }
 
@@ -666,8 +688,16 @@
       if (Math.abs(s.n0) < EPS) {
         el("line", { x1: x0, y1: AY, x2: x1, y2: AY, "class": "nz-zero" }, gD);
       } else {
-        el("rect", { x: x0, y: Math.min(Y(s.n0), AY), width: x1 - x0, height: Math.abs(Y(s.n0) - AY), "class": s.n0 > 0 ? "nz-pos" : "nz-neg" }, gD);
-        var hgt = Math.abs(Y(s.n0) - AY);
+        // Tô nền; viền vẽ riêng để tại điểm chỉ đổi tiết diện không có cạnh đứng (không có bước nhảy)
+        var cls = s.n0 > 0 ? "nz-pos" : "nz-neg";
+        var yv = Y(s.n0);
+        el("rect", { x: x0, y: Math.min(yv, AY), width: x1 - x0, height: Math.abs(yv - AY), "class": cls + " nz-fill" }, gD);
+        var edge = "nz-edge " + (s.n0 > 0 ? "is-pos" : "is-neg");
+        var nextSeg = res.segments[s.index + 1];
+        el("line", { x1: x0, y1: yv, x2: x1, y2: yv, "class": edge }, gD);
+        if (!s.viaSection) el("line", { x1: x0, y1: yv, x2: x0, y2: AY, "class": edge }, gD);
+        if (!(nextSeg && nextSeg.viaSection && near(nextSeg.x0, s.x1))) el("line", { x1: x1, y1: yv, x2: x1, y2: AY, "class": edge }, gD);
+        var hgt = Math.abs(yv - AY);
         if (view.keoNen && x1 - x0 >= 22 && hgt >= 20) {
           text(gD, (x0 + x1) / 2, (Y(s.n0) + AY) / 2 + 5, s.n0 > 0 ? "⊕" : "⊖", "nz-sym", "middle");
         }
@@ -684,14 +714,21 @@
 
     // Trục
     el("line", { x1: X0 - 10, y1: AY, x2: X1 + 10, y2: AY, "class": "nz-axis" }, gD);
+    // Điểm chỉ đổi tiết diện: vạch tím đứt nét (không phải bước nhảy)
+    pts.forEach(function (pt) {
+      if (!(pt.change && !pt.force)) return;
+      el("line", { x1: X(pt.x), y1: AY - Math.max(dg.maxPos, 14) - 4, x2: X(pt.x), y2: AY + Math.max(dg.maxNeg, 14) + 4, "class": "section-mark" }, gD);
+    });
 
     // Làm nổi bật
     if (hl.start) el("circle", { cx: X0, cy: AY, r: 8, "class": "nz-ring" }, gD);
-    if (hl.seg !== undefined && hl.seg !== null && res.segments[hl.seg]) {
-      var hs = res.segments[hl.seg];
+    var hlSegs = (hl.segs || []).concat(hl.seg !== undefined && hl.seg !== null ? [hl.seg] : []);
+    hlSegs.forEach(function (si) {
+      var hs = res.segments[si];
+      if (!hs) return;
       var top = Math.min(Y(hs.n0), AY);
       el("rect", { x: X(hs.x0) - 3, y: top - 4, width: X(hs.x1) - X(hs.x0) + 6, height: Math.abs(Y(hs.n0) - AY) + 8, rx: 4, "class": "nz-ring" }, gD);
-    }
+    });
     if (hl.jump !== undefined && hl.jump !== null && res.jumps[hl.jump]) {
       var hj = res.jumps[hl.jump];
       el("line", { x1: X(hj.x), y1: Y(hj.from), x2: X(hj.x), y2: Y(hj.to), "class": "nz-hl" }, gD);
@@ -796,17 +833,24 @@
       ": " + NZ + " = " + fmt(j.from) + (j.delta >= 0 ? " + " : " − ") + fmt(Math.abs(j.delta)) + " = <strong>" + fmt(j.to) + " kN</strong>.";
   }
 
-  // Ghi chú cho điểm chỉ đổi tiết diện nằm trong đoạn (không phải ngoại lực, không có bước nhảy)
-  function sectionNote(pts, x0, x1) {
-    var inside = pureChangesInside(pts, x0, x1).map(function (p) { return p.name; });
-    if (!inside.length) return "";
-    return " " + inside.join(", ") + " là điểm đổi tiết diện, không phải ngoại lực, nên " + NZ + " đi ngang qua " +
-      inside.join(", ") + " (không có bước nhảy).";
+  function segText(s, pts) {
+    var nm = "<strong>" + segName(pts, s.x0, s.x1) + "</strong> (x = " + fmt(s.x0) + " → " + fmt(s.x1) + " m)";
+    if (s.viaSection) {
+      return "Qua " + s.viaSection + " (điểm đổi tiết diện, không phải ngoại lực): " + NZ + " <strong>không có bước nhảy</strong>, đường biểu đồ đi ngang qua " +
+        s.viaSection + ". Đoạn " + nm + ": " + NZ + " vẫn = " + fmt(s.n0) + " kN. " + s.viaSection + " vẫn là ranh giới đoạn vì F có thể khác.";
+    }
+    return "Đoạn " + nm + " không có tải → " + NZ + " <strong>giữ không đổi</strong> = " + fmt(s.n0) + " kN (đoạn thẳng song song với trục).";
   }
 
-  function segText(s, pts) {
-    return "Đoạn <strong>" + segName(pts, s.x0, s.x1) + "</strong> (x = " + fmt(s.x0) + " → " + fmt(s.x1) + " m) không có tải → " + NZ +
-      " <strong>giữ không đổi</strong> = " + fmt(s.n0) + " kN (đoạn thẳng song song với trục)." + sectionNote(pts, s.x0, s.x1);
+  // Các đoạn liên tiếp ngay sau mảnh thứ idx (đến trước bước nhảy kế tiếp)
+  function runAfter(res, idx) {
+    var run = [];
+    for (var i = idx + 1; i < res.pieces.length && res.pieces[i].type === "seg"; i++) run.push(res.pieces[i]);
+    return run;
+  }
+
+  function runText(run, pts) {
+    return run.map(function (sg) { return "<p>" + segText(sg, pts) + "</p>"; }).join("");
   }
 
   function pieceIndex(res, obj) {
@@ -819,7 +863,7 @@
     var segs = res.segments;
     var jumps = res.jumps;
     var firstJ = pieceIndex(res, jumps[0]);
-    var zeroSeg = segs[0] && !segs[0].jumpBefore ? segs[0] : null;
+    var zeroRun = runAfter(res, -1);   // các đoạn trước lực đầu tiên (Nz = 0)
 
     steps.push({
       no: 1, title: "Xác định đầu tự do và chiều vẽ",
@@ -843,18 +887,19 @@
       no: 2, title: "Xác định vị trí các ngoại lực",
       html: "<p>Sắp xếp các lực theo vị trí, đi từ đầu tự do:</p><ol class=\"guide-list\">" + sorted + "</ol>" +
         "<p>Tên các điểm từ đầu tự do đến ngàm: " + ptList + ".</p>" +
-        "<p>Các lực chia thanh thành <strong>" + segs.length + " đoạn</strong> có " + NZ + " không đổi: " + segList + ".</p>" +
-        (hasSection ? "<p class=\"field-note\">Điểm đổi tiết diện không phải ngoại lực: không tạo bước nhảy " + NZ + ".</p>" : ""),
+        "<p>Các vị trí đặc biệt chia thanh thành <strong>" + segs.length + " đoạn</strong>: " + segList + ".</p>" +
+        (hasSection ? "<p class=\"section-note\">Điểm đổi tiết diện không phải ngoại lực: không tạo bước nhảy " + NZ +
+          ", nhưng vẫn là ranh giới đoạn (F có thể khác).</p>" : ""),
       view: { diagram: true, upto: 0, hl: { forces: true } }
     });
 
     steps.push({
       no: 3, title: "Bắt đầu từ " + NZ + " = 0",
       html: "<p>Biểu đồ <strong>khởi đầu tại trục</strong>: tại đầu tự do, " + NZ + " = 0.</p>" +
-        (zeroSeg
-          ? "<p>Trên đoạn <strong>" + segName(pts, zeroSeg.x0, zeroSeg.x1) + "</strong> (x = 0 → " + fmt(zeroSeg.x1) + " m) chưa gặp lực nào → " + NZ + " = 0." + sectionNote(pts, zeroSeg.x0, zeroSeg.x1) + "</p>"
+        (zeroRun.length
+          ? "<p>Chưa gặp lực nào → " + NZ + " = 0.</p>" + runText(zeroRun, pts)
           : "<p>Lực đầu tiên đặt ngay tại đầu tự do (x = 0), nên bước nhảy xảy ra ngay tại đây.</p>"),
-      view: { diagram: true, upto: firstJ, labels: true, hl: { start: true, seg: zeroSeg ? zeroSeg.index : null } }
+      view: { diagram: true, upto: firstJ, labels: true, hl: { start: true, segs: zeroRun.map(function (q) { return q.index; }) } }
     });
 
     steps.push({
@@ -863,27 +908,28 @@
       view: { diagram: true, upto: firstJ + 1, labels: true, hl: { jump: 0 } }
     });
 
-    var after0 = res.pieces[firstJ + 1];
+    var run0 = runAfter(res, firstJ);
+    var idxs = function (run) { return run.map(function (q) { return q.index; }); };
     steps.push({
       no: 5, title: "Trên đoạn không có tải → " + NZ + " giữ không đổi",
-      html: "<p>" + segText(after0, pts) + "</p>",
-      view: { diagram: true, upto: firstJ + 2, labels: true, hl: { seg: after0.index } }
+      html: runText(run0, pts),
+      view: { diagram: true, upto: firstJ + 1 + run0.length, labels: true, hl: { segs: idxs(run0) } }
     });
 
     if (jumps.length === 1) {
       steps.push({
         no: 6, title: "Tiếp tục tới lực kế tiếp",
-        html: "<p>Không còn lực nào khác trước ngàm. Đoạn cuối giữ " + NZ + " = " + fmt(after0.n0) + " kN đến ngàm.</p>",
-        view: { diagram: true, upto: firstJ + 2, labels: true, hl: { seg: after0.index } }
+        html: "<p>Không còn lực nào khác trước ngàm. " + NZ + " giữ = " + fmt(run0[run0.length - 1].n0) + " kN đến ngàm.</p>",
+        view: { diagram: true, upto: firstJ + 1 + run0.length, labels: true, hl: { segs: idxs(run0) } }
       });
     } else {
       for (var j = 1; j < jumps.length; j++) {
         var ji = pieceIndex(res, jumps[j]);
-        var nextSeg = res.pieces[ji + 1];
+        var run = runAfter(res, ji);
         steps.push({
           no: 6, sub: j, subTotal: jumps.length - 1, title: "Tiếp tục tới lực kế tiếp",
-          html: "<p>" + jumpText(jumps[j]) + "</p><p>" + segText(nextSeg, pts) + "</p>",
-          view: { diagram: true, upto: ji + 2, labels: true, hl: { jump: j, seg: nextSeg.index } }
+          html: "<p>" + jumpText(jumps[j]) + "</p>" + runText(run, pts),
+          view: { diagram: true, upto: ji + 1 + run.length, labels: true, hl: { jump: j, segs: idxs(run) } }
         });
       }
     }
@@ -924,6 +970,15 @@
       var prevCorrect = i === 0 ? 0 : res.segments[i - 1].n0;
       var j = s.jumpBefore;
 
+      if (s.viaSection) {
+        var prevNm = nm(i - 1);
+        if (!near(prevStudent, prevCorrect) && near(v, prevStudent)) {
+          return { ok: false, msg: "Qua " + s.viaSection + " (điểm đổi tiết diện) bạn giữ " + NZ + " không đổi là đúng, nhưng đoạn " + prevNm +
+            " phía trước đã sai nên giá trị đoạn này sai theo. Sửa đoạn " + prevNm + " trước." };
+        }
+        return { ok: false, msg: s.viaSection + " là điểm đổi tiết diện, không phải ngoại lực: " + NZ + " không có bước nhảy tại " + s.viaSection +
+          ". " + NZ + " của đoạn " + nm(i) + " bằng " + NZ + " của đoạn " + prevNm + " = " + fmtS(prevCorrect) + " kN." };
+      }
       if (!j) {
         return { ok: false, msg: "Đoạn " + nm(i) + " nằm giữa đầu tự do và lực đầu tiên: chưa gặp lực nào, biểu đồ khởi đầu tại trục nên " + NZ + " = 0." };
       }
@@ -1084,14 +1139,18 @@
       return stress && stress.result ? stress.result.points : specialPoints(current.res, []);
     }
 
-    // Tên các đoạn Nz (đoạn giữa hai vị trí đặt lực liên tiếp)
+    // Kết quả Nz dùng để hiển thị: đã chia đoạn tại điểm đổi tiết diện (AB, BC, …)
+    function nzRes() {
+      return splitAtSections(current.res, currentPoints());
+    }
+
     function nzSegNames(pts) {
-      return current.res.segments.map(function (sg) { return segName(pts, sg.x0, sg.x1); });
+      return nzRes().segments.map(function (sg) { return segName(pts, sg.x0, sg.x1); });
     }
 
     function render() {
       if (!current) return;
-      var res = current.res;
+      var res = nzRes();
       var pts = currentPoints();
       var view;
       if (mode === "full") view = { diagram: true, upto: res.pieces.length, labels: true, keoNen: true, dir: true };
@@ -1168,7 +1227,7 @@
 
     /* ----- Chế độ 1: Vẽ biểu đồ Nz ----- */
     function showFull() {
-      var res = current.res;
+      var res = nzRes();
       var rowsHtml = res.segments.map(function (s) {
         return "<tr><td>" + segName(currentPoints(), s.x0, s.x1) + "</td><td>" + fmt(s.x0) + " → " + fmt(s.x1) + "</td><td>" + fmtS(s.n0) +
           "</td><td><span class=\"st-" + state(s.n0) + "\">" + stateText(s.n0) + "</span></td></tr>";
@@ -1214,7 +1273,7 @@
 
     /* ----- Chế độ 3: Tôi tự vẽ ----- */
     function showSelf() {
-      var res = current.res;
+      var res = nzRes();
       var names = nzSegNames(currentPoints());
       var rowsHtml = res.segments.map(function (s, i) {
         return "<div class=\"self-row\" data-i=\"" + i + "\">" +
@@ -1281,7 +1340,7 @@
           render();
           return;
         }
-        var d = diagnose(current.res, st.vals, currentPoints());
+        var d = diagnose(nzRes(), st.vals, currentPoints());
         self.wrong = d.map(function (r) { return !r.ok; });
         self.checked = true;
         var good = 0;
@@ -1309,7 +1368,7 @@
     }
 
     function startSelf() {
-      self = { values: current.res.segments.map(function () { return null; }), wrong: [], checked: false };
+      self = { values: nzRes().segments.map(function () { return null; }), wrong: [], checked: false };
       setMode("self");
       showSelf();
     }
@@ -1515,7 +1574,7 @@
     btnFull.addEventListener("click", function () { if (current) { setMode("full"); showFull(); } });
     btnGuide.addEventListener("click", function () {
       if (!current) return;
-      guide = { steps: buildGuide(current.res, currentPoints()), i: 0 };
+      guide = { steps: buildGuide(nzRes(), currentPoints()), i: 0 };
       setMode("guide");
       showGuide();
     });
@@ -1539,7 +1598,7 @@
   /* ===================== Xuất cho kiểm thử / khởi động ===================== */
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { buildNz: buildNz, validate: validate, diagnose: diagnose, buildGuide: buildGuide, parseNum: parseNum, fmt: fmt,
-      computeStress: computeStress, validateSections: validateSections, specialPoints: specialPoints };
+      computeStress: computeStress, validateSections: validateSections, specialPoints: specialPoints, splitAtSections: splitAtSections };
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();
