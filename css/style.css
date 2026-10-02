@@ -1636,14 +1636,19 @@ html:not(.js) .progress {
   fill: rgba(220, 38, 38, 0.12);
 }
 
-.nz-svg .nz-badge circle {
+.nz-svg .nz-badge rect {
   fill: #fff;
   stroke: var(--primary);
   stroke-width: 2;
 }
 
-.nz-svg .nz-badge.is-wrong circle {
+.nz-svg .nz-badge.is-wrong rect,
+.nz-svg .nz-badge.is-danger rect {
   stroke: var(--red);
+}
+
+.nz-svg .nz-badge.is-danger rect {
+  fill: #fee2e2;
 }
 
 .nz-svg .nz-badge-t {
@@ -1739,18 +1744,6 @@ html:not(.js) .progress {
   background: var(--wrong-bg);
 }
 
-.self-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  margin-right: 4px;
-  border: 2px solid var(--primary);
-  border-radius: 50%;
-  font-size: 0.8rem;
-}
-
 /* ===== Kéo – nén: ứng suất σz ===== */
 .formula {
   padding: 8px 12px;
@@ -1766,6 +1759,12 @@ html:not(.js) .progress {
   fill: #fde68a;
   stroke: #b45309;
   stroke-width: 1.5;
+}
+
+.section-mark-static {
+  stroke: #7c3aed;
+  stroke-width: 2.5;
+  stroke-dasharray: 5 3;
 }
 
 .danger-ring {
@@ -1788,57 +1787,13 @@ html:not(.js) .progress {
   stroke-dasharray: 7 4;
 }
 
-.unit-box,
-.same-F {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 8px 16px;
-  margin-bottom: 12px;
-}
-
-.unit-box .field,
-.same-F .field {
-  flex: 0 1 200px;
-  margin-bottom: 0;
-}
-
-.same-F .btn {
-  margin-bottom: 2px;
-}
-
 .unit-line {
-  flex: 1 1 260px;
-  margin: 0;
+  margin: 0 0 12px;
   padding: 8px 12px;
   border-radius: 8px;
   background: #dbeafe;
   color: var(--primary-dark);
   font-weight: 600;
-}
-
-.area-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px;
-  margin: 8px 0 12px;
-}
-
-.area-row {
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #f8fafc;
-}
-
-.area-row .area-name {
-  margin: 0 0 6px;
-  font-size: 0.92rem;
-  font-weight: 600;
-}
-
-.area-row .field {
-  margin-bottom: 0;
 }
 
 .stress-table tr.is-danger td {
@@ -1855,6 +1810,76 @@ html:not(.js) .progress {
   color: #fff;
   font-size: 0.75rem;
   font-weight: 700;
+}
+
+.nz-svg .section-mark {
+  stroke: #7c3aed;
+  stroke-width: 2.5;
+  stroke-dasharray: 5 3;
+}
+
+.nz-svg .nz-pt {
+  fill: var(--primary-dark);
+}
+
+.nz-svg .nz-pt.is-section {
+  fill: #6d28d9;
+}
+
+.seg-pill {
+  display: inline-block;
+  min-width: 34px;
+  margin-right: 4px;
+  padding: 0 8px;
+  border: 2px solid var(--primary);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.section-key {
+  color: #6d28d9;
+  font-weight: 700;
+}
+
+.section-note {
+  padding: 8px 12px;
+  border-left: 4px solid #7c3aed;
+  border-radius: 0 8px 8px 0;
+  background: #f3e8ff;
+  color: #4c1d95;
+}
+
+.f0-field {
+  max-width: 360px;
+}
+
+.section-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.section-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: 4px 8px;
+  align-items: end;
+  padding: 10px;
+  border: 1px solid #ddd6fe;
+  border-radius: 8px;
+  background: #faf5ff;
+}
+
+.section-row .load-name {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 700;
+  color: #6d28d9;
+}
+
+.section-row .field {
+  margin-bottom: 0;
 }
 
 #nz-stress-out .guide-block {
@@ -1889,6 +1914,10 @@ html:not(.js) .progress {
 
   .self-row {
     grid-template-columns: 1fr;
+  }
+
+  .section-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .stress-table th,
