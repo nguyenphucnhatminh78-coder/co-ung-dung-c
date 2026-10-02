@@ -36,9 +36,10 @@
       </button>
       <nav id="main-nav" class="main-nav" aria-label="Điều hướng chính">
         <ul>
-          <li><a href="#chuong-4">Chương 4</a></li>
+          <li><a href="#chuong-4">Tĩnh học</a></li>
           <li><a href="#bai-tap">Bài tập</a></li>
           <li><a href="#huong-dan">Hướng dẫn</a></li>
+          <li><a href="#tu-tao">Tự tạo bài toán</a></li>
         </ul>
       </nav>
     </div>
@@ -56,7 +57,7 @@
         <div class="hero-cards">
           <a class="hero-card" href="#chuong-4">
             <span class="hero-card-num">1</span>
-            <span class="hero-card-title">Chương 4 – Giải phóng liên kết và phản lực liên kết</span>
+            <span class="hero-card-title">Giải phóng liên kết và phản lực liên kết</span>
             <span class="hero-card-text">Các loại liên kết thường gặp và phản lực của chúng.</span>
           </a>
           <a class="hero-card" href="#bai-tap">
@@ -76,7 +77,7 @@
     <!-- ===== CHƯƠNG 4 ===== -->
     <section id="chuong-4" class="section">
       <div class="container">
-        <p class="section-tag">Chương 4</p>
+        <p class="section-tag">Tĩnh học</p>
         <h2>Giải phóng liên kết và phản lực liên kết</h2>
 
         <div class="concept-grid">
@@ -341,6 +342,132 @@
         </div>
       </div>
     </section>
+
+    <!-- ===== TỰ TẠO BÀI TOÁN PHẢN LỰC LIÊN KẾT ===== -->
+    <section id="tu-tao" class="section section-alt">
+      <div class="container">
+        <p class="section-tag">Thực hành</p>
+        <h2>Tự tạo bài toán phản lực liên kết</h2>
+        <p class="hint">Nhập số liệu cho dầm, bấm <strong>“Vẽ sơ đồ”</strong>, sau đó bấm <strong>“Giải phóng liên kết”</strong>
+          để xem sơ đồ vật tự do, các phương trình cân bằng và lời giải từng bước.</p>
+        <p class="note-scope">Hiện hỗ trợ: dầm nằm ngang, <strong>A là gối cố định</strong>, <strong>B là gối di động</strong>, tải trọng thẳng đứng.</p>
+
+        <div class="builder">
+          <form id="beam-form" class="builder-form" novalidate>
+            <fieldset class="field-group">
+              <legend>Dầm và liên kết</legend>
+              <div class="field">
+                <label for="in-L">Chiều dài dầm L (m)</label>
+                <input id="in-L" name="L" type="text" inputmode="decimal" autocomplete="off" value="6" aria-describedby="err-L">
+                <p class="field-error" id="err-L"></p>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="in-supA">Liên kết tại A</label>
+                  <select id="in-supA" name="supA" aria-describedby="err-supA">
+                    <option value="pin" selected>Gối cố định</option>
+                    <option value="roller">Gối di động</option>
+                    <option value="fixed">Ngàm</option>
+                  </select>
+                  <p class="field-error" id="err-supA"></p>
+                </div>
+                <div class="field">
+                  <label for="in-supB">Liên kết tại B</label>
+                  <select id="in-supB" name="supB" aria-describedby="err-supB">
+                    <option value="roller" selected>Gối di động</option>
+                    <option value="pin">Gối cố định</option>
+                  </select>
+                  <p class="field-error" id="err-supB"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-group">
+              <legend>Lực tập trung P</legend>
+              <div class="field-row">
+                <div class="field">
+                  <label for="in-P">Độ lớn P (kN)</label>
+                  <input id="in-P" name="P" type="text" inputmode="decimal" autocomplete="off" value="10" aria-describedby="err-P">
+                  <p class="field-error" id="err-P"></p>
+                </div>
+                <div class="field">
+                  <label for="in-Pdir">Chiều của P (thẳng đứng)</label>
+                  <select id="in-Pdir" name="Pdir">
+                    <option value="down" selected>Hướng xuống ↓</option>
+                    <option value="up">Hướng lên ↑</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="in-a">Vị trí đặt P: khoảng cách a từ A (m)</label>
+                <input id="in-a" name="a" type="text" inputmode="decimal" autocomplete="off" value="2" aria-describedby="err-a">
+                <p class="field-error" id="err-a"></p>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-group">
+              <legend>Mômen tập trung m<sub>0</sub></legend>
+              <div class="field-row field-row-wide">
+                <div class="field">
+                  <label for="in-m0">Độ lớn m<sub>0</sub> (kN·m)</label>
+                  <input id="in-m0" name="m0" type="text" inputmode="decimal" autocomplete="off" value="6" aria-describedby="err-m0">
+                  <p class="field-error" id="err-m0"></p>
+                </div>
+                <div class="field">
+                  <label for="in-m0dir">Chiều quay của m<sub>0</sub></label>
+                  <select id="in-m0dir" name="m0dir">
+                    <option value="ccw" selected>Ngược chiều kim đồng hồ ↺</option>
+                    <option value="cw">Cùng chiều kim đồng hồ ↻</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="in-b">Vị trí hiển thị m<sub>0</sub> trên dầm (không ảnh hưởng kết quả tính)</label>
+                <input id="in-b" name="b" type="text" inputmode="decimal" autocomplete="off" value="4" aria-describedby="note-b err-b">
+                <p class="field-note" id="note-b">Mômen ngẫu lực có thể dời trong mặt phẳng tác dụng mà không làm thay đổi tác dụng lên vật; b chỉ dùng để bố trí hình vẽ.</p>
+                <p class="field-error" id="err-b"></p>
+              </div>
+            </fieldset>
+
+            <p class="form-message" id="form-message" role="alert"></p>
+
+            <div class="builder-actions">
+              <button type="submit" class="btn">Vẽ sơ đồ</button>
+              <button type="button" class="btn btn-outline" id="btn-example">Nhập lại ví dụ mẫu</button>
+            </div>
+          </form>
+
+          <div class="builder-output">
+            <div class="builder-figure">
+              <p class="figure-title" id="beam-title">Sơ đồ dầm</p>
+              <svg id="beam-svg" class="beam-svg" viewBox="0 0 480 270" role="img" aria-label="Sơ đồ dầm theo dữ liệu nhập"></svg>
+              <p class="figure-placeholder" id="beam-placeholder">Bấm <strong>“Vẽ sơ đồ”</strong> để vẽ dầm theo dữ liệu bạn nhập.</p>
+              <p class="figure-stale" id="beam-stale" hidden>Dữ liệu đã thay đổi. Bấm <strong>“Vẽ sơ đồ”</strong> để vẽ lại.</p>
+              <div class="builder-actions">
+                <button type="button" class="btn" id="btn-release" disabled aria-pressed="false">Giải phóng liên kết</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="solution" id="solution" hidden>
+          <div class="solution-block">
+            <h3>Hệ phương trình cân bằng</h3>
+            <p class="sign-rule">Quy ước dấu: lực hướng sang phải (+), lực hướng lên (+), mômen ngược chiều kim đồng hồ (+).</p>
+            <ol class="equations" id="equations"></ol>
+          </div>
+
+          <div class="solution-block">
+            <h3>Hướng dẫn giải từng bước</h3>
+            <ol class="solve-steps" id="solve-steps"></ol>
+            <div class="builder-actions">
+              <button type="button" class="btn" id="btn-next-step">Xem bước tiếp theo</button>
+              <button type="button" class="btn btn-outline" id="btn-all-steps">Xem tất cả</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -350,5 +477,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/bai-toan.js"></script>
 </body>
 </html>
