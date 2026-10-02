@@ -905,6 +905,7 @@ a {
 }
 
 .fbd .beam-hl,
+.fbd .load-hl,
 .fbd .support-hl,
 .fbd .supports,
 .fbd .reactions {
@@ -913,19 +914,21 @@ a {
 
 /* Hiện/ẩn từng lớp hình theo bước hiện tại */
 .fbd .beam-hl,
+.fbd .load-hl,
 .fbd .support-hl,
 .fbd .reactions {
   opacity: 0;
 }
 
+/* 1: vật khảo sát · 2: lực chủ động · 3: liên kết · 4–5: phản lực thay cho liên kết */
 .fbd[data-step="1"] .beam-hl,
-.fbd[data-step="2"] .support-hl,
+.fbd[data-step="2"] .load-hl,
+.fbd[data-step="3"] .support-hl,
 .fbd[data-step="4"] .reactions,
 .fbd[data-step="5"] .reactions {
   opacity: 1;
 }
 
-.fbd[data-step="3"] .supports,
 .fbd[data-step="4"] .supports,
 .fbd[data-step="5"] .supports {
   opacity: 0;
@@ -1283,6 +1286,37 @@ html:not(.js) .progress {
   border-radius: 0 8px 8px 0;
   background: #f8fafc;
   animation: fade-in 0.3s ease;
+}
+
+.solve-step.phase-2 {
+  border-left-color: var(--green);
+}
+
+.phase-title {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--primary-dark);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.phase-banner {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.phase-banner .phase-title {
+  margin: 0 8px 0 0;
+}
+
+.solve-step.phase-2 .phase-title {
+  background: var(--green);
 }
 
 .solve-step h4 {

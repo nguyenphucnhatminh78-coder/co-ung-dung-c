@@ -185,7 +185,8 @@
               </g>
             </svg>
             <h4>Ngàm</h4>
-            <p>Phản lực ngàm gồm thành phần <strong>X<sub>A</sub></strong>, thành phần <strong>Y<sub>A</sub></strong> và mômen tập trung tại ngàm <strong>M<sub>A</sub></strong>.</p>
+            <p>Phản lực ngàm gồm thành phần <strong>X<sub>A</sub></strong>, thành phần <strong>Y<sub>A</sub></strong> và mômen tập trung tại ngàm.</p>
+            <p class="card-note">Trên website, mômen phản lực tại ngàm A được ký hiệu là <strong>M<sub>A</sub></strong> (quy ước hiển thị của website).</p>
             <p class="unknowns">Số ẩn: <strong>3</strong></p>
             <button type="button" class="btn btn-small toggle-release">Giải phóng liên kết</button>
           </article>
@@ -221,7 +222,7 @@
               <tr><td>Gối di động</td><td>N ⊥ mặt tựa</td><td>1</td></tr>
               <tr><td>Liên kết thanh</td><td>S theo đường nối hai tâm bản lề</td><td>1</td></tr>
               <tr><td>Gối cố định</td><td>X<sub>A</sub>, Y<sub>A</sub></td><td>2</td></tr>
-              <tr><td>Ngàm</td><td>X<sub>A</sub>, Y<sub>A</sub>, mômen tại ngàm</td><td>3</td></tr>
+              <tr><td>Ngàm</td><td>X<sub>A</sub>, Y<sub>A</sub>, mômen phản lực tại ngàm A (M<sub>A</sub>)</td><td>3</td></tr>
             </tbody>
           </table>
         </div>
@@ -256,6 +257,9 @@
           <strong>Đề bài:</strong> Dầm AB nằm ngang, đầu A là <em>gối cố định</em>, đầu B là <em>gối di động</em>.
           Tại C có lực <strong>P</strong> thẳng đứng hướng xuống. Hãy giải phóng liên kết và vẽ sơ đồ vật tự do của dầm.
         </p>
+        <p class="phase-banner"><span class="phase-title">Giai đoạn 1 · Nhận dạng bài toán</span>
+          Năm bước dưới đây giúp nhận dạng bài toán. Giai đoạn 2 (lập và giải phương trình) có ở mục
+          <a href="#tu-tao">Tự tạo bài toán</a>.</p>
 
         <div class="stepper">
           <div class="stepper-figure">
@@ -279,6 +283,7 @@
               <text x="44" y="84" class="lbl">A</text>
               <text x="348" y="84" class="lbl">B</text>
               <text x="186" y="126" class="lbl">C</text>
+              <g class="load-hl"><rect x="166" y="16" width="46" height="80" rx="6" class="highlight"/></g>
               <g class="load">
                 <line x1="180" y1="25" x2="180" y2="89" class="force-blue"/>
                 <text x="188" y="40" class="lbl lbl-blue">P</text>
@@ -299,22 +304,23 @@
             <ol class="step-list" id="step-list">
               <li class="step" data-step="1">
                 <h3>Bước 1. Chọn vật khảo sát</h3>
-                <p>Vật cần xét cân bằng là <strong>dầm AB</strong> (vùng được tô vàng). Luôn tự hỏi: <em>“Mình đang xét vật nào?”</em></p>
+                <p>Vật khảo sát là <strong>dầm AB</strong> (vùng được tô vàng). Luôn tự hỏi: <em>“Mình đang xét vật nào?”</em></p>
               </li>
               <li class="step" data-step="2">
-                <h3>Bước 2. Tìm các liên kết</h3>
+                <h3>Bước 2. Xác định lực chủ động</h3>
+                <p>Lực chủ động tác dụng lên dầm là lực <strong class="txt-blue">P</strong> tại C, thẳng đứng hướng xuống (vùng được tô vàng).</p>
+              </li>
+              <li class="step" data-step="3">
+                <h3>Bước 3. Xác định các liên kết</h3>
                 <p>Hỏi: <em>“Vật nào đang giữ dầm?”</em> Có 2 liên kết (khoanh tròn):</p>
                 <ul>
                   <li>Tại A: <strong>gối cố định</strong>.</li>
                   <li>Tại B: <strong>gối di động</strong>.</li>
                 </ul>
               </li>
-              <li class="step" data-step="3">
-                <h3>Bước 3. Bỏ liên kết</h3>
-                <p>Tưởng tượng nhấc dầm ra khỏi các gối đỡ. Chỉ giữ lại dầm và lực <strong>P</strong> đã cho.</p>
-              </li>
               <li class="step" data-step="4">
-                <h3>Bước 4. Thay bằng phản lực</h3>
+                <h3>Bước 4. Giải phóng liên kết và thay bằng phản lực tương ứng</h3>
+                <p>Tách riêng dầm AB khỏi các gối đỡ, rồi thay mỗi liên kết bằng phản lực tương ứng:</p>
                 <ul>
                   <li>Gối cố định A → <strong>X<sub>A</sub></strong> (ngang) và <strong>Y<sub>A</sub></strong> (đứng).</li>
                   <li>Gối di động B → <strong>Y<sub>B</sub></strong> vuông góc mặt tựa (thẳng đứng).</li>
@@ -322,9 +328,12 @@
                 <p class="tip"><span aria-hidden="true">💡</span> Chiều phản lực có thể <em>giả định</em>. Nếu sau này tính ra giá trị âm thì chiều thực ngược lại.</p>
               </li>
               <li class="step" data-step="5">
-                <h3>Bước 5. Hoàn thành sơ đồ vật tự do</h3>
-                <p>Sơ đồ gồm: lực chủ động <strong class="txt-blue">P</strong> và các phản lực <strong class="txt-red">X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub></strong>.</p>
-                <p>Kiểm tra: có <strong>3 ẩn</strong>, hệ lực phẳng có <strong>3 phương trình cân bằng</strong> → đủ để tìm 3 ẩn. Phần tính toán có ở mục “Tự tạo bài toán”.</p>
+                <h3>Bước 5. Lập hệ lực tác dụng lên vật khảo sát</h3>
+                <p>Hệ lực gồm: lực chủ động <strong class="txt-blue">P</strong> và các phản lực <strong class="txt-red">X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub></strong>.
+                  Đây là sơ đồ vật tự do của dầm.</p>
+                <p>Kết thúc giai đoạn <strong>nhận dạng bài toán</strong>. Giai đoạn tiếp theo là <strong>lập và giải phương trình</strong>
+                  (đếm số ẩn, viết ΣF<sub>x</sub> = 0, ΣF<sub>y</sub> = 0, phương trình mômen, tính phản lực, kiểm tra, kết luận) –
+                  xem ở mục <a href="#tu-tao">Tự tạo bài toán</a>.</p>
               </li>
             </ol>
 
