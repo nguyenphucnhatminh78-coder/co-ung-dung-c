@@ -195,9 +195,31 @@ a {
 
 .hero-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: 1fr;
   gap: 16px;
   text-align: left;
+}
+
+/* Tablet: 2 cột, thẻ thứ ba trải hết hàng dưới */
+@media (min-width: 600px) {
+  .hero-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hero-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Desktop: 3 thẻ trên cùng một hàng, chia đều */
+@media (min-width: 1024px) {
+  .hero-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .hero-card:last-child {
+    grid-column: auto;
+  }
 }
 
 .hero-card {
