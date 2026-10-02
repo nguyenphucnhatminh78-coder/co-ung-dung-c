@@ -1751,6 +1751,127 @@ html:not(.js) .progress {
   font-size: 0.8rem;
 }
 
+/* ===== Kéo – nén: ứng suất σz ===== */
+.formula {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: var(--primary-dark);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.area-f {
+  fill: #fde68a;
+  stroke: #b45309;
+  stroke-width: 1.5;
+}
+
+.danger-ring {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+
+.nz-svg .nz-danger-bar {
+  fill: rgba(220, 38, 38, 0.3);
+  stroke: var(--red);
+  stroke-width: 2;
+}
+
+.nz-svg .nz-danger {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3;
+  stroke-dasharray: 7 4;
+}
+
+.unit-box,
+.same-F {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.unit-box .field,
+.same-F .field {
+  flex: 0 1 200px;
+  margin-bottom: 0;
+}
+
+.same-F .btn {
+  margin-bottom: 2px;
+}
+
+.unit-line {
+  flex: 1 1 260px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #dbeafe;
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+.area-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  margin: 8px 0 12px;
+}
+
+.area-row {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.area-row .area-name {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.area-row .field {
+  margin-bottom: 0;
+}
+
+.stress-table tr.is-danger td {
+  background: #fee2e2;
+  font-weight: 700;
+}
+
+.danger-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+#nz-stress-out .guide-block {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.danger-note {
+  padding: 8px 12px;
+  border-left: 4px solid var(--red);
+  border-radius: 0 8px 8px 0;
+  background: #fee2e2;
+  color: #7f1d1d;
+  font-weight: 600;
+}
+
 @media (max-width: 860px) {
   .nz-builder {
     grid-template-columns: 1fr;
@@ -1768,6 +1889,12 @@ html:not(.js) .progress {
 
   .self-row {
     grid-template-columns: 1fr;
+  }
+
+  .stress-table th,
+  .stress-table td {
+    padding: 8px 6px;
+    font-size: 0.85rem;
   }
 }
 

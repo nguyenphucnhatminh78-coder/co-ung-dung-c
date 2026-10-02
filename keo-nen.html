@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Module Kéo – nén đúng tâm: nội lực Nz và phương pháp vẽ nhanh biểu đồ Nz – Cơ ứng dụng C.">
+  <meta name="description" content="Module Kéo – nén đúng tâm: nội lực Nz, vẽ nhanh biểu đồ Nz và ứng suất pháp σz – Cơ ứng dụng C.">
   <title>Kéo – nén đúng tâm – Cơ ứng dụng C</title>
   <link rel="stylesheet" href="css/style.css">
   <script>document.documentElement.classList.add("js");</script>
@@ -248,9 +248,75 @@
             <p>Vùng <strong>N<sub>z</sub> &gt; 0</strong> vẽ <strong>phía trên</strong> trục; vùng <strong>N<sub>z</sub> &lt; 0</strong> vẽ <strong>phía dưới</strong> trục.</p>
           </article>
         </div>
+      </div>
+    </section>
 
-        <!-- ===== TỰ TẠO BÀI TOÁN Nz ===== -->
-        <h2 class="subheading-lg" id="tu-tao-nz">Tự tạo bài toán N<sub>z</sub></h2>
+    <!-- ===== ỨNG SUẤT PHÁP σz (docs/02_KEO_NEN.md, mục 5) ===== -->
+    <section id="ung-suat" class="section">
+      <div class="container">
+        <p class="section-tag">Ứng suất</p>
+        <h2>Ứng suất pháp σ<sub>z</sub></h2>
+        <div class="rule-grid rule-grid-3">
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="Lực dọc N z trên mặt cắt ngang có diện tích F">
+              <rect x="30" y="38" width="110" height="24" class="body"/>
+              <ellipse cx="140" cy="50" rx="7" ry="12" class="area-f"/>
+              <line x1="140" y1="22" x2="140" y2="78" class="cut-line"/>
+              <text x="128" y="16" class="lbl" text-anchor="end">F</text>
+              <line x1="140" y1="50" x2="196" y2="50" class="force-red"/>
+              <text x="164" y="40" class="lbl lbl-red">N<tspan dy="4" class="sub">z</tspan></text>
+              <text x="120" y="94" class="cap" text-anchor="middle">mặt cắt ngang có diện tích F</text>
+            </svg>
+            <h3>1. Công thức</h3>
+            <p>Ứng suất trên mặt cắt ngang là ứng suất pháp σ<sub>z</sub>:</p>
+            <p class="formula">σ<sub>z</sub> = N<sub>z</sub> / F</p>
+            <ul class="sign-list">
+              <li><strong>N<sub>z</sub></strong>: lực dọc (nội lực dọc trên đoạn).</li>
+              <li><strong>F</strong>: diện tích mặt cắt ngang.</li>
+            </ul>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="Dấu của ứng suất σ z">
+              <rect x="30" y="18" width="70" height="26" class="nz-pos"/>
+              <text x="65" y="36" class="lbl" text-anchor="middle">+</text>
+              <text x="112" y="36" class="lbl">σ<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> &gt; 0 → kéo</tspan></text>
+              <rect x="30" y="58" width="70" height="26" class="nz-neg"/>
+              <text x="65" y="76" class="lbl" text-anchor="middle">−</text>
+              <text x="112" y="76" class="lbl">σ<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> &lt; 0 → nén</tspan></text>
+            </svg>
+            <h3>2. Dấu của σ<sub>z</sub></h3>
+            <ul class="sign-list">
+              <li><strong>σ<sub>z</sub> &gt; 0</strong>: ứng suất <strong>kéo</strong>.</li>
+              <li><strong>σ<sub>z</sub> &lt; 0</strong>: ứng suất <strong>nén</strong>.</li>
+            </ul>
+            <p>Khi tính, <strong>giữ nguyên dấu</strong> của N<sub>z</sub>. Vì F &gt; 0 nên σ<sub>z</sub> cùng dấu với N<sub>z</sub>.</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="So sánh trị số tuyệt đối của ứng suất giữa các đoạn">
+              <rect x="20" y="40" width="60" height="20" class="body"/>
+              <rect x="80" y="40" width="70" height="20" class="body"/>
+              <rect x="150" y="40" width="70" height="20" class="body"/>
+              <rect x="77" y="36" width="76" height="28" rx="4" class="danger-ring"/>
+              <text x="50" y="30" class="cap" text-anchor="middle">|σ| = 2</text>
+              <text x="115" y="28" class="lbl lbl-red" text-anchor="middle">|σ| = 5</text>
+              <text x="185" y="30" class="cap" text-anchor="middle">|σ| = 1,25</text>
+              <text x="115" y="84" class="cap" text-anchor="middle">đoạn có |σ| lớn nhất</text>
+            </svg>
+            <h3>3. Đoạn có |σ<sub>z</sub>| lớn nhất</h3>
+            <p>Tính σ<sub>z</sub> cho từng đoạn, rồi so sánh <strong>trị số tuyệt đối |σ<sub>z</sub>|</strong> giữa các đoạn để tìm đoạn có |σ<sub>z</sub>| lớn nhất.</p>
+            <p class="card-note">Phần này chưa kết luận đạt/không đạt bền vì chưa nhập [σ]. Điều kiện bền đang phát triển.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TỰ TẠO BÀI TOÁN Nz VÀ ỨNG SUẤT σz ===== -->
+    <section class="section section-alt">
+      <div class="container">
+        <p class="section-tag">Thực hành</p>
+        <h2 id="tu-tao-nz">Tự tạo bài toán N<sub>z</sub> và ứng suất σ<sub>z</sub></h2>
         <p class="note-scope"><strong>Phạm vi hỗ trợ của phiên bản hiện tại:</strong> thanh thẳng nằm ngang, <strong>đầu trái tự do</strong>,
           <strong>đầu phải là ngàm</strong>, chỉ có lực tập trung dọc trục, vị trí 0 ≤ x &lt; L (x đo từ đầu tự do).
           Tối đa 6 lực (giới hạn giao diện). Có thể đặt nhiều lực tại cùng một vị trí.</p>
@@ -294,6 +360,7 @@
                 <button type="button" class="btn" id="nz-btn-full" disabled aria-pressed="false">Vẽ biểu đồ N<sub>z</sub></button>
                 <button type="button" class="btn btn-outline" id="nz-btn-guide" disabled aria-pressed="false">Hướng dẫn tôi vẽ</button>
                 <button type="button" class="btn btn-outline" id="nz-btn-self" disabled aria-pressed="false">Tôi tự vẽ</button>
+                <button type="button" class="btn btn-outline" id="nz-btn-stress" disabled aria-pressed="false">Tính ứng suất từng đoạn</button>
               </div>
             </div>
           </div>
@@ -308,14 +375,6 @@
       <div class="container">
         <p class="dev-notice" role="status"><strong>Đang phát triển.</strong> Các phần dưới đây sẽ được bổ sung dần theo giáo trình.</p>
         <ol class="topic-grid">
-          <li class="topic-card" id="ung-suat">
-            <div class="topic-head">
-              <span class="topic-num">4</span>
-              <h3>Ứng suất</h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
           <li class="topic-card" id="bien-dang">
             <div class="topic-head">
               <span class="topic-num">5</span>
