@@ -251,8 +251,9 @@
 
         <!-- ===== TỰ TẠO BÀI TOÁN Nz ===== -->
         <h2 class="subheading-lg" id="tu-tao-nz">Tự tạo bài toán N<sub>z</sub></h2>
-        <p class="note-scope">Phiên bản đầu: thanh thẳng nằm ngang, <strong>đầu trái tự do</strong>, <strong>đầu phải là ngàm</strong>, chỉ có lực tập trung dọc trục.
-          x là khoảng cách từ đầu tự do đến điểm đặt lực.</p>
+        <p class="note-scope"><strong>Phạm vi hỗ trợ của phiên bản hiện tại:</strong> thanh thẳng nằm ngang, <strong>đầu trái tự do</strong>,
+          <strong>đầu phải là ngàm</strong>, chỉ có lực tập trung dọc trục, vị trí 0 ≤ x &lt; L (x đo từ đầu tự do).
+          Tối đa 6 lực (giới hạn giao diện). Có thể đặt nhiều lực tại cùng một vị trí.</p>
 
         <div class="builder nz-builder">
           <form id="nz-form" class="builder-form" novalidate>
@@ -267,7 +268,7 @@
 
             <fieldset class="field-group">
               <legend>Lực tập trung dọc trục</legend>
-              <p class="field-note">Với mỗi lực, chọn rõ <strong>Kéo (+)</strong> hoặc <strong>Nén (−)</strong>. Dấu dùng để tính là lựa chọn này.</p>
+              <p class="field-note">Với mỗi lực, chọn rõ <strong>Kéo (+)</strong> hoặc <strong>Nén (−)</strong>. Dấu của tải dùng trong bài được xác định theo lựa chọn này.</p>
               <div id="nz-loads" class="load-list"></div>
               <button type="button" class="btn btn-outline btn-small" id="nz-add">+ Thêm lực</button>
               <p class="field-error" id="nz-err-loads"></p>
@@ -288,7 +289,7 @@
               <svg id="nz-svg" class="nz-svg" viewBox="0 0 640 200" role="img" aria-label="Sơ đồ thanh và biểu đồ N z"></svg>
               <p class="figure-placeholder" id="nz-placeholder">Bấm <strong>“Vẽ sơ đồ thanh”</strong> để vẽ thanh theo dữ liệu bạn nhập.</p>
               <p class="figure-stale" id="nz-stale" hidden>Dữ liệu đã thay đổi. Bấm <strong>“Vẽ sơ đồ thanh”</strong> để vẽ lại.</p>
-              <p class="figure-legend" id="nz-legend" hidden>Mũi tên lực chỉ để minh họa. Dấu dùng để tính là lựa chọn <strong>Kéo (+)</strong> / <strong>Nén (−)</strong> của từng lực.</p>
+              <p class="figure-legend" id="nz-legend" hidden>Dấu của tải dùng trong bài được xác định theo lựa chọn <strong>Kéo (+)</strong>/<strong>Nén (−)</strong>. Hướng mũi tên trên hình chỉ để minh họa.</p>
               <div class="builder-actions">
                 <button type="button" class="btn" id="nz-btn-full" disabled aria-pressed="false">Vẽ biểu đồ N<sub>z</sub></button>
                 <button type="button" class="btn btn-outline" id="nz-btn-guide" disabled aria-pressed="false">Hướng dẫn tôi vẽ</button>

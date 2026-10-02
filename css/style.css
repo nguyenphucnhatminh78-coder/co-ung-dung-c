@@ -1531,6 +1531,12 @@ html:not(.js) .progress {
   opacity: 0.35;
 }
 
+.nz-svg .nz-arrow {
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  marker-end: url(#nz-arrow);
+}
+
 .nz-svg .nz-t {
   font: 600 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   fill: var(--text);

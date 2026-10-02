@@ -1,8 +1,9 @@
 /* Cơ ứng dụng C – Kéo – nén đúng tâm: nội lực Nz và vẽ nhanh biểu đồ Nz
  * Nguồn chuyên môn: docs/02_KEO_NEN.md (mục 3, 4, 8) và docs/05_QUY_UOC_WEBSITE.md (mục B).
- * Phạm vi phiên bản đầu: thanh thẳng nằm ngang, đầu trái tự do, đầu phải là ngàm,
- * chỉ có lực tập trung dọc trục. Dấu của từng lực do người dùng chọn: Kéo (+) / Nén (−);
- * không suy luận dấu từ hình học.
+ * Phạm vi hỗ trợ của phiên bản hiện tại: thanh thẳng nằm ngang, đầu trái tự do, đầu phải là ngàm,
+ * chỉ có lực tập trung dọc trục, 0 ≤ x < L; tối đa 6 lực (giới hạn giao diện).
+ * Dấu tính toán chỉ lấy từ lựa chọn Kéo (+) / Nén (−) của người dùng.
+ * Hướng mũi tên trên hình chỉ để minh họa, không dùng để suy ra dấu Nz.
  */
 (function () {
   "use strict";
@@ -60,8 +61,9 @@
    *   sign = +1 (Kéo) hoặc −1 (Nén), do người dùng chọn.
    * Trả về các "mảnh" theo thứ tự vẽ từ đầu tự do (x = 0) đến ngàm (x = L):
    *   seg   – đoạn giữa hai điểm đặt lực; n0, n1 là Nz đầu và cuối đoạn
-   *   jump  – bước nhảy tại lực tập trung (trị số = P, dấu theo Kéo/Nén)
-   *   close – kết thúc tại ngàm, đưa biểu đồ về trục
+   *   jump  – bước nhảy tại vị trí có lực tập trung (trị số = P, dấu theo lựa chọn Kéo/Nén);
+   *           nhiều lực cùng vị trí x → bước nhảy bằng tổng đại số các bước nhảy
+   *   close – tại cuối thanh, biểu đồ trở về trục theo quy tắc của phương pháp vẽ nhanh
    * Mở rộng sau này cho tải phân bố q: trong một đoạn có q, n1 = n0 ± (diện tích q),
    * Nz biến thiên bậc nhất (docs/02 mục 4.2, quy tắc 7). Phần đó chưa được xây dựng.
    */
@@ -90,14 +92,22 @@
       segments.push(seg);
     }
 
+    // Gom các lực đặt đúng cùng một vị trí x
+    var groups = [];
     points.forEach(function (f) {
-      if (f.x > cur + EPS) addSegment(cur, f.x);
-      var delta = f.sign * f.P;
-      var jump = { type: "jump", x: f.x, from: N, to: clean(N + delta), delta: delta, load: f, index: jumps.length };
+      var g = groups[groups.length - 1];
+      if (g && near(g.x, f.x)) g.loads.push(f);
+      else groups.push({ x: f.x, loads: [f] });
+    });
+
+    groups.forEach(function (g) {
+      if (g.x > cur + EPS) addSegment(cur, g.x);
+      var delta = clean(g.loads.reduce(function (sum, f) { return sum + f.sign * f.P; }, 0));
+      var jump = { type: "jump", x: g.x, from: N, to: clean(N + delta), delta: delta, loads: g.loads, index: jumps.length };
       pieces.push(jump);
       jumps.push(jump);
       N = jump.to;
-      cur = f.x;
+      cur = g.x;
       lastJump = jump;
     });
     if (model.L > cur + EPS) addSegment(cur, model.L);
@@ -121,7 +131,7 @@
     else if (L <= 0) { errors.L = "Chiều dài thanh L phải lớn hơn 0."; bad = true; }
 
     if (!raw.loads.length) { errors.general = "Cần ít nhất một lực tập trung."; bad = true; }
-    if (raw.loads.length > MAX_LOADS) { errors.general = "Phiên bản này hỗ trợ tối đa " + MAX_LOADS + " lực."; bad = true; }
+    if (raw.loads.length > MAX_LOADS) { errors.general = "Giới hạn giao diện: tối đa " + MAX_LOADS + " lực."; bad = true; }
 
     var loads = raw.loads.map(function (r, i) {
       var e = errors.loads[i];
@@ -129,28 +139,13 @@
       var P = parseNum(r.P);
       if (isNaN(x)) e.x = notNumber;
       else if (!validL) e.x = "Hãy nhập chiều dài L hợp lệ trước.";
-      else if (x < -EPS || x >= L - EPS) e.x = "Vị trí phải thỏa 0 ≤ x < L = " + fmt(L) + " m (x = L là vị trí ngàm).";
+      else if (x < -EPS || x >= L - EPS) e.x = "Phạm vi hỗ trợ của phiên bản hiện tại: 0 ≤ x < L = " + fmt(L) + " m.";
       if (isNaN(P)) e.P = notNumber;
       else if (P <= 0) e.P = "Độ lớn P phải lớn hơn 0.";
       if (r.sign !== "keo" && r.sign !== "nen") e.sign = "Hãy chọn rõ Kéo (+) hoặc Nén (−).";
       if (e.x || e.P || e.sign) bad = true;
       return { name: "P" + (i + 1), kind: "point", x: Math.max(0, x), P: P, sign: r.sign === "keo" ? 1 : -1 };
     });
-
-    // Khoảng cách tối thiểu giữa hai lực để hình vẽ rõ ràng
-    if (!bad && validL) {
-      var minGap = L / 20;
-      var order = loads.map(function (l, i) { return i; }).sort(function (a, b) { return loads[a].x - loads[b].x; });
-      for (var k = 1; k < order.length; k++) {
-        var i0 = order[k - 1];
-        var i1 = order[k];
-        if (loads[i1].x - loads[i0].x < minGap - EPS) {
-          errors.loads[i1].x = "Hai lực " + loads[i0].name + " và " + loads[i1].name +
-            " phải cách nhau ít nhất L/20 = " + fmt(minGap) + " m để hình vẽ rõ ràng.";
-          bad = true;
-        }
-      }
-    }
 
     if (bad) return { ok: false, errors: errors };
     return { ok: true, errors: errors, model: { L: L, loads: loads } };
@@ -178,16 +173,21 @@
     var placed = [];
     var rows = 0;
     items.slice().sort(function (a, b) { return a.left - b.left; }).forEach(function (it) {
-      var r = it.minRow || 0;
+      var r0 = it.minRow || 0;
+      var r = r0;
+      var strict = true;      // có xét đường dẫn hay không
       for (;;) {
         var ok = placed.every(function (q) {
           if (q.row === r) return it.right + gap <= q.left || it.left - gap >= q.right;
+          if (!strict) return true;
           if (q.row > r && q.px !== undefined) return q.px < it.left - gap || q.px > it.right + gap;
           if (q.row < r && it.px !== undefined) return it.px < q.left - gap || it.px > q.right + gap;
           return true;
         });
         if (ok) break;
         r++;
+        // Không xếp được mà không cắt đường dẫn: chỉ còn tránh chồng chữ (luôn dừng)
+        if (strict && r > r0 + 5) { strict = false; r = r0; }
       }
       it.row = r;
       placed.push(it);
@@ -250,30 +250,69 @@
     function X(x) { return X0 + x * sc; }
     var hl = view.hl || {};
 
-    /* ----- Nhãn lực phía trên thanh ----- */
-    var fLabels = res.points.map(function (f) {
-      var t1 = f.name + " = " + fmt(f.P) + " kN";
-      var t2 = f.sign > 0 ? "Kéo (+)" : "Nén (−)";
-      var w = Math.max(textWidth(t1, F_MAIN), textWidth(t2, F_SMALL)) + 6;
+    /* ----- Mũi tên lực: các lực quá gần nhau (kể cả cùng vị trí) được xếp lệch theo chiều đứng ----- */
+    var STACK_GAP = 26;     // px: hai lực gần hơn khoảng này thì xếp lệch
+    var STACK_STEP = 12;    // px: khoảng cách giữa các mũi tên xếp lệch
+    var arrowGroups = [];
+    res.points.forEach(function (f) {
       var px = X(f.x);
-      var cx = Math.min(Math.max(px, w / 2 + 2), W - w / 2 - 2);
-      return { f: f, t1: t1, t2: t2, w: w, cx: cx, px: px, left: cx - w / 2, right: cx + w / 2 };
+      var g = arrowGroups[arrowGroups.length - 1];
+      if (g && px - g.lastPx < STACK_GAP) { g.members.push(f); g.lastPx = px; }
+      else arrowGroups.push({ members: [f], firstPx: px, lastPx: px });
     });
-    var fRows = Math.max(1, assignRows(fLabels, 8));
-    var ROW_F = 34;
+    var maxStack = arrowGroups.reduce(function (m, g) { return Math.max(m, g.members.length); }, 1);
+    var halfZone = Math.max(9, (maxStack - 1) / 2 * STACK_STEP + 7);
+
+    /* ----- Nhãn lực: nhãn chạm nhau được gộp thành một khối nhiều dòng ----- */
+    function measureBlock(b) {
+      if (b.members.length === 1) {
+        var f = b.members[0];
+        b.lines = [
+          { t: f.name + " = " + fmt(f.P) + " kN", font: F_MAIN, cls: "nz-t lbl-blue" },
+          { t: f.sign > 0 ? "Kéo (+)" : "Nén (−)", font: F_SMALL, cls: "nz-t2" }
+        ];
+      } else {
+        b.lines = b.members.map(function (m) {
+          return { t: m.name + " = " + fmt(m.P) + " kN · " + (m.sign > 0 ? "Kéo (+)" : "Nén (−)"), font: F_MAIN, cls: "nz-t lbl-blue" };
+        });
+      }
+      b.w = b.lines.reduce(function (m, l) { return Math.max(m, textWidth(l.t, l.font)); }, 0) + 8;
+      var pxs = b.members.map(function (m) { return X(m.x); });
+      var mid = (Math.min.apply(null, pxs) + Math.max.apply(null, pxs)) / 2;
+      b.cx = Math.min(Math.max(mid, b.w / 2 + 2), W - b.w / 2 - 2);
+      b.left = b.cx - b.w / 2;
+      b.right = b.cx + b.w / 2;
+      b.h = b.lines.length * 15;
+    }
+    var blocks = res.points.map(function (f) { return { members: [f] }; });
+    blocks.forEach(measureBlock);
+    for (var merged = true; merged;) {
+      merged = false;
+      for (var bi = 1; bi < blocks.length; bi++) {
+        if (blocks[bi].left < blocks[bi - 1].right + 10) {
+          blocks[bi - 1].members = blocks[bi - 1].members.concat(blocks[bi].members);
+          blocks.splice(bi, 1);
+          measureBlock(blocks[bi - 1]);
+          merged = true;
+          break;
+        }
+      }
+    }
+    var labH = blocks.reduce(function (m, b) { return Math.max(m, b.h); }, 30);
 
     var y = 8;
     var dirY = y + 14;
     y += 26;
-    var labTop = y;
-    y += fRows * ROW_F;
-    var BY = y + 22;              // trục thanh
+    var labBottom = y + labH;      // đáy các khối nhãn lực
+    var BY = labBottom + 14 + halfZone;   // trục thanh
     var barTop = BY - 9;
     var barBot = BY + 9;
+    var zoneTop = BY - halfZone;
+    var zoneBot = BY + halfZone;
 
     /* ----- Kích thước dưới thanh ----- */
     var bounds = [0];
-    res.points.forEach(function (f) { if (f.x > EPS) bounds.push(f.x); });
+    res.jumps.forEach(function (j) { if (j.x > EPS) bounds.push(j.x); });
     bounds.push(L);
     var dims = [];
     for (var i = 1; i < bounds.length; i++) {
@@ -285,7 +324,7 @@
       dims.push({ a: a, b: b, t: t, cx: cx, left: cx - w / 2, right: cx + w / 2, minRow: w + 6 <= b - a ? 0 : 1 });
     }
     var dimRows = assignRows(dims, 6);
-    var chainY = barBot + 30;
+    var chainY = zoneBot + 21;
     var extraRows = Math.max(0, dimRows - 1);
     // Nhãn không vừa đoạn: xếp các hàng phía dưới đường kích thước, tránh vạch
     function dimRowBase(r) { return chainY + 19 + (r - 1) * 16; }
@@ -369,43 +408,59 @@
     }
 
     // Ngàm
-    el("rect", { x: X1, y: BY - 20, width: 14, height: 40, fill: "url(#hatch)" }, gBar);
-    el("line", { x1: X1, y1: BY - 20, x2: X1, y2: BY + 20, "class": "ground-line" }, gBar);
+    var wallH = Math.max(20, halfZone + 6);
+    el("rect", { x: X1, y: BY - wallH, width: 14, height: 2 * wallH, fill: "url(#hatch)" }, gBar);
+    el("line", { x1: X1, y1: BY - wallH, x2: X1, y2: BY + wallH, "class": "ground-line" }, gBar);
     // Thanh
     el("rect", { x: X0, y: barTop, width: X1 - X0, height: barBot - barTop, "class": "body" }, gBar);
 
     if (hl.free) el("circle", { cx: X0, cy: BY, r: 17, "class": "nz-ring" }, gBar);
-    if (hl.close) el("rect", { x: X1 - 6, y: BY - 25, width: 26, height: 50, rx: 6, "class": "nz-ring" }, gBar);
+    if (hl.close) el("rect", { x: X1 - 6, y: BY - wallH - 5, width: 26, height: 2 * wallH + 10, rx: 6, "class": "nz-ring" }, gBar);
 
-    // Mũi tên lực: nằm trên trục, chiếm khoảng [x − len, x] bên trái điểm đặt
-    res.points.forEach(function (f, idx) {
-      var px = X(f.x);
-      var prev = idx === 0 ? X0 - 50 : X(res.points[idx - 1].x);
-      var len = Math.max(14, Math.min(40, px - prev - 8));
-      var isHl = hl.forces || (hl.jump !== undefined && res.jumps[hl.jump] && res.jumps[hl.jump].load === f);
-      var g = el("g", { "class": "nz-force" + (isHl ? " is-hl" : "") }, gBar);
-      if (isHl) el("circle", { cx: px, cy: BY, r: 12, "class": "nz-ring" }, g);
-      if (f.sign > 0) el("line", { x1: px, y1: BY, x2: px - len, y2: BY, "class": "force-blue" }, g);
-      else el("line", { x1: px - len, y1: BY, x2: px - 3, y2: BY, "class": "force-blue" }, g);
-      el("circle", { cx: px, cy: BY, r: 3.5, "class": "pin" }, g);
+    var hlLoads = hl.jump !== undefined && hl.jump !== null && res.jumps[hl.jump] ? res.jumps[hl.jump].loads : [];
+    function isHlLoad(f) { return hl.forces || hlLoads.indexOf(f) >= 0; }
+
+    // Marker mũi tên riêng (kích thước cố định) để các mũi tên xếp lệch không chạm nhau
+    var defs = el("defs", {}, svg);
+    var mk = el("marker", { id: "nz-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 9, markerHeight: 9,
+      markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, defs);
+    el("path", { d: "M0 0 L10 5 L0 10 Z", fill: "#2563eb" }, mk);
+
+    // Mũi tên lực (chỉ để minh họa): chiếm khoảng [x − len, x] bên trái điểm đặt
+    arrowGroups.forEach(function (g, gi) {
+      var prev = gi === 0 ? X0 - 50 : arrowGroups[gi - 1].lastPx;
+      var len = Math.max(14, Math.min(40, g.firstPx - prev - 8));
+      var k = g.members.length;
+      g.members.forEach(function (f, i) {
+        var px = X(f.x);
+        var fy = BY + (i - (k - 1) / 2) * STACK_STEP;
+        var gg = el("g", { "class": "nz-force" + (isHlLoad(f) ? " is-hl" : "") }, gBar);
+        if (isHlLoad(f)) el("circle", { cx: px, cy: fy, r: 8, "class": "nz-ring" }, gg);
+        if (f.sign > 0) el("line", { x1: px, y1: fy, x2: px - len, y2: fy, "class": "nz-arrow" }, gg);
+        else el("line", { x1: px - len, y1: fy, x2: px - 3, y2: fy, "class": "nz-arrow" }, gg);
+        el("circle", { cx: px, cy: fy, r: 3, "class": "pin" }, gg);
+      });
     });
 
-    // Nhãn lực + đường dẫn
-    fLabels.forEach(function (lb) {
-      var rowFromTop = fRows - 1 - lb.row;
-      var base1 = labTop + rowFromTop * ROW_F + 13;
-      var base2 = base1 + 15;
-      var isHl = hl.forces || (hl.jump !== undefined && res.jumps[hl.jump] && res.jumps[hl.jump].load === lb.f);
-      var g = el("g", { "class": "nz-flabel" + (isHl ? " is-hl" : "") }, gBar);
-      el("line", { x1: lb.px, y1: base2 + 4, x2: lb.px, y2: barTop - 2, "class": "leader" }, g);
-      text(g, lb.cx, base1, lb.t1, "nz-t lbl-blue", "middle");
-      text(g, lb.cx, base2, lb.t2, "nz-t2", "middle");
+    // Khối nhãn lực + đường dẫn tới từng điểm đặt
+    blocks.forEach(function (b) {
+      var anyHl = b.members.some(isHlLoad);
+      var g = el("g", { "class": "nz-flabel" + (anyHl ? " is-hl" : "") }, gBar);
+      b.members.forEach(function (f) {
+        var px = X(f.x);
+        var sx = Math.min(Math.max(px, b.left + 3), b.right - 3);
+        el("line", { x1: sx, y1: labBottom + 3, x2: px, y2: zoneTop - 3, "class": "leader" }, g);
+      });
+      var top = labBottom - b.h;
+      b.lines.forEach(function (l, i) {
+        text(g, b.cx, top + 12 + i * 15, l.t, l.cls, "middle");
+      });
     });
 
     // Kích thước
     var gDim = el("g", { "class": "nz-dims" + (hl.forces ? " is-hl" : "") }, gBar);
     bounds.forEach(function (bx) {
-      el("line", { x1: X(bx), y1: barBot + 4, x2: X(bx), y2: chainY + 5, "class": "ext-line" }, gDim);
+      el("line", { x1: X(bx), y1: zoneBot + 3, x2: X(bx), y2: chainY + 5, "class": "ext-line" }, gDim);
     });
     el("line", { x1: X0, y1: chainY, x2: X1, y2: chainY, "class": "dim-line" }, gDim);
     dims.forEach(function (d) {
@@ -546,11 +601,39 @@
       (f.sign > 0 ? "<strong>Kéo (+)</strong>" : "<strong>Nén (−)</strong>");
   }
 
+  // Mô tả bước nhảy tại một vị trí (một lực, hoặc nhiều lực cùng vị trí x)
+  function jumpInfo(j) {
+    var multi = j.loads.length > 1;
+    var names = j.loads.map(function (f) { return f.name; }).join(", ");
+    var terms = j.loads.map(function (f, i) {
+      return (i === 0 ? (f.sign > 0 ? "+" : "−") : (f.sign > 0 ? " + " : " − ")) + fmt(f.P);
+    }).join("");
+    var f = j.loads[0];
+    return {
+      multi: multi,
+      where: multi ? "x = " + fmt(j.x) + " m (" + names + ")" : f.name + " (x = " + fmt(j.x) + " m)",
+      need: multi
+        ? "tổng đại số các bước nhảy = " + terms + " = " + fmtS(j.delta) + " kN"
+        : (f.sign > 0 ? "Kéo (+) → nhảy lên " : "Nén (−) → nhảy xuống ") + fmt(f.P) + " kN",
+      size: multi ? "tổng đại số các bước nhảy " + fmtS(j.delta) + " kN" : "trị số lực P = " + fmt(f.P) + " kN",
+      calc: function (prev) {
+        return NZ + " = " + fmt(prev) + (j.delta >= 0 ? " + " : " − ") + fmt(Math.abs(j.delta)) + " = " + fmt(prev + j.delta) + " kN";
+      }
+    };
+  }
+
   function jumpText(j) {
-    var f = j.load;
-    return "Gặp " + loadText(f) + " → bước nhảy " + (f.sign > 0 ? "<strong>lên</strong> (dấu +)" : "<strong>xuống</strong> (dấu −)") +
-      ", trị số bằng P = " + fmt(f.P) + " kN: " + NZ + " = " + fmt(j.from) + (f.sign > 0 ? " + " : " − ") + fmt(f.P) +
-      " = <strong>" + fmt(j.to) + " kN</strong>.";
+    var info = jumpInfo(j);
+    if (!info.multi) {
+      var f = j.loads[0];
+      return "Gặp " + loadText(f) + " → bước nhảy " + (f.sign > 0 ? "<strong>lên</strong> (dấu +)" : "<strong>xuống</strong> (dấu −)") +
+        ", trị số bằng P = " + fmt(f.P) + " kN: " + NZ + " = " + fmt(j.from) + (f.sign > 0 ? " + " : " − ") + fmt(f.P) +
+        " = <strong>" + fmt(j.to) + " kN</strong>.";
+    }
+    return "Tại x = " + fmt(j.x) + " m có " + j.loads.length + " lực cùng vị trí: " +
+      j.loads.map(function (f) { return "<strong>" + f.name + "</strong> = " + fmt(f.P) + " kN " + (f.sign > 0 ? "Kéo (+)" : "Nén (−)"); }).join(", ") +
+      ". Bước nhảy bằng " + info.need + (Math.abs(j.delta) < EPS ? " (không có bước nhảy)" : "") +
+      ": " + NZ + " = " + fmt(j.from) + (j.delta >= 0 ? " + " : " − ") + fmt(Math.abs(j.delta)) + " = <strong>" + fmt(j.to) + " kN</strong>.";
   }
 
   function segText(s) {
@@ -630,12 +713,9 @@
     var last = res.close.from;
     steps.push({
       no: 7, title: "Kiểm tra cuối biểu đồ trở về trục",
-      html: "<p>Đến ngàm (x = L = " + fmt(res.L) + " m), " + NZ + " của đoạn cuối = <strong>" + fmt(last) + " kN</strong>.</p>" +
-        (Math.abs(last) > EPS
-          ? "<p>Theo quy tắc <em>khởi đầu tại trục thì kết thúc tại trục</em>: tại ngàm biểu đồ trở về trục bằng bước nhảy có trị số " +
-            fmt(Math.abs(last)) + " kN (tác dụng của ngàm).</p>"
-          : "<p>" + NZ + " cuối bằng 0 → biểu đồ đã ở trục.</p>") +
-        "<p class=\"check-ok\">✔ Khởi đầu tại trục (đầu tự do) · ✔ Kết thúc tại trục (ngàm)</p>",
+      html: "<p>Đến cuối thanh (x = L = " + fmt(res.L) + " m), " + NZ + " của đoạn cuối = <strong>" + fmt(last) + " kN</strong>.</p>" +
+        "<p>Tại cuối thanh, biểu đồ trở về trục theo quy tắc của phương pháp vẽ nhanh.</p>" +
+        "<p class=\"check-ok\">✔ Khởi đầu tại trục (đầu tự do) · ✔ Kết thúc tại trục (cuối thanh)</p>",
       view: { diagram: true, upto: res.pieces.length, labels: true, hl: { close: true } }
     });
 
@@ -667,27 +747,26 @@
       if (!j) {
         return { ok: false, msg: "Đoạn " + (i + 1) + " nằm giữa đầu tự do và lực đầu tiên: chưa gặp lực nào, biểu đồ khởi đầu tại trục nên " + NZ + " = 0." };
       }
-      var f = j.load;
-      var need = (f.sign > 0 ? "Kéo (+) → nhảy lên " : "Nén (−) → nhảy xuống ") + fmt(f.P) + " kN";
-      var calc = NZ + " = " + fmt(prevCorrect) + (f.sign > 0 ? " + " : " − ") + fmt(f.P) + " = " + fmt(c) + " kN";
+      var info = jumpInfo(j);
+      var calc = info.calc(prevCorrect);
       var studentJump = clean(v - prevStudent);
 
       if (!near(prevStudent, prevCorrect) && near(studentJump, j.delta)) {
-        return { ok: false, msg: "Bước nhảy tại " + f.name + " đúng, nhưng đoạn " + i + " phía trước đã sai nên giá trị đoạn này sai theo. Sửa đoạn " + i + " trước." };
+        return { ok: false, msg: "Bước nhảy tại " + info.where + " đúng, nhưng đoạn " + i + " phía trước đã sai nên giá trị đoạn này sai theo. Sửa đoạn " + i + " trước." };
       }
       if (!near(prevStudent, prevCorrect)) {
-        return { ok: false, msg: "Sai tại " + f.name + " (x = " + fmt(f.x) + " m): " + f.name + " là " + need + ". Từ giá trị đúng của đoạn trước: " + calc + "." };
+        return { ok: false, msg: "Sai tại " + info.where + ": " + info.need + ". Từ giá trị đúng của đoạn trước: " + calc + "." };
       }
-      if (near(studentJump, -j.delta)) {
-        return { ok: false, msg: "Sai chiều bước nhảy tại " + f.name + " (x = " + fmt(f.x) + " m): " + f.name + " là " + need +
+      if (Math.abs(j.delta) > EPS && near(studentJump, -j.delta)) {
+        return { ok: false, msg: "Sai chiều bước nhảy tại " + info.where + ": " + info.need +
           ", bạn lại cho nhảy " + (j.delta > 0 ? "xuống" : "lên") + ". Đúng: " + calc + "." };
       }
-      if (near(Math.abs(v), Math.abs(c)) && !near(v, c)) {
+      if (Math.abs(c) > EPS && near(Math.abs(v), Math.abs(c))) {
         return { ok: false, msg: "Sai dấu: trị số " + fmt(Math.abs(c)) + " kN đúng nhưng dấu phải là " +
-          (c > 0 ? "dương (Kéo)" : "âm (Nén)") + ". Tại " + f.name + ": " + need + " → " + calc + "." };
+          (c > 0 ? "dương (Kéo)" : "âm (Nén)") + ". Tại " + info.where + ": " + info.need + " → " + calc + "." };
       }
-      return { ok: false, msg: "Sai trị số bước nhảy tại " + f.name + " (x = " + fmt(f.x) + " m): bước nhảy phải bằng trị số lực P = " +
-        fmt(f.P) + " kN (" + need + "), bạn đã nhảy " + fmtS(studentJump) + " kN. Đúng: " + calc + "." };
+      return { ok: false, msg: "Sai trị số bước nhảy tại " + info.where + ": bước nhảy phải bằng " + info.size +
+        (info.multi ? "" : " (" + info.need + ")") + ", bạn đã nhảy " + fmtS(studentJump) + " kN. Đúng: " + calc + "." };
     });
   }
 
@@ -886,17 +965,17 @@
           "</td><td><span class=\"st-" + state(s.n0) + "\">" + stateText(s.n0) + "</span></td></tr>";
       }).join("");
       var jumpsHtml = res.jumps.map(function (j) {
-        return "<li>Tại x = " + fmt(j.x) + " m: " + j.load.name + " " + (j.load.sign > 0 ? "Kéo (+)" : "Nén (−)") +
-          " → bước nhảy " + fmtS(j.delta) + " kN: " + fmt(j.from) + " → " + fmt(j.to) + " kN</li>";
+        var who = j.loads.map(function (f) { return f.name + " " + (f.sign > 0 ? "Kéo (+)" : "Nén (−)"); }).join(", ");
+        return "<li>Tại x = " + fmt(j.x) + " m: " + who + " → bước nhảy " + fmtS(j.delta) + " kN" +
+          (j.loads.length > 1 ? " (tổng đại số)" : "") + ": " + fmt(j.from) + " → " + fmt(j.to) + " kN</li>";
       }).join("");
-      var last = res.close.from;
       panel.innerHTML =
         "<div class=\"solution-block\"><h3>Kết quả biểu đồ " + NZ + "</h3>" +
         "<div class=\"table-wrap\"><table class=\"summary-table nz-table\"><thead><tr><th scope=\"col\">Đoạn</th><th scope=\"col\">x (m)</th>" +
         "<th scope=\"col\">" + NZ + " (kN)</th><th scope=\"col\">Trạng thái</th></tr></thead><tbody>" + rowsHtml + "</tbody></table></div>" +
         "<h4>Các bước nhảy (vẽ từ đầu tự do đến ngàm)</h4><ul class=\"guide-list\">" + jumpsHtml + "</ul>" +
-        "<p class=\"check-ok\">✔ Khởi đầu tại trục: tại đầu tự do " + NZ + " = 0.<br>✔ Kết thúc tại trục: " +
-        (Math.abs(last) > EPS ? "tại ngàm biểu đồ trở về trục bằng bước nhảy có trị số " + fmt(Math.abs(last)) + " kN." : NZ + " cuối bằng 0.") + "</p></div>";
+        "<p class=\"check-ok\">✔ Khởi đầu tại trục: tại đầu tự do " + NZ + " = 0.<br>✔ Kết thúc tại trục. " +
+        "Tại cuối thanh, biểu đồ trở về trục theo quy tắc của phương pháp vẽ nhanh.</p></div>";
       panel.hidden = false;
     }
 

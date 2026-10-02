@@ -32,6 +32,17 @@ Nguồn chuyên môn vẫn là các file `01_TINH_HOC.md`, `02_KEO_NEN.md`, `03_
 - Không tự suy luận dấu tải ngoài các dữ liệu người dùng nhập.
 - Chưa hỗ trợ cấu hình khác cho đến khi được xác nhận.
 
+### B.1. Công cụ "Tự tạo bài toán N_z" — phiên bản hiện tại
+
+Đây là quy ước triển khai website do giảng viên xác nhận, không phải trích nguyên văn từ giáo trình.
+
+- Phạm vi hỗ trợ của phiên bản hiện tại: vị trí lực `0 ≤ x < L` (x đo từ đầu tự do).
+  Đây là phạm vi hỗ trợ của phiên bản, không phải quy luật cơ học.
+- Tối đa 6 lực tập trung: đây là giới hạn giao diện.
+- Cho phép nhiều lực tại cùng một vị trí x; bước nhảy tại vị trí đó bằng tổng đại số các bước nhảy.
+- Dấu dùng trong tính toán chỉ lấy từ lựa chọn Kéo (+)/Nén (−) của người dùng.
+- Biểu đồ kết thúc tại trục: "Tại cuối thanh, biểu đồ trở về trục theo quy tắc của phương pháp vẽ nhanh."
+
 ## C. Xoắn
 
 - Người dùng chọn chiều mômen:
