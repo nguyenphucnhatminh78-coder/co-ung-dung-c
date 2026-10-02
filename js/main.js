@@ -1,0 +1,261 @@
+/* Cơ ứng dụng C – Học từ căn bản
+ * Các tính năng tương tác: menu điện thoại, thẻ giải phóng liên kết,
+ * bài tập trắc nghiệm và hướng dẫn từng bước.
+ */
+(function () {
+  "use strict";
+
+  /* ===== Menu trên điện thoại ===== */
+  function initNav() {
+    var toggle = document.querySelector(".nav-toggle");
+    var nav = document.getElementById("main-nav");
+    if (!toggle || !nav) return;
+
+    function setOpen(open) {
+      nav.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    }
+
+    toggle.addEventListener("click", function () {
+      setOpen(!nav.classList.contains("open"));
+    });
+
+    // Đóng menu sau khi chọn một mục
+    nav.addEventListener("click", function (e) {
+      if (e.target.closest("a")) setOpen(false);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setOpen(false);
+    });
+  }
+
+  /* ===== Thẻ liên kết: bật/tắt giải phóng liên kết ===== */
+  function initSupportCards() {
+    var buttons = document.querySelectorAll(".toggle-release");
+    buttons.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", "false");
+      btn.addEventListener("click", function () {
+        var card = btn.closest(".support-card");
+        var released = card.classList.toggle("released");
+        btn.setAttribute("aria-pressed", String(released));
+        btn.textContent = released ? "Lắp lại liên kết" : "Giải phóng liên kết";
+      });
+    });
+  }
+
+  /* ===== Bài tập trắc nghiệm ===== */
+  var QUESTIONS = [
+    {
+      q: "Gối cố định (bản lề cố định) trong bài toán phẳng có bao nhiêu thành phần phản lực chưa biết?",
+      options: ["1", "2", "3", "0"],
+      answer: 1,
+      explain: "Gối cố định cản chuyển động theo mọi phương trong mặt phẳng nhưng cho phép quay, nên có 2 ẩn: X và Y."
+    },
+    {
+      q: "Phản lực của gối di động (con lăn) có phương như thế nào?",
+      options: [
+        "Song song với mặt lăn",
+        "Theo phương bất kỳ",
+        "Vuông góc với mặt lăn",
+        "Luôn nằm ngang"
+      ],
+      answer: 2,
+      explain: "Con lăn chỉ cản vật đi xuyên vào mặt lăn, nên phản lực vuông góc với mặt lăn (1 ẩn)."
+    },
+    {
+      q: "Ngàm phẳng có những phản lực nào?",
+      options: [
+        "Chỉ có X và Y",
+        "X, Y và mômen M",
+        "Chỉ có mômen M",
+        "Chỉ có một lực N"
+      ],
+      answer: 1,
+      explain: "Ngàm cản cả chuyển động thẳng lẫn chuyển động quay, nên có X, Y và mômen M (3 ẩn)."
+    },
+    {
+      q: "Lực căng của dây mềm có phương, chiều như thế nào?",
+      options: [
+        "Dọc theo dây, hướng vào vật",
+        "Vuông góc với dây",
+        "Dọc theo dây, hướng ra khỏi vật",
+        "Thẳng đứng hướng xuống"
+      ],
+      answer: 2,
+      explain: "Dây mềm chỉ chịu kéo, nên lực căng T luôn dọc theo dây và kéo vật về phía dây (hướng ra khỏi vật)."
+    },
+    {
+      q: "Phản lực của mặt tựa nhẵn (không ma sát) có phương, chiều như thế nào?",
+      options: [
+        "Vuông góc với mặt tiếp xúc, hướng vào vật",
+        "Song song với mặt tiếp xúc",
+        "Vuông góc với mặt tiếp xúc, hướng ra khỏi vật",
+        "Theo phương của trọng lực"
+      ],
+      answer: 0,
+      explain: "Mặt nhẵn chỉ đẩy vật, không kéo và không cản trượt, nên phản lực N vuông góc với mặt tiếp xúc và hướng vào vật."
+    },
+    {
+      q: "“Giải phóng liên kết” nghĩa là gì?",
+      options: [
+        "Bỏ hết các lực tác dụng lên vật",
+        "Bỏ liên kết và thay bằng phản lực liên kết tương ứng",
+        "Thêm liên kết để vật đứng yên",
+        "Chỉ vẽ lại vật cho đẹp"
+      ],
+      answer: 1,
+      explain: "Theo tiên đề giải phóng liên kết: bỏ liên kết đi và thay tác dụng của nó bằng phản lực, khi đó vật được xem như vật tự do."
+    },
+    {
+      q: "Dầm AB có A là gối cố định, B là gối di động. Tổng số phản lực chưa biết là bao nhiêu?",
+      options: ["2", "3", "4", "5"],
+      answer: 1,
+      explain: "Gối cố định A có 2 ẩn (X_A, Y_A), gối di động B có 1 ẩn (N_B). Tổng cộng 3 ẩn."
+    },
+    {
+      q: "Thanh nhẹ có bản lề ở hai đầu, không có lực đặt giữa thanh. Phản lực của thanh lên vật có phương nào?",
+      options: [
+        "Vuông góc với trục thanh",
+        "Thẳng đứng",
+        "Nằm ngang",
+        "Dọc theo trục thanh"
+      ],
+      answer: 3,
+      explain: "Đây là thanh hai lực: hai lực ở hai đầu phải cân bằng nhau nên cùng nằm trên đường nối hai bản lề, tức dọc trục thanh."
+    }
+  ];
+
+  function initQuiz() {
+    var container = document.getElementById("quiz");
+    var scoreEl = document.getElementById("quiz-score");
+    var doneEl = document.getElementById("quiz-done");
+    var totalEl = document.getElementById("quiz-total");
+    var resetBtn = document.getElementById("quiz-reset");
+    if (!container) return;
+
+    var score = 0;
+    var done = 0;
+
+    function updateScore() {
+      scoreEl.textContent = String(score);
+      doneEl.textContent = String(done);
+      totalEl.textContent = String(QUESTIONS.length);
+    }
+
+    function render() {
+      score = 0;
+      done = 0;
+      container.innerHTML = "";
+
+      QUESTIONS.forEach(function (item, qi) {
+        var card = document.createElement("div");
+        card.className = "question";
+
+        var fieldset = document.createElement("fieldset");
+        var legend = document.createElement("legend");
+        legend.textContent = "Câu " + (qi + 1) + ". " + item.q;
+        fieldset.appendChild(legend);
+
+        var options = document.createElement("div");
+        options.className = "options";
+
+        item.options.forEach(function (text, oi) {
+          var label = document.createElement("label");
+          label.className = "option";
+
+          var input = document.createElement("input");
+          input.type = "radio";
+          input.name = "q" + qi;
+          input.value = String(oi);
+
+          var span = document.createElement("span");
+          span.textContent = String.fromCharCode(65 + oi) + ". " + text;
+
+          label.appendChild(input);
+          label.appendChild(span);
+          options.appendChild(label);
+        });
+
+        var feedback = document.createElement("p");
+        feedback.className = "feedback";
+        feedback.setAttribute("aria-live", "polite");
+
+        fieldset.appendChild(options);
+        card.appendChild(fieldset);
+        card.appendChild(feedback);
+        container.appendChild(card);
+
+        options.addEventListener("change", function (e) {
+          if (card.classList.contains("answered")) return;
+          var chosen = Number(e.target.value);
+          var labels = options.querySelectorAll(".option");
+          var isCorrect = chosen === item.answer;
+
+          card.classList.add("answered");
+          labels[item.answer].classList.add("correct");
+          if (!isCorrect) labels[chosen].classList.add("wrong");
+          options.querySelectorAll("input").forEach(function (inp) {
+            inp.disabled = true;
+          });
+
+          feedback.className = "feedback " + (isCorrect ? "is-correct" : "is-wrong");
+          feedback.textContent = (isCorrect ? "✔ Chính xác! " : "✘ Chưa đúng. Đáp án đúng là " +
+            String.fromCharCode(65 + item.answer) + ". ") + item.explain;
+
+          done += 1;
+          if (isCorrect) score += 1;
+          updateScore();
+        });
+      });
+
+      updateScore();
+    }
+
+    resetBtn.addEventListener("click", render);
+    render();
+  }
+
+  /* ===== Hướng dẫn từng bước ===== */
+  function initStepper() {
+    var figure = document.getElementById("fbd");
+    var steps = document.querySelectorAll("#step-list .step");
+    var prevBtn = document.getElementById("step-prev");
+    var nextBtn = document.getElementById("step-next");
+    var counter = document.getElementById("step-counter");
+    var progress = document.getElementById("step-progress");
+    if (!figure || !steps.length) return;
+
+    var total = steps.length;
+    var current = 1;
+
+    function show(n) {
+      current = Math.min(Math.max(n, 1), total);
+      steps.forEach(function (step) {
+        step.classList.toggle("active", Number(step.dataset.step) === current);
+      });
+      figure.setAttribute("data-step", String(current));
+      counter.textContent = "Bước " + current + " / " + total;
+      progress.style.width = (current / total) * 100 + "%";
+      prevBtn.disabled = current === 1;
+      nextBtn.textContent = current === total ? "Làm lại ↺" : "Tiếp →";
+    }
+
+    prevBtn.addEventListener("click", function () {
+      show(current - 1);
+    });
+
+    nextBtn.addEventListener("click", function () {
+      show(current === total ? 1 : current + 1);
+    });
+
+    show(1);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    initNav();
+    initSupportCards();
+    initQuiz();
+    initStepper();
+  });
+})();
