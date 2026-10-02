@@ -555,6 +555,11 @@ a {
   border: 2px solid var(--primary);
 }
 
+.concept-list {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
 /* ===== Tĩnh học: thẻ liên kết ===== */
 .support-grid {
   display: grid;
@@ -580,6 +585,14 @@ a {
 
 .support-card p {
   font-size: 0.95rem;
+}
+
+.support-card .card-note {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #dbeafe;
+  color: var(--primary-dark);
+  font-size: 0.9rem;
 }
 
 .support-card .unknowns {

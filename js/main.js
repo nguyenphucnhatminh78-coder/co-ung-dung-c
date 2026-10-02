@@ -50,18 +50,18 @@
       q: "Gối cố định (bản lề cố định) trong bài toán phẳng có bao nhiêu thành phần phản lực chưa biết?",
       options: ["1", "2", "3", "0"],
       answer: 1,
-      explain: "Gối cố định cản chuyển động theo mọi phương trong mặt phẳng nhưng cho phép quay, nên có 2 ẩn: X và Y."
+      explain: "Theo giáo trình, phản lực của bản lề cố định có phương bất kỳ, được phân tích thành hai thành phần vuông góc X<sub>A</sub>, Y<sub>A</sub> → 2 ẩn."
     },
     {
-      q: "Phản lực của gối di động (con lăn) có phương như thế nào?",
+      q: "Phản lực của gối di động (bản lề di động) có giá như thế nào?",
       options: [
-        "Song song với mặt lăn",
+        "Song song với mặt tựa",
         "Theo phương bất kỳ",
-        "Vuông góc với mặt lăn",
+        "Vuông góc với mặt tựa",
         "Luôn nằm ngang"
       ],
       answer: 2,
-      explain: "Con lăn chỉ cản vật đi xuyên vào mặt lăn, nên phản lực vuông góc với mặt lăn (1 ẩn)."
+      explain: "Theo giáo trình, phản lực N của bản lề di động đặt tại tâm chốt, giá vuông góc với mặt tựa, chiều chưa biết (1 ẩn)."
     },
     {
       q: "Ngàm phẳng có những phản lực nào?",
@@ -72,29 +72,29 @@
         "Chỉ có một lực N"
       ],
       answer: 1,
-      explain: "Ngàm cản cả chuyển động thẳng lẫn chuyển động quay, nên có X, Y và mômen M (3 ẩn)."
+      explain: "Theo giáo trình, phản lực ngàm gồm thành phần X<sub>A</sub>, thành phần Y<sub>A</sub> và mômen tập trung tại ngàm (3 ẩn)."
     },
     {
       q: "Lực căng của dây mềm có phương, chiều như thế nào?",
       options: [
-        "Dọc theo dây, hướng vào vật",
+        "Trùng với dây treo, chiều từ điểm treo đến vật",
         "Vuông góc với dây",
-        "Dọc theo dây, hướng ra khỏi vật",
+        "Trùng với dây treo, chiều từ vật khảo sát đến điểm treo",
         "Thẳng đứng hướng xuống"
       ],
       answer: 2,
-      explain: "Dây mềm chỉ chịu kéo, nên lực căng T luôn dọc theo dây và kéo vật về phía dây (hướng ra khỏi vật)."
+      explain: "Theo giáo trình, lực căng T đặt tại điểm dây buộc vào vật, giá trùng với dây treo, chiều từ vật khảo sát đến điểm treo."
     },
     {
       q: "Phản lực của mặt tựa nhẵn (không ma sát) có phương, chiều như thế nào?",
       options: [
-        "Vuông góc với mặt tiếp xúc, hướng vào vật",
+        "Vuông góc với mặt tiếp xúc chung, chiều từ tiếp điểm vào vật",
         "Song song với mặt tiếp xúc",
-        "Vuông góc với mặt tiếp xúc, hướng ra khỏi vật",
+        "Vuông góc với mặt tiếp xúc chung, chiều từ vật ra tiếp điểm",
         "Theo phương của trọng lực"
       ],
       answer: 0,
-      explain: "Mặt nhẵn chỉ đẩy vật, không kéo và không cản trượt, nên phản lực N vuông góc với mặt tiếp xúc và hướng vào vật."
+      explain: "Theo giáo trình, phản lực N của liên kết tựa nhẵn đặt tại điểm tiếp xúc, giá vuông góc với mặt tiếp xúc chung, chiều từ tiếp điểm vào vật khảo sát."
     },
     {
       q: "“Giải phóng liên kết” nghĩa là gì?",
@@ -105,24 +105,24 @@
         "Chỉ vẽ lại vật cho đẹp"
       ],
       answer: 1,
-      explain: "Theo tiên đề giải phóng liên kết: bỏ liên kết đi và thay tác dụng của nó bằng phản lực, khi đó vật được xem như vật tự do."
+      explain: "Giải phóng liên kết là tách riêng vật khảo sát khỏi liên kết và thay các liên kết bằng các phản lực liên kết tương ứng. Khi đó vật khảo sát được xem là vật tự do cân bằng dưới tác dụng của lực chủ động và phản lực liên kết."
     },
     {
       q: "Dầm AB có A là gối cố định, B là gối di động. Tổng số phản lực chưa biết là bao nhiêu?",
       options: ["2", "3", "4", "5"],
       answer: 1,
-      explain: "Gối cố định A có 2 ẩn (X_A, Y_A), gối di động B có 1 ẩn (N_B). Tổng cộng 3 ẩn."
+      explain: "Gối cố định A có 2 ẩn (X<sub>A</sub>, Y<sub>A</sub>), gối di động B có 1 ẩn (Y<sub>B</sub>). Tổng cộng 3 ẩn."
     },
     {
-      q: "Thanh nhẹ có bản lề ở hai đầu, không có lực đặt giữa thanh. Phản lực của thanh lên vật có phương nào?",
+      q: "Phản lực S của liên kết thanh có giá như thế nào?",
       options: [
-        "Vuông góc với trục thanh",
-        "Thẳng đứng",
-        "Nằm ngang",
-        "Dọc theo trục thanh"
+        "Vuông góc với đường nối hai tâm bản lề",
+        "Luôn thẳng đứng",
+        "Luôn nằm ngang",
+        "Là đường nối hai tâm bản lề ở hai đầu thanh"
       ],
       answer: 3,
-      explain: "Đây là thanh hai lực: hai lực ở hai đầu phải cân bằng nhau nên cùng nằm trên đường nối hai bản lề, tức dọc trục thanh."
+      explain: "Theo giáo trình, phản lực S đặt tại tâm bản lề gắn với vật, giá là đường nối hai tâm bản lề ở hai đầu thanh, chiều phụ thuộc thanh chịu kéo hay nén."
     }
   ];
 
@@ -200,7 +200,8 @@
           });
 
           feedback.className = "feedback " + (isCorrect ? "is-correct" : "is-wrong");
-          feedback.textContent = (isCorrect ? "✔ Chính xác! " : "✘ Chưa đúng. Đáp án đúng là " +
+          // item.explain là chuỗi cố định trong mã, có thẻ <sub> cho ký hiệu
+          feedback.innerHTML = (isCorrect ? "✔ Chính xác! " : "✘ Chưa đúng. Đáp án đúng là " +
             String.fromCharCode(65 + item.answer) + ". ") + item.explain;
 
           done += 1;

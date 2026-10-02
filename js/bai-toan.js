@@ -307,7 +307,7 @@
     steps.push({
       title: "Bước 2. Giải phóng liên kết",
       body: "<ul><li>Bỏ gối cố định A → thay bằng hai phản lực <strong>" + XA + "</strong> (nằm ngang) và <strong>" + YA + "</strong> (thẳng đứng).</li>" +
-        "<li>Bỏ gối di động B → thay bằng một phản lực <strong>" + YB + "</strong> vuông góc với mặt lăn, tức là thẳng đứng.</li></ul>" +
+        "<li>Bỏ gối di động B → thay bằng một phản lực <strong>" + YB + "</strong> vuông góc với mặt tựa, tức là thẳng đứng.</li></ul>" +
         "<p>Ta <em>giả định</em> " + XA + " hướng sang phải, " + YA + " và " + YB + " hướng lên (mũi tên đỏ trên hình). " +
         "Nếu tính ra giá trị âm thì chiều thực ngược với chiều giả định.</p>"
     });
@@ -323,7 +323,7 @@
     steps.push({
       title: "Bước 4. Viết ΣF<sub>x</sub> = 0",
       body: "<p>Theo phương ngang chỉ có " + XA + ". Lực P thẳng đứng nên không có thành phần ngang; " +
-        "mômen " + M0 + " không phải là lực nên không xuất hiện trong phương trình hình chiếu.</p>" +
+        "ngẫu lực " + M0 + " không xuất hiện trong phương trình hình chiếu vì tổng hình chiếu của ngẫu lực bằng 0.</p>" +
         "<p class=\"eq-line\">ΣF<sub>x</sub> = 0: " + XA + " = 0 → <strong>" + XA + " = 0</strong></p>"
     });
 
