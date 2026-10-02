@@ -1345,6 +1345,426 @@ html:not(.js) .progress {
   font-size: 1.05rem;
 }
 
+/* ===== Kéo – nén: thẻ quy tắc có hình minh họa ===== */
+.rule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.rule-card {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.rule-card h3 {
+  margin-top: 10px;
+  font-size: 1.05rem;
+  color: var(--primary-dark);
+}
+
+.rule-card p {
+  font-size: 0.95rem;
+}
+
+.rule-card .card-note {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.9rem;
+}
+
+.rule-svg {
+  width: 100%;
+  height: auto;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.rule-svg .lbl {
+  font-size: 13px;
+}
+
+.rule-svg .cap {
+  font: 500 11.5px system-ui, sans-serif;
+  fill: var(--muted);
+}
+
+.rule-svg .cap .sub {
+  font-size: 9px;
+}
+
+.sign-list {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.cut-line {
+  stroke: #0f172a;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.dir-line {
+  stroke: var(--blue);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  marker-end: url(#arrow-blue);
+}
+
+.both-arrow {
+  stroke: var(--red);
+  stroke-width: 2;
+  marker-start: url(#arrow-red);
+  marker-end: url(#arrow-red);
+}
+
+.nz-axis {
+  stroke: #0f172a;
+  stroke-width: 1.5;
+}
+
+.nz-pos {
+  fill: #dbeafe;
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+.nz-neg {
+  fill: #fee2e2;
+  stroke: var(--red);
+  stroke-width: 2;
+}
+
+.nz-zero {
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+
+.nz-hl {
+  stroke: #f59e0b;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.dot-hl {
+  fill: #fde68a;
+  stroke: #f59e0b;
+  stroke-width: 2;
+}
+
+.subheading-lg {
+  margin-top: 48px;
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  color: var(--primary-dark);
+  scroll-margin-top: calc(var(--header-h) + 8px);
+}
+
+/* ===== Kéo – nén: công cụ tự tạo bài toán Nz ===== */
+.nz-builder {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+
+.load-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.load-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 4px 8px;
+  align-items: end;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.load-row .load-name {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.load-row .field {
+  margin-bottom: 0;
+}
+
+.load-row .field label {
+  font-size: 0.85rem;
+}
+
+.load-row .load-del {
+  margin-bottom: 2px;
+}
+
+.figure-legend {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.nz-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #f8fafc;
+  border-radius: 8px;
+  transition: opacity 0.3s;
+}
+
+.nz-svg:empty {
+  display: none;
+}
+
+.nz-svg.is-stale {
+  opacity: 0.35;
+}
+
+.nz-svg .nz-t {
+  font: 600 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  fill: var(--text);
+}
+
+.nz-svg .nz-t2 {
+  font: 500 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  fill: var(--muted);
+}
+
+.nz-svg .nz-dim,
+.nz-svg .nz-cap {
+  font: 500 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  fill: var(--muted);
+}
+
+.nz-svg .nz-sub {
+  font-size: 10px;
+}
+
+.nz-svg .lbl-blue {
+  fill: var(--blue);
+}
+
+.nz-svg .lbl-pos {
+  fill: var(--primary-dark);
+}
+
+.nz-svg .lbl-neg {
+  fill: #b91c1c;
+}
+
+.nz-svg .nz-sym {
+  font: 700 15px system-ui, sans-serif;
+  fill: var(--muted);
+}
+
+.nz-svg .leader {
+  stroke: #94a3b8;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.nz-svg .ext-line,
+.nz-svg .grid-line {
+  stroke: #cbd5e1;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.nz-svg .dim-line {
+  stroke: var(--muted);
+  stroke-width: 1.2;
+}
+
+.nz-svg .nz-step {
+  stroke: var(--primary-dark);
+  stroke-width: 2;
+}
+
+.nz-svg .nz-ring {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 4;
+  stroke-dasharray: 6 4;
+}
+
+.nz-svg .nz-ring-soft {
+  fill: none;
+  stroke: #f59e0b;
+  stroke-width: 3;
+}
+
+.nz-svg .nz-hl-dot {
+  fill: #f59e0b;
+}
+
+.nz-svg .is-hl .nz-t,
+.nz-svg .is-hl .nz-cap,
+.nz-svg .is-hl-text {
+  fill: #b45309;
+}
+
+.nz-svg .nz-student {
+  fill: rgba(148, 163, 184, 0.25);
+  stroke: #475569;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.nz-svg .nz-student.is-zero {
+  stroke-width: 3;
+}
+
+.nz-svg .nz-student.is-wrong {
+  stroke: var(--red);
+  fill: rgba(220, 38, 38, 0.12);
+}
+
+.nz-svg .nz-badge circle {
+  fill: #fff;
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+.nz-svg .nz-badge.is-wrong circle {
+  stroke: var(--red);
+}
+
+.nz-svg .nz-badge-t {
+  font: 700 12px system-ui, sans-serif;
+  fill: var(--primary-dark);
+}
+
+.nz-panel {
+  margin-top: 20px;
+}
+
+.nz-panel[hidden] {
+  display: none;
+}
+
+.nz-panel h4 {
+  margin-top: 16px;
+  color: var(--primary-dark);
+}
+
+.nz-table td:last-child,
+.nz-table th:last-child {
+  width: auto;
+}
+
+.guide-list {
+  margin: 0 0 0.8em;
+  padding-left: 1.3em;
+}
+
+.guide-step h3 {
+  font-size: 1.15rem;
+  color: var(--primary-dark);
+}
+
+.check-ok {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--green-bg);
+  color: #14532d;
+}
+
+.st-keo {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.st-nen {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.st-zero {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.self-list {
+  display: grid;
+  gap: 10px;
+}
+
+.self-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 12px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+}
+
+.self-row .self-name,
+.self-row .self-result {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.self-row .self-name {
+  font-weight: 700;
+}
+
+.self-row .self-result:empty {
+  display: none;
+}
+
+.self-row.is-ok {
+  border-color: var(--green);
+  background: var(--green-bg);
+}
+
+.self-row.is-wrong {
+  border-color: var(--red);
+  background: var(--wrong-bg);
+}
+
+.self-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 4px;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 860px) {
+  .nz-builder {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .load-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .load-row .field:nth-of-type(3) {
+    grid-column: 1 / 2;
+  }
+
+  .self-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ===== Footer ===== */
 .site-footer {
   padding: 24px 0;
