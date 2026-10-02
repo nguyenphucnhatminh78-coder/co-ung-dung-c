@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Website học tập tương tác môn Cơ ứng dụng C dành cho sinh viên học từ căn bản.">
+  <title>Cơ ứng dụng C – Học từ căn bản</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <!-- Định nghĩa dùng chung cho mọi hình SVG: mũi tên và nền gạch chéo -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" fill="#dc2626"/>
+      </marker>
+      <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" fill="#2563eb"/>
+      </marker>
+      <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="8" height="8" fill="#e2e8f0"/>
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" stroke-width="2"/>
+      </pattern>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#noi-dung">Bỏ qua menu</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#trang-chu">Cơ ứng dụng C</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
+        <span class="nav-toggle-bar"></span>
+        <span class="visually-hidden">Mở menu</span>
+      </button>
+      <nav id="main-nav" class="main-nav" aria-label="Điều hướng chính">
+        <ul>
+          <li><a href="#chuong-4">Chương 4</a></li>
+          <li><a href="#bai-tap">Bài tập</a></li>
+          <li><a href="#huong-dan">Hướng dẫn</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="noi-dung">
+    <!-- ===== TRANG CHỦ ===== -->
+    <section id="trang-chu" class="hero">
+      <div class="container">
+        <h1>CƠ ỨNG DỤNG C – HỌC TỪ CĂN BẢN</h1>
+        <p class="hero-lead">
+          Học chậm, hiểu chắc. Mỗi khái niệm đều có hình minh họa, ví dụ và bài tập
+          tự kiểm tra ngay trên trang.
+        </p>
+        <div class="hero-cards">
+          <a class="hero-card" href="#chuong-4">
+            <span class="hero-card-num">1</span>
+            <span class="hero-card-title">Chương 4 – Giải phóng liên kết và phản lực liên kết</span>
+            <span class="hero-card-text">Các loại liên kết thường gặp và phản lực của chúng.</span>
+          </a>
+          <a class="hero-card" href="#bai-tap">
+            <span class="hero-card-num">2</span>
+            <span class="hero-card-title">Bài tập tương tác</span>
+            <span class="hero-card-text">Trả lời câu hỏi, xem đáp án và lời giải thích ngay.</span>
+          </a>
+          <a class="hero-card" href="#huong-dan">
+            <span class="hero-card-num">3</span>
+            <span class="hero-card-title">Hướng dẫn từng bước</span>
+            <span class="hero-card-text">Vẽ sơ đồ vật tự do cho một dầm, từng bước một.</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CHƯƠNG 4 ===== -->
+    <section id="chuong-4" class="section">
+      <div class="container">
+        <p class="section-tag">Chương 4</p>
+        <h2>Giải phóng liên kết và phản lực liên kết</h2>
+
+        <div class="concept-grid">
+          <article class="concept">
+            <h3>Vật tự do và vật không tự do</h3>
+            <p><strong>Vật tự do</strong> là vật không bị các liên kết hình học hạn chế chuyển động. Trong bài toán phẳng, vật rắn tự do có thể có ba chuyển động độc lập: tịnh tiến theo hai phương và quay.</p>
+            <p><strong>Vật không tự do</strong> là vật bị các vật khác cản trở chuyển động (ví dụ: quyển sách nằm trên bàn).</p>
+          </article>
+          <article class="concept">
+            <h3>Liên kết và phản lực liên kết</h3>
+            <p><strong>Liên kết</strong> là những vật cản trở chuyển động của vật đang xét (mặt bàn, sợi dây, gối đỡ…).</p>
+            <p><strong>Phản lực liên kết</strong> là lực mà liên kết tác dụng lên vật. Phản lực liên kết có phương và chiều phụ thuộc vào loại liên kết. Phản lực xuất hiện theo phương mà liên kết cản trở chuyển động của vật.</p>
+          </article>
+          <article class="concept concept-key">
+            <h3>Tiên đề giải phóng liên kết</h3>
+            <p>Một vật không tự do cân bằng có thể xem là <strong>vật tự do cân bằng</strong> nếu ta
+              <strong>bỏ các liên kết</strong> và <strong>thay bằng các phản lực liên kết</strong> tương ứng.</p>
+            <p class="tip"><span aria-hidden="true">💡</span> Mẹo nhớ: <em>“Bỏ cái giữ – Thay bằng lực”.</em></p>
+          </article>
+        </div>
+
+        <h3 class="subheading">Các liên kết thường gặp</h3>
+        <p class="hint">Bấm <strong>“Giải phóng liên kết”</strong> trên mỗi thẻ để xem liên kết được thay bằng phản lực nào.
+          <span class="legend"><span class="legend-red">Mũi tên đỏ</span> = phản lực.</span></p>
+
+        <div class="support-grid">
+          <!-- 1. Tựa trơn -->
+          <article class="support-card">
+            <svg class="support-svg" viewBox="0 0 160 120" role="img" aria-label="Con lăn tựa trên mặt sàn nhẵn">
+              <g class="part-support"><rect x="20" y="85" width="120" height="10" fill="url(#hatch)"/><line x1="20" y1="85" x2="140" y2="85" class="ground-line"/></g>
+              <circle cx="80" cy="60" r="25" class="body"/>
+              <g class="part-reaction">
+                <line x1="80" y1="118" x2="80" y2="88" class="force-red"/>
+                <text x="88" y="110" class="lbl lbl-red">N</text>
+              </g>
+            </svg>
+            <h4>Liên kết tựa (mặt nhẵn)</h4>
+            <p>Phản lực <strong>N</strong> vuông góc với mặt tiếp xúc, hướng <strong>vào</strong> vật.</p>
+            <p class="unknowns">Số ẩn: <strong>1</strong></p>
+            <button type="button" class="btn btn-small toggle-release">Giải phóng liên kết</button>
+          </article>
+
+          <!-- 2. Dây mềm -->
+          <article class="support-card">
+            <svg class="support-svg" viewBox="0 0 160 120" role="img" aria-label="Vật treo bằng sợi dây vào trần">
+              <g class="part-support"><rect x="40" y="5" width="80" height="10" fill="url(#hatch)"/><line x1="40" y1="15" x2="120" y2="15" class="ground-line"/><line x1="80" y1="15" x2="80" y2="60" class="rope"/></g>
+              <rect x="58" y="60" width="44" height="36" rx="3" class="body"/>
+              <g class="part-reaction">
+                <line x1="80" y1="60" x2="80" y2="18" class="force-red"/>
+                <text x="88" y="34" class="lbl lbl-red">T</text>
+              </g>
+            </svg>
+            <h4>Liên kết dây mềm</h4>
+            <p>Lực căng <strong>T</strong> dọc theo dây, hướng <strong>ra khỏi</strong> vật (dây chỉ chịu kéo).</p>
+            <p class="unknowns">Số ẩn: <strong>1</strong></p>
+            <button type="button" class="btn btn-small toggle-release">Giải phóng liên kết</button>
+          </article>
+
+          <!-- 3. Gối cố định -->
+          <article class="support-card">
+            <svg class="support-svg" viewBox="0 0 160 120" role="img" aria-label="Dầm đặt trên gối cố định tại A">
+              <g class="part-support"><polygon points="40,52 28,76 52,76" class="support-shape"/><rect x="22" y="76" width="36" height="8" fill="url(#hatch)"/></g>
+              <rect x="40" y="40" width="105" height="12" class="body"/>
+              <circle cx="40" cy="46" r="4" class="pin"/>
+              <text x="30" y="36" class="lbl">A</text>
+              <g class="part-reaction">
+                <line x1="6" y1="46" x2="35" y2="46" class="force-red"/>
+                <text x="6" y="38" class="lbl lbl-red">X<tspan dy="4" class="sub">A</tspan></text>
+                <line x1="40" y1="100" x2="40" y2="52" class="force-red"/>
+                <text x="46" y="98" class="lbl lbl-red">Y<tspan dy="4" class="sub">A</tspan></text>
+              </g>
+            </svg>
+            <h4>Gối cố định (bản lề cố định)</h4>
+            <p>Phản lực chưa biết phương, ta phân thành 2 thành phần <strong>X<sub>A</sub></strong>, <strong>Y<sub>A</sub></strong>.</p>
+            <p class="unknowns">Số ẩn: <strong>2</strong></p>
+            <button type="button" class="btn btn-small toggle-release">Giải phóng liên kết</button>
+          </article>
+
+          <!-- 4. Gối di động -->
+          <article class="support-card">
+            <svg class="support-svg" viewBox="0 0 160 120" role="img" aria-label="Dầm đặt trên gối di động tại B">
+              <g class="part-support"><polygon points="120,52 108,72 132,72" class="support-shape"/><circle cx="112" cy="77" r="5" class="roller"/><circle cx="128" cy="77" r="5" class="roller"/><rect x="100" y="82" width="40" height="8" fill="url(#hatch)"/></g>
+              <rect x="15" y="40" width="105" height="12" class="body"/>
+              <circle cx="120" cy="46" r="4" class="pin"/>
+              <text x="126" y="36" class="lbl">B</text>
+              <g class="part-reaction">
+                <line x1="120" y1="104" x2="120" y2="52" class="force-red"/>
+                <text x="127" y="100" class="lbl lbl-red">N<tspan dy="4" class="sub">B</tspan></text>
+              </g>
+            </svg>
+            <h4>Gối di động (con lăn)</h4>
+            <p>Phản lực <strong>N<sub>B</sub></strong> vuông góc với mặt lăn.</p>
+            <p class="unknowns">Số ẩn: <strong>1</strong></p>
+            <button type="button" class="btn btn-small toggle-release">Giải phóng liên kết</button>
+          </article>
+
+          <!-- 5. Ngàm -->
+          <article class="support-card">
+            <svg class="support-svg" viewBox="0 0 160 120" role="img" aria-label="Dầm bị ngàm vào tường tại A">
+              <g class="part-support"><rect x="28" y="15" width="12" height="70" fill="url(#hatch)"/><line x1="40" y1="15" x2="40" y2="85" class="ground-line"/></g>
+              <rect x="40" y="40" width="110" height="12" class="body"/>
+              <text x="44" y="68" class="lbl">A</text>
+              <g class="part-reaction">
+                <line x1="4" y1="46" x2="37" y2="46" class="force-red"/>
+                <text x="4" y="62" class="lbl lbl-red">X<tspan dy="4" class="sub">A</tspan></text>
+                <line x1="40" y1="108" x2="40" y2="54" class="force-red"/>
+                <text x="22" y="104" class="lbl lbl-red">Y<tspan dy="4" class="sub">A</tspan></text>
+                <path d="M 60 32 A 21 21 0 0 0 20 32" class="force-red moment"/>
+                <text x="62" y="22" class="lbl lbl-red">M<tspan dy="4" class="sub">A</tspan></text>
+              </g>
+            </svg>
+            <h4>Ngàm</h4>
+            <p>Cản cả chuyển động thẳng lẫn quay: <strong>X<sub>A</sub></strong>, <strong>Y<sub>A</sub></strong> và mômen <strong>M<sub>A</sub></strong>.</p>
+            <p class="unknowns">Số ẩn: <strong>3</strong></p>
+            <button type="button" class="btn btn-small toggle-release">Giải phóng liên kết</button>
+          </article>
+
+          <!-- 6. Thanh hai đầu bản lề -->
+          <article class="support-card">
+            <svg class="support-svg" viewBox="0 0 160 120" role="img" aria-label="Dầm được giữ bởi thanh nhẹ có bản lề hai đầu">
+              <g class="part-support"><rect x="80" y="4" width="40" height="10" fill="url(#hatch)"/><line x1="80" y1="14" x2="120" y2="14" class="ground-line"/><line x1="100" y1="14" x2="140" y2="64" class="bar"/><circle cx="100" cy="14" r="4" class="pin"/></g>
+              <rect x="20" y="64" width="125" height="12" class="body"/>
+              <circle cx="140" cy="64" r="4" class="pin"/>
+              <text x="146" y="90" class="lbl">C</text>
+              <g class="part-reaction">
+                <line x1="140" y1="64" x2="109" y2="25" class="force-red"/>
+                <text x="98" y="48" class="lbl lbl-red">S</text>
+              </g>
+            </svg>
+            <h4>Liên kết thanh (thanh hai lực)</h4>
+            <p>Thanh nhẹ, hai đầu bản lề, không chịu lực giữa thanh: phản lực <strong>S</strong> dọc theo trục thanh.</p>
+            <p class="unknowns">Số ẩn: <strong>1</strong></p>
+            <button type="button" class="btn btn-small toggle-release">Giải phóng liên kết</button>
+          </article>
+        </div>
+
+        <div class="table-wrap">
+          <table class="summary-table">
+            <caption>Bảng tóm tắt (bài toán phẳng)</caption>
+            <thead>
+              <tr><th scope="col">Liên kết</th><th scope="col">Phản lực</th><th scope="col">Số ẩn</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Tựa trơn</td><td>N ⊥ mặt tiếp xúc, hướng vào vật</td><td>1</td></tr>
+              <tr><td>Dây mềm</td><td>T dọc dây, hướng ra khỏi vật</td><td>1</td></tr>
+              <tr><td>Gối di động</td><td>N ⊥ mặt lăn</td><td>1</td></tr>
+              <tr><td>Thanh hai lực</td><td>S dọc trục thanh</td><td>1</td></tr>
+              <tr><td>Gối cố định</td><td>X, Y</td><td>2</td></tr>
+              <tr><td>Ngàm</td><td>X, Y, M</td><td>3</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BÀI TẬP TƯƠNG TÁC ===== -->
+    <section id="bai-tap" class="section section-alt">
+      <div class="container">
+        <p class="section-tag">Luyện tập</p>
+        <h2>Bài tập tương tác</h2>
+        <p class="hint">Chọn một đáp án cho mỗi câu. Kết quả và lời giải thích hiện ngay sau khi chọn.</p>
+
+        <div class="quiz-score" aria-live="polite">
+          <span>Điểm: <strong id="quiz-score">0</strong> / <span id="quiz-total">0</span></span>
+          <span>Đã làm: <strong id="quiz-done">0</strong></span>
+          <button type="button" class="btn btn-outline btn-small" id="quiz-reset">Làm lại</button>
+        </div>
+
+        <div id="quiz" class="quiz">
+          <noscript><p>Cần bật JavaScript để làm bài tập tương tác.</p></noscript>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HƯỚNG DẪN TỪNG BƯỚC ===== -->
+    <section id="huong-dan" class="section">
+      <div class="container">
+        <p class="section-tag">Ví dụ mẫu</p>
+        <h2>Hướng dẫn từng bước</h2>
+        <p class="problem">
+          <strong>Đề bài:</strong> Dầm AB nằm ngang, đầu A là <em>gối cố định</em>, đầu B là <em>gối di động</em>.
+          Tại C có lực <strong>P</strong> thẳng đứng hướng xuống. Hãy giải phóng liên kết và vẽ sơ đồ vật tự do của dầm.
+        </p>
+
+        <div class="stepper">
+          <div class="stepper-figure">
+            <svg id="fbd" class="fbd" data-step="1" viewBox="0 0 400 190" role="img" aria-label="Hình minh họa dầm AB theo từng bước">
+              <g class="beam-hl"><rect x="54" y="86" width="292" height="28" rx="6" class="highlight"/></g>
+              <g class="supports">
+                <polygon points="60,108 46,132 74,132" class="support-shape"/>
+                <rect x="36" y="132" width="48" height="8" fill="url(#hatch)"/>
+                <polygon points="340,108 328,126 352,126" class="support-shape"/>
+                <circle cx="332" cy="131" r="5" class="roller"/>
+                <circle cx="348" cy="131" r="5" class="roller"/>
+                <rect x="316" y="136" width="48" height="8" fill="url(#hatch)"/>
+              </g>
+              <g class="support-hl">
+                <circle cx="60" cy="118" r="28" class="ring"/>
+                <circle cx="340" cy="120" r="28" class="ring"/>
+              </g>
+              <rect x="60" y="92" width="280" height="16" class="body"/>
+              <circle cx="60" cy="100" r="4" class="pin"/>
+              <circle cx="340" cy="100" r="4" class="pin"/>
+              <text x="44" y="84" class="lbl">A</text>
+              <text x="348" y="84" class="lbl">B</text>
+              <text x="186" y="126" class="lbl">C</text>
+              <g class="load">
+                <line x1="180" y1="25" x2="180" y2="89" class="force-blue"/>
+                <text x="188" y="40" class="lbl lbl-blue">P</text>
+              </g>
+              <g class="reactions">
+                <line x1="12" y1="100" x2="55" y2="100" class="force-red"/>
+                <text x="12" y="92" class="lbl lbl-red">X<tspan dy="4" class="sub">A</tspan></text>
+                <line x1="60" y1="170" x2="60" y2="108" class="force-red"/>
+                <text x="68" y="166" class="lbl lbl-red">Y<tspan dy="4" class="sub">A</tspan></text>
+                <line x1="340" y1="170" x2="340" y2="108" class="force-red"/>
+                <text x="348" y="166" class="lbl lbl-red">N<tspan dy="4" class="sub">B</tspan></text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="stepper-body">
+            <div class="progress" aria-hidden="true"><div class="progress-bar" id="step-progress"></div></div>
+            <ol class="step-list" id="step-list">
+              <li class="step" data-step="1">
+                <h3>Bước 1. Chọn vật khảo sát</h3>
+                <p>Vật cần xét cân bằng là <strong>dầm AB</strong> (vùng được tô vàng). Luôn tự hỏi: <em>“Mình đang xét vật nào?”</em></p>
+              </li>
+              <li class="step" data-step="2">
+                <h3>Bước 2. Tìm các liên kết</h3>
+                <p>Hỏi: <em>“Vật nào đang giữ dầm?”</em> Có 2 liên kết (khoanh tròn):</p>
+                <ul>
+                  <li>Tại A: <strong>gối cố định</strong>.</li>
+                  <li>Tại B: <strong>gối di động</strong>.</li>
+                </ul>
+              </li>
+              <li class="step" data-step="3">
+                <h3>Bước 3. Bỏ liên kết</h3>
+                <p>Tưởng tượng nhấc dầm ra khỏi các gối đỡ. Chỉ giữ lại dầm và lực <strong>P</strong> đã cho.</p>
+              </li>
+              <li class="step" data-step="4">
+                <h3>Bước 4. Thay bằng phản lực</h3>
+                <ul>
+                  <li>Gối cố định A → <strong>X<sub>A</sub></strong> (ngang) và <strong>Y<sub>A</sub></strong> (đứng).</li>
+                  <li>Gối di động B → <strong>N<sub>B</sub></strong> vuông góc mặt lăn (thẳng đứng).</li>
+                </ul>
+                <p class="tip"><span aria-hidden="true">💡</span> Chiều phản lực có thể <em>giả định</em>. Nếu sau này tính ra giá trị âm thì chiều thực ngược lại.</p>
+              </li>
+              <li class="step" data-step="5">
+                <h3>Bước 5. Hoàn thành sơ đồ vật tự do</h3>
+                <p>Sơ đồ gồm: lực hoạt động <strong class="txt-blue">P</strong> và các phản lực <strong class="txt-red">X<sub>A</sub>, Y<sub>A</sub>, N<sub>B</sub></strong>.</p>
+                <p>Kiểm tra: có <strong>3 ẩn</strong>, hệ lực phẳng có <strong>3 phương trình cân bằng</strong> → bài toán giải được (tĩnh định). Phần tính toán sẽ học ở bước sau.</p>
+              </li>
+            </ol>
+
+            <div class="step-controls">
+              <button type="button" class="btn btn-outline" id="step-prev">← Trước</button>
+              <span class="step-counter" id="step-counter" aria-live="polite">Bước 1 / 5</span>
+              <button type="button" class="btn" id="step-next">Tiếp →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Cơ ứng dụng C – Học từ căn bản · Tài liệu học tập dành cho sinh viên.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
