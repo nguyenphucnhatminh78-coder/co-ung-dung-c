@@ -106,7 +106,7 @@
     if (!(m0 === 0)) {
       if (isNaN(b)) errors.b = notNumber;
       else if (!validL) errors.b = "Hãy nhập chiều dài L hợp lệ trước.";
-      else if (b < -EPS || b > L + EPS) errors.b = "Mômen m₀ phải đặt trên dầm: 0 ≤ b ≤ L = " + fmt(L) + " m.";
+      else if (b < -EPS || b > L + EPS) errors.b = "Vị trí hiển thị m₀ phải nằm trên dầm: 0 ≤ b ≤ L = " + fmt(L) + " m.";
     }
 
     if (Object.keys(errors).length) return { errors: errors };
@@ -294,7 +294,7 @@
       ? "Lực P = " + Pv + " kN, thẳng đứng hướng " + (d.Pdown ? "xuống" : "lên") + ", đặt cách A một đoạn a = " + fmt(d.a) + " m."
       : "Không có lực tập trung P (P = 0).");
     loads.push(hasM
-      ? "Mômen " + M0 + " = " + mv + " kN·m, quay " + (d.m0ccw ? "ngược" : "cùng") + " chiều kim đồng hồ, đặt cách A một đoạn b = " + fmt(d.b) + " m."
+      ? "Mômen " + M0 + " = " + mv + " kN·m, quay " + (d.m0ccw ? "ngược" : "cùng") + " chiều kim đồng hồ (hiển thị trên hình tại b = " + fmt(d.b) + " m; b không ảnh hưởng kết quả tính)."
       : "Không có mômen tập trung (" + M0 + " = 0).");
     steps.push({
       title: "Bước 1. Tóm tắt đề bài",
