@@ -551,8 +551,17 @@
         el("line", { x1: x0, y1: AY, x2: x1, y2: AY, "class": "nz-zero" }, gD);
         return;
       }
+      // Tô nền; viền vẽ riêng để giữa hai đoạn liền nhau có cùng Mz (các mômen cùng vị trí triệt tiêu)
+      // không có cạnh đứng, tránh hiểu nhầm là có bước nhảy
       var yv = Y(s.m);
-      el("rect", { x: x0, y: Math.min(yv, AY), width: x1 - x0, height: Math.abs(yv - AY), "class": s.m > 0 ? "nz-pos" : "nz-neg" }, gD);
+      el("rect", { x: x0, y: Math.min(yv, AY), width: x1 - x0, height: Math.abs(yv - AY), "class": (s.m > 0 ? "nz-pos" : "nz-neg") + " nz-fill" }, gD);
+      var edge = "nz-edge " + (s.m > 0 ? "is-pos" : "is-neg");
+      var prevSeg = res.segments[s.index - 1];
+      var nextSeg = res.segments[s.index + 1];
+      function sameLevel(q) { return q && dg.drawnSegs.indexOf(q) >= 0 && near(q.m, s.m); }
+      el("line", { x1: x0, y1: yv, x2: x1, y2: yv, "class": edge }, gD);
+      if (!sameLevel(prevSeg)) el("line", { x1: x0, y1: yv, x2: x0, y2: AY, "class": edge }, gD);
+      if (!sameLevel(nextSeg)) el("line", { x1: x1, y1: yv, x2: x1, y2: AY, "class": edge }, gD);
       if (view.signs && x1 - x0 >= 22 && Math.abs(yv - AY) >= 20) {
         text(gD, (x0 + x1) / 2, (yv + AY) / 2 + 5, s.m > 0 ? "⊕" : "⊖", "nz-sym", "middle");
       }
