@@ -2101,3 +2101,112 @@ html:not(.js) .progress {
     animation: none !important;
   }
 }
+
+/* ===== Xoắn: mômen xoắn Mz ===== */
+.mz-arc-red {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.5;
+  marker-end: url(#arrow-red);
+}
+
+/* Sơ đồ trục Xoắn theo kiểu Hình 8.7b / 8.8b: hai nét song song, đường tâm nét chấm gạch,
+   mômen ngoại lực vẽ bằng cung có đầu mũi tên, đoạn xiên và đường gióng */
+.nz-svg .mz-shaft {
+  stroke: #334155;
+  stroke-width: 1.8;
+}
+
+.nz-svg .mz-center {
+  stroke: #64748b;
+  stroke-width: 1;
+  stroke-dasharray: 12 3 2 3;
+}
+
+.nz-svg .mz-dot {
+  fill: #0f172a;
+}
+
+.nz-svg .mz-arc {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.6;
+}
+
+.nz-svg .mz-diag {
+  stroke: var(--blue);
+  stroke-width: 1.6;
+}
+
+.nz-svg .mz-vline {
+  stroke: #475569;
+  stroke-width: 1;
+}
+
+.nz-svg text.mz-lab-sm {
+  font-size: 12px;
+}
+
+.nz-svg .mz-sign {
+  fill: var(--muted);
+  font-weight: 500;
+}
+
+.nz-svg .is-hl .mz-arc,
+.nz-svg .is-hl .mz-diag {
+  stroke: #b45309;
+}
+
+/* Bộ đếm bước của Xoắn có thể dài ("Bước 7 / 8 · mômen tiếp theo 1/2"): cho phép xuống dòng trên màn hình hẹp */
+#mz-panel .step-counter {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+}
+
+/* Hình minh họa Xoắn trong thẻ lý thuyết (theo Hình 8.5, 8.6) */
+.mz-shaft-r {
+  fill: none;
+  stroke: #334155;
+  stroke-width: 1.5;
+}
+
+.mz-face-r {
+  fill: #e2e8f0;
+  stroke: #334155;
+  stroke-width: 1.5;
+}
+
+.mz-center-r {
+  stroke: #64748b;
+  stroke-width: 1;
+  stroke-dasharray: 8 3 2 3;
+}
+
+.mz-axis-r {
+  stroke: #0f172a;
+  stroke-width: 1.2;
+  marker-end: url(#arrow-dark);
+}
+
+.mz-vline-r {
+  stroke: #475569;
+  stroke-width: 1;
+}
+
+.mz-diag-r {
+  stroke: var(--blue);
+  stroke-width: 1.4;
+}
+
+.mz-diag-r.mz-red {
+  stroke: var(--red);
+}
+
+.mz-arc-blue {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  marker-end: url(#arrow-blue);
+}
