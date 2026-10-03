@@ -1898,6 +1898,14 @@ html:not(.js) .progress {
   margin-bottom: 0;
 }
 
+/* Bộ đếm bước của Kéo – nén có thể dài ("Bước 6 / 8 · lực tiếp theo 1/2"): cho phép xuống dòng trên màn hình hẹp */
+#nz-panel .step-counter {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+}
+
 #nz-stress-out .guide-block {
   margin-top: 16px;
   padding-top: 12px;
