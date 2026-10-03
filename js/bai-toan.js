@@ -288,7 +288,12 @@
 
     var steps = [];
 
-    // Bước 1: tóm tắt đề
+    /* ----- Giai đoạn 1: NHẬN DẠNG BÀI TOÁN (trình tự theo docs/01_TINH_HOC.md, mục 4) ----- */
+    steps.push({
+      title: "Chọn vật khảo sát",
+      body: "<p>Vật khảo sát là <strong>dầm AB</strong> nằm ngang, dài L = " + L + " m.</p>"
+    });
+
     var loads = [];
     loads.push(hasP
       ? "Lực P = " + Pv + " kN, thẳng đứng hướng " + (d.Pdown ? "xuống" : "lên") + ", đặt cách A một đoạn a = " + fmt(d.a) + " m."
@@ -297,39 +302,58 @@
       ? "Mômen " + M0 + " = " + mv + " kN·m, quay " + (d.m0ccw ? "ngược" : "cùng") + " chiều kim đồng hồ (hiển thị trên hình tại b = " + fmt(d.b) + " m; b không ảnh hưởng kết quả tính)."
       : "Không có mômen tập trung (" + M0 + " = 0).");
     steps.push({
-      title: "Bước 1. Tóm tắt đề bài",
-      body: "<ul><li>Dầm AB nằm ngang, dài L = " + L + " m.</li>" +
-        "<li>A là <strong>gối cố định</strong>, B là <strong>gối di động</strong>.</li>" +
-        "<li>" + loads.join("</li><li>") + "</li></ul>"
+      title: "Xác định lực chủ động",
+      body: "<p>Các lực chủ động tác dụng lên dầm (mũi tên xanh trên hình):</p>" +
+        "<ul><li>" + loads.join("</li><li>") + "</li></ul>"
     });
 
-    // Bước 2: giải phóng liên kết
     steps.push({
-      title: "Bước 2. Giải phóng liên kết",
-      body: "<ul><li>Bỏ gối cố định A → thay bằng hai phản lực <strong>" + XA + "</strong> (nằm ngang) và <strong>" + YA + "</strong> (thẳng đứng).</li>" +
-        "<li>Bỏ gối di động B → thay bằng một phản lực <strong>" + YB + "</strong> vuông góc với mặt lăn, tức là thẳng đứng.</li></ul>" +
+      title: "Xác định các liên kết",
+      body: "<ul><li>Tại A: <strong>gối cố định</strong>.</li>" +
+        "<li>Tại B: <strong>gối di động</strong>.</li></ul>"
+    });
+
+    steps.push({
+      title: "Giải phóng liên kết và thay bằng phản lực tương ứng",
+      body: "<p>Tách riêng dầm AB khỏi các liên kết, rồi thay mỗi liên kết bằng phản lực tương ứng:</p>" +
+        "<ul><li>Bỏ gối cố định A → thay bằng hai phản lực <strong>" + XA + "</strong> (nằm ngang) và <strong>" + YA + "</strong> (thẳng đứng).</li>" +
+        "<li>Bỏ gối di động B → thay bằng một phản lực <strong>" + YB + "</strong> vuông góc với mặt tựa, tức là thẳng đứng.</li></ul>" +
         "<p>Ta <em>giả định</em> " + XA + " hướng sang phải, " + YA + " và " + YB + " hướng lên (mũi tên đỏ trên hình). " +
         "Nếu tính ra giá trị âm thì chiều thực ngược với chiều giả định.</p>"
     });
 
-    // Bước 3: đếm ẩn
+    var active = [];
+    if (hasP) active.push("lực P");
+    if (hasM) active.push("ngẫu lực " + M0);
     steps.push({
-      title: "Bước 3. Đếm số ẩn",
+      title: "Lập hệ lực tác dụng lên vật khảo sát",
+      body: "<ul><li>Lực chủ động: " + (active.length ? active.join(", ") : "không có") + ".</li>" +
+        "<li>Phản lực liên kết: " + XA + ", " + YA + ", " + YB + ".</li></ul>" +
+        "<p>Đây là <strong>hệ lực phẳng bất kỳ</strong>: các lực và ngẫu lực nằm trong cùng một mặt phẳng. " +
+        "Sơ đồ vật tự do ở hình phía trên.</p>"
+    });
+
+    /* ----- Giai đoạn 2: LẬP VÀ GIẢI PHƯƠNG TRÌNH ----- */
+    var firstSolveStep = steps.length;
+
+    // Đếm ẩn
+    steps.push({
+      title: "Đếm số ẩn",
       body: "<p>Có 3 ẩn: " + XA + ", " + YA + ", " + YB + ". Hệ lực phẳng có 3 phương trình cân bằng " +
         "(ΣF<sub>x</sub> = 0, ΣF<sub>y</sub> = 0, ΣM<sub>A</sub> = 0) → đủ để tìm cả 3 ẩn.</p>"
     });
 
-    // Bước 4: ΣFx
+    // ΣFx
     steps.push({
-      title: "Bước 4. Viết ΣF<sub>x</sub> = 0",
+      title: "Viết ΣF<sub>x</sub> = 0",
       body: "<p>Theo phương ngang chỉ có " + XA + ". Lực P thẳng đứng nên không có thành phần ngang; " +
-        "mômen " + M0 + " không phải là lực nên không xuất hiện trong phương trình hình chiếu.</p>" +
+        "ngẫu lực " + M0 + " không xuất hiện trong phương trình hình chiếu vì tổng hình chiếu của ngẫu lực bằng 0.</p>" +
         "<p class=\"eq-line\">ΣF<sub>x</sub> = 0: " + XA + " = 0 → <strong>" + XA + " = 0</strong></p>"
     });
 
-    // Bước 5: ΣFy (chưa giải ngay được)
+    // ΣFy (chưa giải ngay được)
     steps.push({
-      title: "Bước 5. Viết ΣF<sub>y</sub> = 0",
+      title: "Viết ΣF<sub>y</sub> = 0",
       body: "<p>Theo phương thẳng đứng có " + YA + ", " + YB + " (hướng lên: dấu +)" +
         (hasP ? " và P (hướng " + (d.Pdown ? "xuống: dấu −" : "lên: dấu +") + ")" : "") + ".</p>" +
         "<p class=\"eq-line\">ΣF<sub>y</sub> = 0: " + joinTerms(fySym) + " = 0 ⇔ " + joinTerms(fyNum) + " = 0</p>" +
@@ -337,7 +361,7 @@
         "Ta dùng phương trình mômen để tìm " + YB + " trước.</p>"
     });
 
-    // Bước 6: ΣMA
+    // ΣMA
     var maItems = [
       "<li>" + XA + " và " + YA + " đi qua A → cánh tay đòn bằng 0 → mômen bằng 0.</li>",
       "<li>" + YB + ": cánh tay đòn L = " + L + " m; hướng lên và nằm bên phải A → làm dầm quay ngược chiều kim đồng hồ → dấu (+): <strong>+ " + YB + "·" + L + "</strong>.</li>"
@@ -355,7 +379,7 @@
         ": <strong>" + (d.m0ccw ? "+ " : "− ") + mv + "</strong>.</li>");
     }
     steps.push({
-      title: "Bước 6. Viết ΣM<sub>A</sub> = 0 để tìm " + YB,
+      title: "Viết ΣM<sub>A</sub> = 0 để tìm " + YB,
       body: "<p>Lấy mômen tại A vì " + XA + " và " + YA + " đi qua A, nên phương trình chỉ còn một ẩn là " + YB + ".</p>" +
         "<ul>" + maItems.join("") + "</ul>" +
         "<p class=\"eq-line\">ΣM<sub>A</sub> = 0: " + joinTerms(maNum) + " = 0</p>" +
@@ -364,7 +388,7 @@
         "<p class=\"eq-line\">→ " + YB + " = " + paren(rhsYB) + " / " + L + " = <strong>" + fmt(r.YB) + " kN</strong></p>"
     });
 
-    // Bước 7: thay vào ΣFy
+    // Thay vào ΣFy
     var yaSym;
     var yaExpr;
     if (hasP) {
@@ -375,13 +399,13 @@
       yaExpr = "−" + paren(r.YB);
     }
     steps.push({
-      title: "Bước 7. Thay " + YB + " vào ΣF<sub>y</sub> = 0 để tìm " + YA,
+      title: "Thay " + YB + " vào ΣF<sub>y</sub> = 0 để tìm " + YA,
       body: "<p class=\"eq-line\">Từ " + joinTerms(fySym) + " = 0 → " + YA + " = " + yaSym + "</p>" +
         "<p class=\"eq-line\">" + YA + " = " + yaExpr +
         " = <strong>" + fmt(r.YA) + " kN</strong></p>"
     });
 
-    // Bước 8: kiểm tra bằng ΣMB = 0
+    // Kiểm tra bằng ΣMB = 0
     var mbTerms = [{ sign: -1, text: paren(r.YA) + "·" + L }];
     if (hasP && Math.abs(d.L - d.a) > EPS) {
       mbTerms.push({ sign: d.Pdown ? 1 : -1, text: Pv + "·" + fmt(d.L - d.a) });
@@ -389,16 +413,16 @@
     if (hasM) mbTerms.push({ sign: mSign, text: mv });
     var ok = Math.abs(r.checkMB) < 1e-6 * Math.max(1, d.P * d.L, d.m0);
     steps.push({
-      title: "Bước 8. Kiểm tra lại bằng ΣM<sub>B</sub> = 0",
+      title: "Kiểm tra lại bằng ΣM<sub>B</sub> = 0",
       body: "<p>Lấy mômen tại B (" + YB + " đi qua B nên mômen bằng 0). " + YA + " nằm bên trái B, cánh tay đòn L = " + L + " m" +
         (hasP ? "; P có cánh tay đòn L − a = " + fmt(d.L - d.a) + " m" : "") + ".</p>" +
         "<p class=\"eq-line\">ΣM<sub>B</sub> = " + joinTerms(mbTerms) + " = " + fmt(r.checkMB) + (ok ? " ✔" : " ✘") + "</p>" +
         "<p>" + (ok ? "Kết quả bằng 0 → lời giải đúng." : "Kết quả khác 0 → cần xem lại các bước.") + "</p>"
     });
 
-    // Bước 9: kết luận
+    // Kết luận
     steps.push({
-      title: "Bước 9. Kết luận",
+      title: "Kết luận",
       body: "<ul class=\"result-list\">" +
         "<li><strong>" + XA + " = 0</strong></li>" +
         "<li><strong>" + YA + " = " + fmt(r.YA) + " kN</strong> – " +
@@ -408,7 +432,7 @@
         "</ul>"
     });
 
-    return { equations: equations, steps: steps };
+    return { equations: equations, steps: steps, firstSolveStep: firstSolveStep };
   }
 
   /* ===== Điều khiển giao diện ===== */
@@ -476,8 +500,13 @@
       eqList.innerHTML = sol.equations.map(function (e) {
         return "<li>" + e + "</li>";
       }).join("");
-      stepList.innerHTML = sol.steps.map(function (s) {
-        return "<li class=\"solve-step\"><h4>" + s.title + "</h4>" + s.body + "</li>";
+      stepList.innerHTML = sol.steps.map(function (s, i) {
+        var phase = i < sol.firstSolveStep ? 1 : 2;
+        var head = "";
+        if (i === 0) head = "<p class=\"phase-title\">Giai đoạn 1 · Nhận dạng bài toán</p>";
+        if (i === sol.firstSolveStep) head = "<p class=\"phase-title\">Giai đoạn 2 · Lập và giải phương trình</p>";
+        return "<li class=\"solve-step phase-" + phase + "\">" + head +
+          "<h4>Bước " + (i + 1) + ". " + s.title + "</h4>" + s.body + "</li>";
       }).join("");
       shownSteps = 1;
       updateStepButtons();
