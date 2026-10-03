@@ -306,7 +306,7 @@
             </svg>
             <h3>3. Đoạn có |σ<sub>z</sub>| lớn nhất</h3>
             <p>Tính σ<sub>z</sub> cho từng đoạn, rồi so sánh <strong>trị số tuyệt đối |σ<sub>z</sub>|</strong> giữa các đoạn để tìm đoạn có |σ<sub>z</sub>| lớn nhất.</p>
-            <p class="card-note">Phần này chưa kết luận đạt/không đạt bền vì chưa nhập [σ]. Điều kiện bền đang phát triển.</p>
+            <p>Để kết luận thanh có thỏa điều kiện bền hay không, so sánh |σ<sub>z</sub>|<sub>max</sub> với [σ] ở phần <a href="#dieu-kien-ben">Điều kiện bền</a>.</p>
           </article>
 
           <article class="rule-card">
@@ -329,11 +329,71 @@
       </div>
     </section>
 
-    <!-- ===== TỰ TẠO BÀI TOÁN Nz VÀ ỨNG SUẤT σz ===== -->
+    <!-- ===== ĐIỀU KIỆN BỀN (docs/02_KEO_NEN.md, mục 7; docs/05 mục B.3) ===== -->
+    <section id="dieu-kien-ben" class="section">
+      <div class="container">
+        <p class="section-tag">Điều kiện bền</p>
+        <h2>Điều kiện bền: kiểm tra bền</h2>
+        <div class="rule-grid rule-grid-3">
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="So sánh trị số tuyệt đối lớn nhất của ứng suất với ứng suất cho phép">
+              <rect x="20" y="40" width="130" height="22" class="nz-pos"/>
+              <text x="85" y="32" class="lbl" text-anchor="middle">|σ<tspan dy="4" class="sub">z</tspan><tspan dy="-4">|</tspan><tspan dy="4" class="sub">max</tspan></text>
+              <line x1="190" y1="22" x2="190" y2="80" class="allow-line"/>
+              <text x="190" y="16" class="lbl lbl-green" text-anchor="middle">[σ]</text>
+              <text x="120" y="94" class="cap" text-anchor="middle">|σ<tspan dy="3" class="sub">z</tspan><tspan dy="-3">|</tspan><tspan dy="3" class="sub">max</tspan><tspan dy="-3"> không vượt quá [σ]</tspan></text>
+            </svg>
+            <h3>1. Công thức</h3>
+            <p>Với vật liệu dẻo, giáo trình dùng điều kiện bền:</p>
+            <p class="formula">|σ<sub>z</sub>|<sub>max</sub> = |N<sub>z</sub> / F|<sub>max</sub> ≤ [σ]</p>
+            <ul class="sign-list">
+              <li><strong>[σ]</strong>: ứng suất cho phép (kN/cm²).</li>
+              <li><strong>|σ<sub>z</sub>|<sub>max</sub></strong>: giá trị lớn nhất của |σ<sub>z</sub>| trên các đoạn (kN/cm²).</li>
+            </ul>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="Đoạn kéo cộng 6 và đoạn nén trừ 8: trị số tuyệt đối lớn nhất là 8">
+              <rect x="20" y="24" width="95" height="26" class="nz-pos"/>
+              <rect x="115" y="50" width="105" height="30" class="nz-neg"/>
+              <line x1="14" y1="50" x2="226" y2="50" class="axis-line"/>
+              <text x="67" y="42" class="lbl" text-anchor="middle">+6 (kéo)</text>
+              <text x="167" y="70" class="lbl" text-anchor="middle">−8 (nén)</text>
+              <rect x="111" y="46" width="113" height="38" rx="4" class="danger-ring"/>
+              <text x="167" y="40" class="lbl lbl-red" text-anchor="middle">|−8| = 8</text>
+              <text x="120" y="96" class="cap" text-anchor="middle">|σ<tspan dy="3" class="sub">z</tspan><tspan dy="-3">|</tspan><tspan dy="3" class="sub">max</tspan><tspan dy="-3"> = 8 kN/cm²</tspan></text>
+            </svg>
+            <h3>2. Vì sao dùng |σ<sub>z</sub>|</h3>
+            <ul class="sign-list">
+              <li><strong>σ<sub>z</sub> &gt; 0</strong>: kéo.</li>
+              <li><strong>σ<sub>z</sub> &lt; 0</strong>: nén.</li>
+            </ul>
+            <p>Khi kiểm tra bền, dùng <strong>trị tuyệt đối |σ<sub>z</sub>|</strong> để xét cả đoạn kéo và đoạn nén. Lấy giá trị lớn nhất |σ<sub>z</sub>|<sub>max</sub> để so với [σ].</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="Sáu nhỏ hơn hoặc bằng tám: thỏa. Chín lớn hơn tám: không thỏa">
+              <text x="20" y="38" class="lbl lbl-green">6 ≤ 8 → thỏa điều kiện bền</text>
+              <text x="20" y="72" class="lbl lbl-red">9 &gt; 8 → không thỏa</text>
+              <text x="120" y="94" class="cap" text-anchor="middle">ví dụ với [σ] = 8 kN/cm²</text>
+            </svg>
+            <h3>3. Kết luận</h3>
+            <ul class="sign-list">
+              <li>|σ<sub>z</sub>|<sub>max</sub> ≤ [σ]: <strong>Thanh thỏa điều kiện bền.</strong></li>
+              <li>|σ<sub>z</sub>|<sub>max</sub> &gt; [σ]: <strong>Thanh không thỏa điều kiện bền.</strong></li>
+            </ul>
+            <p>Nếu |σ<sub>z</sub>|<sub>max</sub> = [σ] thì thanh <strong>vẫn thỏa</strong> điều kiện bền.</p>
+            <p class="card-note">Phiên bản hiện tại chỉ có dạng <strong>kiểm tra bền</strong>. Thực hành ở phần <a href="#tu-tao-nz">Tự tạo bài toán</a>: tính ứng suất từng đoạn, rồi nhập [σ].</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TỰ TẠO BÀI TOÁN Nz, ỨNG SUẤT σz VÀ KIỂM TRA BỀN ===== -->
     <section class="section section-alt">
       <div class="container">
         <p class="section-tag">Thực hành</p>
-        <h2 id="tu-tao-nz">Tự tạo bài toán N<sub>z</sub> và ứng suất σ<sub>z</sub></h2>
+        <h2 id="tu-tao-nz">Tự tạo bài toán N<sub>z</sub>, ứng suất σ<sub>z</sub> và kiểm tra bền</h2>
         <p class="note-scope"><strong>Phạm vi hỗ trợ của phiên bản hiện tại:</strong> thanh thẳng nằm ngang, <strong>đầu trái tự do</strong>,
           <strong>đầu phải là ngàm</strong>, chỉ có lực tập trung dọc trục, vị trí 0 ≤ x &lt; L (x đo từ đầu tự do).
           Tối đa 6 lực (giới hạn giao diện). Có thể đặt nhiều lực tại cùng một vị trí.</p>
@@ -396,14 +456,6 @@
             <div class="topic-head">
               <span class="topic-num">5</span>
               <h3>Biến dạng</h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
-          <li class="topic-card" id="dieu-kien-ben">
-            <div class="topic-head">
-              <span class="topic-num">6</span>
-              <h3>Điều kiện bền</h3>
             </div>
             <span class="status-badge status-dev">Đang phát triển</span>
             <p class="topic-text">Nội dung đang được biên soạn.</p>

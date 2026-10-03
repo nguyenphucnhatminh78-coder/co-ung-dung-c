@@ -251,6 +251,46 @@
     return { ok: ok, errors: errors, F0: ok ? parseNum(rawF0) : null, changes: ok ? changes : null };
   }
 
+  /* ===================== Điều kiện bền (docs/02 mục 7, docs/05 mục B.3) ===================== */
+
+  // Ứng suất cho phép [σ] (kN/cm²): bắt buộc [σ] > 0
+  function validateAllow(raw) {
+    var error = "";
+    var v = parseNum(raw);
+    if (String(raw).trim() === "") error = "Hãy nhập ứng suất cho phép [σ].";
+    else if (isNaN(v)) error = "Hãy nhập một số (ví dụ: 8 hoặc 6,5).";
+    else if (v <= 0) error = "Ứng suất cho phép [σ] phải lớn hơn 0.";
+    return { ok: !error, error: error, value: error ? null : v };
+  }
+
+  // Hiển thị hai số để so sánh: mặc định 3 chữ số thập phân; nếu hai số khác nhau
+  // nhưng làm tròn ra giống nhau thì tăng số chữ số cho tới khi thấy khác biệt.
+  function fmtD(x, d) {
+    var s = Math.abs(x).toFixed(d);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    if (Number(s) === 0) return "0";
+    return (x < 0 ? "−" : "") + s.replace(".", ",");
+  }
+
+  function fmtPair(a, b) {
+    var d = 3;
+    while (d < 15 && a !== b && fmtD(a, d) === fmtD(b, d)) d++;
+    return { a: fmtD(a, d), b: fmtD(b, d), digits: d, extra: d > 3 };
+  }
+
+  /* Kiểm tra bền: |σz|max ≤ [σ].
+   * |σz|max lấy từ computeStress (giá trị tính đầy đủ, không dùng số đã làm tròn để hiển thị).
+   * Bằng nhau vẫn thỏa điều kiện bền. Không dùng dung sai tự đặt.
+   */
+  function checkStrength(stressResult, allow) {
+    var maxAbs = stressResult.maxAbs;
+    var ok = maxAbs <= allow;
+    var shown = fmtPair(maxAbs, allow);
+    return { maxAbs: maxAbs, allow: allow, ok: ok, sign: ok ? "≤" : ">",
+      maxText: shown.a, allowText: shown.b, digits: shown.digits, extraDigits: shown.extra,
+      danger: stressResult.danger.map(function (i) { return stressResult.rows[i]; }) };
+  }
+
   /* ===================== Kiểm tra dữ liệu ===================== */
 
   function validate(raw) {
@@ -1053,7 +1093,7 @@
     var mode = null;      // null | "full" | "guide" | "self"
     var guide = null;     // { steps, i }
     var self = null;      // { values, wrong, checked }
-    var stress = null;    // { unit, F (chuỗi nhập), result, step }
+    var stress = null;    // { F0, changes, result, step, allow ([σ] chuỗi nhập), check, cmode, cstep }
 
     /* ----- Danh sách lực ----- */
     function renderRows(errors) {
@@ -1206,7 +1246,7 @@
       legend.hidden = false;
       svg.classList.remove("is-stale");
       modeButtons.forEach(function (b) { b.disabled = false; });
-      stress = { F0: "", changes: [], nextId: 1, result: null, step: 0 };
+      stress = { F0: "", changes: [], nextId: 1, result: null, step: 0, allow: "", check: null, cmode: null, cstep: 0 };
       setMessage("Đã vẽ sơ đồ thanh. Chọn <strong>Vẽ biểu đồ N<sub>z</sub></strong>, <strong>Hướng dẫn tôi vẽ</strong> hoặc <strong>Tôi tự vẽ</strong>.", "ok");
       setMode(null);
       return true;
@@ -1430,9 +1470,70 @@
                 : "Các đoạn " + dangerNames.join(", ") + " có |" + SIG + "| lớn nhất (bằng nhau).") + "</strong> |" + SIG + "| = " +
               fmt(r.maxAbs) + " kN/cm² (tô đỏ trên thanh, biểu đồ và bảng).</p>" +
               "<p class=\"danger-note\">Đoạn có trị số |" + SIG + "| lớn nhất trong bài toán hiện tại.</p>" +
-              "<p class=\"field-note\">Chưa kết luận đạt/không đạt bền vì chưa nhập [σ].</p>"
+              "<p class=\"field-note\">Để kết luận bền, nhập [σ] ở phần <strong>Kiểm tra bền</strong> bên dưới bảng kết quả.</p>"
             : "<p>Mọi đoạn đều có " + SIG + " = 0 nên không có đoạn nào được đánh dấu.</p>",
           hl: {} }
+      ];
+    }
+
+    // Có dấu, cùng số chữ số với phép so sánh: "+6", "−9"
+    function fmtSD(x, d) {
+      return x > 0 ? "+" + fmtD(x, d) : fmtD(x, d);
+    }
+
+    function dangerText(c) {
+      if (!c.danger.length) return "không có (mọi đoạn đều có " + SIG + " = 0)";
+      return c.danger.map(function (row) {
+        return "<strong>" + row.name + "</strong> (" + (row.state === "keo" ? "kéo" : "nén") + ", " + SIG + " = " + fmtSD(row.sigma, c.digits) + " kN/cm²)";
+      }).join(", ");
+    }
+
+    function compareText(c) {
+      return "<p class=\"strength-compare\">" + c.maxText + " " + c.sign + " " + c.allowText + "</p>" +
+        (c.extraDigits ? "<p class=\"field-note\">Hai số rất gần nhau nên hiển thị thêm chữ số để thấy rõ sự khác biệt. " +
+          "Kết luận dựa trên giá trị tính đầy đủ, không dựa trên số đã làm tròn.</p>" : "");
+    }
+
+    function verdictText(c) {
+      return c.ok ? "Thanh thỏa điều kiện bền." : "Thanh không thỏa điều kiện bền.";
+    }
+
+    function strengthResult(c) {
+      return "<div class=\"strength-result " + (c.ok ? "is-ok" : "is-fail") + "\" role=\"status\">" +
+        "<p class=\"strength-line\">" + (c.danger.length > 1 ? "Các đoạn nguy hiểm" : "Đoạn nguy hiểm") + ": " + dangerText(c) + "</p>" +
+        "<p class=\"strength-line\">|" + SIG + "|<sub>max</sub> = <strong>" + c.maxText + "</strong> kN/cm²</p>" +
+        "<p class=\"strength-line\">[σ] = <strong>" + c.allowText + "</strong> kN/cm²</p>" +
+        compareText(c) +
+        "<p class=\"strength-verdict\">" + verdictText(c) + "</p></div>";
+    }
+
+    function strengthSteps(r, c) {
+      var list = function (fn) { return "<ul class=\"guide-list\">" + r.rows.map(function (row) { return "<li>" + fn(row) + "</li>"; }).join("") + "</ul>"; };
+      var isMax = function (row) { return r.danger.indexOf(row.index) >= 0; };
+      var where = c.danger.length ? " (đoạn " + c.danger.map(function (row) { return row.name; }).join(", ") + ")" : "";
+      return [
+        { title: "Tính " + SIG + " = " + NZ + " / F cho từng đoạn",
+          html: "<p>Lấy " + NZ + " của đoạn chia cho F của đoạn đó. Giữ nguyên dấu.</p>" +
+            list(function (row) {
+              return "Đoạn <strong>" + row.name + "</strong>: " + SIG + " = " + fmtS(row.N) + " / " + fmt(row.F) + " = <strong>" + fmtSD(row.sigma, c.digits) + " kN/cm²</strong> → " +
+                (row.state === "keo" ? "<span class=\"st-keo\">kéo</span>" : row.state === "nen" ? "<span class=\"st-nen\">nén</span>" : "<span class=\"st-zero\">" + SIG + " = 0</span>");
+            }) +
+            "<p class=\"field-note\">" + SIG + " &gt; 0: kéo · " + SIG + " &lt; 0: nén.</p>" },
+        { title: "Lấy trị tuyệt đối |" + SIG + "| và tìm giá trị lớn nhất",
+          html: "<p>Khi kiểm tra bền, <strong>bỏ dấu</strong>: dùng |" + SIG + "|. Đoạn kéo và đoạn nén đều được xét như nhau.</p>" +
+            list(function (row) {
+              return "Đoạn <strong>" + row.name + "</strong>: |" + fmtSD(row.sigma, c.digits) + "| = " + fmtD(row.abs, c.digits) + " kN/cm²" +
+                (isMax(row) ? " <span class=\"danger-tag\">lớn nhất</span>" : "");
+            }) +
+            "<p><strong>|" + SIG + "|<sub>max</sub> = " + c.maxText + " kN/cm²</strong>" + where + ".</p>" },
+        { title: "So sánh |" + SIG + "|<sub>max</sub> với [σ]",
+          html: "<p>|" + SIG + "|<sub>max</sub> = " + c.maxText + " kN/cm²</p><p>[σ] = " + c.allowText + " kN/cm²</p>" +
+            compareText(c) +
+            "<p>" + (c.ok ? (c.maxAbs === c.allow ? "|" + SIG + "|<sub>max</sub> bằng [σ]." : "|" + SIG + "|<sub>max</sub> nhỏ hơn [σ].")
+              : "|" + SIG + "|<sub>max</sub> lớn hơn [σ].") + "</p>" },
+        { title: "Kết luận",
+          html: strengthResult(c) +
+            "<p class=\"field-note\">Điều kiện bền: |" + SIG + "|<sub>max</sub> ≤ [σ]. Nếu |" + SIG + "|<sub>max</sub> = [σ] thì thanh vẫn thỏa điều kiện bền.</p>" }
       ];
     }
 
@@ -1452,7 +1553,16 @@
         "<p class=\"field-error\" id=\"nz-sec-err\"></p>" +
         "<p class=\"form-message\" id=\"nz-stress-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"nz-stress-go\">Tính ứng suất</button></div>" +
-        "<div id=\"nz-stress-out\"></div></div>";
+        "<div id=\"nz-stress-out\"></div>" +
+        "<div class=\"strength-block\" id=\"nz-strength\" hidden><h3>Kiểm tra bền</h3>" +
+        "<p class=\"unit-line\">Điều kiện bền: |" + SIG + "|<sub>max</sub> ≤ [σ] · Đơn vị: kN/cm²</p>" +
+        "<div class=\"field f0-field\"><label for=\"nz-allow\">Ứng suất cho phép [σ] (kN/cm²)</label>" +
+        "<input id=\"nz-allow\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-allow-err\">" +
+        "<p class=\"field-error\" id=\"nz-allow-err\"></p></div>" +
+        "<p class=\"form-message\" id=\"nz-check-msg\" role=\"alert\"></p>" +
+        "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"nz-check-go\">Kiểm tra bền</button>" +
+        "<button type=\"button\" class=\"btn btn-outline\" id=\"nz-check-guide\">Hướng dẫn tôi kiểm tra bền</button></div>" +
+        "<div id=\"nz-check-out\"></div></div></div>";
       panel.hidden = false;
 
       var F0in = document.getElementById("nz-F0");
@@ -1460,11 +1570,25 @@
       var addBtnS = document.getElementById("nz-sec-add");
       var out = document.getElementById("nz-stress-out");
       var msg = document.getElementById("nz-stress-msg");
+      var strengthBox = document.getElementById("nz-strength");
+      var allowIn = document.getElementById("nz-allow");
+      var allowErr = document.getElementById("nz-allow-err");
+      var checkMsg = document.getElementById("nz-check-msg");
+      var checkOut = document.getElementById("nz-check-out");
       F0in.value = stress.F0;
+      allowIn.value = stress.allow;
+
+      function clearCheck() {
+        stress.check = null;
+        stress.cmode = null;
+        checkOut.innerHTML = "";
+      }
 
       function invalidate() {
         if (!stress.result) return;
         stress.result = null;
+        strengthBox.hidden = true;
+        clearCheck();
         out.innerHTML = "";
         msg.textContent = "";
         msg.className = "form-message";
@@ -1530,10 +1654,60 @@
         msg.className = "form-message";
         stress.result = computeStress(current.res, v.F0, v.changes);
         stress.step = 0;
+        clearCheck();
+        strengthBox.hidden = false;
         renderStressOut();
         render();
       });
-      if (stress.result) renderStressOut();
+      if (stress.result) { strengthBox.hidden = false; renderStressOut(); renderCheck(); }
+
+      /* ----- Kiểm tra bền: |σz|max ≤ [σ] ----- */
+      allowIn.addEventListener("input", function () {
+        stress.allow = allowIn.value;
+        checkMsg.textContent = "";
+        checkMsg.className = "form-message";
+        clearCheck();
+      });
+
+      function runCheck(cmode) {
+        var v = validateAllow(stress.allow);
+        allowErr.textContent = v.error;
+        if (v.error) allowIn.setAttribute("aria-invalid", "true"); else allowIn.removeAttribute("aria-invalid");
+        if (!v.ok) {
+          clearCheck();
+          checkMsg.textContent = "Dữ liệu chưa hợp lệ. Hãy nhập [σ] là một số lớn hơn 0.";
+          checkMsg.className = "form-message is-error";
+          return;
+        }
+        checkMsg.textContent = "";
+        checkMsg.className = "form-message";
+        stress.check = checkStrength(stress.result, v.value);
+        stress.cmode = cmode;
+        stress.cstep = 0;
+        renderCheck();
+      }
+      document.getElementById("nz-check-go").addEventListener("click", function () { runCheck("result"); });
+      document.getElementById("nz-check-guide").addEventListener("click", function () { runCheck("guide"); });
+
+      function renderCheck() {
+        var c = stress.check;
+        if (!c) { checkOut.innerHTML = ""; return; }
+        if (stress.cmode === "result") { checkOut.innerHTML = strengthResult(c); return; }
+        var steps = strengthSteps(stress.result, c);
+        var st = steps[stress.cstep];
+        checkOut.innerHTML =
+          "<div class=\"guide-block\"><h4>Hướng dẫn tôi kiểm tra bền</h4>" +
+          "<div class=\"progress\" aria-hidden=\"true\"><div class=\"progress-bar\" style=\"width:" + Math.round((stress.cstep + 1) / steps.length * 100) + "%\"></div></div>" +
+          "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + (stress.cstep + 1) + ". " + st.title + "</h3>" + st.html + "</div>" +
+          "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"nz-c-prev\"" + (stress.cstep === 0 ? " disabled" : "") + ">← Trước</button>" +
+          "<span class=\"step-counter\">Bước " + (stress.cstep + 1) + " / " + steps.length + "</span>" +
+          "<button type=\"button\" class=\"btn\" id=\"nz-c-next\">" + (stress.cstep === steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div></div>";
+        document.getElementById("nz-c-prev").addEventListener("click", function () { stress.cstep = Math.max(0, stress.cstep - 1); renderCheck(); });
+        document.getElementById("nz-c-next").addEventListener("click", function () {
+          stress.cstep = stress.cstep === steps.length - 1 ? 0 : stress.cstep + 1;
+          renderCheck();
+        });
+      }
 
       function renderStressOut() {
         var r = stress.result;
@@ -1598,7 +1772,8 @@
   /* ===================== Xuất cho kiểm thử / khởi động ===================== */
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { buildNz: buildNz, validate: validate, diagnose: diagnose, buildGuide: buildGuide, parseNum: parseNum, fmt: fmt,
-      computeStress: computeStress, validateSections: validateSections, specialPoints: specialPoints, splitAtSections: splitAtSections };
+      computeStress: computeStress, validateSections: validateSections, specialPoints: specialPoints, splitAtSections: splitAtSections,
+      validateAllow: validateAllow, checkStrength: checkStrength, fmtPair: fmtPair };
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

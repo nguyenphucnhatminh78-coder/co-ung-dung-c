@@ -1921,6 +1921,70 @@ html:not(.js) .progress {
   font-weight: 600;
 }
 
+/* ===== Kéo – nén: kiểm tra bền |σz|max ≤ [σ] ===== */
+.allow-line {
+  stroke: var(--green);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+}
+
+.lbl-green {
+  fill: var(--green);
+  font-weight: 700;
+}
+
+.axis-line {
+  stroke: #0f172a;
+  stroke-width: 1.5;
+}
+
+.strength-block {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 2px solid var(--border);
+}
+
+#nz-check-out .guide-block {
+  margin-top: 12px;
+}
+
+.strength-result {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 2px solid var(--green);
+  border-radius: var(--radius);
+  background: var(--green-bg);
+}
+
+.strength-result.is-fail {
+  border-color: var(--red);
+  background: var(--wrong-bg);
+}
+
+.strength-line {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.strength-compare {
+  margin: 8px 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  overflow-wrap: anywhere;
+}
+
+.strength-verdict {
+  margin: 8px 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.strength-result.is-fail .strength-verdict {
+  color: var(--red);
+}
+
 @media (max-width: 860px) {
   .nz-builder {
     grid-template-columns: 1fr;

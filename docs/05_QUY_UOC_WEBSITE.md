@@ -58,6 +58,36 @@ Nguồn chuyên môn vẫn là các file `01_TINH_HOC.md`, `02_KEO_NEN.md`, `03_
 - Nếu `N_z` không đổi nhưng `F` đổi thì `σ_z` có thể đổi.
 - Cho phép điểm đặt lực và điểm đổi tiết diện trùng vị trí.
 
+### B.3. Điều kiện bền — kiểm tra bền (phiên bản hiện tại)
+
+Đây là quy ước triển khai website do giảng viên xác nhận ngày 03/10/2026, không phải đoạn trích nguyên văn từ giáo trình.
+Công thức lấy từ `02_KEO_NEN.md`, mục 7.
+
+- Phiên bản hiện tại chỉ làm dạng 1: **kiểm tra bền**.
+  Chưa làm: xác định diện tích mặt cắt, xác định tải trọng cho phép.
+- Ký hiệu dùng thống nhất trên website: `|σ_z|_max ≤ [σ]`.
+  Không viết `σ_max ≤ [σ]` (bỏ dấu trị tuyệt đối), vì thanh có thể có cả đoạn kéo và đoạn nén.
+- Giải thích cho sinh viên:
+  - `σ_z > 0`: kéo; `σ_z < 0`: nén;
+  - khi kiểm tra bền, dùng trị tuyệt đối `|σ_z|`;
+  - lấy giá trị lớn nhất `|σ_z|_max` để so với `[σ]`.
+- Dữ liệu nhập thêm: "Ứng suất cho phép [σ] (kN/cm²)", điều kiện `[σ] > 0`.
+  Không có hệ số an toàn, giới hạn chảy; không dùng MPa, N/mm², mm².
+- Đơn vị: `N_z` (kN), `F` (cm²), `σ_z` (kN/cm²), `[σ]` (kN/cm²).
+- Câu kết luận:
+  - `|σ_z|_max ≤ [σ]`: "Thanh thỏa điều kiện bền."
+  - `|σ_z|_max > [σ]`: "Thanh không thỏa điều kiện bền."
+  - Trường hợp bằng nhau vẫn thỏa điều kiện bền.
+- Phép so sánh dùng giá trị tính đầy đủ, không dùng số đã làm tròn để hiển thị. Không dùng dung sai tự đặt.
+  Nếu hai số làm tròn ra giống nhau nhưng thực tế khác nhau, website hiển thị thêm chữ số để thấy rõ khác biệt.
+- Cách trình bày: giữ nguyên bảng ứng suất (không thêm cột so sánh từng đoạn).
+  Sau bảng là khu vực "Kiểm tra bền" ghi: đoạn nguy hiểm, `|σ_z|_max`, `[σ]`, phép so sánh bằng `≤` hoặc `>`, kết luận.
+- "Hướng dẫn tôi kiểm tra bền" gồm 4 bước:
+  1. Tính `σ_z = N_z/F` cho từng đoạn.
+  2. Lấy trị tuyệt đối `|σ_z|` và tìm giá trị lớn nhất.
+  3. So sánh `|σ_z|_max` với `[σ]`.
+  4. Kết luận thanh thỏa hoặc không thỏa điều kiện bền.
+
 ## C. Xoắn
 
 - Người dùng chọn chiều mômen:
