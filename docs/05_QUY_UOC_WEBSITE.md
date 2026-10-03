@@ -99,6 +99,31 @@ Công thức lấy từ `02_KEO_NEN.md`, mục 7.
 - Mômen dương tạo bước nhảy lên.
 - Mômen âm tạo bước nhảy xuống.
 
+### C.1. Mômen xoắn nội lực `M_z` và biểu đồ `M_z` — phiên bản hiện tại
+
+Đây là quy ước triển khai website do giảng viên xác nhận ngày 03/10/2026, không phải đoạn trích nguyên văn từ giáo trình.
+`03_XOAN.md` không quy định kiểu liên kết của trục; các mục dưới đây là lựa chọn của website.
+
+- Mô hình trục: **đầu trái tự do – đầu phải ngàm**. Vẽ và xử lý từ trái sang phải.
+- Tại ngàm có mômen phản lực cân bằng tổng các mômen ngoài, nên biểu đồ `M_z` trở về trục ở cuối thanh.
+  - Sinh viên không cần nhập mômen phản lực tại ngàm; website tự suy ra để kiểm tra cân bằng.
+  - Trên giao diện gọi bằng chữ "mômen phản lực tại ngàm", không dùng ký hiệu riêng như ký hiệu của giáo trình.
+- Không bắt buộc tổng các mômen người dùng nhập bằng 0.
+- Dấu tính toán chỉ lấy từ lựa chọn "Ngược chiều kim đồng hồ (+)" / "Cùng chiều kim đồng hồ (−)".
+  - Hình trục là hình nhìn ngang nên ký hiệu mũi tên trên hình chỉ để minh họa, không dùng để suy ra dấu.
+  - Ghi chú trên trang: "Dấu của mômen dùng trong bài được xác định theo lựa chọn (+)/(−). Ký hiệu mũi tên trên hình chỉ để minh họa."
+  - Không thêm quy ước "nhìn từ đầu trái" hoặc "nhìn từ đầu phải".
+- Đơn vị của phiên bản này: `L` (m), mômen ngoài (kN·m), `M_z` (kN·m).
+  Đơn vị của D, d, `J_ρ`, `W_o`, τ, G, θ chưa quyết định.
+- Dữ liệu nhập: chiều dài trục L và các mômen ngoài (vị trí x, trị số M > 0, chiều (+)/(−)).
+  - Phạm vi hỗ trợ của phiên bản hiện tại: `0 ≤ x < L` (x đo từ đầu trái).
+  - Tối đa 6 mômen: đây là giới hạn giao diện.
+  - Cho phép hai mômen rất gần nhau và nhiều mômen tại cùng một vị trí; bước nhảy tại đó bằng tổng đại số các mômen.
+- Tên mômen ngoài: `M₁, M₂, M₃, …`. Nội lực luôn ký hiệu `M_z` (không dùng `T`, `T_z`).
+- Tên điểm `A, B, C, D, …` từ trái sang phải; các đoạn `AB, BC, CD, …` (không dùng "Đoạn 1", "Đoạn 2").
+  Tên thống nhất ở hình trục, biểu đồ, bảng kết quả, hướng dẫn, chế độ tự vẽ và chẩn đoán.
+- Lý thuyết trên trang: không tự viết định nghĩa "xoắn thuần túy" vì `03_XOAN.md` chưa cung cấp định nghĩa này.
+
 ## D. Uốn
 
 - `q` phải có dấu rõ ràng khi nhập.

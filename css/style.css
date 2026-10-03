@@ -2101,3 +2101,25 @@ html:not(.js) .progress {
     animation: none !important;
   }
 }
+
+/* ===== Xoắn: mômen xoắn Mz ===== */
+.mz-arc-red {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.5;
+  marker-end: url(#arrow-red);
+}
+
+.nz-svg .mz-arc {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5;
+}
+
+/* Bộ đếm bước của Xoắn có thể dài ("Bước 7 / 8 · mômen tiếp theo 1/2"): cho phép xuống dòng trên màn hình hẹp */
+#mz-panel .step-counter {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+}

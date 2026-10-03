@@ -3,12 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Module Xoắn thuần túy – Cơ ứng dụng C (đang phát triển).">
+  <meta name="description" content="Module Xoắn thuần túy: mômen xoắn nội lực Mz và vẽ nhanh biểu đồ Mz – Cơ ứng dụng C.">
   <title>Xoắn thuần túy – Cơ ứng dụng C</title>
   <link rel="stylesheet" href="css/style.css">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
+  <!-- Định nghĩa dùng chung cho mọi hình SVG: mũi tên và nền gạch chéo -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" fill="#dc2626"/>
+      </marker>
+      <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" fill="#2563eb"/>
+      </marker>
+      <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="8" height="8" fill="#e2e8f0"/>
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" stroke-width="2"/>
+      </pattern>
+    </defs>
+  </svg>
+
   <a class="skip-link" href="#noi-dung">Bỏ qua menu</a>
 
   <header class="site-header">
@@ -52,34 +68,259 @@
       </div>
     </section>
 
+    <!-- ===== LÝ THUYẾT CƠ BẢN (docs/03_XOAN.md, mục 2–4.2) ===== -->
+    <section id="ly-thuyet" class="section">
+      <div class="container">
+        <p class="section-tag">Lý thuyết cơ bản</p>
+        <h2>Mômen xoắn nội lực M<sub>z</sub></h2>
+        <div class="rule-grid rule-grid-3">
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="Mặt cắt ngang của trục và mômen xoắn nội lực M z">
+              <rect x="30" y="40" width="110" height="20" class="body"/>
+              <line x1="140" y1="22" x2="140" y2="78" class="cut-line"/>
+              <path d="M150 66 A10 18 0 0 0 150 30" class="mz-arc-red"/>
+              <text x="166" y="36" class="lbl lbl-red">M<tspan dy="4" class="sub">z</tspan></text>
+              <text x="140" y="94" class="cap" text-anchor="middle">mặt cắt ngang</text>
+            </svg>
+            <h3>1. Nội lực trong xoắn</h3>
+            <p>Trong phần đang xét, nội lực đặc trưng là <strong>mômen xoắn M<sub>z</sub></strong>.</p>
+            <p>Mômen xoắn nội lực tại một mặt cắt bằng <strong>tổng đại số các mômen xoắn</strong> tác dụng lên phần thanh đang xét.</p>
+          </article>
+
+          <article class="rule-card" id="momen-xoan">
+            <svg class="rule-svg" viewBox="0 0 240 112" role="img" aria-label="Quy ước dấu M z khi nhìn vào mặt cắt ngang">
+              <text x="120" y="12" class="cap" text-anchor="middle">nhìn vào mặt cắt ngang</text>
+              <circle cx="60" cy="52" r="20" class="body"/>
+              <path d="M86.3 61.6 A28 28 0 1 0 69.6 78.3" class="mz-arc-red"/>
+              <text x="60" y="102" class="lbl" text-anchor="middle">M<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> &gt; 0</tspan></text>
+              <circle cx="180" cy="52" r="20" class="body"/>
+              <path d="M153.7 61.6 A28 28 0 1 1 170.4 78.3" class="mz-arc-red"/>
+              <text x="180" y="102" class="lbl" text-anchor="middle">M<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> &lt; 0</tspan></text>
+            </svg>
+            <h3>2. Quy ước dấu</h3>
+            <p>Nếu <strong>nhìn vào mặt cắt ngang</strong>:</p>
+            <ul class="sign-list">
+              <li>mômen xoắn quay <strong>ngược chiều kim đồng hồ</strong>: <strong>M<sub>z</sub> &gt; 0</strong>;</li>
+              <li>ngược lại: <strong>M<sub>z</sub> &lt; 0</strong>.</li>
+            </ul>
+            <p class="card-note">Trong công cụ bên dưới, dấu của mômen được xác định theo lựa chọn (+)/(−) khi nhập.</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Biểu đồ M z: dương nằm trên đường chuẩn, âm nằm dưới">
+              <text x="70" y="18" class="cap" text-anchor="middle">M<tspan dy="3" class="sub">z</tspan><tspan dy="-3"> &gt; 0: phía trên</tspan></text>
+              <rect x="30" y="26" width="80" height="30" class="nz-pos"/>
+              <rect x="130" y="56" width="80" height="30" class="nz-neg"/>
+              <line x1="16" y1="56" x2="224" y2="56" class="nz-axis"/>
+              <text x="70" y="46" class="lbl" text-anchor="middle">+</text>
+              <text x="170" y="76" class="lbl" text-anchor="middle">−</text>
+              <text x="170" y="102" class="cap" text-anchor="middle">M<tspan dy="3" class="sub">z</tspan><tspan dy="-3"> &lt; 0: phía dưới</tspan></text>
+            </svg>
+            <h3>3. Biểu đồ M<sub>z</sub></h3>
+            <p>Biểu đồ M<sub>z</sub> là đồ thị biểu diễn sự biến thiên mômen xoắn nội lực dọc theo trục thanh.</p>
+            <ul class="sign-list">
+              <li>Xác định M<sub>z</sub> trong mỗi đoạn. Giữa các vị trí đặt mômen tập trung, M<sub>z</sub> <strong>không đổi</strong>.</li>
+              <li>Đường chuẩn song song và dài bằng trục thanh.</li>
+              <li><strong>M<sub>z</sub> &gt; 0</strong> nằm <strong>trên</strong> đường chuẩn; <strong>M<sub>z</sub> &lt; 0</strong> nằm <strong>dưới</strong>.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VẼ NHANH BIỂU ĐỒ Mz (docs/03_XOAN.md, mục 4.3 và 10; docs/05 mục C) ===== -->
+    <section id="bieu-do-momen-xoan" class="section section-alt">
+      <div class="container">
+        <p class="section-tag">Vẽ nhanh</p>
+        <h2>Quy tắc vẽ nhanh biểu đồ M<sub>z</sub></h2>
+
+        <div class="rule-grid">
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Vẽ từ trái sang phải, đầu trái tự do, đầu phải ngàm">
+              <line x1="30" y1="34" x2="190" y2="34" class="dir-line"/>
+              <text x="110" y="24" class="cap" text-anchor="middle">chiều vẽ: trái → phải</text>
+              <rect x="30" y="54" width="170" height="14" class="body"/>
+              <rect x="200" y="36" width="12" height="50" fill="url(#hatch)"/>
+              <line x1="200" y1="36" x2="200" y2="86" class="ground-line"/>
+              <text x="30" y="88" class="cap">đầu tự do</text>
+              <text x="206" y="104" class="cap" text-anchor="middle">ngàm</text>
+            </svg>
+            <h3>1. Vẽ từ trái sang phải</h3>
+            <p>Bắt đầu ở <strong>đầu trái</strong>, đi dần sang <strong>phải</strong>.</p>
+            <p class="card-note">Trên website: đầu trái tự do, đầu phải ngàm (quy ước của website).</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Biểu đồ khởi đầu tại trục và kết thúc tại trục">
+              <path d="M30 70 V38 H120 V52 H210 V70 Z" class="nz-pos"/>
+              <line x1="16" y1="70" x2="224" y2="70" class="nz-axis"/>
+              <circle cx="30" cy="70" r="6" class="dot-hl"/>
+              <circle cx="210" cy="70" r="6" class="dot-hl"/>
+              <text x="18" y="92" class="cap">bắt đầu tại trục</text>
+              <text x="222" y="92" class="cap" text-anchor="end">kết thúc tại trục</text>
+            </svg>
+            <h3>2. Khởi đầu tại trục thì kết thúc tại trục</h3>
+            <p>Biểu đồ bắt đầu từ trục (M<sub>z</sub> = 0) và phải trở về trục ở cuối.</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Bước nhảy tại vị trí mômen tập trung">
+              <text x="110" y="22" class="lbl lbl-blue" text-anchor="middle">M<tspan dy="4" class="sub">1</tspan></text>
+              <line x1="110" y1="27" x2="110" y2="36" class="cut-line"/>
+              <path d="M110 78 V40 H210 V78 Z" class="nz-pos"/>
+              <line x1="16" y1="78" x2="224" y2="78" class="nz-axis"/>
+              <line x1="30" y1="78" x2="110" y2="78" class="nz-zero"/>
+              <line x1="110" y1="78" x2="110" y2="40" class="nz-hl"/>
+              <text x="120" y="100" class="cap" text-anchor="middle">bước nhảy tại vị trí đặt mômen</text>
+            </svg>
+            <h3>3. Mômen tập trung tạo bước nhảy</h3>
+            <p>Tại vị trí có <strong>mômen ngoại lực tập trung</strong>, biểu đồ M<sub>z</sub> có <strong>bước nhảy</strong>.</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Trị số bước nhảy bằng trị số mômen">
+              <path d="M110 80 V36 H210 V80 Z" class="nz-pos"/>
+              <line x1="16" y1="80" x2="224" y2="80" class="nz-axis"/>
+              <line x1="30" y1="80" x2="110" y2="80" class="nz-zero"/>
+              <line x1="92" y1="78" x2="92" y2="38" class="both-arrow"/>
+              <text x="84" y="63" class="lbl lbl-red" text-anchor="end">= M</text>
+              <text x="120" y="102" class="cap" text-anchor="middle">trị số bước nhảy = trị số mômen</text>
+            </svg>
+            <h3>4. Bước nhảy bằng trị số mômen</h3>
+            <p>Trị số bước nhảy <strong>bằng trị số mômen ngoại lực tập trung</strong>.</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Mômen dương cho bước nhảy lên">
+              <path d="M110 78 V40 H210 V78 Z" class="nz-pos"/>
+              <line x1="16" y1="78" x2="224" y2="78" class="nz-axis"/>
+              <line x1="30" y1="78" x2="110" y2="78" class="nz-zero"/>
+              <line x1="110" y1="78" x2="110" y2="40" class="nz-hl"/>
+              <text x="160" y="64" class="lbl" text-anchor="middle">+M</text>
+              <text x="120" y="100" class="cap" text-anchor="middle">mômen (+): bước nhảy lên</text>
+            </svg>
+            <h3>5. Mômen dương (+): nhảy lên</h3>
+            <p>Vẽ từ trái sang phải, bước nhảy theo chiều của mômen ngoại lực: mômen <strong>dương</strong> → bước nhảy <strong>lên</strong>.</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Mômen âm cho bước nhảy xuống">
+              <path d="M110 34 V72 H210 V34 Z" class="nz-neg"/>
+              <line x1="16" y1="34" x2="224" y2="34" class="nz-axis"/>
+              <line x1="30" y1="34" x2="110" y2="34" class="nz-zero"/>
+              <line x1="110" y1="34" x2="110" y2="72" class="nz-hl"/>
+              <text x="160" y="58" class="lbl" text-anchor="middle">−M</text>
+              <text x="120" y="98" class="cap" text-anchor="middle">mômen (−): bước nhảy xuống</text>
+            </svg>
+            <h3>6. Mômen âm (−): nhảy xuống</h3>
+            <p>Mômen <strong>âm</strong> → bước nhảy <strong>xuống</strong>.</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Đoạn không có mômen tập trung: M z không đổi">
+              <text x="120" y="32" class="lbl" text-anchor="middle">M<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> không đổi</tspan></text>
+              <path d="M40 78 V42 H200 V78 Z" class="nz-pos"/>
+              <line x1="16" y1="78" x2="224" y2="78" class="nz-axis"/>
+              <text x="120" y="100" class="cap" text-anchor="middle">đoạn không có mômen ở giữa</text>
+            </svg>
+            <h3>7. Giữa hai mômen: M<sub>z</sub> không đổi</h3>
+            <p>Đoạn <strong>không có mômen tập trung ở giữa</strong> thì M<sub>z</sub> <strong>không đổi</strong>.</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Hai mômen cùng vị trí: bước nhảy bằng tổng đại số">
+              <text x="110" y="18" class="lbl lbl-blue" text-anchor="middle">+30 và −10</text>
+              <path d="M110 80 V44 H210 V80 Z" class="nz-pos"/>
+              <line x1="16" y1="80" x2="224" y2="80" class="nz-axis"/>
+              <line x1="30" y1="80" x2="110" y2="80" class="nz-zero"/>
+              <line x1="110" y1="80" x2="110" y2="44" class="nz-hl"/>
+              <text x="160" y="66" class="lbl" text-anchor="middle">+20</text>
+              <text x="120" y="102" class="cap" text-anchor="middle">bước nhảy = 30 − 10 = 20</text>
+            </svg>
+            <h3>8. Nhiều mômen cùng vị trí</h3>
+            <p>Bước nhảy tại vị trí đó bằng <strong>tổng đại số</strong> các mômen (vì M<sub>z</sub> là tổng đại số các mômen xoắn).</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Tại ngàm biểu đồ trở về trục">
+              <path d="M30 70 V42 H200 V70 Z" class="nz-pos"/>
+              <line x1="16" y1="70" x2="224" y2="70" class="nz-axis"/>
+              <line x1="200" y1="42" x2="200" y2="70" class="nz-hl"/>
+              <rect x="206" y="30" width="12" height="50" fill="url(#hatch)"/>
+              <line x1="206" y1="30" x2="206" y2="80" class="ground-line"/>
+              <text x="212" y="98" class="cap" text-anchor="middle">ngàm</text>
+              <text x="110" y="98" class="cap" text-anchor="middle">trở về trục tại ngàm</text>
+            </svg>
+            <h3>9. Tại ngàm: trở về trục</h3>
+            <p>Tại ngàm có <strong>mômen phản lực</strong> cân bằng tổng các mômen ngoài, nên biểu đồ M<sub>z</sub> <strong>trở về trục</strong>.</p>
+            <p class="card-note">Không cần nhập mômen phản lực tại ngàm: website tự suy ra để kiểm tra.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TỰ TẠO BÀI TOÁN Mz ===== -->
     <section class="section">
       <div class="container">
-        <p class="dev-notice" role="status"><strong>Đang phát triển.</strong> Module này mới có khung nội dung. Các phần sẽ được bổ sung dần theo giáo trình.</p>
+        <p class="section-tag">Thực hành</p>
+        <h2 id="tu-tao-mz">Tự tạo bài toán M<sub>z</sub></h2>
+        <p class="note-scope"><strong>Phạm vi hỗ trợ của phiên bản hiện tại:</strong> trục nằm ngang, <strong>đầu trái tự do</strong>,
+          <strong>đầu phải là ngàm</strong>, chỉ có mômen xoắn tập trung, vị trí 0 ≤ x &lt; L (x đo từ đầu trái).
+          Tối đa 6 mômen (giới hạn giao diện). Có thể đặt nhiều mômen tại cùng một vị trí.</p>
+
+        <div class="builder nz-builder">
+          <form id="mz-form" class="builder-form" novalidate>
+            <fieldset class="field-group">
+              <legend>Trục</legend>
+              <div class="field">
+                <label for="mz-L">Chiều dài trục L (m)</label>
+                <input id="mz-L" name="L" type="text" inputmode="decimal" autocomplete="off" value="6" aria-describedby="mz-err-L">
+                <p class="field-error" id="mz-err-L"></p>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-group">
+              <legend>Mômen xoắn ngoài (tập trung)</legend>
+              <p class="field-note">Với mỗi mômen, chọn rõ <strong>Ngược chiều kim đồng hồ (+)</strong> hoặc <strong>Cùng chiều kim đồng hồ (−)</strong>. Dấu của mômen dùng trong bài được xác định theo lựa chọn này.</p>
+              <div id="mz-moments" class="load-list"></div>
+              <button type="button" class="btn btn-outline btn-small" id="mz-add">+ Thêm mômen</button>
+              <p class="field-error" id="mz-err-moments"></p>
+            </fieldset>
+
+            <p class="form-message" id="mz-message" role="alert"></p>
+
+            <div class="builder-actions">
+              <button type="submit" class="btn">Vẽ sơ đồ trục</button>
+              <button type="button" class="btn btn-outline" id="mz-example">Ví dụ mẫu</button>
+              <button type="button" class="btn btn-outline" id="mz-random">Đề ngẫu nhiên</button>
+            </div>
+          </form>
+
+          <div class="builder-output">
+            <div class="builder-figure">
+              <p class="figure-title" id="mz-title">Sơ đồ trục</p>
+              <svg id="mz-svg" class="nz-svg" viewBox="0 0 640 200" role="img" aria-label="Sơ đồ trục và biểu đồ M z"></svg>
+              <p class="figure-placeholder" id="mz-placeholder">Bấm <strong>“Vẽ sơ đồ trục”</strong> để vẽ trục theo dữ liệu bạn nhập.</p>
+              <p class="figure-stale" id="mz-stale" hidden>Dữ liệu đã thay đổi. Bấm <strong>“Vẽ sơ đồ trục”</strong> để vẽ lại.</p>
+              <p class="figure-legend" id="mz-legend" hidden>Dấu của mômen dùng trong bài được xác định theo lựa chọn (+)/(−). Ký hiệu mũi tên trên hình chỉ để minh họa.</p>
+              <div class="builder-actions">
+                <button type="button" class="btn" id="mz-btn-full" disabled aria-pressed="false">Vẽ biểu đồ M<sub>z</sub></button>
+                <button type="button" class="btn btn-outline" id="mz-btn-guide" disabled aria-pressed="false">Hướng dẫn tôi vẽ</button>
+                <button type="button" class="btn btn-outline" id="mz-btn-self" disabled aria-pressed="false">Tôi tự vẽ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nz-panel" id="mz-panel" hidden></div>
+      </div>
+    </section>
+
+    <!-- ===== CÁC PHẦN ĐANG PHÁT TRIỂN ===== -->
+    <section class="section section-alt">
+      <div class="container">
+        <p class="dev-notice" role="status"><strong>Đang phát triển.</strong> Các phần dưới đây sẽ được bổ sung dần theo giáo trình.</p>
         <ol class="topic-grid">
-          <li class="topic-card" id="ly-thuyet">
-            <div class="topic-head">
-              <span class="topic-num">1</span>
-              <h3>Lý thuyết cơ bản</h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
-          <li class="topic-card" id="momen-xoan">
-            <div class="topic-head">
-              <span class="topic-num">2</span>
-              <h3>Mômen xoắn</h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
-          <li class="topic-card" id="bieu-do-momen-xoan">
-            <div class="topic-head">
-              <span class="topic-num">3</span>
-              <h3>Vẽ nhanh biểu đồ mômen xoắn</h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
           <li class="topic-card" id="ung-suat-tiep">
             <div class="topic-head">
               <span class="topic-num">4</span>
@@ -118,7 +359,7 @@
               <h3>Bài tập</h3>
             </div>
             <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
+            <p class="topic-text">Nội dung đang được biên soạn. Hiện có thể luyện tập bằng chế độ <a href="#tu-tao-mz">“Tôi tự vẽ”</a>.</p>
           </li>
         </ol>
         <p class="back-home"><a class="btn btn-outline" href="index.html">← Về trang chủ</a></p>
@@ -133,5 +374,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/xoan.js"></script>
 </body>
 </html>
