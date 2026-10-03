@@ -283,64 +283,82 @@
     function X(x) { return X0 + x * sc; }
     var hl = view.hl || {};
 
-    /* ----- Kí hiệu mômen: các mômen quá gần nhau (kể cả cùng vị trí) vẽ vòng lồng nhau ----- */
-    var STACK_GAP = 22;
-    var symGroups = [];
-    res.points.forEach(function (p) {
-      var px = X(p.x);
-      var g = symGroups[symGroups.length - 1];
-      if (g && px - g.lastPx < STACK_GAP) { g.members.push(p); g.lastPx = px; }
-      else symGroups.push({ members: [p], lastPx: px });
-    });
-    var maxStack = symGroups.reduce(function (m, g) { return Math.max(m, g.members.length); }, 1);
-    var R0 = 14;
-    var R_STEP = 5;
-    var halfZone = R0 + (maxStack - 1) * R_STEP + 4;
+    /* ----- Mômen ngoài: vạch vị trí trên trục + cụm nhãn phía trên (chỉ để minh họa) -----
+     * Mỗi vị trí đặt mômen có một khối nhãn ("M₁ = 20 kN·m" và "↺ (+)"); các mômen cùng vị trí x
+     * nằm chung một khối. Khối nhãn dàn theo thứ tự trái → phải: một tầng nếu đủ chỗ, nếu không thì
+     * hai tầng so le (đường dẫn của tầng trên đi qua khe giữa hai khối tầng dưới). Đoạn xiên của
+     * đường dẫn chỉ nằm trong dải trống ngay trên trục nên không cắt chữ và không bắt chéo nhau.
+     * Không đủ chỗ cho hai tầng: gộp thành một cột, mỗi dòng một mômen theo thứ tự trái → phải.
+     */
+    var BAR_H = 18;
+    var F_SYM = "700 22px " + FONT_FAMILY;
+    var NAME_H = 16;
+    var SYM_H = 26;
+    var CLUSTER_GAP = 4;
+    var LINE_H = 26;       // một dòng trong khối dạng cột
+    var GAP_SAME = 8;      // khoảng hở giữa hai khối cùng tầng
+    var GAP_LEADER = 5;    // khoảng hở giữa đường dẫn tầng trên và khối tầng dưới
+    var ROW_GAP = 6;
+    var LEAD_ZONE = 18;    // dải dành cho đoạn xiên của đường dẫn
+    var TICK = BAR_H / 2 + 7;
+    var halfZone = TICK + 2;
 
-    /* ----- Nhãn mômen: nhãn chạm nhau được gộp thành một khối nhiều dòng ----- */
-    function measureBlock(b) {
-      if (b.members.length === 1) {
-        var p = b.members[0];
-        b.lines = [
-          { t: p.name + " = " + fmt(p.M) + " " + UNIT, font: F_MAIN, cls: "nz-t lbl-blue" },
-          { t: dirShort(p.sign), font: F_SMALL, cls: "nz-t2" }
-        ];
-      } else {
-        b.lines = b.members.map(function (m) {
-          return { t: m.name + " = " + fmt(m.M) + " " + UNIT + " · " + dirShort(m.sign), font: F_MAIN, cls: "nz-t lbl-blue" };
-        });
+    function nameText(m) { return m.name + " = " + fmt(m.M) + " " + UNIT; }
+    var blocks = [];
+    res.points.forEach(function (m) {
+      var bl = blocks[blocks.length - 1];
+      if (bl && near(bl.x, m.x)) bl.members.push(m);
+      else blocks.push({ x: m.x, px: X(m.x), members: [m] });
+    });
+    blocks.forEach(function (bl) {
+      bl.w = bl.members.reduce(function (mx, m) {
+        return Math.max(mx, textWidth(nameText(m), F_MAIN), textWidth(dirShort(m.sign), F_SYM));
+      }, 0) + 10;
+      bl.h = bl.members.length * (NAME_H + SYM_H) + (bl.members.length - 1) * CLUSTER_GAP;
+    });
+
+    function tryLayout(two) {
+      var n = blocks.length;
+      var pos = [];
+      function dPrev(i) {
+        return two ? Math.max(blocks[i - 1].w, blocks[i].w) / 2 + GAP_LEADER : (blocks[i - 1].w + blocks[i].w) / 2 + GAP_SAME;
       }
-      b.w = b.lines.reduce(function (m, l) { return Math.max(m, textWidth(l.t, l.font)); }, 0) + 8;
-      var pxs = b.members.map(function (m) { return X(m.x); });
-      var mid = (Math.min.apply(null, pxs) + Math.max.apply(null, pxs)) / 2;
-      b.cx = Math.min(Math.max(mid, b.w / 2 + 2), W - b.w / 2 - 2);
-      b.left = b.cx - b.w / 2;
-      b.right = b.cx + b.w / 2;
-      b.h = b.lines.length * 15;
-    }
-    var blocks = res.points.map(function (p) { return { members: [p] }; });
-    blocks.forEach(measureBlock);
-    for (var merged = true; merged;) {
-      merged = false;
-      for (var bi = 1; bi < blocks.length; bi++) {
-        if (blocks[bi].left < blocks[bi - 1].right + 10) {
-          blocks[bi - 1].members = blocks[bi - 1].members.concat(blocks[bi].members);
-          blocks.splice(bi, 1);
-          measureBlock(blocks[bi - 1]);
-          merged = true;
-          break;
-        }
+      function dPrev2(i) { return (blocks[i - 2].w + blocks[i].w) / 2 + GAP_SAME; }
+      for (var i = 0; i < n; i++) {
+        var v = Math.max(blocks[i].px, 2 + blocks[i].w / 2);
+        if (i >= 1) v = Math.max(v, pos[i - 1] + dPrev(i));
+        if (two && i >= 2) v = Math.max(v, pos[i - 2] + dPrev2(i));
+        pos.push(v);
       }
+      for (var k = n - 1; k >= 0; k--) {
+        var u = Math.min(pos[k], W - 2 - blocks[k].w / 2);
+        if (k + 1 < n) u = Math.min(u, pos[k + 1] - dPrev(k + 1));
+        if (two && k + 2 < n) u = Math.min(u, pos[k + 2] - dPrev2(k + 2));
+        pos[k] = u;
+      }
+      if (blocks.some(function (bl, j) { return pos[j] - bl.w / 2 < 1.5; })) return false;
+      blocks.forEach(function (bl, j) { bl.cx = pos[j]; bl.row = two ? j % 2 : 0; });
+      return true;
     }
-    var labH = blocks.reduce(function (m, b) { return Math.max(m, b.h); }, 30);
+    if (!tryLayout(false) && !tryLayout(true)) {
+      var all = res.points;
+      var cw = all.reduce(function (mx, m) {
+        return Math.max(mx, textWidth(nameText(m), F_MAIN) + 10 + textWidth(dirShort(m.sign), F_SYM));
+      }, 0) + 14;
+      var mid = all.reduce(function (sm, m) { return sm + X(m.x); }, 0) / all.length;
+      blocks = [{ column: true, members: all, w: cw, h: all.length * LINE_H, row: 0,
+        cx: Math.min(Math.max(mid, cw / 2 + 2), W - cw / 2 - 2) }];
+    }
+    var rowH = [0, 0];
+    blocks.forEach(function (bl) { rowH[bl.row] = Math.max(rowH[bl.row], bl.h); });
+    var labH = rowH[0] + (rowH[1] ? ROW_GAP + rowH[1] : 0);
 
     var y = 8;
     var dirY = y + 14;
     y += 26;
     var labBottom = y + labH;
-    var BY = labBottom + 14 + halfZone;   // trục thanh
-    var BAR_H = 18;
-    var zoneTop = BY - halfZone;
+    function rowBottom(r) { return r === 0 ? labBottom : labBottom - rowH[0] - ROW_GAP; }
+    var BY = labBottom + LEAD_ZONE + TICK + 2;   // trục thanh
     var wallH = Math.max(20, halfZone + 6);
 
     /* ----- Tên điểm A, B, C… dưới trục ----- */
@@ -464,38 +482,40 @@
     var hlMoments = hl.jump !== undefined && hl.jump !== null && res.jumps[hl.jump] ? res.jumps[hl.jump].moments : [];
     function isHl(m) { return hl.moments || hlMoments.indexOf(m) >= 0; }
 
-    var defs = el("defs", {}, svg);
-    var mk = el("marker", { id: "mz-arrow", viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 8, markerHeight: 8,
-      markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, defs);
-    el("path", { d: "M0 0 L10 5 L0 10 Z", fill: "#2563eb" }, mk);
-
-    // Kí hiệu mômen (chỉ để minh họa): nửa vòng quanh trục, chiều mũi tên theo lựa chọn (+)/(−)
-    symGroups.forEach(function (g) {
-      g.members.forEach(function (m, idx) {
-        var px = X(m.x);
-        var R = R0 + idx * R_STEP;
-        var rx = 6 + idx * 2;
-        var gg = el("g", { "class": "nz-force mz-sym" + (isHl(m) ? " is-hl" : "") }, gBar);
-        if (isHl(m)) el("circle", { cx: px, cy: BY, r: 8, "class": "nz-ring" }, gg);
-        var d = m.sign > 0
-          ? "M" + px + " " + (BY + R) + " A" + rx + " " + R + " 0 0 0 " + px + " " + (BY - R)
-          : "M" + px + " " + (BY - R) + " A" + rx + " " + R + " 0 0 1 " + px + " " + (BY + R);
-        el("path", { d: d, "class": "mz-arc", "marker-end": "url(#mz-arrow)" }, gg);
-        el("circle", { cx: px, cy: BY, r: 3, "class": "pin" }, gg);
-      });
+    // Vạch vị trí mômen trên trục (một vạch cho mỗi vị trí x)
+    res.jumps.forEach(function (j) {
+      var px = X(j.x);
+      var anyHl = j.moments.some(isHl);
+      var gg = el("g", { "class": "nz-force" + (anyHl ? " is-hl" : "") }, gBar);
+      if (anyHl) el("circle", { cx: px, cy: BY, r: 9, "class": "nz-ring" }, gg);
+      el("line", { x1: px, y1: BY - TICK, x2: px, y2: BY + TICK, "class": "mz-tick" }, gg);
+      el("circle", { cx: px, cy: BY, r: 3, "class": "pin" }, gg);
     });
 
-    // Khối nhãn mômen + đường dẫn tới từng vị trí
-    blocks.forEach(function (b) {
-      var anyHl = b.members.some(isHl);
-      var g = el("g", { "class": "nz-flabel" + (anyHl ? " is-hl" : "") }, gBar);
-      b.members.forEach(function (m) {
-        var px = X(m.x);
-        var sx = Math.min(Math.max(px, b.left + 3), b.right - 3);
-        el("line", { x1: sx, y1: labBottom + 3, x2: px, y2: zoneTop - 3, "class": "leader" }, g);
+    // Cụm nhãn mômen (ký hiệu ↺/↻ chỉ để minh họa) + đường dẫn tới đúng vị trí
+    blocks.forEach(function (bl) {
+      var anyHl = bl.members.some(isHl);
+      var g = el("g", { "class": "nz-flabel mz-label" + (anyHl ? " is-hl" : "") }, gBar);
+      var bottom = rowBottom(bl.row);
+      var top = bottom - bl.h;
+      var tipY = BY - TICK - 3;
+      var targets = bl.column
+        ? bl.members.map(function (m, i) { return { sx: bl.cx - bl.w / 2 + (i + 0.5) * bl.w / bl.members.length, px: X(m.x) }; })
+        : [{ sx: bl.cx, px: bl.px }];
+      targets.forEach(function (t) {
+        el("path", { d: "M" + t.sx + " " + (bottom + 2) + " V" + (labBottom + 3) + " L" + t.px + " " + tipY, "class": "leader mz-leader" }, g);
       });
-      var top = labBottom - b.h;
-      b.lines.forEach(function (l, n) { text(g, b.cx, top + 12 + n * 15, l.t, l.cls, "middle"); });
+      bl.members.forEach(function (m, i) {
+        if (bl.column) {
+          var ly = top + i * LINE_H + 19;
+          text(g, bl.cx - bl.w / 2 + 6, ly, nameText(m), "nz-t lbl-blue", "start");
+          text(g, bl.cx + bl.w / 2 - 6, ly + 2, dirShort(m.sign), "mz-dir", "end");
+        } else {
+          var cy = top + i * (NAME_H + SYM_H + CLUSTER_GAP);
+          text(g, bl.cx, cy + 12, nameText(m), "nz-t lbl-blue", "middle");
+          text(g, bl.cx, cy + NAME_H + 20, dirShort(m.sign), "mz-dir", "middle");
+        }
+      });
     });
 
     // Kích thước
@@ -988,6 +1008,12 @@
       view.points = current.pts;
       view.W = svgWidth();
       draw(svg, res, view);
+      // Lần vẽ đầu, khung hình vừa hiện ra nên bề rộng đo trước đó chưa đúng: vẽ lại theo bề rộng thật
+      var w = svgWidth();
+      if (Math.abs(w - view.W) > 8) {
+        view.W = w;
+        draw(svg, res, view);
+      }
     }
 
     function setMode(m) {

@@ -2110,10 +2110,27 @@ html:not(.js) .progress {
   marker-end: url(#arrow-red);
 }
 
-.nz-svg .mz-arc {
-  fill: none;
+/* Vạch vị trí mômen trên trục, ký hiệu chiều ↺/↻ (chỉ minh họa) và đường dẫn nhãn */
+.nz-svg .mz-tick {
   stroke: var(--blue);
-  stroke-width: 2.5;
+  stroke-width: 3;
+}
+
+.nz-svg .mz-dir {
+  font: 700 22px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  fill: var(--blue);
+}
+
+.nz-svg .mz-leader {
+  fill: none;
+}
+
+.nz-svg .is-hl .mz-dir {
+  fill: #b45309;
+}
+
+.nz-svg .is-hl .mz-tick {
+  stroke: #b45309;
 }
 
 /* Bộ đếm bước của Xoắn có thể dài ("Bước 7 / 8 · mômen tiếp theo 1/2"): cho phép xuống dòng trên màn hình hẹp */
