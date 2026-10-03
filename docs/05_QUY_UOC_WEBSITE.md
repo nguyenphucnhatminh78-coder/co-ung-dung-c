@@ -105,21 +105,32 @@ Công thức lấy từ `02_KEO_NEN.md`, mục 7.
 `03_XOAN.md` không quy định kiểu liên kết của trục; các mục dưới đây là lựa chọn của website.
 
 - Mô hình trục: **đầu trái tự do – đầu phải ngàm**. Vẽ và xử lý từ trái sang phải.
+  Đây là quy ước triển khai website, **không phải mô hình của Hình 8.7, 8.8** trong giáo trình (các hình đó là trục cân bằng, có gối đỡ).
 - Tại ngàm có mômen phản lực cân bằng tổng các mômen ngoài, nên biểu đồ `M_z` trở về trục ở cuối thanh.
   - Sinh viên không cần nhập mômen phản lực tại ngàm; website tự suy ra để kiểm tra cân bằng.
   - Trên giao diện gọi bằng chữ "mômen phản lực tại ngàm", không dùng ký hiệu riêng như ký hiệu của giáo trình.
 - Không bắt buộc tổng các mômen người dùng nhập bằng 0.
 - Dấu tính toán chỉ lấy từ lựa chọn "Ngược chiều kim đồng hồ (+)" / "Cùng chiều kim đồng hồ (−)".
-  - Hình trục là hình nhìn ngang nên ký hiệu mũi tên trên hình chỉ để minh họa, không dùng để suy ra dấu.
+  - Hình chỉ biểu diễn dấu đã chọn; không đọc ngược hình để tính dấu.
   - Ghi chú trên trang: "Dấu của mômen dùng trong bài được xác định theo lựa chọn (+)/(−). Ký hiệu mũi tên trên hình chỉ để minh họa."
   - Không thêm quy ước "nhìn từ đầu trái" hoặc "nhìn từ đầu phải".
+- Cách vẽ trên hình tham chiếu Hình 8.5, 8.6, 8.7b, 8.8b của *Giáo trình Cơ học ứng dụng* 2025 (Chương 8):
+  - trục vẽ bằng hai nét song song, có đường tâm nét chấm gạch, chấm nhỏ tại các điểm A, B, C…; tên điểm ở phía dưới (8.7b, 8.8b);
+  - mômen xoắn ngoại lực vẽ bằng một **cung cong nhìn nghiêng quanh mặt cắt**: đường gióng thẳng đứng phía trên, đoạn xiên chéo xuống từ điểm trên trục, cung nối hai đầu, có đầu mũi tên;
+  - mômen (+): đầu mũi tên ở đầu phía trên của cung (vẽ từ trái sang phải, bước nhảy lên); mômen (−): đầu mũi tên ở đầu phía dưới (bước nhảy xuống);
+  - cung mặc định nằm bên phải điểm đặt (8.7b, 8.8b); khi các mômen gần nhau, cung được phép xen kẽ sang trái (8.5) và thu nhỏ vừa phải;
+  - nhiều mômen tại cùng một vị trí (hoặc rất gần nhau): vẽ các cung lồng nhau tại cùng mặt cắt, bán kính tăng dần; nhãn xếp tầng; không tạo thêm điểm A, B, C;
+  - nhãn ghi gần cung, ví dụ "m₁ = 20 kN·m (+)"; chữ (+)/(−) chỉ là thông tin bổ sung, cung mômen là hình cơ học chính;
+  - không dùng ký hiệu chữ ↺/↻ thay cho hình mômen;
+  - thẻ "Quy ước dấu" vẽ theo tinh thần Hình 8.6 (hai phần trục, mặt cắt ngang, trục x, y, z, cung mômen trên mặt cắt).
 - Đơn vị của phiên bản này: `L` (m), mômen ngoài (kN·m), `M_z` (kN·m).
   Đơn vị của D, d, `J_ρ`, `W_o`, τ, G, θ chưa quyết định.
-- Dữ liệu nhập: chiều dài trục L và các mômen ngoài (vị trí x, trị số M > 0, chiều (+)/(−)).
+- Dữ liệu nhập: chiều dài trục L và các mômen ngoài (vị trí x, trị số > 0, chiều (+)/(−)).
   - Phạm vi hỗ trợ của phiên bản hiện tại: `0 ≤ x < L` (x đo từ đầu trái).
   - Tối đa 6 mômen: đây là giới hạn giao diện.
   - Cho phép hai mômen rất gần nhau và nhiều mômen tại cùng một vị trí; bước nhảy tại đó bằng tổng đại số các mômen.
-- Tên mômen ngoài: `M₁, M₂, M₃, …`. Nội lực luôn ký hiệu `M_z` (không dùng `T`, `T_z`).
+- Mômen xoắn ngoại lực ký hiệu `m₁, m₂, m₃, …` (chữ m thường, đánh số; không dùng `m_A`, `m_B` vì có thể có nhiều mômen tại cùng một vị trí).
+  Mômen xoắn nội lực luôn ký hiệu `M_z` (không dùng `T`, `T_z`). Ký hiệu này theo Hình 8.5 của giáo trình.
 - Tên điểm `A, B, C, D, …` từ trái sang phải; các đoạn `AB, BC, CD, …` (không dùng "Đoạn 1", "Đoạn 2").
   Tên thống nhất ở hình trục, biểu đồ, bảng kết quả, hướng dẫn, chế độ tự vẽ và chẩn đoán.
 - Lý thuyết trên trang: không tự viết định nghĩa "xoắn thuần túy" vì `03_XOAN.md` chưa cung cấp định nghĩa này.

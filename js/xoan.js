@@ -45,9 +45,9 @@
     return Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
   }
 
-  // M1 → "M₁"
+  // Mômen xoắn ngoại lực: m1 → "m₁" (nội lực luôn là Mz)
   function mName(i) {
-    return "M" + String(i).split("").map(function (d) { return SUBS[Number(d)]; }).join("");
+    return "m" + String(i).split("").map(function (d) { return SUBS[Number(d)]; }).join("");
   }
 
   function signWord(n) {
@@ -56,10 +56,6 @@
 
   function dirText(sign) {
     return sign > 0 ? "Ngược chiều kim đồng hồ (+)" : "Cùng chiều kim đồng hồ (−)";
-  }
-
-  function dirShort(sign) {
-    return sign > 0 ? "↺ (+)" : "↻ (−)";
   }
 
   var MZ = "M<sub>z</sub>";
@@ -175,7 +171,7 @@
       else if (!validL) e.x = "Hãy nhập chiều dài L hợp lệ trước.";
       else if (x < -EPS || x >= L - EPS) e.x = "Phạm vi hỗ trợ của phiên bản hiện tại: 0 ≤ x < L = " + fmt(L) + " m.";
       if (isNaN(M)) e.M = notNumber;
-      else if (M <= 0) e.M = "Trị số mômen M phải lớn hơn 0.";
+      else if (M <= 0) e.M = "Trị số mômen phải lớn hơn 0.";
       if (r.sign !== "pos" && r.sign !== "neg") e.sign = "Hãy chọn rõ chiều (+) hoặc (−).";
       if (e.x || e.M || e.sign) bad = true;
       return { name: mName(i + 1), x: Math.max(0, x), M: M, sign: r.sign === "pos" ? 1 : -1 };
@@ -283,82 +279,148 @@
     function X(x) { return X0 + x * sc; }
     var hl = view.hl || {};
 
-    /* ----- Mômen ngoài: vạch vị trí trên trục + cụm nhãn phía trên (chỉ để minh họa) -----
-     * Mỗi vị trí đặt mômen có một khối nhãn ("M₁ = 20 kN·m" và "↺ (+)"); các mômen cùng vị trí x
-     * nằm chung một khối. Khối nhãn dàn theo thứ tự trái → phải: một tầng nếu đủ chỗ, nếu không thì
-     * hai tầng so le (đường dẫn của tầng trên đi qua khe giữa hai khối tầng dưới). Đoạn xiên của
-     * đường dẫn chỉ nằm trong dải trống ngay trên trục nên không cắt chữ và không bắt chéo nhau.
-     * Không đủ chỗ cho hai tầng: gộp thành một cột, mỗi dòng một mômen theo thứ tự trái → phải.
+    /* ----- Mômen xoắn ngoại lực: vẽ theo kiểu Hình 8.7b / 8.8b của giáo trình -----
+     * Tại vị trí đặt mômen: đường gióng thẳng đứng phía trên, đoạn xiên chéo xuống từ điểm trên trục,
+     * và một cung (mặt cắt ngang nhìn nghiêng) nối đỉnh đường gióng với đầu dưới đoạn xiên.
+     *   (+): đầu mũi tên ở đầu phía trên của cung; (−): đầu mũi tên ở đầu phía dưới.
+     * Hình chỉ biểu diễn dấu đã chọn (+)/(−); không đọc ngược hình để tính dấu.
+     * Cung mặc định nằm bên phải điểm đặt (8.7b, 8.8b); khi các mômen gần nhau, cung có thể xen kẽ
+     * sang trái (8.5) và thu nhỏ vừa phải. Các mômen quá gần nhau (kể cả cùng vị trí) vẽ thành các
+     * cung lồng nhau, bán kính tăng dần. Nhãn "m₁ = 20 kN·m (+)" đặt phía trên, bên phải đường gióng,
+     * xếp nhiều tầng nếu cần sao cho không chồng chữ và không đường gióng nào cắt qua nhãn khác.
      */
-    var BAR_H = 18;
-    var F_SYM = "700 22px " + FONT_FAMILY;
-    var NAME_H = 16;
-    var SYM_H = 26;
-    var CLUSTER_GAP = 4;
-    var LINE_H = 26;       // một dòng trong khối dạng cột
-    var GAP_SAME = 8;      // khoảng hở giữa hai khối cùng tầng
-    var GAP_LEADER = 5;    // khoảng hở giữa đường dẫn tầng trên và khối tầng dưới
-    var ROW_GAP = 6;
-    var LEAD_ZONE = 18;    // dải dành cho đoạn xiên của đường dẫn
-    var TICK = BAR_H / 2 + 7;
-    var halfZone = TICK + 2;
+    var SH = 7;                          // nửa bề dày trục (hai nét song song)
+    var R_BASE = W < 500 ? 34 : 42;      // bán kính cung khi đủ chỗ
+    var R_STEP = 11;                     // chênh lệch bán kính giữa các cung lồng nhau
+    var KX = 0.9;                        // đoạn xiên: dịch ngang = KX·R (tỉ lệ gần Hình 8.7b)
+    var KY = 0.55;                       //            dịch xuống = KY·R
+    var NEST = 10;                       // hai vị trí gần hơn khoảng này (px) thì vẽ cung lồng nhau
+    var TIER_H = 17;
+    var SMALL = W < 500;                 // khung hẹp (điện thoại): chữ nhãn nhỏ hơn một chút
+    var F_LAB = SMALL ? "600 12px " + FONT_FAMILY : F_MAIN;
 
     function nameText(m) { return m.name + " = " + fmt(m.M) + " " + UNIT; }
-    var blocks = [];
-    res.points.forEach(function (m) {
-      var bl = blocks[blocks.length - 1];
-      if (bl && near(bl.x, m.x)) bl.members.push(m);
-      else blocks.push({ x: m.x, px: X(m.x), members: [m] });
-    });
-    blocks.forEach(function (bl) {
-      bl.w = bl.members.reduce(function (mx, m) {
-        return Math.max(mx, textWidth(nameText(m), F_MAIN), textWidth(dirShort(m.sign), F_SYM));
-      }, 0) + 10;
-      bl.h = bl.members.length * (NAME_H + SYM_H) + (bl.members.length - 1) * CLUSTER_GAP;
-    });
+    function signText(m) { return m.sign > 0 ? " (+)" : " (−)"; }
 
-    function tryLayout(two) {
-      var n = blocks.length;
-      var pos = [];
-      function dPrev(i) {
-        return two ? Math.max(blocks[i - 1].w, blocks[i].w) / 2 + GAP_LEADER : (blocks[i - 1].w + blocks[i].w) / 2 + GAP_SAME;
+    // Cụm: các mômen có vị trí gần nhau hơn NEST (cung lồng nhau)
+    var clusters = [];
+    res.points.forEach(function (m) {
+      var px = X(m.x);
+      var c = clusters[clusters.length - 1];
+      if (c && px - c.p1 < NEST) { c.members.push(m); c.p1 = px; }
+      else clusters.push({ members: [m], p0: px, p1: px });
+    });
+    function extent(c, f) {
+      var rMax = f * (R_BASE + (c.members.length - 1) * R_STEP);
+      return KX * rMax + 7 + (c.p1 - c.p0);
+    }
+    // Chọn kiểu bố trí cung: tất cả bên phải, hoặc xen kẽ trái/phải; thu nhỏ nếu cần
+    function fits(pattern, f) {
+      for (var k = 1; k < clusters.length; k++) {
+        var s0 = pattern(k - 1);
+        var s1 = pattern(k);
+        var d = clusters[k].p0 - clusters[k - 1].p1;
+        var need = s0 > 0 && s1 > 0 ? extent(clusters[k - 1], f)
+          : s0 < 0 && s1 < 0 ? extent(clusters[k], f)
+          : s0 > 0 && s1 < 0 ? extent(clusters[k - 1], f) + extent(clusters[k], f) : 0;
+        if (d < need + 4) return false;
       }
-      function dPrev2(i) { return (blocks[i - 2].w + blocks[i].w) / 2 + GAP_SAME; }
-      for (var i = 0; i < n; i++) {
-        var v = Math.max(blocks[i].px, 2 + blocks[i].w / 2);
-        if (i >= 1) v = Math.max(v, pos[i - 1] + dPrev(i));
-        if (two && i >= 2) v = Math.max(v, pos[i - 2] + dPrev2(i));
-        pos.push(v);
-      }
-      for (var k = n - 1; k >= 0; k--) {
-        var u = Math.min(pos[k], W - 2 - blocks[k].w / 2);
-        if (k + 1 < n) u = Math.min(u, pos[k + 1] - dPrev(k + 1));
-        if (two && k + 2 < n) u = Math.min(u, pos[k + 2] - dPrev2(k + 2));
-        pos[k] = u;
-      }
-      if (blocks.some(function (bl, j) { return pos[j] - bl.w / 2 < 1.5; })) return false;
-      blocks.forEach(function (bl, j) { bl.cx = pos[j]; bl.row = two ? j % 2 : 0; });
       return true;
     }
-    if (!tryLayout(false) && !tryLayout(true)) {
-      var all = res.points;
-      var cw = all.reduce(function (mx, m) {
-        return Math.max(mx, textWidth(nameText(m), F_MAIN) + 10 + textWidth(dirShort(m.sign), F_SYM));
-      }, 0) + 14;
-      var mid = all.reduce(function (sm, m) { return sm + X(m.x); }, 0) / all.length;
-      blocks = [{ column: true, members: all, w: cw, h: all.length * LINE_H, row: 0,
-        cx: Math.min(Math.max(mid, cw / 2 + 2), W - cw / 2 - 2) }];
+    var allRight = function () { return 1; };
+    var alternate = function (k) { return k % 2 === 0 ? -1 : 1; };
+    var side = allRight;
+    var scale = 1;
+    for (var guard = 0; guard < 20; guard++) {
+      var found = false;
+      for (var f = 1; f >= 0.6 - 1e-9 && !found; f -= 0.05) {
+        if (fits(allRight, f)) { side = allRight; scale = f; found = true; }
+        else if (fits(alternate, f)) { side = alternate; scale = f; found = true; }
+      }
+      if (found) break;
+      // Không đủ chỗ: gộp hai cụm gần nhau nhất thành cung lồng nhau
+      var best = 1;
+      for (var q = 2; q < clusters.length; q++) {
+        if (clusters[q].p0 - clusters[q - 1].p1 < clusters[best].p0 - clusters[best - 1].p1) best = q;
+      }
+      clusters[best - 1].members = clusters[best - 1].members.concat(clusters[best].members);
+      clusters[best - 1].p1 = clusters[best].p1;
+      clusters.splice(best, 1);
     }
-    var rowH = [0, 0];
-    blocks.forEach(function (bl) { rowH[bl.row] = Math.max(rowH[bl.row], bl.h); });
-    var labH = rowH[0] + (rowH[1] ? ROW_GAP + rowH[1] : 0);
+    // Cung của từng mômen: trong một cụm, mômen đứng trước (bên trái) có cung lớn nhất
+    var arcs = [];
+    clusters.forEach(function (c, k) {
+      var n = c.members.length;
+      c.members.forEach(function (m, j) {
+        arcs.push({ m: m, px: X(m.x), side: side(k), R: scale * (R_BASE + (n - 1 - j) * R_STEP) });
+      });
+    });
+    var rTop = arcs.reduce(function (mx, a) { return Math.max(mx, a.R); }, 0);
+    var halfZone = Math.max(SH + 4, KY * rTop + 4);
+
+    /* Nhãn: mặc định ở bên phải đường gióng (như Hình 8.5). Sát mép phải thì lùi vào trong nhưng không
+     * vượt qua vị trí của mômen bên trái; nếu vẫn không đủ chỗ thì đặt nhãn bên trái đường gióng.
+     * Không để hai nhãn phủ lên vị trí của nhau (khi đó giao cắt là không tránh được): nhãn nào bị phủ
+     * lẫn nhau thì chuyển sang bên trái đường gióng. Nhãn nằm trên hoặc bên trái đường gióng có nét
+     * gạch chân nối vào đỉnh đường gióng. Nhãn phủ lên vị trí của mômen khác ở tầng cao hơn mômen đó.
+     */
+    var labels = arcs.map(function (a, i) {
+      return { a: a, i: i, px: a.px, w: textWidth(nameText(a.m) + signText(a.m), F_LAB) + 4, side: "R" };
+    });
+    var byX = labels.slice().sort(function (p1, p2) { return p1.px - p2.px || p1.i - p2.i; });
+    function place(lb) {
+      if (lb.side === "L") lb.left = Math.max(2, lb.px - 4 - lb.w);
+      else lb.left = Math.min(lb.px + 4, W - 2 - lb.w);
+      lb.right = lb.left + lb.w;
+    }
+    function covers(p1, p2) { return p1 !== p2 && p2.px >= p1.left - 2 && p2.px <= p1.right + 2; }
+    byX.forEach(place);
+    for (var it = 0; it < labels.length * labels.length; it++) {
+      var pair = null;
+      for (var u = byX.length - 1; u > 0 && !pair; u--) {
+        for (var v = u - 1; v >= 0; v--) {
+          if (covers(byX[u], byX[v]) && covers(byX[v], byX[u])) { pair = [byX[v], byX[u]]; break; }
+        }
+      }
+      if (!pair) break;
+      var lft = pair[0];
+      var rgt = pair[1];
+      if (rgt.side === "R" && rgt.px - 4 - rgt.w >= 2 && rgt.left < rgt.px) { rgt.side = "L"; place(rgt); }
+      else if (lft.side === "R" && lft.px - 4 - lft.w >= 2) { lft.side = "L"; place(lft); }
+      else break;
+    }
+    labels.forEach(function (lb) {
+      lb.deps = labels.filter(function (q) { return covers(lb, q); });
+      lb.shelf = lb.left < lb.px;   // nhãn nằm trên hoặc bên trái đường gióng của chính nó
+    });
+    var placedL = [];
+    var tiers = 0;
+    while (placedL.length < labels.length) {
+      var rest = labels.filter(function (lb) { return placedL.indexOf(lb) < 0; });
+      var ready = rest.filter(function (lb) { return lb.deps.every(function (q) { return placedL.indexOf(q) >= 0; }); });
+      var pool = ready.length ? ready : rest;
+      var lb = pool.reduce(function (m, q) { return q.px > m.px || (q.px === m.px && q.i > m.i) ? q : m; });
+      var t0 = lb.deps.reduce(function (m, q) { return placedL.indexOf(q) >= 0 ? Math.max(m, q.t + 1) : m; }, 0);
+      for (var t = t0; ; t++) {
+        var strict = t < t0 + 12;
+        var free = placedL.every(function (q) {
+          if (q.t === t) return lb.right + 6 <= q.left || lb.left - 6 >= q.right;
+          if (!strict) return true;
+          if (q.t < t) return lb.px < q.left - 2 || lb.px > q.right + 2;
+          return q.px < lb.left - 2 || q.px > lb.right + 2;
+        });
+        if (free) { lb.t = t; break; }
+      }
+      placedL.push(lb);
+      tiers = Math.max(tiers, lb.t + 1);
+    }
 
     var y = 8;
     var dirY = y + 14;
     y += 26;
-    var labBottom = y + labH;
-    function rowBottom(r) { return r === 0 ? labBottom : labBottom - rowH[0] - ROW_GAP; }
-    var BY = labBottom + LEAD_ZONE + TICK + 2;   // trục thanh
+    var labTop = y;
+    var BY = labTop + tiers * TIER_H + 10 + rTop;   // trục thanh
+    function tierBase(t) { return BY - rTop - 10 - t * TIER_H; }
     var wallH = Math.max(20, halfZone + 6);
 
     /* ----- Tên điểm A, B, C… dưới trục ----- */
@@ -470,7 +532,12 @@
     el("rect", { x: X1, y: BY - wallH, width: 14, height: 2 * wallH, fill: "url(#hatch)" }, gBar);
     el("line", { x1: X1, y1: BY - wallH, x2: X1, y2: BY + wallH, "class": "ground-line" }, gBar);
     // Trục
-    el("rect", { x: X0, y: BY - BAR_H / 2, width: X1 - X0, height: BAR_H, "class": "body" }, gBar);
+    // Trục (Hình 8.7b / 8.8b): hai nét song song, đường tâm nét chấm gạch, chấm tại các điểm A, B, C…
+    el("line", { x1: X0, y1: BY - SH, x2: X1, y2: BY - SH, "class": "mz-shaft" }, gBar);
+    el("line", { x1: X0, y1: BY + SH, x2: X1, y2: BY + SH, "class": "mz-shaft" }, gBar);
+    el("line", { x1: X0, y1: BY - SH, x2: X0, y2: BY + SH, "class": "mz-shaft" }, gBar);
+    el("line", { x1: X0 - 10, y1: BY, x2: X1, y2: BY, "class": "mz-center" }, gBar);
+    pts.forEach(function (pt) { el("circle", { cx: X(pt.x), cy: BY, r: 3, "class": "mz-dot" }, gBar); });
     // Tên điểm
     letters.forEach(function (lt) {
       text(gBar, lt.cx, letterBase + lt.row * LETTER_ROW, lt.p.name, "nz-t nz-pt", "middle");
@@ -482,40 +549,48 @@
     var hlMoments = hl.jump !== undefined && hl.jump !== null && res.jumps[hl.jump] ? res.jumps[hl.jump].moments : [];
     function isHl(m) { return hl.moments || hlMoments.indexOf(m) >= 0; }
 
-    // Vạch vị trí mômen trên trục (một vạch cho mỗi vị trí x)
-    res.jumps.forEach(function (j) {
-      var px = X(j.x);
-      var anyHl = j.moments.some(isHl);
-      var gg = el("g", { "class": "nz-force" + (anyHl ? " is-hl" : "") }, gBar);
-      if (anyHl) el("circle", { cx: px, cy: BY, r: 9, "class": "nz-ring" }, gg);
-      el("line", { x1: px, y1: BY - TICK, x2: px, y2: BY + TICK, "class": "mz-tick" }, gg);
-      el("circle", { cx: px, cy: BY, r: 3, "class": "pin" }, gg);
+    var defs = el("defs", {}, svg);
+    [["mz-head", "#2563eb"], ["mz-head-hl", "#b45309"]].forEach(function (mkr) {
+      var mk = el("marker", { id: mkr[0], viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 12, markerHeight: 12,
+        markerUnits: "userSpaceOnUse", orient: "auto" }, defs);
+      el("path", { d: "M0 0 L10 5 L0 10 Z", fill: mkr[1] }, mk);
     });
 
-    // Cụm nhãn mômen (ký hiệu ↺/↻ chỉ để minh họa) + đường dẫn tới đúng vị trí
-    blocks.forEach(function (bl) {
-      var anyHl = bl.members.some(isHl);
-      var g = el("g", { "class": "nz-flabel mz-label" + (anyHl ? " is-hl" : "") }, gBar);
-      var bottom = rowBottom(bl.row);
-      var top = bottom - bl.h;
-      var tipY = BY - TICK - 3;
-      var targets = bl.column
-        ? bl.members.map(function (m, i) { return { sx: bl.cx - bl.w / 2 + (i + 0.5) * bl.w / bl.members.length, px: X(m.x) }; })
-        : [{ sx: bl.cx, px: bl.px }];
-      targets.forEach(function (t) {
-        el("path", { d: "M" + t.sx + " " + (bottom + 2) + " V" + (labBottom + 3) + " L" + t.px + " " + tipY, "class": "leader mz-leader" }, g);
-      });
-      bl.members.forEach(function (m, i) {
-        if (bl.column) {
-          var ly = top + i * LINE_H + 19;
-          text(g, bl.cx - bl.w / 2 + 6, ly, nameText(m), "nz-t lbl-blue", "start");
-          text(g, bl.cx + bl.w / 2 - 6, ly + 2, dirShort(m.sign), "mz-dir", "end");
-        } else {
-          var cy = top + i * (NAME_H + SYM_H + CLUSTER_GAP);
-          text(g, bl.cx, cy + 12, nameText(m), "nz-t lbl-blue", "middle");
-          text(g, bl.cx, cy + NAME_H + 20, dirShort(m.sign), "mz-dir", "middle");
-        }
-      });
+    // Mômen xoắn ngoại lực (Hình 8.7b / 8.8b): đường gióng, đoạn xiên, cung có đầu mũi tên
+    arcs.forEach(function (a) {
+      var px = a.px;
+      var R = a.R;
+      var sd = a.side;
+      var ax = sd * KX * R;
+      var ay = KY * R;
+      var K = 0.5523;     // cung là ảnh xiên của một phần tư đường tròn trong mặt cắt ngang
+      var top = [px, BY - R];
+      var c1 = [px + ax * K, BY - R + ay * K];
+      var c2 = [px + ax, BY - R * K + ay];
+      var bot = [px + ax, BY + ay];
+      var hlA = isHl(a.m);
+      var g = el("g", { "class": "nz-force mz-moment" + (hlA ? " is-hl" : "") }, gBar);
+      el("line", { x1: px, y1: BY, x2: bot[0], y2: bot[1], "class": "mz-diag" }, g);
+      var d = a.m.sign > 0
+        ? "M" + bot.join(" ") + " C" + c2.join(" ") + " " + c1.join(" ") + " " + top.join(" ")
+        : "M" + top.join(" ") + " C" + c1.join(" ") + " " + c2.join(" ") + " " + bot.join(" ");
+      el("path", { d: d, "class": "mz-arc", "marker-end": hlA ? "url(#mz-head-hl)" : "url(#mz-head)" }, g);
+    });
+
+    // Nhãn mômen và đường gióng (từ nhãn xuống tới trục)
+    labels.forEach(function (lb) {
+      var g = el("g", { "class": "nz-flabel mz-label" + (isHl(lb.a.m) ? " is-hl" : "") }, gBar);
+      var base = tierBase(lb.t);
+      if (lb.shelf) {
+        // Nhãn trên hoặc bên trái đường gióng: nét gạch chân nối nhãn vào đỉnh đường gióng
+        el("line", { x1: lb.left, y1: base + 4, x2: Math.max(lb.px, lb.right), y2: base + 4, "class": "mz-vline" }, g);
+        el("line", { x1: lb.px, y1: base + 4, x2: lb.px, y2: BY, "class": "mz-vline" }, g);
+      } else {
+        el("line", { x1: lb.px, y1: base - 12, x2: lb.px, y2: BY, "class": "mz-vline" }, g);
+      }
+      var t = el("text", { x: lb.left, y: base, "class": "nz-t lbl-blue" + (SMALL ? " mz-lab-sm" : "") }, g);
+      el("tspan", {}, t).textContent = nameText(lb.a.m);
+      el("tspan", { "class": "mz-sign" }, t).textContent = signText(lb.a.m);
     });
 
     // Kích thước
@@ -924,7 +999,7 @@
           "<div class=\"field\"><label for=\"mz-x-" + r.id + "\">Vị trí x (m)</label>" +
           "<input id=\"mz-x-" + r.id + "\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" data-k=\"x\">" +
           "<p class=\"field-error\"></p></div>" +
-          "<div class=\"field\"><label for=\"mz-m-" + r.id + "\">Trị số M (kN·m)</label>" +
+          "<div class=\"field\"><label for=\"mz-m-" + r.id + "\">Trị số (kN·m)</label>" +
           "<input id=\"mz-m-" + r.id + "\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" data-k=\"M\">" +
           "<p class=\"field-error\"></p></div>" +
           "<div class=\"field\"><label for=\"mz-s-" + r.id + "\">Chiều</label>" +

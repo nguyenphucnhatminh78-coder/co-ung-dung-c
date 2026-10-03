@@ -18,6 +18,9 @@
       <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
         <path d="M0 0 L10 5 L0 10 Z" fill="#2563eb"/>
       </marker>
+      <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" fill="#0f172a"/>
+      </marker>
       <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <rect width="8" height="8" fill="#e2e8f0"/>
         <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" stroke-width="2"/>
@@ -75,12 +78,20 @@
         <h2>Mômen xoắn nội lực M<sub>z</sub></h2>
         <div class="rule-grid rule-grid-3">
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="Mặt cắt ngang của trục và mômen xoắn nội lực M z">
-              <rect x="30" y="40" width="110" height="20" class="body"/>
-              <line x1="140" y1="22" x2="140" y2="78" class="cut-line"/>
-              <path d="M150 66 A10 18 0 0 0 150 30" class="mz-arc-red"/>
-              <text x="166" y="36" class="lbl lbl-red">M<tspan dy="4" class="sub">z</tspan></text>
-              <text x="140" y="94" class="cap" text-anchor="middle">mặt cắt ngang</text>
+            <svg class="rule-svg" viewBox="0 0 240 104" role="img" aria-label="Phần trục bên trái mặt cắt: mômen ngoại lực m1 và mômen xoắn nội lực M z tại mặt cắt">
+              <line x1="32" y1="63" x2="170" y2="63" class="mz-center-r"/>
+              <line x1="40" y1="58" x2="160" y2="58" class="mz-shaft-r"/>
+              <line x1="40" y1="68" x2="160" y2="68" class="mz-shaft-r"/>
+              <line x1="40" y1="58" x2="40" y2="68" class="mz-shaft-r"/>
+              <line x1="160" y1="26" x2="160" y2="96" class="cut-line"/>
+              <line x1="40" y1="22" x2="40" y2="63" class="mz-vline-r"/>
+              <line x1="40" y1="63" x2="57.4" y2="75.6" class="mz-diag-r"/>
+              <path d="M57.4 75.6 C57.4 60.1 49.6 42 40 35" class="mz-arc-blue"/>
+              <text x="46" y="28" class="lbl lbl-blue">m<tspan dy="4" class="sub">1</tspan></text>
+              <line x1="160" y1="63" x2="177.4" y2="75.6" class="mz-diag-r mz-red"/>
+              <path d="M160 35 C169.6 42 177.4 60.1 177.4 75.6" class="mz-arc-red"/>
+              <text x="168" y="28" class="lbl lbl-red">M<tspan dy="4" class="sub">z</tspan></text>
+              <text x="100" y="98" class="cap" text-anchor="middle">mặt cắt ngang</text>
             </svg>
             <h3>1. Nội lực trong xoắn</h3>
             <p>Trong phần đang xét, nội lực đặc trưng là <strong>mômen xoắn M<sub>z</sub></strong>.</p>
@@ -88,14 +99,54 @@
           </article>
 
           <article class="rule-card" id="momen-xoan">
-            <svg class="rule-svg" viewBox="0 0 240 112" role="img" aria-label="Quy ước dấu M z khi nhìn vào mặt cắt ngang">
-              <text x="120" y="12" class="cap" text-anchor="middle">nhìn vào mặt cắt ngang</text>
-              <circle cx="60" cy="52" r="20" class="body"/>
-              <path d="M86.3 61.6 A28 28 0 1 0 69.6 78.3" class="mz-arc-red"/>
-              <text x="60" y="102" class="lbl" text-anchor="middle">M<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> &gt; 0</tspan></text>
-              <circle cx="180" cy="52" r="20" class="body"/>
-              <path d="M153.7 61.6 A28 28 0 1 1 170.4 78.3" class="mz-arc-red"/>
-              <text x="180" y="102" class="lbl" text-anchor="middle">M<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> &lt; 0</tspan></text>
+            <svg class="rule-svg" viewBox="0 0 250 206" role="img" aria-label="Quy ước dấu M z theo Hình 8.6: mômen trên mặt cắt ngang của hai phần trục, trường hợp M z lớn hơn 0 và nhỏ hơn 0">
+              <text x="125" y="12" class="cap" text-anchor="middle">nhìn vào mặt cắt ngang</text>
+              <path d="M84 35 H26 A6 15 0 0 0 26 65 H84" class="mz-shaft-r"/>
+              <line x1="20" y1="50" x2="84" y2="50" class="mz-center-r"/>
+              <ellipse cx="84" cy="50" rx="6" ry="15" class="mz-face-r"/>
+              <ellipse cx="87" cy="50" rx="6" ry="15" class="mz-shaft-r"/>
+              <line x1="84" y1="50" x2="116" y2="50" class="mz-axis-r"/>
+              <text x="114" y="45" class="cap">z</text>
+              <line x1="84" y1="50" x2="84" y2="21" class="mz-axis-r"/>
+              <text x="88" y="27" class="cap">y</text>
+              <line x1="84" y1="50" x2="68" y2="72" class="mz-axis-r"/>
+              <text x="60" y="78" class="cap">x</text>
+              <path d="M85 30 A12 20 0 0 1 85 70" class="mz-arc-red"/>
+              <path d="M168 35 H226 A6 15 0 0 1 226 65 H168" class="mz-shaft-r"/>
+              <line x1="168" y1="50" x2="232" y2="50" class="mz-center-r"/>
+              <ellipse cx="168" cy="50" rx="6" ry="15" class="mz-face-r"/>
+              <ellipse cx="165" cy="50" rx="6" ry="15" class="mz-shaft-r"/>
+              <line x1="168" y1="50" x2="136" y2="50" class="mz-axis-r"/>
+              <text x="134" y="45" class="cap">z</text>
+              <line x1="168" y1="50" x2="168" y2="21" class="mz-axis-r"/>
+              <text x="172" y="27" class="cap">y</text>
+              <line x1="168" y1="50" x2="152" y2="72" class="mz-axis-r"/>
+              <text x="144" y="78" class="cap">x</text>
+              <path d="M167 70 A12 20 0 0 1 167 30" class="mz-arc-red"/>
+              <text x="125" y="96" class="lbl" text-anchor="middle">M<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> &gt; 0</tspan></text>
+              <path d="M84 131 H26 A6 15 0 0 0 26 161 H84" class="mz-shaft-r"/>
+              <line x1="20" y1="146" x2="84" y2="146" class="mz-center-r"/>
+              <ellipse cx="84" cy="146" rx="6" ry="15" class="mz-face-r"/>
+              <ellipse cx="87" cy="146" rx="6" ry="15" class="mz-shaft-r"/>
+              <line x1="84" y1="146" x2="116" y2="146" class="mz-axis-r"/>
+              <text x="114" y="141" class="cap">z</text>
+              <line x1="84" y1="146" x2="84" y2="117" class="mz-axis-r"/>
+              <text x="88" y="123" class="cap">y</text>
+              <line x1="84" y1="146" x2="68" y2="168" class="mz-axis-r"/>
+              <text x="60" y="174" class="cap">x</text>
+              <path d="M85 166 A12 20 0 0 0 85 126" class="mz-arc-red"/>
+              <path d="M168 131 H226 A6 15 0 0 1 226 161 H168" class="mz-shaft-r"/>
+              <line x1="168" y1="146" x2="232" y2="146" class="mz-center-r"/>
+              <ellipse cx="168" cy="146" rx="6" ry="15" class="mz-face-r"/>
+              <ellipse cx="165" cy="146" rx="6" ry="15" class="mz-shaft-r"/>
+              <line x1="168" y1="146" x2="136" y2="146" class="mz-axis-r"/>
+              <text x="134" y="141" class="cap">z</text>
+              <line x1="168" y1="146" x2="168" y2="117" class="mz-axis-r"/>
+              <text x="172" y="123" class="cap">y</text>
+              <line x1="168" y1="146" x2="152" y2="168" class="mz-axis-r"/>
+              <text x="144" y="174" class="cap">x</text>
+              <path d="M167 126 A12 20 0 0 0 167 166" class="mz-arc-red"/>
+              <text x="125" y="200" class="lbl" text-anchor="middle">M<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> &lt; 0</tspan></text>
             </svg>
             <h3>2. Quy ước dấu</h3>
             <p>Nếu <strong>nhìn vào mặt cắt ngang</strong>:</p>
@@ -165,7 +216,7 @@
 
           <article class="rule-card">
             <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Bước nhảy tại vị trí mômen tập trung">
-              <text x="110" y="22" class="lbl lbl-blue" text-anchor="middle">M<tspan dy="4" class="sub">1</tspan></text>
+              <text x="110" y="22" class="lbl lbl-blue" text-anchor="middle">m<tspan dy="4" class="sub">1</tspan></text>
               <line x1="110" y1="27" x2="110" y2="36" class="cut-line"/>
               <path d="M110 78 V40 H210 V78 Z" class="nz-pos"/>
               <line x1="16" y1="78" x2="224" y2="78" class="nz-axis"/>
@@ -183,7 +234,7 @@
               <line x1="16" y1="80" x2="224" y2="80" class="nz-axis"/>
               <line x1="30" y1="80" x2="110" y2="80" class="nz-zero"/>
               <line x1="92" y1="78" x2="92" y2="38" class="both-arrow"/>
-              <text x="84" y="63" class="lbl lbl-red" text-anchor="end">= M</text>
+              <text x="84" y="63" class="lbl lbl-red" text-anchor="end">= m</text>
               <text x="120" y="102" class="cap" text-anchor="middle">trị số bước nhảy = trị số mômen</text>
             </svg>
             <h3>4. Bước nhảy bằng trị số mômen</h3>
@@ -196,7 +247,7 @@
               <line x1="16" y1="78" x2="224" y2="78" class="nz-axis"/>
               <line x1="30" y1="78" x2="110" y2="78" class="nz-zero"/>
               <line x1="110" y1="78" x2="110" y2="40" class="nz-hl"/>
-              <text x="160" y="64" class="lbl" text-anchor="middle">+M</text>
+              <text x="160" y="64" class="lbl" text-anchor="middle">+m</text>
               <text x="120" y="100" class="cap" text-anchor="middle">mômen (+): bước nhảy lên</text>
             </svg>
             <h3>5. Mômen dương (+): nhảy lên</h3>
@@ -209,7 +260,7 @@
               <line x1="16" y1="34" x2="224" y2="34" class="nz-axis"/>
               <line x1="30" y1="34" x2="110" y2="34" class="nz-zero"/>
               <line x1="110" y1="34" x2="110" y2="72" class="nz-hl"/>
-              <text x="160" y="58" class="lbl" text-anchor="middle">−M</text>
+              <text x="160" y="58" class="lbl" text-anchor="middle">−m</text>
               <text x="120" y="98" class="cap" text-anchor="middle">mômen (−): bước nhảy xuống</text>
             </svg>
             <h3>6. Mômen âm (−): nhảy xuống</h3>
