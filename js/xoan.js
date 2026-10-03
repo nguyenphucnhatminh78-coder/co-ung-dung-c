@@ -55,7 +55,7 @@
   }
 
   function dirText(sign) {
-    return sign > 0 ? "Ngược chiều kim đồng hồ (+)" : "Cùng chiều kim đồng hồ (−)";
+    return sign > 0 ? "chọn Mômen dương (+)" : "chọn Mômen âm (−)";
   }
 
   var MZ = "M<sub>z</sub>";
@@ -63,7 +63,7 @@
   /* ===================== Bộ tính Mz ===================== */
 
   /* model = { L, moments: [{ name, x, M, sign }] }
-   *   sign = +1 (ngược chiều kim đồng hồ) hoặc −1 (cùng chiều kim đồng hồ), do người dùng chọn.
+   *   sign = +1 (Mômen dương) hoặc −1 (Mômen âm), do người dùng chọn.
    * Vẽ từ trái (đầu tự do, x = 0) sang phải (ngàm, x = L), bắt đầu Mz = 0:
    *   seg   – đoạn giữa hai vị trí đặt mômen; Mz không đổi trên đoạn (giá trị m)
    *   jump  – bước nhảy tại vị trí có mômen tập trung; dương → lên (cộng), âm → xuống (trừ);
@@ -172,7 +172,7 @@
       else if (x < -EPS || x >= L - EPS) e.x = "Phạm vi hỗ trợ của phiên bản hiện tại: 0 ≤ x < L = " + fmt(L) + " m.";
       if (isNaN(M)) e.M = notNumber;
       else if (M <= 0) e.M = "Trị số mômen phải lớn hơn 0.";
-      if (r.sign !== "pos" && r.sign !== "neg") e.sign = "Hãy chọn rõ chiều (+) hoặc (−).";
+      if (r.sign !== "pos" && r.sign !== "neg") e.sign = "Hãy chọn rõ dấu (+) hoặc (−).";
       if (e.x || e.M || e.sign) bad = true;
       return { name: mName(i + 1), x: Math.max(0, x), M: M, sign: r.sign === "pos" ? 1 : -1 };
     });
@@ -995,18 +995,18 @@
         var div = document.createElement("div");
         div.className = "load-row";
         div.innerHTML =
-          "<p class=\"load-name\">Mômen " + nmI + "</p>" +
+          "<p class=\"load-name\">Mômen ngoài " + nmI + "</p>" +
           "<div class=\"field\"><label for=\"mz-x-" + r.id + "\">Vị trí x (m)</label>" +
           "<input id=\"mz-x-" + r.id + "\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" data-k=\"x\">" +
           "<p class=\"field-error\"></p></div>" +
           "<div class=\"field\"><label for=\"mz-m-" + r.id + "\">Trị số (kN·m)</label>" +
           "<input id=\"mz-m-" + r.id + "\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" data-k=\"M\">" +
           "<p class=\"field-error\"></p></div>" +
-          "<div class=\"field\"><label for=\"mz-s-" + r.id + "\">Chiều</label>" +
+          "<div class=\"field\"><label for=\"mz-s-" + r.id + "\">Dấu mômen</label>" +
           "<select id=\"mz-s-" + r.id + "\" data-k=\"sign\"><option value=\"\">— Chọn —</option>" +
-          "<option value=\"pos\">Ngược chiều kim đồng hồ (+)</option><option value=\"neg\">Cùng chiều kim đồng hồ (−)</option></select>" +
+          "<option value=\"pos\">Mômen dương (+)</option><option value=\"neg\">Mômen âm (−)</option></select>" +
           "<p class=\"field-error\"></p></div>" +
-          "<button type=\"button\" class=\"btn btn-outline btn-small load-del\" aria-label=\"Xóa mômen " + nmI + "\">Xóa</button>";
+          "<button type=\"button\" class=\"btn btn-outline btn-small load-del\" aria-label=\"Xóa mômen ngoài " + nmI + "\">Xóa</button>";
         var inputs = div.querySelectorAll("[data-k]");
         var errs = div.querySelectorAll(".field-error");
         ["x", "M", "sign"].forEach(function (k, n) {

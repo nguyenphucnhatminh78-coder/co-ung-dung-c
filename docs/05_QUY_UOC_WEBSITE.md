@@ -110,7 +110,10 @@ Công thức lấy từ `02_KEO_NEN.md`, mục 7.
   - Sinh viên không cần nhập mômen phản lực tại ngàm; website tự suy ra để kiểm tra cân bằng.
   - Trên giao diện gọi bằng chữ "mômen phản lực tại ngàm", không dùng ký hiệu riêng như ký hiệu của giáo trình.
 - Không bắt buộc tổng các mômen người dùng nhập bằng 0.
-- Dấu tính toán chỉ lấy từ lựa chọn "Ngược chiều kim đồng hồ (+)" / "Cùng chiều kim đồng hồ (−)".
+- Dấu tính toán chỉ lấy từ lựa chọn "Mômen dương (+)" / "Mômen âm (−)" trong ô nhập.
+  - Ô nhập không dùng cách gọi "ngược/cùng chiều kim đồng hồ" (thay cho cách gọi ở mục C), vì hình trục là hình phối cảnh
+    và cách gọi theo chiều kim đồng hồ có thể phụ thuộc hướng nhìn.
+  - Tiêu đề mỗi tải trong ô nhập: "Mômen ngoài m₁", "Mômen ngoài m₂", … để phân biệt mômen ngoại lực với nội lực `M_z`.
   - Hình chỉ biểu diễn dấu đã chọn; không đọc ngược hình để tính dấu.
   - Ghi chú trên trang: "Dấu của mômen dùng trong bài được xác định theo lựa chọn (+)/(−). Ký hiệu mũi tên trên hình chỉ để minh họa."
   - Không thêm quy ước "nhìn từ đầu trái" hoặc "nhìn từ đầu phải".
