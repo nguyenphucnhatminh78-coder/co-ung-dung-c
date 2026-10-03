@@ -1,0 +1,293 @@
+# HANDOFF — Website "Cơ ứng dụng C – Học từ căn bản"
+
+> File bàn giao cho một phiên Claude Code mới. Đọc hết file này **trước khi làm bất cứ việc gì**.
+> Trạng thái ghi trong file: `main` tại commit `6400c49` (merge PR #5), ngày 03/10/2026.
+
+---
+
+## 1. Mục tiêu chung
+
+- Website học tập tương tác bằng tiếng Việt cho môn **Cơ ứng dụng C**, dành cho **sinh viên nền tảng yếu**.
+- Triết lý mỗi module: **Nhận dạng → Quy tắc → Làm từng bước → Tự làm → Kiểm tra**.
+  Câu chữ ngắn, dễ hiểu; mỗi quy tắc có hình minh họa; có chế độ hướng dẫn từng bước và chế độ sinh viên tự làm có chẩn đoán lỗi.
+- Người dùng chính là **giảng viên** (chủ repo). Mọi quyết định chuyên môn và giao diện đều do giảng viên xác nhận.
+
+## 2. Nguồn chuyên môn (thứ tự ưu tiên)
+
+1. **Giáo trình Cơ học ứng dụng 2025** – Trường Cao đẳng Kỹ thuật Cao Thắng, Khoa Cơ khí Động lực, Bộ môn Kỹ thuật Cơ sở. Đây là **nguồn gốc**.
+   Bản gốc không nằm trong repo. Khi cần, hãy yêu cầu giảng viên gửi trang hoặc hình liên quan.
+2. `docs/01_TINH_HOC.md`, `docs/02_KEO_NEN.md`, `docs/03_XOAN.md`, `docs/04_UON_NGANG_PHANG.md`, `docs/README.md`:
+   bản tóm tắt do giảng viên cung cấp, **lưu nguyên văn, không được sửa**.
+3. `docs/05_QUY_UOC_WEBSITE.md`: các **quy ước triển khai website** do giảng viên xác nhận, không phải trích nguyên văn giáo trình.
+   Khi có xung đột với các file 01–04, phải báo lại giảng viên, không tự quyết định.
+
+Nguyên tắc bắt buộc:
+- Không tự bổ sung kiến thức, ký hiệu hay quy ước ngoài tài liệu.
+- Tài liệu chưa đủ rõ → **dừng lại và hỏi giảng viên**.
+- Về **hình vẽ**: giống giáo trình trước, đẹp và responsive sau. Không được đảo thứ tự ưu tiên này.
+- Không tự tạo hệ ký hiệu mới chỉ vì dễ bố trí giao diện (bài học từ PR #5, xem mục 9).
+
+## 3. Cấu trúc repo
+
+Website tĩnh: HTML, CSS và JavaScript thuần, không có bước build, không có thư viện ngoài.
+
+```text
+index.html                 Trang chủ: 4 thẻ module (Tĩnh học, Kéo – nén đúng tâm, Xoắn thuần túy, Uốn ngang phẳng)
+tinh-hoc.html              Module 1 – Tĩnh học (đang hoạt động)
+keo-nen.html               Module 2 – Kéo – nén đúng tâm
+xoan.html                  Module 3 – Xoắn thuần túy
+uon.html                   Module 4 – Uốn ngang phẳng (chỉ có khung "Đang phát triển")
+css/style.css              CSS dùng chung cho mọi trang (chỉ thêm rule mới cho module mới; không sửa rule cũ)
+js/main.js                 Dùng chung: menu điện thoại, thẻ liên kết, trắc nghiệm, stepper (Tĩnh học)
+js/bai-toan.js             Tĩnh học: "Tự tạo bài toán phản lực liên kết"
+js/keo-nen.js              Kéo – nén: Nz, vẽ nhanh Nz, ứng suất σz, kiểm tra bền
+js/xoan.js                 Xoắn: Mz, vẽ nhanh Mz
+docs/01–04_*.md, README.md Tài liệu tham chiếu chuyên môn (KHÔNG sửa)
+docs/05_QUY_UOC_WEBSITE.md Quy ước website (cập nhật khi giảng viên xác nhận quy ước mới)
+docs/HANDOFF_WEBSITE_CO_UNG_DUNG_C.md   File này
+README.md                  Chỉ có tên dự án. Không sửa nếu không cần
+```
+
+Mỗi trang module đều có:
+- khối `<svg class="svg-defs">` định nghĩa marker `arrow-red`, `arrow-blue`, mẫu gạch chéo `hatch` (và `arrow-dark` ở `xoan.html`);
+- header và menu, breadcrumb, `subnav` theo các mục của module;
+- các thẻ "Đang phát triển" cho phần chưa làm.
+
+## 4. Trạng thái git
+
+- `main` = **`6400c49`** (Merge pull request #5). Working tree sạch.
+- Các PR đã merge (đều từ nhánh `claude/sleepy-shannon-k4epy8`):
+
+| PR | Commit merge | Nội dung |
+|---|---|---|
+| #1 | `6d52d9f` | Bản đầu: nội dung Tĩnh học (liên kết, phản lực), trắc nghiệm, hướng dẫn từng bước |
+| #2 | `e20b5e8` | Tĩnh học: "Tự tạo bài toán phản lực liên kết" |
+| #3 | `e3e7bbe` | Tổ chức 4 module; thêm `docs/01–05`; Tĩnh học bám docs (X_A, Y_A, Y_B; hai giai đoạn); Kéo – nén: Nz, vẽ nhanh Nz, ứng suất σz, điểm đổi tiết diện, tên điểm A/B/C và đoạn AB/BC |
+| #4 | `3528a7f` | Kéo – nén: điều kiện bền, dạng **kiểm tra bền** `|σz|max ≤ [σ]` |
+| #5 | `6400c49` | Xoắn: Mz và biểu đồ Mz (bộ tính riêng `buildMz`, 3 chế độ học); hình mômen theo giáo trình; ký hiệu m₁, m₂ |
+
+**Quy trình làm việc đã dùng (giữ nguyên):**
+- Mỗi phần việc là một PR riêng từ nhánh phát triển.
+- Trước khi merge luôn có một vòng "kiểm tra chốt cuối".
+- **Không merge khi giảng viên chưa xác nhận.**
+- Trước khi code phần mới: đọc tài liệu, báo cáo các điểm chưa rõ, chờ xác nhận.
+- Sau khi code: gửi ảnh hoặc bản xem thử, báo file thay đổi, báo kết quả test, commit, push, tạo PR, rồi dừng chờ.
+- Bản xem thử (Artifact riêng tư của giảng viên): https://claude.ai/artifact/6WABSeqzmsE2nXfVKwqSQS (gồm index.html và các trang module, css, js).
+
+## 5. Quy ước ký hiệu và hiển thị
+
+### 5.1. Chung
+- Ký hiệu có chỉ số hiển thị bằng chỉ số dưới (X_A → X<sub>A</sub>); không hiện dấu gạch dưới cho sinh viên.
+- Số thập phân hiển thị bằng dấu phẩy (`2,5`); dấu âm hiển thị là `−`. Ô nhập chấp nhận cả `2,5` và `2.5`.
+- Không dùng "Đoạn 1", "Đoạn 2". Điểm đặt tên **A, B, C…** từ trái sang phải; đoạn đặt tên **AB, BC, CD…**.
+  Tên phải thống nhất ở hình, biểu đồ, bảng, hướng dẫn, chế độ tự làm và chẩn đoán.
+
+### 5.2. Tĩnh học (`docs/01`, `docs/05` mục A, E, F)
+- Phương trình cân bằng viết: ΣF<sub>x</sub> = 0, ΣF<sub>y</sub> = 0, ΣM<sub>A</sub> = 0.
+- Phản lực của dầm A gối cố định, B gối di động: **X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub>**. Không dùng Ax, Ay, By.
+- Mômen phản lực tại ngàm A hiển thị M<sub>A</sub>. Đây là quy ước hiển thị của website, không ngụ ý giáo trình bắt buộc. Khi nói bằng lời: "mômen phản lực tại ngàm A".
+- Dùng cụm "lực chủ động".
+- Hướng dẫn chia hai giai đoạn: **Nhận dạng bài toán** (5 bước theo docs/01 mục 4) → **Lập và giải phương trình**.
+- "Tự tạo bài toán phản lực":
+  - dầm ngang, A gối cố định, B gối di động, lực P thẳng đứng, mômen m<sub>0</sub>;
+  - ô vị trí `b` của m<sub>0</sub> chỉ để vẽ hình ("Vị trí hiển thị m₀ trên dầm (không ảnh hưởng kết quả tính)") và **tuyệt đối không đưa vào công thức**.
+
+### 5.3. Kéo – nén (`docs/02`, `docs/05` mục B, B.1, B.2, B.3)
+- Mô hình: đầu trái tự do, đầu phải ngàm. Vẽ N<sub>z</sub> từ đầu tự do đến ngàm.
+- Lực tập trung P₁, P₂…: người dùng chọn **Kéo (+)** hoặc **Nén (−)**.
+  - Ghi chú trên trang: "Dấu của tải dùng trong bài được xác định theo lựa chọn Kéo (+)/Nén (−)."
+  - Mũi tên trên hình chỉ để minh họa.
+- Câu kết thúc biểu đồ: "Tại cuối thanh, biểu đồ trở về trục theo quy tắc của phương pháp vẽ nhanh." (không nói "phản lực ngàm").
+- Phạm vi nhập:
+  - 0 ≤ x < L ("Phạm vi hỗ trợ của phiên bản hiện tại");
+  - tối đa 6 lực ("Giới hạn giao diện");
+  - cho phép nhiều lực cùng vị trí (bước nhảy = tổng đại số).
+- Đơn vị: N<sub>z</sub> (kN), F (cm²), σ<sub>z</sub> (kN/cm²), [σ] (kN/cm²). **Không dùng mm², MPa, N/mm².**
+- Điểm đổi tiết diện:
+  - chia đoạn (AB, BC… không gộp thành AC);
+  - **không** tạo bước nhảy N<sub>z</sub>, nhưng σ<sub>z</sub> có thể đổi;
+  - trên hình có vạch tím đứt nét, không có cạnh đứng ở biểu đồ.
+- Điều kiện bền: dùng thống nhất `|σz|max ≤ [σ]`.
+  - Bằng nhau vẫn thỏa.
+  - Câu kết luận: "Thanh thỏa điều kiện bền." / "Thanh không thỏa điều kiện bền."
+  - So sánh bằng giá trị tính đầy đủ; tự hiển thị thêm chữ số khi hai số làm tròn ra giống nhau.
+  - Không có dung sai tự đặt. Ngưỡng 10⁻⁹ trong `clean()` chỉ để bỏ sai số biểu diễn số thực.
+
+### 5.4. Xoắn (`docs/03`, `docs/05` mục C, C.1)
+- **Mômen xoắn ngoại lực: `m₁, m₂, m₃…`** (chữ m thường, đánh số, theo Hình 8.5 giáo trình).
+  - Không dùng `m_A, m_B` vì có thể có nhiều mômen cùng vị trí.
+  - Tiêu đề mỗi tải trong ô nhập: "Mômen ngoài m₁".
+- **Mômen xoắn nội lực: luôn là `M_z`** (M<sub>z</sub>). Không dùng T, T<sub>z</sub>.
+- Quy ước dấu (docs/03 mục 3): *nhìn vào mặt cắt ngang*, quay ngược chiều kim đồng hồ là M<sub>z</sub> > 0, ngược lại là M<sub>z</sub> < 0.
+  Biểu đồ: dương ở trên đường chuẩn, âm ở dưới. Vẽ từ trái sang phải. Mômen dương thì bước nhảy lên, âm thì bước nhảy xuống.
+- **Ô nhập dấu: "Mômen dương (+)" / "Mômen âm (−)"**. Không dùng "ngược/cùng chiều kim đồng hồ" trong ô nhập, vì hình trục là hình phối cảnh.
+  - Dấu tính toán **chỉ lấy từ lựa chọn này**; không đọc ngược hình SVG để tính dấu.
+  - Ghi chú trên trang: "Dấu của mômen dùng trong bài được xác định theo lựa chọn (+)/(−). Ký hiệu mũi tên trên hình chỉ để minh họa."
+  - Không thêm quy ước "nhìn từ đầu trái/phải".
+- Mô hình website: **đầu trái tự do – đầu phải ngàm**.
+  - Đây là quy ước website, **không phải mô hình Hình 8.7/8.8** (các hình đó là trục cân bằng có gối đỡ).
+  - Tại ngàm, website tự suy ra mômen phản lực = −Σ(mômen ngoài) để biểu đồ trở về trục. Sinh viên không nhập. Trên trang gọi bằng chữ "mômen phản lực tại ngàm", không dùng ký hiệu riêng.
+  - Không bắt buộc tổng mômen nhập bằng 0.
+- Phạm vi nhập: 0 ≤ x < L, trị số > 0, tối đa 6 mômen; cho phép mômen rất gần nhau và cùng vị trí.
+- Đơn vị phiên bản hiện tại: L (m), mômen (kN·m), M<sub>z</sub> (kN·m).
+  Đơn vị của D, d, J<sub>ρ</sub>, W<sub>o</sub>, τ, G, θ **chưa quyết định**; phải hỏi giảng viên.
+
+### 5.5. Cách vẽ mômen xoắn đã chốt (theo Hình 8.5, 8.6, 8.7b, 8.8b của giáo trình)
+- **Trục** (8.7b, 8.8b): hai nét song song, đường tâm nét chấm gạch, chấm nhỏ tại các điểm A, B, C…; tên điểm ở dưới.
+- **Mômen ngoại lực** (8.7b, 8.8b), tại vị trí đặt gồm:
+  - đường gióng thẳng đứng phía trên;
+  - đoạn xiên chéo xuống từ điểm trên trục (mặc định sang phải);
+  - một **cung nhìn nghiêng** nối đỉnh đường gióng với đầu dưới đoạn xiên, có đầu mũi tên lớn.
+- **Chiều trên hình** (đã đối chiếu 8.5, 8.7b, 8.8b):
+  - **(+): đầu mũi tên ở đầu phía trên của cung**, bước nhảy lên;
+  - **(−): đầu mũi tên ở đầu phía dưới**, bước nhảy xuống.
+- **Nhãn**: `m₁ = 20 kN·m (+)`, đặt phía trên, bên phải đường gióng. "(+)/(−)" màu xám, chỉ là thông tin bổ sung; cung là hình cơ học chính.
+- **Mômen gần nhau:**
+  - cung thu nhỏ vừa phải, có thể xen kẽ sang trái (giáo trình có cả hai cách, 8.5 và 8.7b);
+  - mômen rất gần hoặc cùng vị trí: các **cung lồng nhau**, bán kính tăng dần; không tạo điểm A/B/C giả;
+  - nhãn xếp nhiều tầng, không đường gióng nào cắt nhãn khác;
+  - nhãn sát mép phải đặt bên trái đường gióng, có nét gạch chân nối vào đường gióng;
+  - màn hình hẹp (khung SVG < 500 px) dùng chữ nhãn 12 px.
+- **Tuyệt đối không dùng** ký hiệu chữ ↺/↻ thay cho hình mômen.
+  (Nút "Làm lại ↺" trong hướng dẫn chỉ là biểu tượng nút bấm, dùng chung với Kéo – nén.)
+- Thẻ lý thuyết "Quy ước dấu" vẽ theo **Hình 8.6**: hai phần trục quay mặt cắt vào nhau, trục x, y, z (z hướng ra khỏi mặt cắt), cung mômen trên mặt cắt; hai hàng M<sub>z</sub> > 0 và M<sub>z</sub> < 0.
+  Thẻ "Nội lực trong xoắn" vẽ theo hình mặt cắt của **Hình 8.5**.
+- Biểu đồ M<sub>z</sub> hiện vẫn tô màu, trị số ghi ở giữa đoạn. Giáo trình dùng sọc dọc, trị số ở hai đầu đoạn, chữ "M<sub>z</sub>" trong vòng tròn. Giảng viên chưa yêu cầu đổi phần này.
+
+## 6. Hiện trạng từng module
+
+### Tĩnh học — đang hoạt động
+- Các mục: liên kết và phản lực (thẻ liên kết), trắc nghiệm 8 câu, hướng dẫn từng bước có sơ đồ vật tự do, "Tự tạo bài toán phản lực liên kết".
+- Bộ giải: `solve(d)` trong `js/bai-toan.js` (ΣM<sub>A</sub> = 0 → Y<sub>B</sub>; ΣF<sub>y</sub> = 0 → Y<sub>A</sub>; X<sub>A</sub> = 0; kiểm tra bằng ΣM<sub>B</sub>).
+  "Thuật toán tính phản lực hiện tại không được thay đổi" (docs/05 mục E).
+
+### Kéo – nén — đã có Nz, vẽ nhanh Nz, ứng suất σz, kiểm tra bền
+- Lý thuyết, 9 thẻ quy tắc vẽ nhanh, 4 thẻ ứng suất, 3 thẻ điều kiện bền.
+- Công cụ "Tự tạo bài toán" có 4 chế độ:
+  - Vẽ biểu đồ N<sub>z</sub>;
+  - Hướng dẫn tôi vẽ (8 bước);
+  - Tôi tự vẽ (chẩn đoán sai chiều, sai dấu, sai trị số, sai dây chuyền);
+  - Tính ứng suất từng đoạn (F ban đầu, điểm đổi tiết diện, bảng σ<sub>z</sub>, hướng dẫn 6 bước, đoạn có |σ<sub>z</sub>| lớn nhất), kèm khu vực **Kiểm tra bền** (nhập [σ], kết luận, "Hướng dẫn tôi kiểm tra bền" 4 bước).
+- **Chưa làm:** Biến dạng (ΔL, Hooke, E), Bài tập; điều kiện bền dạng 2 (xác định F) và dạng 3 (tải trọng cho phép); tải phân bố q.
+
+### Xoắn — đã có Mz và vẽ nhanh Mz
+- Lý thuyết 3 thẻ: nội lực M<sub>z</sub>, quy ước dấu (Hình 8.6), ý nghĩa biểu đồ. Có 9 thẻ quy tắc vẽ nhanh.
+- Công cụ "Tự tạo bài toán M<sub>z</sub>" có 3 chế độ:
+  - Vẽ biểu đồ (bảng AB, BC…, các bước nhảy, mômen phản lực tại ngàm);
+  - Hướng dẫn tôi vẽ (8 bước);
+  - Tôi tự vẽ (chẩn đoán sai dấu, sai chiều bước nhảy, sai trị số, sai dây chuyền).
+- **Chưa làm:** J<sub>ρ</sub>, W<sub>o</sub>, ứng suất tiếp τ, điều kiện bền, góc xoắn φ/θ, G, điều kiện cứng, bài tập, mômen xoắn phân bố.
+- Lưu ý từ docs/03 cho các phần tiếp theo:
+  - J<sub>ρ</sub> = πD⁴/32 ≈ 0,1D⁴ (tròn đặc); tròn rỗng có thêm η = d/D;
+  - τ<sub>max</sub> = |M<sub>z</sub>|/W<sub>o</sub>, với W<sub>o</sub> = J<sub>ρ</sub>/R;
+  - điểm đổi tiết diện không làm M<sub>z</sub> đổi, nhưng τ và θ phụ thuộc tiết diện.
+  - Còn phải hỏi giảng viên: dùng J<sub>ρ</sub> chính xác hay xấp xỉ 0,1D⁴; ký hiệu W<sub>o</sub> hay W₀; đơn vị.
+
+### Uốn — chưa làm
+Chỉ có khung trang và thẻ "Đang phát triển".
+
+## 7. Các hàm quan trọng
+
+### `js/keo-nen.js` (xuất cho Node: buildNz, validate, diagnose, buildGuide, parseNum, fmt, computeStress, validateSections, specialPoints, splitAtSections, validateAllow, checkStrength, fmtPair)
+
+| Hàm | Vai trò | Được sửa? |
+|---|---|---|
+| `buildNz(model)` | Bộ tính Nz gốc: mảnh seg/jump/close; gom lực cùng vị trí; dấu chỉ từ Kéo/Nén | **KHÔNG tự sửa** |
+| `specialPoints(res, changes)` | Điểm A, B, C… (đầu tự do, lực, đổi tiết diện, ngàm) | Không tự sửa |
+| `splitAtSections(res, pts)` | Chia đoạn Nz tại điểm chỉ đổi tiết diện (tầng hiển thị, `viaSection`) | Không tự sửa |
+| `computeStress(res, F0, changes)` | σz = Nz/F từng đoạn, đoạn có \|σz\| lớn nhất | **KHÔNG tự sửa** |
+| `validateSections`, `validate` | Kiểm tra dữ liệu nhập | Không tự sửa |
+| `validateAllow`, `checkStrength`, `fmtPair` | Kiểm tra bền: [σ] > 0, so sánh `maxAbs <= allow`, hiển thị thêm chữ số | Không tự sửa |
+| `draw`, `buildGuide`, `diagnose` | Vẽ SVG, hướng dẫn, chẩn đoán | Chỉ sửa khi có lỗi thật và được xác nhận |
+
+### `js/xoan.js` (xuất cho Node: buildMz, validate, diagnose, buildGuide, specialPoints, segName, parseNum, fmt, mName)
+
+| Hàm | Vai trò | Được sửa? |
+|---|---|---|
+| `buildMz(model)` | Bộ tính Mz riêng (không dùng buildNz): gom mômen cùng vị trí, Mz = 0 ở đầu trái, dương cộng, âm trừ, `reaction = −ΣM` | **KHÔNG tự sửa** |
+| `specialPoints(res)` | Điểm A, B, C… (đầu tự do, vị trí mômen, ngàm) | Không tự sửa |
+| `validate(raw)` | 0 ≤ x < L, trị số > 0, chọn dấu, tối đa 6 | Không tự sửa |
+| `mName(i)` | Tên ngoại lực `m₁, m₂…` | Không đổi ký hiệu |
+| `draw(svg, res, view)` | Vẽ trục, mômen theo giáo trình, nhãn xếp tầng, biểu đồ Mz (có sửa E2) | Phần hình đã được giảng viên duyệt: **giữ nguyên** |
+| `buildGuide`, `diagnose`, `jumpInfo`, `reactionText` | Hướng dẫn 8 bước, chẩn đoán, câu mômen phản lực | Giữ nguyên logic |
+
+### `js/bai-toan.js`
+`solve(d)`: thuật toán tính phản lực **không được thay đổi**.
+
+## 8. Hệ thống test
+
+**Lưu ý quan trọng:** các script test của các phiên trước nằm trong thư mục tạm của phiên, **không nằm trong repo**, nên sẽ mất khi phiên kết thúc. Phiên mới nên viết lại các test cần thiết. Muốn đưa thư mục test vào repo thì hỏi giảng viên trước.
+
+**Cách chạy:**
+- Máy chủ tĩnh: `python3 -m http.server 8000` ở thư mục gốc repo.
+- Playwright (`playwright-core`) với Chromium có sẵn tại `/opt/pw-browsers/chromium`. Không chạy `playwright install`.
+- Test logic bằng Node: `require('./js/keo-nen.js')` hoặc `require('./js/xoan.js')`. Hai file có `module.exports` khi chạy trong Node.
+- Công cụ kiểm tra mã:
+  - `html-validate` cho 5 trang HTML;
+  - `stylelint` với cấu hình `stylelint-config-recommended` và rule `property-no-deprecated`;
+  - `node --check` cho các file JS.
+- Kiểm tra responsive ở **1280 / 768 / 375 px**:
+  - không tràn ngang (`scrollWidth <= innerWidth`);
+  - không chồng chữ (so `getBBox` các `<text>`);
+  - nút luôn nằm trong màn hình ở mọi bước;
+  - không có lỗi JavaScript. Lỗi 404 `favicon.ico` là bình thường: website không có favicon.
+
+**Các bộ test đã có và đều đạt ở `6400c49`** (nên dựng lại):
+
+| Bộ | Nội dung chính |
+|---|---|
+| Tĩnh học | Trắc nghiệm 8/8; tự tạo phản lực 5 ca so với tính tay (ví dụ L = 6, P = 10↓ tại a = 2, m₀ = 6↺ → Y<sub>A</sub> = 7,667, Y<sub>B</sub> = 2,333); dữ liệu sai bị chặn |
+| Nz | 12 ca bằng Node, 13 ca qua giao diện (1 lực, nhiều lực, trái dấu, cùng vị trí, rất gần, Nz = 0, đổi dấu) |
+| Chia đoạn | Ca A–B–C (L = 6; 12 kN Kéo tại 0; F₀ = 4, đổi tại x = 3 → F = 2): AB = BC = +12 kN, σ = 3 và 6 kN/cm², không gộp thành AC, không có nét bước nhảy tại B |
+| Ứng suất | S1–S9, T10–T15 so với tính tay |
+| Kiểm tra bền | B1–B8 (đạt / không đạt / bằng nhau / đoạn nén / kéo + nén / \|Nz\|max ≠ \|σ\|max / [σ] ≤ 0 / 6,004 so với 6) |
+| Số thực | FP1–FP3 (0,3/0,1 = 3 và 0,9/0,03 = 30 được coi là bằng nhau; 6,000001 và 6,000000001 so với 6 là không thỏa) |
+| Mz | M1–M12 so với tính tay, ví dụ mẫu L = 6: m₁ = 20(+) tại 1, m₂ = 30(−) tại 3, m₃ = 15(+) tại 5 → AB 0, BC +20, CD −10, DE +5, mômen phản lực −5 |
+| Biên Xoắn | E1 (mômen tại x = 0), E2 (+30/−30 cùng vị trí), E3 (mômen phản lực), E4 (chẩn đoán +20 → −10 → +5) |
+| Hình Xoắn | 11 ca × 3 chế độ × 3 cỡ màn hình: cung đúng vị trí, đúng đầu mũi tên theo dấu; nhãn m<sub>i</sub> đúng; đường gióng không cắt nhãn; không ↺/↻; trục hai nét + đường tâm |
+
+## 9. Lỗi đã phát hiện và đã sửa (đừng tái phạm)
+
+1. **Nét đứng giả khi bước nhảy bằng 0 (E2, Xoắn, `4f2ddac`).**
+   - Hiện tượng: nhiều mômen cùng vị trí triệt tiêu nhau (+30 và −30) thì M<sub>z</sub> không đổi, nhưng hai vùng tô liền nhau đều có viền nên hiện một nét dọc trông như bước nhảy.
+   - Cách sửa: vùng tô không viền (`nz-fill`), viền vẽ riêng (`nz-edge`), bỏ cạnh đứng giữa hai đoạn liền nhau cùng giá trị (`sameLevel`).
+   - **Kéo – nén có cùng nguy cơ** khi nhiều lực cùng vị trí triệt tiêu: hàm vẽ chỉ bỏ cạnh đứng tại điểm đổi tiết diện (`viaSection`). Phần này chưa sửa vì nằm ngoài phạm vi; nên báo giảng viên để làm một PR nhỏ riêng.
+2. Kéo – nén, điểm chỉ đổi tiết diện có cạnh đứng trông như bước nhảy: đã sửa (viền vẽ riêng, vạch tím `.section-mark`).
+3. Kéo – nén từng gộp đoạn A–B–C thành "AC": đã sửa bằng `splitAtSections`; điểm đổi tiết diện luôn là ranh giới đoạn.
+4. Vòng lặp vô hạn trong `assignRows` (xếp nhãn): đã sửa bằng cách nới ràng buộc đường dẫn sau 5 hàng.
+5. Tràn ngang ở 375 px tại bước 6 "Hướng dẫn tôi vẽ" (bộ đếm bước dài): đã sửa bằng CSS riêng cho từng khung (`#nz-panel .step-counter`, `#mz-panel .step-counter`).
+6. Xoắn: lần vẽ đầu tiên trên điện thoại bị thu nhỏ vì khung SVG còn ẩn nên đo sai bề rộng. Đã sửa: `render()` vẽ lại theo bề rộng thật.
+7. Xoắn: nhãn xếp chồng không theo thứ tự trái → phải; nhãn đoạn hẹp khó đọc. Đã sửa: xếp theo vị trí, đoạn hẹp ghi kèm tên ("BC: +10 kN·m").
+8. **Sai về nguyên tắc (PR #5):** tự thiết kế ký hiệu mômen (nửa vòng ôm trục, rồi ký hiệu chữ ↺/↻). Giảng viên không chấp nhận.
+   Đã thay bằng cách vẽ theo Hình 8.5–8.8b. Bài học: **luôn hỏi hình gốc trong giáo trình trước khi vẽ ký hiệu cơ học.**
+9. Kéo – nén: đã bỏ mm², bỏ giới hạn L/20, bỏ mọi câu "phản lực ngàm".
+
+## 10. Phần chưa làm
+
+- **Xoắn:** J<sub>ρ</sub>, W<sub>o</sub>, τ, điều kiện bền, góc xoắn, điều kiện cứng, bài tập; mômen xoắn phân bố.
+- **Kéo – nén:** biến dạng (ΔL, ε, Hooke, E), bài tập, điều kiện bền dạng 2 và 3, tải phân bố q; có thể sửa nguy cơ nét đứng giả (mục 9.1) nếu giảng viên đồng ý.
+- **Uốn:** toàn bộ (phản lực, Q<sub>y</sub>, M<sub>x</sub>, vẽ nhanh, ứng suất uốn, điều kiện bền). Docs/05 mục D đã có một số quy ước sơ bộ.
+- Chưa có favicon (không bắt buộc).
+
+## 11. NEXT STEP
+
+1. **Tiếp tục module Xoắn.**
+2. Bước kế tiếp dự kiến: **đặc trưng tiết diện J<sub>ρ</sub>, W<sub>o</sub> và ứng suất tiếp τ** (một PR nhỏ, an toàn; giữ nguyên `buildMz` và phần hình đã duyệt).
+3. **Trước khi code**, phiên mới phải đọc trực tiếp **Giáo trình Cơ học ứng dụng 2025, Chương 8, đặc biệt mục 8.2**.
+   Hãy yêu cầu giảng viên gửi các trang hoặc hình liên quan nếu chưa có.
+4. **Không được tự suy diễn từ `docs/03`** nếu giáo trình gốc có thông tin đầy đủ hơn. Nếu docs/03 và giáo trình khác nhau, báo giảng viên.
+   Cần làm rõ trước khi code:
+   - ký hiệu (W<sub>o</sub> hay W₀; J<sub>ρ</sub>);
+   - công thức chính xác hay xấp xỉ 0,1D⁴;
+   - tròn đặc, tròn rỗng (η = d/D);
+   - đơn vị D, d, τ, [τ];
+   - cách trình bày τ<sub>ρ</sub> phân bố theo bán kính;
+   - có điểm đổi tiết diện hay chưa.
+5. **Chưa làm Uốn.**
+
+Trình tự mỗi bước, giữ như các phiên trước:
+1. `git checkout main && git pull`; xác nhận commit và working tree sạch.
+2. Đọc tài liệu và giáo trình; báo cáo các điểm chưa rõ; **dừng chờ giảng viên xác nhận**.
+3. Code trên nhánh phát triển (môi trường có thể chỉ cho phép một tên nhánh cố định; khi đó tạo lại nhánh đó từ `main`).
+4. Test logic bằng Node so với tính tay; test giao diện ở 1280/768/375 px; chạy lại regression Tĩnh học, Kéo – nén, Xoắn; chạy html-validate, stylelint, node --check.
+5. Gửi ảnh hoặc bản xem thử, báo file thay đổi và kết quả test; commit, push, tạo PR. **Không merge khi chưa được xác nhận.**
