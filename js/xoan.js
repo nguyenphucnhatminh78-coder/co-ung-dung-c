@@ -352,7 +352,8 @@
           list(function (q) {
             return nm(q) + ": " + TMAX + " = |" + fmtS(q.MzCm) + "| / " + fmt3(q.W) + " = <strong>" + fmt3(q.tau) + " kN/cm²</strong>" +
               (q.Mz !== 0 ? " <span class=\"approx\">(tính tay theo dạng gần đúng: " + fmt(Math.abs(q.MzCm)) + " / " + fmt3(q.Wapprox) + " ≈ " +
-                fmt3(Math.abs(q.MzCm) / q.Wapprox) + " kN/cm²)</span>" : "");
+                fmt3(Math.abs(q.MzCm) / q.Wapprox) + " kN/cm², ≈ " +
+                (Math.round(Math.abs(q.MzCm) / q.Wapprox * 10) / 10).toFixed(1).replace(".", ",") + " kN/cm² khi làm tròn như giáo trình)</span>" : "");
           }) + "<p class=\"field-note\">Hai giá trị chênh nhẹ là do công thức gần đúng của giáo trình, không phải lỗi.</p>" },
       { title: "Tìm đoạn có " + TMAX + " lớn nhất",
         html: "<p>So sánh " + TMAX + " giữa các đoạn:</p>" +
@@ -1399,7 +1400,7 @@
       title.innerHTML = m === "full" ? "Sơ đồ trục và biểu đồ " + MZ
         : m === "guide" ? "Hướng dẫn vẽ biểu đồ " + MZ
         : m === "self" ? "Tự vẽ biểu đồ " + MZ
-        : m === "tau" ? "Sơ đồ trục, biểu đồ " + MZ + " và " + TMAX + " từng đoạn" : "Sơ đồ trục";
+        : m === "tau" ? "Sơ đồ trục, biểu đồ " + MZ + " và tiết diện từng đoạn" : "Sơ đồ trục";
       if (!m) { panel.hidden = true; panel.innerHTML = ""; }
       render();
     }
@@ -1733,11 +1734,14 @@
           "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"mz-t-prev\"" + (tau.step === 0 ? " disabled" : "") + ">← Trước</button>" +
           "<span class=\"step-counter\">Bước " + (tau.step + 1) + " / " + steps.length + "</span>" +
           "<button type=\"button\" class=\"btn\" id=\"mz-t-next\">" + (tau.step === steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div></div>" +
-          "<h4>Bảng kết quả</h4><div class=\"table-wrap\"><table class=\"summary-table nz-table stress-table tau-table\"><thead><tr>" +
+          "<h4>Bảng kết quả</h4>" +
+          "<p class=\"field-note tau-scroll-hint\" id=\"mz-tau-hint\" hidden>Vuốt ngang để xem đầy đủ " + JR + ", " + WO + " và " + TMAX + ".</p>" +
+          "<div class=\"table-wrap\" id=\"mz-tau-wrap\"><table class=\"summary-table nz-table stress-table tau-table\"><thead><tr>" +
           "<th scope=\"col\">Đoạn</th><th scope=\"col\">" + MZ + " (kN·m)</th><th scope=\"col\">" + MZ + " (kN·cm)</th><th scope=\"col\">Tiết diện</th>" +
           "<th scope=\"col\">D (cm)</th><th scope=\"col\">d (cm)</th><th scope=\"col\">" + JR + " (cm⁴)</th><th scope=\"col\">" + WO + " (cm³)</th>" +
           "<th scope=\"col\">" + TMAX + " (kN/cm²)</th></tr></thead><tbody>" + table + "</tbody></table></div>" +
           "<p class=\"" + (r.danger.length ? "danger-note" : "field-note") + "\">" + tauConclusion(r) + "</p>";
+        updateScrollHint();
         document.getElementById("mz-t-prev").addEventListener("click", function () { tau.step = Math.max(0, tau.step - 1); renderOut(); });
         document.getElementById("mz-t-next").addEventListener("click", function () {
           tau.step = tau.step === steps.length - 1 ? 0 : tau.step + 1;
@@ -1745,6 +1749,14 @@
         });
       }
     }
+
+    // Ghi chú "Vuốt ngang…" chỉ hiện khi bảng τ cần cuộn ngang
+    function updateScrollHint() {
+      var wrap = document.getElementById("mz-tau-wrap");
+      var hint = document.getElementById("mz-tau-hint");
+      if (wrap && hint) hint.hidden = wrap.scrollWidth <= wrap.clientWidth + 1;
+    }
+    window.addEventListener("resize", updateScrollHint);
 
     btnTau.addEventListener("click", function () { if (current) { setMode("tau"); showTau(); } });
 
