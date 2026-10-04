@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Module Xoắn thuần túy: mômen xoắn nội lực Mz và vẽ nhanh biểu đồ Mz – Cơ ứng dụng C.">
+  <meta name="description" content="Module Xoắn thuần túy: mômen xoắn nội lực Mz, vẽ nhanh biểu đồ Mz, Jρ, Wo và ứng suất tiếp τ – Cơ ứng dụng C.">
   <title>Xoắn thuần túy – Cơ ứng dụng C</title>
   <link rel="stylesheet" href="css/style.css">
   <script>document.documentElement.classList.add("js");</script>
@@ -310,11 +310,100 @@
       </div>
     </section>
 
+    <!-- ===== ỨNG SUẤT TIẾP (docs/03_XOAN_REFERENCE_GIAO_TRINH.md – Chương 8, mục 8.2; docs/05 mục C.2) ===== -->
+    <section id="ung-suat-tiep" class="section">
+      <div class="container">
+        <p class="section-tag">Ứng suất tiếp</p>
+        <h2>Đặc trưng tiết diện J<sub>ρ</sub>, W<sub>o</sub> và ứng suất tiếp τ</h2>
+        <div class="rule-grid">
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Mặt cắt tròn đặc đường kính D và mặt cắt tròn rỗng đường kính D, d">
+              <circle cx="62" cy="52" r="34" class="mz-face-r"/>
+              <line x1="28" y1="52" x2="96" y2="52" class="dim-arrow"/>
+              <text x="62" y="47" class="lbl" text-anchor="middle">D</text>
+              <text x="62" y="104" class="cap" text-anchor="middle">tròn đặc</text>
+              <circle cx="176" cy="52" r="34" class="mz-face-r"/>
+              <circle cx="176" cy="52" r="18" class="mz-hole-r"/>
+              <line x1="142" y1="52" x2="210" y2="52" class="dim-arrow"/>
+              <line x1="158" y1="66" x2="194" y2="66" class="dim-arrow"/>
+              <text x="200" y="45" class="lbl" text-anchor="middle">D</text>
+              <text x="176" y="80" class="cap" text-anchor="middle">d</text>
+              <text x="176" y="104" class="cap" text-anchor="middle">tròn rỗng</text>
+            </svg>
+            <h3>1. Mômen quán tính độc cực J<sub>ρ</sub></h3>
+            <p class="formula">J<sub>ρ</sub> = ∫ ρ² dF</p>
+            <ul class="sign-list">
+              <li>Tròn đặc: <strong>J<sub>ρ</sub> = πD⁴/32</strong> ≈ 0,1D⁴</li>
+              <li>Tròn rỗng: đặt η = d/D, <strong>J<sub>ρ</sub> = πD⁴/32 × (1 − η⁴)</strong> ≈ 0,1D⁴(1 − η⁴)</li>
+            </ul>
+            <p class="card-note">Website tính bằng công thức có π. Giáo trình dùng dạng gần đúng 0,1D⁴ để tính nhanh, nên đáp số tính tay có thể chênh nhẹ.</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Điểm cách tâm một khoảng rho; ứng suất tiếp lớn nhất ở chu vi, rho bằng R">
+              <circle cx="80" cy="54" r="40" class="mz-face-r"/>
+              <circle cx="80" cy="54" r="2.5" class="mz-dot-r"/>
+              <line x1="80" y1="54" x2="104" y2="38" class="dim-arrow"/>
+              <text x="86" y="40" class="lbl">ρ</text>
+              <line x1="80" y1="54" x2="120" y2="54" class="dim-arrow"/>
+              <text x="104" y="68" class="lbl">R</text>
+              <text x="170" y="40" class="cap" text-anchor="middle">tâm: ρ = 0</text>
+              <text x="170" y="60" class="cap" text-anchor="middle">chu vi: ρ = R</text>
+              <text x="170" y="80" class="cap" text-anchor="middle">→ τ lớn nhất</text>
+            </svg>
+            <h3>2. Ứng suất tiếp τ<sub>ρ</sub></h3>
+            <p>Tại bán kính ρ:</p>
+            <p class="formula">τ<sub>ρ</sub> = M<sub>z</sub> · ρ / J<sub>ρ</sub></p>
+            <p>Ứng suất lớn nhất ở <strong>chu vi</strong>, khi ρ = R: τ<sub>max</sub> = |M<sub>z</sub>| · R / J<sub>ρ</sub>.</p>
+            <p class="card-note">Công thức τ<sub>ρ</sub> dùng để giải thích phân bố ứng suất. Công cụ bên dưới tính τ<sub>max</sub>.</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Môđun chống xoắn W o bằng J rho chia R">
+              <text x="120" y="38" class="lbl" text-anchor="middle">W<tspan dy="4" class="sub">o</tspan><tspan dy="-4"> = J</tspan><tspan dy="4" class="sub">ρ</tspan><tspan dy="-4"> / R</tspan></text>
+              <text x="120" y="72" class="lbl lbl-red" text-anchor="middle">τ<tspan dy="4" class="sub">max</tspan><tspan dy="-4"> = |M</tspan><tspan dy="4" class="sub">z</tspan><tspan dy="-4">| / W</tspan><tspan dy="4" class="sub">o</tspan></text>
+              <text x="120" y="100" class="cap" text-anchor="middle">1 kN·m = 100 kN·cm</text>
+            </svg>
+            <h3>3. Môđun chống xoắn W<sub>o</sub> và τ<sub>max</sub></h3>
+            <p>W<sub>o</sub> = J<sub>ρ</sub>/R là <strong>môđun chống xoắn</strong> của mặt cắt ngang (đơn vị m³, cm³, mm³, …).</p>
+            <ul class="sign-list">
+              <li>Tròn đặc (R = D/2): <strong>W<sub>o</sub> = πD³/16</strong> ≈ 0,2D³</li>
+              <li>Tròn rỗng: <strong>W<sub>o</sub> = πD³/16 × (1 − η⁴)</strong> ≈ 0,2D³(1 − η⁴)</li>
+            </ul>
+            <p class="formula">τ<sub>max</sub> = |M<sub>z</sub>| / W<sub>o</sub></p>
+            <p class="card-note">W<sub>o</sub> tính bằng cm³ nên đổi M<sub>z</sub> sang kN·cm (1 kN·m = 100 kN·cm) rồi mới chia; τ<sub>max</sub> có đơn vị kN/cm².</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Trục thay đổi tiết diện: chia đoạn để tính lại J rho, W o, tau max">
+              <line x1="24" y1="50" x2="224" y2="50" class="mz-center-r"/>
+              <line x1="30" y1="38" x2="120" y2="38" class="mz-shaft-r"/>
+              <line x1="30" y1="62" x2="120" y2="62" class="mz-shaft-r"/>
+              <line x1="30" y1="38" x2="30" y2="62" class="mz-shaft-r"/>
+              <line x1="120" y1="38" x2="120" y2="43" class="mz-shaft-r"/>
+              <line x1="120" y1="57" x2="120" y2="62" class="mz-shaft-r"/>
+              <line x1="120" y1="43" x2="210" y2="43" class="mz-shaft-r"/>
+              <line x1="120" y1="57" x2="210" y2="57" class="mz-shaft-r"/>
+              <text x="75" y="84" class="cap" text-anchor="middle">tiết diện 1</text>
+              <text x="165" y="84" class="cap" text-anchor="middle">tiết diện 2</text>
+              <text x="120" y="102" class="cap" text-anchor="middle">M<tspan dy="3" class="sub">z</tspan><tspan dy="-3"> không đổi tại chỗ đổi tiết diện</tspan></text>
+            </svg>
+            <h3>4. Trục thay đổi tiết diện</h3>
+            <ul class="sign-list">
+              <li>Nếu tại đó không có mômen ngoài, M<sub>z</sub> <strong>không thay đổi</strong> (không có bước nhảy).</li>
+              <li>Nhưng phải <strong>chia đoạn</strong> để tính lại J<sub>ρ</sub>, W<sub>o</sub>, τ<sub>max</sub>; mỗi đoạn dùng đúng tiết diện của đoạn đó.</li>
+            </ul>
+            <p class="card-note">Trên website, mỗi đoạn được chọn tròn đặc hoặc tròn rỗng (quy ước mở rộng của website).</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== TỰ TẠO BÀI TOÁN Mz ===== -->
     <section class="section">
       <div class="container">
         <p class="section-tag">Thực hành</p>
-        <h2 id="tu-tao-mz">Tự tạo bài toán M<sub>z</sub></h2>
+        <h2 id="tu-tao-mz">Tự tạo bài toán M<sub>z</sub> và ứng suất tiếp τ</h2>
         <p class="note-scope"><strong>Phạm vi hỗ trợ của phiên bản hiện tại:</strong> trục nằm ngang, <strong>đầu trái tự do</strong>,
           <strong>đầu phải là ngàm</strong>, chỉ có mômen xoắn tập trung, vị trí 0 ≤ x &lt; L (x đo từ đầu trái).
           Tối đa 6 mômen (giới hạn giao diện). Có thể đặt nhiều mômen tại cùng một vị trí.</p>
@@ -358,6 +447,7 @@
                 <button type="button" class="btn" id="mz-btn-full" disabled aria-pressed="false">Vẽ biểu đồ M<sub>z</sub></button>
                 <button type="button" class="btn btn-outline" id="mz-btn-guide" disabled aria-pressed="false">Hướng dẫn tôi vẽ</button>
                 <button type="button" class="btn btn-outline" id="mz-btn-self" disabled aria-pressed="false">Tôi tự vẽ</button>
+                <button type="button" class="btn btn-outline" id="mz-btn-tau" disabled aria-pressed="false">Tính ứng suất tiếp từng đoạn</button>
               </div>
             </div>
           </div>
@@ -372,14 +462,6 @@
       <div class="container">
         <p class="dev-notice" role="status"><strong>Đang phát triển.</strong> Các phần dưới đây sẽ được bổ sung dần theo giáo trình.</p>
         <ol class="topic-grid">
-          <li class="topic-card" id="ung-suat-tiep">
-            <div class="topic-head">
-              <span class="topic-num">4</span>
-              <h3>Ứng suất tiếp</h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
           <li class="topic-card" id="bien-dang">
             <div class="topic-head">
               <span class="topic-num">5</span>

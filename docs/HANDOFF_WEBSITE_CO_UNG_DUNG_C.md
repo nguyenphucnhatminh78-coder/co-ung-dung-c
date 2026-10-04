@@ -18,6 +18,7 @@
    Bản gốc không nằm trong repo. Khi cần, hãy yêu cầu giảng viên gửi trang hoặc hình liên quan.
 2. `docs/01_TINH_HOC.md`, `docs/02_KEO_NEN.md`, `docs/03_XOAN.md`, `docs/04_UON_NGANG_PHANG.md`, `docs/README.md`:
    bản tóm tắt do giảng viên cung cấp, **lưu nguyên văn, không được sửa**.
+   - `docs/03_XOAN_REFERENCE_GIAO_TRINH.md`: **bản trích yếu Chương 8, mục 8.2** (Jρ, Wo, τρ, τmax, trục thay đổi tiết diện), giảng viên đã đối chiếu trực tiếp với giáo trình; ưu tiên hơn `docs/03` cho phần này.
 3. `docs/05_QUY_UOC_WEBSITE.md`: các **quy ước triển khai website** do giảng viên xác nhận, không phải trích nguyên văn giáo trình.
    Khi có xung đột với các file 01–04, phải báo lại giảng viên, không tự quyết định.
 

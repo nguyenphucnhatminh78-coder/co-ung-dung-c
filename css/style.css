@@ -2210,3 +2210,76 @@ html:not(.js) .progress {
   stroke-width: 2.5;
   marker-end: url(#arrow-blue);
 }
+
+/* ===== Xoắn: Jρ, Wo, ứng suất tiếp τ ===== */
+.dim-arrow {
+  stroke: #0f172a;
+  stroke-width: 1.2;
+  marker-start: url(#arrow-dark);
+  marker-end: url(#arrow-dark);
+}
+
+.mz-hole-r {
+  fill: #f8fafc;
+  stroke: #334155;
+  stroke-width: 1.5;
+}
+
+.mz-dot-r {
+  fill: #0f172a;
+}
+
+.nz-svg .mz-tau-max {
+  fill: rgba(220, 38, 38, 0.25);
+  stroke: none;
+}
+
+.nz-svg .mz-sec-dac {
+  fill: #64748b;
+  stroke: #334155;
+  stroke-width: 1.2;
+}
+
+.nz-svg .mz-sec-rong {
+  fill: #cbd5e1;
+  stroke: #334155;
+  stroke-width: 1.2;
+}
+
+.nz-svg .mz-sec-hole {
+  fill: #f8fafc;
+  stroke: #334155;
+  stroke-width: 1;
+}
+
+.nz-svg .mz-sec.is-max .nz-dim {
+  fill: var(--red);
+  font-weight: 700;
+}
+
+.mz-sec-row {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+.mz-sec-row .load-del {
+  justify-self: start;
+}
+
+.mz-d-field[hidden] {
+  display: none;
+}
+
+.guide-step .approx {
+  color: var(--muted);
+}
+
+/* Bảng τ nhiều cột: không xuống dòng trong ô (bảng cuộn ngang trong .table-wrap) */
+.tau-table {
+  white-space: nowrap;
+}
+
+#mz-tau-out .guide-block {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
