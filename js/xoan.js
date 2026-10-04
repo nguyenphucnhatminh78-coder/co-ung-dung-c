@@ -148,6 +148,238 @@
     return nameAt(pts, x0) + nameAt(pts, x1);
   }
 
+  /* ===================== Đặc trưng tiết diện Jρ, Wo và ứng suất tiếp τ ===================== */
+
+  /* Nguồn: docs/03_XOAN_REFERENCE_GIAO_TRINH.md (Chương 8, mục 8.2) và docs/05 mục C.2.
+   * Đơn vị: D, d (cm) → Jρ (cm⁴), Wo (cm³); Mz (kN·m) đổi sang kN·cm (×100); τ (kN/cm²).
+   * Công thức chính xác có π (không làm tròn trung gian):
+   *   Jρ = πD⁴/32 · (1 − η⁴),  Wo = Jρ/R = πD³/16 · (1 − η⁴),  η = d/D (tròn đặc: η = 0)
+   * Dạng gần đúng của giáo trình 0,1D⁴(1 − η⁴) và 0,2D³(1 − η⁴) chỉ để hiển thị.
+   * τmax = |Mz| / Wo. Mỗi đoạn tròn đặc hoặc tròn rỗng là quy ước mở rộng của website.
+   */
+  var MAX_SECTIONS = 6;
+  var JR = "J<sub>ρ</sub>";
+  var WO = "W<sub>o</sub>";
+  var TMAX = "τ<sub>max</sub>";
+
+  function sectionProps(sec) {
+    var D = sec.D;
+    var eta = sec.kind === "rong" ? sec.d / D : 0;
+    var k = 1 - Math.pow(eta, 4);
+    return { kind: sec.kind, D: D, d: sec.kind === "rong" ? sec.d : 0, eta: eta,
+      J: Math.PI * Math.pow(D, 4) / 32 * k, W: Math.PI * Math.pow(D, 3) / 16 * k,
+      Japprox: 0.1 * Math.pow(D, 4) * k, Wapprox: 0.2 * Math.pow(D, 3) * k };
+  }
+
+  // Tiết diện ban đầu { kind, D, d } và các điểm đổi tiết diện [{ x, kind, D, d }] (chuỗi nhập)
+  function validateShaftSections(raw0, rawChanges, L) {
+    var notNumber = "Hãy nhập một số (ví dụ: 6 hoặc 2,5).";
+    function checkSec(raw) {
+      var e = { D: "", d: "", kind: "" };
+      var D = parseNum(raw.D);
+      if (raw.kind !== "dac" && raw.kind !== "rong") e.kind = "Hãy chọn tròn đặc hoặc tròn rỗng.";
+      if (String(raw.D).trim() === "") e.D = "Hãy nhập đường kính D.";
+      else if (isNaN(D)) e.D = notNumber;
+      else if (D <= 0) e.D = "Đường kính D phải lớn hơn 0.";
+      var d = NaN;
+      if (raw.kind === "rong") {
+        d = parseNum(raw.d);
+        if (String(raw.d).trim() === "") e.d = "Hãy nhập đường kính trong d.";
+        else if (isNaN(d)) e.d = notNumber;
+        else if (d <= 0) e.d = "Đường kính trong d phải lớn hơn 0.";
+        else if (!e.D && d >= D) e.d = "Đường kính trong d phải nhỏ hơn D.";
+      }
+      return { e: e, sec: { kind: raw.kind, D: D, d: raw.kind === "rong" ? d : 0 } };
+    }
+    var c0 = checkSec(raw0);
+    var errors = { s0: c0.e, changes: [], general: "" };
+    if (rawChanges.length > MAX_SECTIONS) errors.general = "Giới hạn giao diện: tối đa " + MAX_SECTIONS + " điểm đổi tiết diện.";
+    var changes = rawChanges.map(function (r) {
+      var c = checkSec(r);
+      var x = parseNum(r.x);
+      if (String(r.x).trim() === "") c.e.x = "Hãy nhập vị trí x.";
+      else if (isNaN(x)) c.e.x = notNumber;
+      else if (x <= EPS || x >= L - EPS) c.e.x = "Vị trí điểm đổi tiết diện phải thỏa 0 < x < L = " + fmt(L) + " m.";
+      else c.e.x = "";
+      errors.changes.push(c.e);
+      c.sec.x = x;
+      return c.sec;
+    });
+    // Chỉ cấm hai điểm đổi tiết diện riêng biệt trùng x (được phép trùng vị trí mômen)
+    changes.forEach(function (c, i) {
+      if (errors.changes[i].x) return;
+      for (var k = 0; k < i; k++) {
+        if (!errors.changes[k].x && near(changes[k].x, c.x)) {
+          errors.changes[i].x = "Đã có điểm đổi tiết diện tại x = " + fmt(c.x) + " m.";
+          break;
+        }
+      }
+    });
+    function clean0(e) { return !e.D && !e.d && !e.kind && !e.x; }
+    var ok = clean0(errors.s0) && !errors.general && errors.changes.every(clean0);
+    return { ok: ok, errors: errors, sec0: ok ? c0.sec : null,
+      changes: ok ? changes.slice().sort(function (a, b) { return a.x - b.x; }) : null };
+  }
+
+  // Điểm A, B, C… gồm đầu tự do, vị trí mômen, điểm đổi tiết diện, ngàm; cùng x thì gộp thành một điểm
+  function shaftPoints(res, changes) {
+    var raw = [{ x: 0 }, { x: res.L }];
+    res.jumps.forEach(function (j) { raw.push({ x: j.x, moment: true }); });
+    (changes || []).forEach(function (c) { raw.push({ x: c.x, change: true }); });
+    raw.sort(function (a, b) { return a.x - b.x; });
+    var pts = [];
+    raw.forEach(function (p) {
+      var last = pts[pts.length - 1];
+      if (last && near(last.x, p.x)) { last.moment = last.moment || !!p.moment; last.change = last.change || !!p.change; }
+      else pts.push({ x: p.x, moment: !!p.moment, change: !!p.change });
+    });
+    pts.forEach(function (p, i) { p.name = String.fromCharCode(65 + i); });
+    return pts;
+  }
+
+  /* Chia các đoạn Mz tại điểm chỉ đổi tiết diện (không có mômen) để mọi nơi đều gọi AB, BC, …
+   * Chỉ ở tầng hiển thị: không đổi kết quả buildMz, không tạo bước nhảy. Đoạn con nằm sau
+   * điểm đổi tiết diện có viaSection = tên điểm đó.
+   */
+  function splitMzAtSections(res, pts) {
+    var cuts = pts.filter(function (p) { return p.change && !p.moment; });
+    if (!cuts.length) return res;
+    var pieces = [];
+    var segments = [];
+    res.pieces.forEach(function (pc) {
+      if (pc.type !== "seg") { pieces.push(pc); return; }
+      var inner = cuts.filter(function (c) { return c.x > pc.x0 + EPS && c.x < pc.x1 - EPS; });
+      var xs = [pc.x0].concat(inner.map(function (c) { return c.x; })).concat([pc.x1]);
+      for (var i = 0; i + 1 < xs.length; i++) {
+        var sg = { type: "seg", x0: xs[i], x1: xs[i + 1], m: pc.m, index: segments.length,
+          jumpBefore: i === 0 ? pc.jumpBefore : null, viaSection: i === 0 ? null : inner[i - 1].name };
+        pieces.push(sg);
+        segments.push(sg);
+      }
+    });
+    var out = {};
+    Object.keys(res).forEach(function (k) { out[k] = res[k]; });
+    out.pieces = pieces;
+    out.segments = segments;
+    return out;
+  }
+
+  /* τmax từng đoạn: tiết diện của đoạn = tiết diện ban đầu hoặc tiết diện của điểm đổi gần nhất phía trước.
+   * "Đoạn có τmax lớn nhất": mọi đoạn bằng giá trị lớn nhất; mọi τ = 0 thì không có.
+   */
+  function computeTau(res, sec0, changes) {
+    var ch = (changes || []).slice().sort(function (a, b) { return a.x - b.x; });
+    var pts = shaftPoints(res, ch);
+    var rows = [];
+    for (var i = 0; i + 1 < pts.length; i++) {
+      var x0 = pts[i].x;
+      var x1 = pts[i + 1].x;
+      var mid = (x0 + x1) / 2;
+      var seg = res.segments.filter(function (sg) { return sg.x0 - EPS <= mid && mid <= sg.x1 + EPS; })[0];
+      var Mz = seg ? seg.m : 0;
+      var sec = sec0;
+      var from = null;
+      ch.forEach(function (c) { if (c.x <= x0 + EPS) { sec = c; from = nameAt(pts, c.x); } });
+      var sp = sectionProps(sec);
+      var MzCm = Mz * 100;
+      rows.push({ index: i, name: pts[i].name + pts[i + 1].name, x0: x0, x1: x1, Mz: Mz, MzCm: MzCm,
+        kind: sp.kind, D: sp.D, d: sp.d, eta: sp.eta, J: sp.J, W: sp.W, Japprox: sp.Japprox, Wapprox: sp.Wapprox,
+        tau: Math.abs(MzCm) / sp.W, from: from });
+    }
+    var maxTau = rows.reduce(function (m, q) { return Math.max(m, q.tau); }, 0);
+    var danger = maxTau > EPS ? rows.filter(function (q) { return near(q.tau, maxTau); }).map(function (q) { return q.index; }) : [];
+    return { points: pts, changes: ch, sec0: sec0, rows: rows, maxTau: maxTau, danger: danger };
+  }
+
+  // Hiển thị 3 chữ số thập phân (Jρ, Wo, τ)
+  function fmt3(x) {
+    var s = (Math.abs(x) < 5e-4 ? 0 : x).toFixed(3);
+    return s.replace(".", ",").replace("-", "−");
+  }
+
+  function secText(q) {
+    return q.kind === "rong" ? "tròn rỗng D = " + fmt(q.D) + " cm, d = " + fmt(q.d) + " cm" : "tròn đặc D = " + fmt(q.D) + " cm";
+  }
+
+  // Tên các đoạn có τmax lớn nhất
+  function tauMaxNames(r) {
+    return r.danger.map(function (i) { return r.rows[i].name; }).join(", ");
+  }
+
+  function tauConclusion(r) {
+    return r.danger.length
+      ? "Đoạn có " + TMAX + " lớn nhất trong bài toán hiện tại: " + tauMaxNames(r) + " (" + TMAX + " = " + fmt3(r.maxTau) + " kN/cm²)."
+      : "Mọi đoạn đều có " + MZ + " = 0 nên " + TMAX + " = 0 ở mọi đoạn.";
+  }
+
+  var APPROX_NOTE = "Giáo trình dùng dạng gần đúng 0,1D⁴ và 0,2D³ để tính nhanh, nên đáp số tính tay có thể chênh nhẹ so với giá trị chính xác của website (website tính bằng công thức có π).";
+
+  // Các bước "Hướng dẫn tôi tính ứng suất tiếp" (hàm thuần, kiểm thử được bằng Node)
+  function tauSteps(r) {
+    var list = function (fn) { return "<ul class=\"guide-list\">" + r.rows.map(function (q) { return "<li>" + fn(q) + "</li>"; }).join("") + "</ul>"; };
+    var nm = function (q) { return "Đoạn <strong>" + q.name + "</strong>"; };
+    var pure = r.points.filter(function (p) { return p.change && !p.moment; });
+    var eta4 = function (q) { return "(1 − η⁴) = (1 − " + fmt(q.eta) + "⁴)"; };
+    return [
+      { title: "Đọc " + MZ + " của từng đoạn",
+        html: "<p>Đọc " + MZ + " (kN·m) trên biểu đồ:</p>" +
+          list(function (q) { return nm(q) + ": " + MZ + " = " + fmtS(q.Mz) + " kN·m · " + secText(q); }) +
+          (pure.length ? "<p class=\"section-note\">" + pure.map(function (p) { return p.name; }).join(", ") +
+            " là điểm đổi tiết diện, không phải mômen ngoài: " + MZ + " <strong>không có bước nhảy</strong>, nhưng tiết diện thay đổi nên phải tính lại " +
+            JR + ", " + WO + ", " + TMAX + ".</p>" : "") },
+      { title: "Đổi đơn vị " + MZ + " sang kN·cm",
+        html: "<p>Vì " + WO + " tính bằng cm³, đổi 1 kN·m = 100 kN·cm:</p>" +
+          list(function (q) { return nm(q) + ": " + MZ + " = " + fmtS(q.Mz) + " kN·m = " + fmtS(q.MzCm) + " kN·cm"; }) },
+      { title: "Tính " + JR + " của từng đoạn",
+        html: list(function (q) {
+          return q.kind === "rong"
+            ? nm(q) + " (tròn rỗng): η = d/D = " + fmt(q.d) + "/" + fmt(q.D) + " = " + fmt(q.eta) + "; " + JR + " = πD⁴/32 · " + eta4(q) + " = <strong>" + fmt3(q.J) + " cm⁴</strong>" +
+              " <span class=\"approx\">(gần đúng: 0,1D⁴(1 − η⁴) ≈ " + fmt3(q.Japprox) + " cm⁴)</span>"
+            : nm(q) + " (tròn đặc): " + JR + " = πD⁴/32 = π · " + fmt(q.D) + "⁴/32 = <strong>" + fmt3(q.J) + " cm⁴</strong>" +
+              " <span class=\"approx\">(gần đúng: " + JR + " ≈ 0,1D⁴ = 0,1 · " + fmt(q.D) + "⁴ = " + fmt3(q.Japprox) + " cm⁴)</span>";
+        }) + "<p class=\"field-note\">" + APPROX_NOTE + "</p>" },
+      { title: "Tính " + WO + " của từng đoạn",
+        html: "<p>" + WO + " = " + JR + "/R với R = D/2 (môđun chống xoắn của mặt cắt ngang).</p>" +
+          list(function (q) {
+            return q.kind === "rong"
+              ? nm(q) + ": " + WO + " = πD³/16 · " + eta4(q) + " = <strong>" + fmt3(q.W) + " cm³</strong>" +
+                " <span class=\"approx\">(gần đúng: 0,2D³(1 − η⁴) ≈ " + fmt3(q.Wapprox) + " cm³)</span>"
+              : nm(q) + ": " + WO + " = πD³/16 = π · " + fmt(q.D) + "³/16 = <strong>" + fmt3(q.W) + " cm³</strong>" +
+                " <span class=\"approx\">(gần đúng: " + WO + " ≈ 0,2D³ = 0,2 · " + fmt(q.D) + "³ = " + fmt(q.Wapprox) + " cm³)</span>";
+          }) + "<p class=\"field-note\">" + APPROX_NOTE + "</p>" },
+      { title: "Tính " + TMAX + " = |" + MZ + "| / " + WO,
+        html: "<p>Ứng suất tiếp lớn nhất ở chu vi mặt cắt (ρ = R):</p>" +
+          list(function (q) {
+            return nm(q) + ": " + TMAX + " = |" + fmtS(q.MzCm) + "| / " + fmt3(q.W) + " = <strong>" + fmt3(q.tau) + " kN/cm²</strong>" +
+              (q.Mz !== 0 ? " <span class=\"approx\">(tính tay theo dạng gần đúng: " + fmt(Math.abs(q.MzCm)) + " / " + fmt3(q.Wapprox) + " ≈ " +
+                fmt3(Math.abs(q.MzCm) / q.Wapprox) + " kN/cm², ≈ " +
+                (Math.round(Math.abs(q.MzCm) / q.Wapprox * 10) / 10).toFixed(1).replace(".", ",") + " kN/cm² khi làm tròn như giáo trình)</span>" : "");
+          }) + "<p class=\"field-note\">Hai giá trị chênh nhẹ là do công thức gần đúng của giáo trình, không phải lỗi.</p>" },
+      { title: "Tìm đoạn có " + TMAX + " lớn nhất",
+        html: "<p>So sánh " + TMAX + " giữa các đoạn:</p>" +
+          list(function (q) { return nm(q) + ": " + TMAX + " = " + fmt3(q.tau) + " kN/cm²" + (r.danger.indexOf(q.index) >= 0 ? " <span class=\"danger-tag\">lớn nhất</span>" : ""); }) +
+          "<p class=\"tau-conclusion\"><strong>" + tauConclusion(r) + "</strong></p>" }
+    ];
+  }
+
+  // Chẩn đoán "Tôi tự vẽ" khi có điểm đổi tiết diện: dùng diagnose cho các đoạn thường,
+  // đoạn đi qua điểm chỉ đổi tiết diện thì giải thích riêng (không sửa diagnose)
+  function diagnoseWithSections(res, student, pts) {
+    var base = diagnose(res, student, pts);
+    return res.segments.map(function (s, i) {
+      if (!s.viaSection) return base[i];
+      if (near(student[i], s.m)) return { ok: true, msg: "Đúng: " + MZ + " = " + fmtS(s.m) + " " + UNIT + "." };
+      var prevNm = segName(pts, res.segments[i - 1].x0, res.segments[i - 1].x1);
+      var prevStudent = student[i - 1];
+      if (!near(prevStudent, res.segments[i - 1].m) && near(student[i], prevStudent)) {
+        return { ok: false, msg: "Qua " + s.viaSection + " (điểm đổi tiết diện) bạn giữ " + MZ + " không đổi là đúng, nhưng đoạn " + prevNm +
+          " phía trước đã sai nên giá trị đoạn này sai theo. Sửa đoạn " + prevNm + " trước." };
+      }
+      return { ok: false, msg: s.viaSection + " là điểm đổi tiết diện, không phải mômen ngoài: " + MZ + " không có bước nhảy tại " + s.viaSection +
+        ". " + MZ + " của đoạn " + segName(pts, s.x0, s.x1) + " bằng " + MZ + " của đoạn " + prevNm + " = " + fmtS(res.segments[i - 1].m) + " " + UNIT + "." };
+    });
+  }
+
   /* ===================== Kiểm tra dữ liệu ===================== */
 
   function validate(raw) {
@@ -289,7 +521,8 @@
      * cung lồng nhau, bán kính tăng dần. Nhãn "m₁ = 20 kN·m (+)" đặt phía trên, bên phải đường gióng,
      * xếp nhiều tầng nếu cần sao cho không chồng chữ và không đường gióng nào cắt qua nhãn khác.
      */
-    var SH = 7;                          // nửa bề dày trục (hai nét song song)
+    var barSec = view.barSec && view.barSec.length ? view.barSec : null;   // tiết diện từng đoạn (chế độ ứng suất tiếp)
+    var SH = barSec ? 10 : 7;            // nửa bề dày trục (hai nét song song); trục bậc: lớn nhất 10
     var R_BASE = W < 500 ? 34 : 42;      // bán kính cung khi đủ chỗ
     var R_STEP = 11;                     // chênh lệch bán kính giữa các cung lồng nhau
     var KX = 0.9;                        // đoạn xiên: dịch ngang = KX·R (tỉ lệ gần Hình 8.7b)
@@ -451,6 +684,23 @@
     var extraRows = Math.max(0, dimRows - 1);
     function dimRowBase(r) { return chainY + 19 + (r - 1) * 16; }
     var lastBottom = extraRows ? dimRowBase(extraRows) + 4 : chainY + 6;
+
+    /* ----- Hàng tiết diện từng đoạn: mặt cắt nhỏ (đặc: tô kín, rỗng: có lỗ) + D, d (cm) ----- */
+    var secItems = [];
+    var secBase = 0;
+    var SEC_ROW = 18;
+    if (barSec) {
+      barSec.forEach(function (q) {
+        var st = q.kind === "rong" ? "D = " + fmt(q.D) + ", d = " + fmt(q.d) : "D = " + fmt(q.D);
+        var sw = 16 + textWidth(st, F_SMALL) + 4;
+        var scx = (X(q.x0) + X(q.x1)) / 2;
+        scx = Math.min(Math.max(scx, sw / 2 + 2), W - sw / 2 - 2);
+        secItems.push({ q: q, t: st, w: sw, cx: scx, key: scx, left: scx - sw / 2, right: scx + sw / 2 });
+      });
+      var secRows = Math.max(1, assignRows(secItems, 8));
+      secBase = lastBottom + 20;
+      lastBottom = secBase + (secRows - 1) * SEC_ROW + 6;
+    }
     var totalY = lastBottom + 24;
     var endTextY = totalY + 20;
     y = endTextY + 6;
@@ -533,9 +783,30 @@
     el("line", { x1: X1, y1: BY - wallH, x2: X1, y2: BY + wallH, "class": "ground-line" }, gBar);
     // Trục
     // Trục (Hình 8.7b / 8.8b): hai nét song song, đường tâm nét chấm gạch, chấm tại các điểm A, B, C…
-    el("line", { x1: X0, y1: BY - SH, x2: X1, y2: BY - SH, "class": "mz-shaft" }, gBar);
-    el("line", { x1: X0, y1: BY + SH, x2: X1, y2: BY + SH, "class": "mz-shaft" }, gBar);
-    el("line", { x1: X0, y1: BY - SH, x2: X0, y2: BY + SH, "class": "mz-shaft" }, gBar);
+    if (barSec) {
+      // Trục bậc (theo tinh thần Hình 8.16–8.17): bề dày đổi tại điểm đổi tiết diện, chỉ mang tính sơ đồ
+      var Dmin = barSec.reduce(function (m, q) { return Math.min(m, q.D); }, Infinity);
+      var Dmax = barSec.reduce(function (m, q) { return Math.max(m, q.D); }, 0);
+      var halfOf = function (D) { return Dmax - Dmin < EPS ? 9 : 5 + 5 * (D - Dmin) / (Dmax - Dmin); };
+      barSec.forEach(function (q, k) {
+        var h = halfOf(q.D);
+        (view.danger || []).forEach(function (dq) {
+          if (dq === q) el("rect", { x: X(q.x0), y: BY - h, width: X(q.x1) - X(q.x0), height: 2 * h, "class": "mz-tau-max" }, gBar);
+        });
+        el("line", { x1: X(q.x0), y1: BY - h, x2: X(q.x1), y2: BY - h, "class": "mz-shaft" }, gBar);
+        el("line", { x1: X(q.x0), y1: BY + h, x2: X(q.x1), y2: BY + h, "class": "mz-shaft" }, gBar);
+        var hPrev = k === 0 ? 0 : halfOf(barSec[k - 1].D);
+        if (k === 0) el("line", { x1: X0, y1: BY - h, x2: X0, y2: BY + h, "class": "mz-shaft" }, gBar);
+        else if (Math.abs(hPrev - h) > 0.01) {
+          el("line", { x1: X(q.x0), y1: BY - hPrev, x2: X(q.x0), y2: BY - h, "class": "mz-shaft" }, gBar);
+          el("line", { x1: X(q.x0), y1: BY + hPrev, x2: X(q.x0), y2: BY + h, "class": "mz-shaft" }, gBar);
+        }
+      });
+    } else {
+      el("line", { x1: X0, y1: BY - SH, x2: X1, y2: BY - SH, "class": "mz-shaft" }, gBar);
+      el("line", { x1: X0, y1: BY + SH, x2: X1, y2: BY + SH, "class": "mz-shaft" }, gBar);
+      el("line", { x1: X0, y1: BY - SH, x2: X0, y2: BY + SH, "class": "mz-shaft" }, gBar);
+    }
     el("line", { x1: X0 - 10, y1: BY, x2: X1, y2: BY, "class": "mz-center" }, gBar);
     pts.forEach(function (pt) { el("circle", { cx: X(pt.x), cy: BY, r: 3, "class": "mz-dot" }, gBar); });
     // Tên điểm
@@ -608,6 +879,15 @@
     el("line", { x1: X0, y1: totalY - 5, x2: X0, y2: totalY + 5, "class": "dim-line" }, gDim);
     el("line", { x1: X1, y1: totalY - 5, x2: X1, y2: totalY + 5, "class": "dim-line" }, gDim);
     text(gDim, (X0 + X1) / 2, totalY - 5, "L = " + fmt(L) + " m", "nz-dim", "middle");
+    // Tiết diện từng đoạn
+    secItems.forEach(function (it) {
+      var g = el("g", { "class": "mz-sec" + ((view.danger || []).indexOf(it.q) >= 0 ? " is-max" : "") }, gBar);
+      var cy = secBase + it.row * SEC_ROW - 4;
+      var ix = it.left + 7;
+      el("circle", { cx: ix, cy: cy, r: 6, "class": it.q.kind === "rong" ? "mz-sec-rong" : "mz-sec-dac" }, g);
+      if (it.q.kind === "rong") el("circle", { cx: ix, cy: cy, r: 3, "class": "mz-sec-hole" }, g);
+      text(g, it.left + 16, cy + 4, it.t, "nz-dim", "start");
+    });
     text(gBar, X0, endTextY, "Đầu tự do", "nz-cap" + (hl.free ? " is-hl-text" : ""), "start");
     text(gBar, X1 + 14, endTextY, "Ngàm", "nz-cap" + (hl.close ? " is-hl-text" : ""), "end");
 
@@ -977,7 +1257,8 @@
     var btnFull = document.getElementById("mz-btn-full");
     var btnGuide = document.getElementById("mz-btn-guide");
     var btnSelf = document.getElementById("mz-btn-self");
-    var modeButtons = [btnFull, btnGuide, btnSelf];
+    var btnTau = document.getElementById("mz-btn-tau");
+    var modeButtons = [btnFull, btnGuide, btnSelf, btnTau];
 
     var rows = [];        // dữ liệu nhập: { id, x, M, sign }
     var nextId = 1;
@@ -985,6 +1266,7 @@
     var mode = null;      // null | "full" | "guide" | "self"
     var guide = null;     // { steps, i }
     var self = null;      // { values, wrong, checked }
+    var tau = null;       // { s0, changes, nextId, result, step } – tiết diện và ứng suất tiếp τ
 
     /* ----- Danh sách mômen ----- */
     function renderRows(errors) {
@@ -1065,22 +1347,40 @@
       return Math.max(340, Math.min(640, Math.round(w || 640)));
     }
 
+    // Điểm A, B, C… hiện hành: gồm cả điểm đổi tiết diện khi đã tính ứng suất tiếp
+    function curPts() {
+      return tau && tau.result ? tau.result.points : current.pts;
+    }
+
+    // Kết quả Mz để hiển thị: chia đoạn tại điểm chỉ đổi tiết diện (không đổi kết quả buildMz)
+    function curRes() {
+      return tau && tau.result ? splitMzAtSections(current.res, curPts()) : current.res;
+    }
+
     function segNames() {
-      return current.res.segments.map(function (sg) { return segName(current.pts, sg.x0, sg.x1); });
+      var pts = curPts();
+      return curRes().segments.map(function (sg) { return segName(pts, sg.x0, sg.x1); });
     }
 
     function render() {
       if (!current) return;
-      var res = current.res;
+      var res = curRes();
+      var tr = tau && tau.result;
       var view;
       if (mode === "full") view = { diagram: true, upto: res.pieces.length, labels: true, signs: true, dir: true };
+      else if (mode === "tau") {
+        view = { diagram: true, upto: res.pieces.length, labels: true, signs: true,
+          badgeSegs: tr ? tr.rows.map(function (q) { return { x0: q.x0, x1: q.x1, name: q.name }; }) : [],
+          danger: tr ? tr.danger.map(function (i) { return tr.rows[i]; }) : [] };
+      }
       else if (mode === "guide") view = guide.steps[guide.i].view;
       else if (mode === "self") {
         var names = segNames();
         view = { diagram: true, upto: 0, student: self.values, wrong: self.checked ? self.wrong : null,
           badgeSegs: res.segments.map(function (sg, i) { return { x0: sg.x0, x1: sg.x1, name: names[i], wrong: self.checked && self.wrong[i] }; }) };
       } else view = { diagram: false };
-      view.points = current.pts;
+      view.points = curPts();
+      view.barSec = tr ? tr.rows : null;
       view.W = svgWidth();
       draw(svg, res, view);
       // Lần vẽ đầu, khung hình vừa hiện ra nên bề rộng đo trước đó chưa đúng: vẽ lại theo bề rộng thật
@@ -1093,13 +1393,14 @@
 
     function setMode(m) {
       mode = m;
-      [[btnFull, "full"], [btnGuide, "guide"], [btnSelf, "self"]].forEach(function (p) {
+      [[btnFull, "full"], [btnGuide, "guide"], [btnSelf, "self"], [btnTau, "tau"]].forEach(function (p) {
         p[0].setAttribute("aria-pressed", String(m === p[1]));
         p[0].classList.toggle("btn-outline", m !== p[1]);
       });
       title.innerHTML = m === "full" ? "Sơ đồ trục và biểu đồ " + MZ
         : m === "guide" ? "Hướng dẫn vẽ biểu đồ " + MZ
-        : m === "self" ? "Tự vẽ biểu đồ " + MZ : "Sơ đồ trục";
+        : m === "self" ? "Tự vẽ biểu đồ " + MZ
+        : m === "tau" ? "Sơ đồ trục, biểu đồ " + MZ + " và tiết diện từng đoạn" : "Sơ đồ trục";
       if (!m) { panel.hidden = true; panel.innerHTML = ""; }
       render();
     }
@@ -1118,6 +1419,7 @@
       }
       var res = buildMz(v.model);
       current = { model: v.model, res: res, pts: specialPoints(res) };
+      tau = { s0: { kind: "dac", D: "", d: "" }, changes: [], nextId: 1, result: null, step: 0 };
       placeholder.hidden = true;
       stale.hidden = true;
       legend.hidden = false;
@@ -1143,7 +1445,7 @@
 
     /* ----- Chế độ 1: Vẽ biểu đồ Mz ----- */
     function showFull() {
-      var res = current.res;
+      var res = curRes();
       var names = segNames();
       var rowsHtml = res.segments.map(function (s, i) {
         return "<tr><td>" + names[i] + "</td><td>" + fmt(s.x0) + " → " + fmt(s.x1) + "</td><td>" + fmtS(s.m) +
@@ -1190,7 +1492,7 @@
 
     /* ----- Chế độ 3: Tôi tự vẽ ----- */
     function showSelf() {
-      var res = current.res;
+      var res = curRes();
       var names = segNames();
       var rowsHtml = res.segments.map(function (s, i) {
         return "<div class=\"self-row\" data-i=\"" + i + "\">" +
@@ -1256,7 +1558,7 @@
           render();
           return;
         }
-        var d = diagnose(current.res, st.vals, current.pts);
+        var d = diagnoseWithSections(curRes(), st.vals, curPts());
         self.wrong = d.map(function (r) { return !r.ok; });
         self.checked = true;
         var good = 0;
@@ -1284,15 +1586,184 @@
     }
 
     function startSelf() {
-      self = { values: current.res.segments.map(function () { return null; }), wrong: [], checked: false };
+      self = { values: curRes().segments.map(function () { return null; }), wrong: [], checked: false };
       setMode("self");
       showSelf();
     }
 
+    /* ----- Chế độ 4: Tính ứng suất tiếp từng đoạn (Jρ, Wo, τmax) ----- */
+    function secFields(prefix, c, errs) {
+      var e = errs || {};
+      return "<div class=\"field\"><label for=\"" + prefix + "-k\">Tiết diện</label>" +
+        "<select id=\"" + prefix + "-k\" data-k=\"kind\"><option value=\"dac\">Tròn đặc</option><option value=\"rong\">Tròn rỗng</option></select>" +
+        "<p class=\"field-error\">" + (e.kind || "") + "</p></div>" +
+        "<div class=\"field\"><label for=\"" + prefix + "-D\">Đường kính D (cm)</label>" +
+        "<input id=\"" + prefix + "-D\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" data-k=\"D\">" +
+        "<p class=\"field-error\">" + (e.D || "") + "</p></div>" +
+        "<div class=\"field mz-d-field\"><label for=\"" + prefix + "-d\">Đường kính trong d (cm)</label>" +
+        "<input id=\"" + prefix + "-d\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" data-k=\"d\">" +
+        "<p class=\"field-error\">" + (e.d || "") + "</p></div>";
+    }
+
+    function bindSec(box, c, onChange) {
+      ["kind", "D", "d"].forEach(function (k) {
+        var inp = box.querySelector("[data-k=" + k + "]");
+        inp.value = c[k];
+        var err = inp.parentNode.querySelector(".field-error");
+        if (err && err.textContent) inp.setAttribute("aria-invalid", "true");
+        var h = function () { c[k] = inp.value; showD(); onChange(); };
+        inp.addEventListener("input", h);
+        inp.addEventListener("change", h);
+      });
+      function showD() { box.querySelector(".mz-d-field").hidden = c.kind !== "rong"; }
+      showD();
+    }
+
+    function showTau() {
+      panel.innerHTML =
+        "<div class=\"solution-block\"><h3>Tính ứng suất tiếp từng đoạn</h3>" +
+        "<p class=\"unit-line\">Đơn vị: D, d (cm) · " + JR + " (cm⁴) · " + WO + " (cm³) · " + MZ + " (kN·m → kN·cm) · " + TMAX + " (kN/cm²) · Công thức: " +
+        TMAX + " = |" + MZ + "| / " + WO + "</p>" +
+        "<h4>Tiết diện ban đầu (từ đầu trái)</h4>" +
+        "<div class=\"section-row mz-sec-row\" id=\"mz-s0\"></div>" +
+        "<h4>Điểm đổi tiết diện</h4>" +
+        "<p class=\"field-note\">Mỗi điểm có vị trí x (0 &lt; x &lt; L) và tiết diện mới của đoạn phía sau điểm đó. Điểm đổi tiết diện <strong>không phải mômen ngoài</strong>: " +
+        MZ + " không có bước nhảy tại đó. Mỗi đoạn được chọn tròn đặc hoặc tròn rỗng (quy ước của website).</p>" +
+        "<div class=\"section-list\" id=\"mz-sections\"></div>" +
+        "<button type=\"button\" class=\"btn btn-outline btn-small\" id=\"mz-sec-add\">+ Thêm điểm đổi tiết diện</button>" +
+        "<p class=\"field-error\" id=\"mz-sec-err\"></p>" +
+        "<p class=\"form-message\" id=\"mz-tau-msg\" role=\"alert\"></p>" +
+        "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-tau-go\">Tính ứng suất tiếp</button></div>" +
+        "<div id=\"mz-tau-out\"></div></div>";
+      panel.hidden = false;
+
+      var s0Box = document.getElementById("mz-s0");
+      var secBox = document.getElementById("mz-sections");
+      var addSec = document.getElementById("mz-sec-add");
+      var out = document.getElementById("mz-tau-out");
+      var msg = document.getElementById("mz-tau-msg");
+
+      function invalidate() {
+        if (!tau.result) return;
+        tau.result = null;
+        out.innerHTML = "";
+        msg.textContent = "";
+        msg.className = "form-message";
+        render();
+      }
+
+      function renderS0(errs) {
+        s0Box.innerHTML = secFields("mz-s0", tau.s0, errs);
+        bindSec(s0Box, tau.s0, invalidate);
+      }
+
+      function renderSections(errs) {
+        secBox.innerHTML = "";
+        tau.changes.forEach(function (c, i) {
+          var e = errs && errs[i] ? errs[i] : {};
+          var row = document.createElement("div");
+          row.className = "section-row mz-sec-row";
+          row.innerHTML =
+            "<p class=\"load-name\">Điểm đổi tiết diện " + (i + 1) + "</p>" +
+            "<div class=\"field\"><label for=\"mz-sx-" + c.id + "\">Vị trí x (m)</label>" +
+            "<input id=\"mz-sx-" + c.id + "\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" data-k=\"x\">" +
+            "<p class=\"field-error\">" + (e.x || "") + "</p></div>" +
+            secFields("mz-sc-" + c.id, c, e) +
+            "<button type=\"button\" class=\"btn btn-outline btn-small load-del\" aria-label=\"Xóa điểm đổi tiết diện " + (i + 1) + "\">Xóa</button>";
+          var xin = row.querySelector("[data-k=x]");
+          xin.value = c.x;
+          if (e.x) xin.setAttribute("aria-invalid", "true");
+          xin.addEventListener("input", function () { c.x = xin.value; invalidate(); });
+          bindSec(row, c, invalidate);
+          row.querySelector(".load-del").addEventListener("click", function () {
+            tau.changes = tau.changes.filter(function (q) { return q !== c; });
+            renderSections();
+            invalidate();
+          });
+          secBox.appendChild(row);
+        });
+        addSec.disabled = tau.changes.length >= MAX_SECTIONS;
+        addSec.textContent = tau.changes.length >= MAX_SECTIONS ? "Đã đủ " + MAX_SECTIONS + " điểm" : "+ Thêm điểm đổi tiết diện";
+      }
+
+      addSec.addEventListener("click", function () {
+        if (tau.changes.length >= MAX_SECTIONS) return;
+        tau.changes.push({ id: tau.nextId++, x: "", kind: "dac", D: "", d: "" });
+        renderSections();
+        invalidate();
+        var ins = secBox.querySelectorAll(".section-row:last-child input");
+        if (ins[0]) ins[0].focus();
+      });
+      renderS0();
+      renderSections();
+
+      document.getElementById("mz-tau-go").addEventListener("click", function () {
+        var v = validateShaftSections(tau.s0, tau.changes.map(function (c) { return { x: c.x, kind: c.kind, D: c.D, d: c.d }; }), current.res.L);
+        renderS0(v.errors.s0);
+        renderSections(v.errors.changes);
+        document.getElementById("mz-sec-err").textContent = v.errors.general;
+        if (!v.ok) {
+          msg.textContent = "Dữ liệu tiết diện chưa hợp lệ. Hãy sửa các ô có thông báo màu đỏ (D > 0; trục rỗng: 0 < d < D; 0 < x < L).";
+          msg.className = "form-message is-error";
+          return;
+        }
+        msg.textContent = "";
+        msg.className = "form-message";
+        tau.result = computeTau(current.res, v.sec0, v.changes);
+        tau.step = 0;
+        renderOut();
+        render();
+      });
+      if (tau.result) renderOut();
+
+      function renderOut() {
+        var r = tau.result;
+        var steps = tauSteps(r);
+        var st = steps[tau.step];
+        var table = r.rows.map(function (q) {
+          var isMax = r.danger.indexOf(q.index) >= 0;
+          return "<tr" + (isMax ? " class=\"is-danger\"" : "") + "><td><strong>" + q.name + "</strong></td><td>" + fmtS(q.Mz) + "</td><td>" + fmtS(q.MzCm) +
+            "</td><td>" + (q.kind === "rong" ? "Tròn rỗng" : "Tròn đặc") + "</td><td>" + fmt(q.D) + "</td><td>" + (q.kind === "rong" ? fmt(q.d) : "—") +
+            "</td><td>" + fmt3(q.J) + "</td><td>" + fmt3(q.W) + "</td><td>" + fmt3(q.tau) +
+            (isMax ? " <span class=\"danger-tag\">lớn nhất</span>" : "") + "</td></tr>";
+        }).join("");
+        out.innerHTML =
+          "<div class=\"guide-block\"><h4>Hướng dẫn tôi tính ứng suất tiếp</h4>" +
+          "<div class=\"progress\" aria-hidden=\"true\"><div class=\"progress-bar\" style=\"width:" + Math.round((tau.step + 1) / steps.length * 100) + "%\"></div></div>" +
+          "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + (tau.step + 1) + ". " + st.title + "</h3>" + st.html + "</div>" +
+          "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"mz-t-prev\"" + (tau.step === 0 ? " disabled" : "") + ">← Trước</button>" +
+          "<span class=\"step-counter\">Bước " + (tau.step + 1) + " / " + steps.length + "</span>" +
+          "<button type=\"button\" class=\"btn\" id=\"mz-t-next\">" + (tau.step === steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div></div>" +
+          "<h4>Bảng kết quả</h4>" +
+          "<p class=\"field-note tau-scroll-hint\" id=\"mz-tau-hint\" hidden>Vuốt ngang để xem đầy đủ " + JR + ", " + WO + " và " + TMAX + ".</p>" +
+          "<div class=\"table-wrap\" id=\"mz-tau-wrap\"><table class=\"summary-table nz-table stress-table tau-table\"><thead><tr>" +
+          "<th scope=\"col\">Đoạn</th><th scope=\"col\">" + MZ + " (kN·m)</th><th scope=\"col\">" + MZ + " (kN·cm)</th><th scope=\"col\">Tiết diện</th>" +
+          "<th scope=\"col\">D (cm)</th><th scope=\"col\">d (cm)</th><th scope=\"col\">" + JR + " (cm⁴)</th><th scope=\"col\">" + WO + " (cm³)</th>" +
+          "<th scope=\"col\">" + TMAX + " (kN/cm²)</th></tr></thead><tbody>" + table + "</tbody></table></div>" +
+          "<p class=\"" + (r.danger.length ? "danger-note" : "field-note") + "\">" + tauConclusion(r) + "</p>";
+        updateScrollHint();
+        document.getElementById("mz-t-prev").addEventListener("click", function () { tau.step = Math.max(0, tau.step - 1); renderOut(); });
+        document.getElementById("mz-t-next").addEventListener("click", function () {
+          tau.step = tau.step === steps.length - 1 ? 0 : tau.step + 1;
+          renderOut();
+        });
+      }
+    }
+
+    // Ghi chú "Vuốt ngang…" chỉ hiện khi bảng τ cần cuộn ngang
+    function updateScrollHint() {
+      var wrap = document.getElementById("mz-tau-wrap");
+      var hint = document.getElementById("mz-tau-hint");
+      if (wrap && hint) hint.hidden = wrap.scrollWidth <= wrap.clientWidth + 1;
+    }
+    window.addEventListener("resize", updateScrollHint);
+
+    btnTau.addEventListener("click", function () { if (current) { setMode("tau"); showTau(); } });
+
     btnFull.addEventListener("click", function () { if (current) { setMode("full"); showFull(); } });
     btnGuide.addEventListener("click", function () {
       if (!current) return;
-      guide = { steps: buildGuide(current.res, current.pts), i: 0 };
+      guide = { steps: buildGuide(curRes(), curPts()), i: 0 };
       setMode("guide");
       showGuide();
     });
@@ -1316,7 +1787,10 @@
   /* ===================== Xuất cho kiểm thử / khởi động ===================== */
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { buildMz: buildMz, validate: validate, diagnose: diagnose, buildGuide: buildGuide,
-      specialPoints: specialPoints, segName: segName, parseNum: parseNum, fmt: fmt, mName: mName };
+      specialPoints: specialPoints, segName: segName, parseNum: parseNum, fmt: fmt, mName: mName,
+      sectionProps: sectionProps, validateShaftSections: validateShaftSections, shaftPoints: shaftPoints,
+      splitMzAtSections: splitMzAtSections, computeTau: computeTau, tauSteps: tauSteps, fmt3: fmt3,
+      diagnoseWithSections: diagnoseWithSections };
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

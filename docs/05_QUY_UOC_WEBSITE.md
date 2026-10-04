@@ -127,7 +127,7 @@ Công thức lấy từ `02_KEO_NEN.md`, mục 7.
   - không dùng ký hiệu chữ ↺/↻ thay cho hình mômen;
   - thẻ "Quy ước dấu" vẽ theo tinh thần Hình 8.6 (hai phần trục, mặt cắt ngang, trục x, y, z, cung mômen trên mặt cắt).
 - Đơn vị của phiên bản này: `L` (m), mômen ngoài (kN·m), `M_z` (kN·m).
-  Đơn vị của D, d, `J_ρ`, `W_o`, τ, G, θ chưa quyết định.
+  Đơn vị của D, d, `Jρ`, `Wo`, τ: xem mục C.2. Đơn vị của G, θ chưa quyết định.
 - Dữ liệu nhập: chiều dài trục L và các mômen ngoài (vị trí x, trị số > 0, chiều (+)/(−)).
   - Phạm vi hỗ trợ của phiên bản hiện tại: `0 ≤ x < L` (x đo từ đầu trái).
   - Tối đa 6 mômen: đây là giới hạn giao diện.
@@ -137,6 +137,32 @@ Công thức lấy từ `02_KEO_NEN.md`, mục 7.
 - Tên điểm `A, B, C, D, …` từ trái sang phải; các đoạn `AB, BC, CD, …` (không dùng "Đoạn 1", "Đoạn 2").
   Tên thống nhất ở hình trục, biểu đồ, bảng kết quả, hướng dẫn, chế độ tự vẽ và chẩn đoán.
 - Lý thuyết trên trang: không tự viết định nghĩa "xoắn thuần túy" vì `03_XOAN.md` chưa cung cấp định nghĩa này.
+
+### C.2. Đặc trưng tiết diện Jρ, Wo và ứng suất tiếp τ — phiên bản hiện tại
+
+Đây là quy ước triển khai website do giảng viên xác nhận ngày 04/10/2026, không phải đoạn trích nguyên văn từ giáo trình.
+Nguồn công thức: `03_XOAN_REFERENCE_GIAO_TRINH.md` (bản trích yếu Chương 8, mục 8.2 do giảng viên cung cấp).
+
+- Phạm vi: `Jρ`, `Wo`, `τρ` (chỉ để giải thích phân bố), `τmax`; tròn đặc, tròn rỗng, trục thay đổi tiết diện; đoạn có `τmax` lớn nhất.
+  Chưa làm `[τ]`, điều kiện bền, góc xoắn, `G`, điều kiện cứng. Chưa cho sinh viên nhập `ρ`.
+- Ký hiệu hiển thị: `Jρ` và `Wo` (chữ o thường, không phải số 0). Không hiển thị `Jo` xen kẽ trong giao diện.
+- Đơn vị: `D, d` (cm), `Jρ` (cm⁴), `Wo` (cm³), `Mz` (kN·m), `τ` (kN/cm²).
+  Khi tính ứng suất đổi `1 kN·m = 100 kN·cm` rồi mới dùng `τmax = |Mz| / Wo`.
+- Engine dùng công thức chính xác có π: `Jρ = πD⁴/32 × (1 − η⁴)`, `Wo = πD³/16 × (1 − η⁴)` (η = d/D; tròn đặc η = 0).
+  Engine không làm tròn trung gian.
+- Công thức gần đúng của giáo trình `0,1D⁴` và `0,2D³` (nhân `(1 − η⁴)` với tròn rỗng) chỉ hiển thị trong thẻ lý thuyết và bước giải,
+  kèm ghi chú: giáo trình dùng dạng gần đúng để tính nhanh nên đáp số tính tay có thể chênh nhẹ so với giá trị chính xác của website.
+  Không đưa giá trị gần đúng thành cột riêng trong bảng.
+- `Jρ`, `Wo`, `τ` hiển thị 3 chữ số thập phân.
+- Mỗi đoạn được chọn tròn đặc hoặc tròn rỗng. Đây là **quy ước mở rộng của website**; không được nói rằng giáo trình có ví dụ trục bậc đặc – rỗng.
+- Trục thay đổi tiết diện:
+  - `Mz` không đổi tại điểm chỉ đổi tiết diện (không có bước nhảy, không có nét đứng giả trên biểu đồ `Mz`);
+  - điểm đổi tiết diện là ranh giới đoạn; mỗi đoạn dùng tiết diện của đoạn đó để tính `Jρ`, `Wo`, `τmax`;
+  - điểm mômen và điểm đổi tiết diện cùng vị trí x gộp thành **một** điểm A, B, C…; cho phép điểm đổi tiết diện trùng vị trí mômen;
+    chỉ cấm hai điểm đổi tiết diện riêng biệt trùng x; tối đa 6 điểm đổi tiết diện (giới hạn giao diện);
+  - trên hình, trục bậc thể hiện thay đổi bề dày tại vị trí đổi tiết diện, theo tinh thần Hình 8.16–8.17 của giáo trình, chỉ mang tính sơ đồ
+    (không theo tỷ lệ tuyệt đối với D); đoạn rỗng phân biệt bằng nhãn và mặt cắt nhỏ, chưa vẽ hình dọc trục rỗng.
+- Câu kết luận: "Đoạn có τmax lớn nhất trong bài toán hiện tại: …". Chưa dùng "đoạn nguy hiểm", chưa kiểm tra bền.
 
 ## D. Uốn
 

@@ -1,7 +1,8 @@
 # HANDOFF — Website "Cơ ứng dụng C – Học từ căn bản"
 
 > File bàn giao cho một phiên Claude Code mới. Đọc hết file này **trước khi làm bất cứ việc gì**.
-> Trạng thái ghi trong file: `main` tại commit `6400c49` (merge PR #5), ngày 03/10/2026.
+> Trạng thái ghi trong file: `main` sau khi merge PR #6 (Xoắn: Jρ, Wo, τρ, τmax), ngày 04/10/2026.
+> Trước PR #6, `main` ở commit `6400c49` (merge PR #5). Xem `git log --merges` để biết commit mới nhất.
 
 ---
 
@@ -18,6 +19,7 @@
    Bản gốc không nằm trong repo. Khi cần, hãy yêu cầu giảng viên gửi trang hoặc hình liên quan.
 2. `docs/01_TINH_HOC.md`, `docs/02_KEO_NEN.md`, `docs/03_XOAN.md`, `docs/04_UON_NGANG_PHANG.md`, `docs/README.md`:
    bản tóm tắt do giảng viên cung cấp, **lưu nguyên văn, không được sửa**.
+   - `docs/03_XOAN_REFERENCE_GIAO_TRINH.md`: **bản trích yếu Chương 8, mục 8.2** (Jρ, Wo, τρ, τmax, trục thay đổi tiết diện), giảng viên đã đối chiếu trực tiếp với giáo trình; ưu tiên hơn `docs/03` cho phần này.
 3. `docs/05_QUY_UOC_WEBSITE.md`: các **quy ước triển khai website** do giảng viên xác nhận, không phải trích nguyên văn giáo trình.
    Khi có xung đột với các file 01–04, phải báo lại giảng viên, không tự quyết định.
 
@@ -55,7 +57,7 @@ Mỗi trang module đều có:
 
 ## 4. Trạng thái git
 
-- `main` = **`6400c49`** (Merge pull request #5). Working tree sạch.
+- `main` chứa PR #1–#6 (xem `git log --merges`). Working tree sạch.
 - Các PR đã merge (đều từ nhánh `claude/sleepy-shannon-k4epy8`):
 
 | PR | Commit merge | Nội dung |
@@ -65,6 +67,7 @@ Mỗi trang module đều có:
 | #3 | `e3e7bbe` | Tổ chức 4 module; thêm `docs/01–05`; Tĩnh học bám docs (X_A, Y_A, Y_B; hai giai đoạn); Kéo – nén: Nz, vẽ nhanh Nz, ứng suất σz, điểm đổi tiết diện, tên điểm A/B/C và đoạn AB/BC |
 | #4 | `3528a7f` | Kéo – nén: điều kiện bền, dạng **kiểm tra bền** `|σz|max ≤ [σ]` |
 | #5 | `6400c49` | Xoắn: Mz và biểu đồ Mz (bộ tính riêng `buildMz`, 3 chế độ học); hình mômen theo giáo trình; ký hiệu m₁, m₂ |
+| #6 | (xem `git log --merges`) | Xoắn: đặc trưng tiết diện J<sub>ρ</sub>, W<sub>o</sub>, ứng suất tiếp τ<sub>ρ</sub>, τ<sub>max</sub>; trục bậc, tròn đặc/rỗng; `docs/03_XOAN_REFERENCE_GIAO_TRINH.md`; docs/05 mục C.2 |
 
 **Quy trình làm việc đã dùng (giữ nguyên):**
 - Mỗi phần việc là một PR riêng từ nhánh phát triển.
@@ -130,7 +133,15 @@ Mỗi trang module đều có:
   - Không bắt buộc tổng mômen nhập bằng 0.
 - Phạm vi nhập: 0 ≤ x < L, trị số > 0, tối đa 6 mômen; cho phép mômen rất gần nhau và cùng vị trí.
 - Đơn vị phiên bản hiện tại: L (m), mômen (kN·m), M<sub>z</sub> (kN·m).
-  Đơn vị của D, d, J<sub>ρ</sub>, W<sub>o</sub>, τ, G, θ **chưa quyết định**; phải hỏi giảng viên.
+  Đơn vị của D, d, J<sub>ρ</sub>, W<sub>o</sub>, τ: xem docs/05 mục C.2 (D, d: cm; J<sub>ρ</sub>: cm⁴; W<sub>o</sub>: cm³; τ: kN/cm²; đổi 1 kN·m = 100 kN·cm).
+  Đơn vị của G, θ **chưa quyết định**; phải hỏi giảng viên.
+- Ứng suất tiếp (docs/05 mục C.2, nguồn `docs/03_XOAN_REFERENCE_GIAO_TRINH.md`):
+  - ký hiệu J<sub>ρ</sub>, W<sub>o</sub> (chữ o thường); không hiển thị J<sub>o</sub>, W₀;
+  - engine dùng công thức chính xác có π, không làm tròn trung gian; dạng gần đúng 0,1D⁴ / 0,2D³ chỉ hiển thị trong lý thuyết và bước giải, kèm ghi chú chênh lệch; không thành cột riêng;
+  - J<sub>ρ</sub>, W<sub>o</sub>, τ hiển thị 3 chữ số thập phân;
+  - mỗi đoạn chọn tròn đặc hoặc tròn rỗng (quy ước mở rộng của website, không nói giáo trình có ví dụ đặc–rỗng);
+  - điểm đổi tiết diện: M<sub>z</sub> không có bước nhảy; điểm mômen và điểm đổi tiết diện cùng x gộp thành một điểm; chỉ cấm hai điểm đổi tiết diện trùng x;
+  - câu kết luận: "Đoạn có τ<sub>max</sub> lớn nhất trong bài toán hiện tại: …" (chưa dùng "đoạn nguy hiểm", chưa kiểm tra bền).
 
 ### 5.5. Cách vẽ mômen xoắn đã chốt (theo Hình 8.5, 8.6, 8.7b, 8.8b của giáo trình)
 - **Trục** (8.7b, 8.8b): hai nét song song, đường tâm nét chấm gạch, chấm nhỏ tại các điểm A, B, C…; tên điểm ở dưới.
@@ -170,18 +181,17 @@ Mỗi trang module đều có:
   - Tính ứng suất từng đoạn (F ban đầu, điểm đổi tiết diện, bảng σ<sub>z</sub>, hướng dẫn 6 bước, đoạn có |σ<sub>z</sub>| lớn nhất), kèm khu vực **Kiểm tra bền** (nhập [σ], kết luận, "Hướng dẫn tôi kiểm tra bền" 4 bước).
 - **Chưa làm:** Biến dạng (ΔL, Hooke, E), Bài tập; điều kiện bền dạng 2 (xác định F) và dạng 3 (tải trọng cho phép); tải phân bố q.
 
-### Xoắn — đã có Mz và vẽ nhanh Mz
+### Xoắn — đã có Mz, vẽ nhanh Mz, Jρ, Wo, ứng suất tiếp τ
 - Lý thuyết 3 thẻ: nội lực M<sub>z</sub>, quy ước dấu (Hình 8.6), ý nghĩa biểu đồ. Có 9 thẻ quy tắc vẽ nhanh.
-- Công cụ "Tự tạo bài toán M<sub>z</sub>" có 3 chế độ:
+- Lý thuyết "Ứng suất tiếp" 4 thẻ: J<sub>ρ</sub>; τ<sub>ρ</sub> (chỉ để giải thích; tròn rỗng chỉ xét vành khăn); W<sub>o</sub> và τ<sub>max</sub>; trục thay đổi tiết diện.
+- Công cụ "Tự tạo bài toán M<sub>z</sub> và ứng suất tiếp τ" có 4 chế độ:
   - Vẽ biểu đồ (bảng AB, BC…, các bước nhảy, mômen phản lực tại ngàm);
   - Hướng dẫn tôi vẽ (8 bước);
-  - Tôi tự vẽ (chẩn đoán sai dấu, sai chiều bước nhảy, sai trị số, sai dây chuyền).
-- **Chưa làm:** J<sub>ρ</sub>, W<sub>o</sub>, ứng suất tiếp τ, điều kiện bền, góc xoắn φ/θ, G, điều kiện cứng, bài tập, mômen xoắn phân bố.
-- Lưu ý từ docs/03 cho các phần tiếp theo:
-  - J<sub>ρ</sub> = πD⁴/32 ≈ 0,1D⁴ (tròn đặc); tròn rỗng có thêm η = d/D;
-  - τ<sub>max</sub> = |M<sub>z</sub>|/W<sub>o</sub>, với W<sub>o</sub> = J<sub>ρ</sub>/R;
-  - điểm đổi tiết diện không làm M<sub>z</sub> đổi, nhưng τ và θ phụ thuộc tiết diện.
-  - Còn phải hỏi giảng viên: dùng J<sub>ρ</sub> chính xác hay xấp xỉ 0,1D⁴; ký hiệu W<sub>o</sub> hay W₀; đơn vị.
+  - Tôi tự vẽ (chẩn đoán sai dấu, sai chiều bước nhảy, sai trị số, sai dây chuyền; đoạn qua điểm đổi tiết diện có lời giải thích riêng);
+  - Tính ứng suất tiếp từng đoạn: tiết diện ban đầu và tối đa 6 điểm đổi tiết diện (mỗi đoạn tròn đặc hoặc rỗng), hướng dẫn 6 bước,
+    bảng M<sub>z</sub> (kN·m, kN·cm), D, d, J<sub>ρ</sub>, W<sub>o</sub>, τ<sub>max</sub>; ghi chú "Vuốt ngang…" khi bảng cần cuộn; đoạn có τ<sub>max</sub> lớn nhất tô đỏ.
+    Sơ đồ trục bậc đổi bề dày tại điểm đổi tiết diện (sơ đồ), mặt cắt nhỏ đặc/rỗng kèm D, d.
+- **Chưa làm:** [τ] và điều kiện bền, góc xoắn φ/θ, G, điều kiện cứng, bài tập, mômen xoắn phân bố; chưa cho nhập ρ.
 
 ### Uốn — chưa làm
 Chỉ có khung trang và thẻ "Đang phát triển".
@@ -210,6 +220,11 @@ Chỉ có khung trang và thẻ "Đang phát triển".
 | `mName(i)` | Tên ngoại lực `m₁, m₂…` | Không đổi ký hiệu |
 | `draw(svg, res, view)` | Vẽ trục, mômen theo giáo trình, nhãn xếp tầng, biểu đồ Mz (có sửa E2) | Phần hình đã được giảng viên duyệt: **giữ nguyên** |
 | `buildGuide`, `diagnose`, `jumpInfo`, `reactionText` | Hướng dẫn 8 bước, chẩn đoán, câu mômen phản lực | Giữ nguyên logic |
+| `sectionProps(sec)` | J<sub>ρ</sub>, W<sub>o</sub> chính xác có π; J<sub>gần đúng</sub>, W<sub>gần đúng</sub> chỉ để hiển thị | **KHÔNG tự sửa** (đã duyệt) |
+| `validateShaftSections`, `shaftPoints`, `splitMzAtSections`, `computeTau` | Kiểm tra tiết diện; điểm A, B, C… gồm điểm đổi tiết diện; chia đoạn hiển thị (không bước nhảy); τ<sub>max</sub> = \|M<sub>z</sub>\|·100/W<sub>o</sub> | **KHÔNG tự sửa** (đã duyệt) |
+| `tauSteps`, `diagnoseWithSections` | Hướng dẫn 6 bước tính τ; chẩn đoán đoạn qua điểm đổi tiết diện | Giữ nguyên logic |
+
+Các hàm xuất thêm cho Node từ PR #6: sectionProps, validateShaftSections, shaftPoints, splitMzAtSections, computeTau, tauSteps, fmt3, diagnoseWithSections.
 
 ### `js/bai-toan.js`
 `solve(d)`: thuật toán tính phản lực **không được thay đổi**.
@@ -245,6 +260,7 @@ Chỉ có khung trang và thẻ "Đang phát triển".
 | Mz | M1–M12 so với tính tay, ví dụ mẫu L = 6: m₁ = 20(+) tại 1, m₂ = 30(−) tại 3, m₃ = 15(+) tại 5 → AB 0, BC +20, CD −10, DE +5, mômen phản lực −5 |
 | Biên Xoắn | E1 (mômen tại x = 0), E2 (+30/−30 cùng vị trí), E3 (mômen phản lực), E4 (chẩn đoán +20 → −10 → +5) |
 | Hình Xoắn | 11 ca × 3 chế độ × 3 cỡ màn hình: cung đúng vị trí, đúng đầu mũi tên theo dấu; nhãn m<sub>i</sub> đúng; đường gióng không cắt nhãn; không ↺/↻; trục hai nét + đường tâm |
+| J<sub>ρ</sub>, W<sub>o</sub>, τ | T1 tròn đặc D = 10: J<sub>ρ</sub> = 981,748 cm⁴, W<sub>o</sub> = 196,350 cm³, τ(M<sub>z</sub> = 5 kN·m) = 2,546 kN/cm²; T2 rỗng D = 10, d = 8: τ = 4,313; T5 trục bậc (ví dụ mẫu, đổi D 10 → 6 tại x = 4): τ = 0; 10,186; 5,093; 23,579; 11,789 (lớn nhất DE); T7 rỗng D = 8, d = 4, M<sub>z</sub> = 3: τ = 3,183; **Ví dụ 3 giáo trình** D = 6, M<sub>z</sub> = 5: website 11,789; tính tay W<sub>o</sub> ≈ 0,2D³ = 43,2 cm³ → ≈ 11,574 (≈ 11,6) — chênh do xấp xỉ, không phải lỗi; T6 trùng vị trí mômen chỉ tạo một điểm; T10 dữ liệu sai bị chặn; T11 không có bước nhảy tại điểm đổi tiết diện |
 
 ## 9. Lỗi đã phát hiện và đã sửa (đừng tái phạm)
 
@@ -264,7 +280,7 @@ Chỉ có khung trang và thẻ "Đang phát triển".
 
 ## 10. Phần chưa làm
 
-- **Xoắn:** J<sub>ρ</sub>, W<sub>o</sub>, τ, điều kiện bền, góc xoắn, điều kiện cứng, bài tập; mômen xoắn phân bố.
+- **Xoắn:** [τ] và điều kiện bền, góc xoắn (G, φ, θ), điều kiện cứng, bài tập; mômen xoắn phân bố.
 - **Kéo – nén:** biến dạng (ΔL, ε, Hooke, E), bài tập, điều kiện bền dạng 2 và 3, tải phân bố q; có thể sửa nguy cơ nét đứng giả (mục 9.1) nếu giảng viên đồng ý.
 - **Uốn:** toàn bộ (phản lực, Q<sub>y</sub>, M<sub>x</sub>, vẽ nhanh, ứng suất uốn, điều kiện bền). Docs/05 mục D đã có một số quy ước sơ bộ.
 - Chưa có favicon (không bắt buộc).
@@ -272,17 +288,11 @@ Chỉ có khung trang và thẻ "Đang phát triển".
 ## 11. NEXT STEP
 
 1. **Tiếp tục module Xoắn.**
-2. Bước kế tiếp dự kiến: **đặc trưng tiết diện J<sub>ρ</sub>, W<sub>o</sub> và ứng suất tiếp τ** (một PR nhỏ, an toàn; giữ nguyên `buildMz` và phần hình đã duyệt).
-3. **Trước khi code**, phiên mới phải đọc trực tiếp **Giáo trình Cơ học ứng dụng 2025, Chương 8, đặc biệt mục 8.2**.
-   Hãy yêu cầu giảng viên gửi các trang hoặc hình liên quan nếu chưa có.
+2. J<sub>ρ</sub>, W<sub>o</sub>, τ<sub>ρ</sub>, τ<sub>max</sub> **đã xong** (PR #6). Bước kế tiếp **chờ giảng viên chọn**, ví dụ: điều kiện bền [τ] (dạng kiểm tra bền), hoặc góc xoắn và điều kiện cứng (G, θ). Mỗi phần là một PR nhỏ; giữ nguyên `buildMz`, `computeTau` và phần hình đã duyệt.
+3. **Trước khi code**, phải có bản trích yếu giáo trình cho phần đó (Giáo trình Cơ học ứng dụng 2025, Chương 8).
+   Giảng viên không gửi PDF trực tiếp được trong Claude Code; cách đã dùng là giảng viên cung cấp file Markdown trích yếu đã đối chiếu (như `docs/03_XOAN_REFERENCE_GIAO_TRINH.md`). Hãy đề nghị bổ sung file đó trước.
 4. **Không được tự suy diễn từ `docs/03`** nếu giáo trình gốc có thông tin đầy đủ hơn. Nếu docs/03 và giáo trình khác nhau, báo giảng viên.
-   Cần làm rõ trước khi code:
-   - ký hiệu (W<sub>o</sub> hay W₀; J<sub>ρ</sub>);
-   - công thức chính xác hay xấp xỉ 0,1D⁴;
-   - tròn đặc, tròn rỗng (η = d/D);
-   - đơn vị D, d, τ, [τ];
-   - cách trình bày τ<sub>ρ</sub> phân bố theo bán kính;
-   - có điểm đổi tiết diện hay chưa.
+   Ví dụ cần làm rõ trước khi làm [τ] hoặc góc xoắn: ký hiệu và đơn vị của [τ], G, θ, [θ]; cách kết luận; dạng bài toán (kiểm tra, chọn kích thước, tải trọng cho phép) làm đến đâu.
 5. **Chưa làm Uốn.**
 
 Trình tự mỗi bước, giữ như các phiên trước:
