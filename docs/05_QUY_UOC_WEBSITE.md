@@ -127,7 +127,7 @@ Công thức lấy từ `02_KEO_NEN.md`, mục 7.
   - không dùng ký hiệu chữ ↺/↻ thay cho hình mômen;
   - thẻ "Quy ước dấu" vẽ theo tinh thần Hình 8.6 (hai phần trục, mặt cắt ngang, trục x, y, z, cung mômen trên mặt cắt).
 - Đơn vị của phiên bản này: `L` (m), mômen ngoài (kN·m), `M_z` (kN·m).
-  Đơn vị của D, d, `J_ρ`, `W_o`, τ, G, θ chưa quyết định.
+  Đơn vị của D, d, `Jρ`, `Wo`, τ: xem mục C.2. Đơn vị của G, θ chưa quyết định.
 - Dữ liệu nhập: chiều dài trục L và các mômen ngoài (vị trí x, trị số > 0, chiều (+)/(−)).
   - Phạm vi hỗ trợ của phiên bản hiện tại: `0 ≤ x < L` (x đo từ đầu trái).
   - Tối đa 6 mômen: đây là giới hạn giao diện.
