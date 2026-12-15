@@ -152,9 +152,9 @@
 
   /* Nguồn: docs/03_XOAN_REFERENCE_GIAO_TRINH.md (Chương 8, mục 8.2) và docs/05 mục C.2.
    * Đơn vị: D, d (cm) → Jρ (cm⁴), Wo (cm³); Mz (kN·m) đổi sang kN·cm (×100); τ (kN/cm²).
-   * Công thức chính xác có π (không làm tròn trung gian):
-   *   Jρ = πD⁴/32 · (1 − η⁴),  Wo = Jρ/R = πD³/16 · (1 − η⁴),  η = d/D (tròn đặc: η = 0)
-   * Dạng gần đúng của giáo trình 0,1D⁴(1 − η⁴) và 0,2D³(1 − η⁴) chỉ để hiển thị.
+   * Giảng viên quyết định (15/12/2026): tính và kết luận theo công thức của giáo trình, như khi sinh viên làm bài:
+   *   Jρ ≈ 0,1D⁴(1 − η⁴),  Wo ≈ 0,2D³(1 − η⁴),  η = d/D (tròn đặc: η = 0)  → J, W
+   * Giá trị chính xác có π (πD⁴/32·(1 − η⁴), πD³/16·(1 − η⁴)) giữ trong Jpi, Wpi để ghi chú tham khảo.
    * τmax = |Mz| / Wo. Mỗi đoạn tròn đặc hoặc tròn rỗng là quy ước mở rộng của website.
    */
   var MAX_SECTIONS = 6;
@@ -167,8 +167,8 @@
     var eta = sec.kind === "rong" ? sec.d / D : 0;
     var k = 1 - Math.pow(eta, 4);
     return { kind: sec.kind, D: D, d: sec.kind === "rong" ? sec.d : 0, eta: eta,
-      J: Math.PI * Math.pow(D, 4) / 32 * k, W: Math.PI * Math.pow(D, 3) / 16 * k,
-      Japprox: 0.1 * Math.pow(D, 4) * k, Wapprox: 0.2 * Math.pow(D, 3) * k };
+      J: 0.1 * Math.pow(D, 4) * k, W: 0.2 * Math.pow(D, 3) * k,
+      Jpi: Math.PI * Math.pow(D, 4) / 32 * k, Wpi: Math.PI * Math.pow(D, 3) / 16 * k };
   }
 
   // Tiết diện ban đầu { kind, D, d } và các điểm đổi tiết diện [{ x, kind, D, d }] (chuỗi nhập)
@@ -283,7 +283,7 @@
       var sp = sectionProps(sec);
       var MzCm = Mz * 100;
       rows.push({ index: i, name: pts[i].name + pts[i + 1].name, x0: x0, x1: x1, Mz: Mz, MzCm: MzCm,
-        kind: sp.kind, D: sp.D, d: sp.d, eta: sp.eta, J: sp.J, W: sp.W, Japprox: sp.Japprox, Wapprox: sp.Wapprox,
+        kind: sp.kind, D: sp.D, d: sp.d, eta: sp.eta, J: sp.J, W: sp.W, Jpi: sp.Jpi, Wpi: sp.Wpi,
         tau: Math.abs(MzCm) / sp.W, from: from });
     }
     var maxTau = rows.reduce(function (m, q) { return Math.max(m, q.tau); }, 0);
@@ -312,7 +312,7 @@
       : "Mọi đoạn đều có " + MZ + " = 0 nên " + TMAX + " = 0 ở mọi đoạn.";
   }
 
-  var APPROX_NOTE = "Giáo trình dùng dạng gần đúng 0,1D⁴ và 0,2D³ để tính nhanh, nên đáp số tính tay có thể chênh nhẹ so với giá trị chính xác của website (website tính bằng công thức có π).";
+  var PI_NOTE = "Website tính theo công thức của giáo trình (0,1D⁴ và 0,2D³), giống cách làm bài. Giá trị tính chính xác có π (πD⁴/32, πD³/16) ghi trong ngoặc để tham khảo.";
 
   // Các bước "Hướng dẫn tôi tính ứng suất tiếp" (hàm thuần, kiểm thử được bằng Node)
   function tauSteps(r) {
@@ -333,28 +333,27 @@
       { title: "Tính " + JR + " của từng đoạn",
         html: list(function (q) {
           return q.kind === "rong"
-            ? nm(q) + " (tròn rỗng): η = d/D = " + fmt(q.d) + "/" + fmt(q.D) + " = " + fmt(q.eta) + "; " + JR + " = πD⁴/32 · " + eta4(q) + " = <strong>" + fmt3(q.J) + " cm⁴</strong>" +
-              " <span class=\"approx\">(gần đúng: 0,1D⁴(1 − η⁴) ≈ " + fmt3(q.Japprox) + " cm⁴)</span>"
-            : nm(q) + " (tròn đặc): " + JR + " = πD⁴/32 = π · " + fmt(q.D) + "⁴/32 = <strong>" + fmt3(q.J) + " cm⁴</strong>" +
-              " <span class=\"approx\">(gần đúng: " + JR + " ≈ 0,1D⁴ = 0,1 · " + fmt(q.D) + "⁴ = " + fmt3(q.Japprox) + " cm⁴)</span>";
-        }) + "<p class=\"field-note\">" + APPROX_NOTE + "</p>" },
+            ? nm(q) + " (tròn rỗng): η = d/D = " + fmt(q.d) + "/" + fmt(q.D) + " = " + fmt(q.eta) + "; " + JR + " ≈ 0,1D⁴ · " + eta4(q) + " = <strong>" + fmt3(q.J) + " cm⁴</strong>" +
+              " <span class=\"approx\">(chính xác có π: πD⁴/32 · (1 − η⁴) = " + fmt3(q.Jpi) + " cm⁴)</span>"
+            : nm(q) + " (tròn đặc): " + JR + " ≈ 0,1D⁴ = 0,1 · " + fmt(q.D) + "⁴ = <strong>" + fmt3(q.J) + " cm⁴</strong>" +
+              " <span class=\"approx\">(chính xác có π: πD⁴/32 = " + fmt3(q.Jpi) + " cm⁴)</span>";
+        }) + "<p class=\"field-note\">" + PI_NOTE + "</p>" },
       { title: "Tính " + WO + " của từng đoạn",
         html: "<p>" + WO + " = " + JR + "/R với R = D/2 (môđun chống xoắn của mặt cắt ngang).</p>" +
           list(function (q) {
             return q.kind === "rong"
-              ? nm(q) + ": " + WO + " = πD³/16 · " + eta4(q) + " = <strong>" + fmt3(q.W) + " cm³</strong>" +
-                " <span class=\"approx\">(gần đúng: 0,2D³(1 − η⁴) ≈ " + fmt3(q.Wapprox) + " cm³)</span>"
-              : nm(q) + ": " + WO + " = πD³/16 = π · " + fmt(q.D) + "³/16 = <strong>" + fmt3(q.W) + " cm³</strong>" +
-                " <span class=\"approx\">(gần đúng: " + WO + " ≈ 0,2D³ = 0,2 · " + fmt(q.D) + "³ = " + fmt(q.Wapprox) + " cm³)</span>";
-          }) + "<p class=\"field-note\">" + APPROX_NOTE + "</p>" },
+              ? nm(q) + ": " + WO + " ≈ 0,2D³ · " + eta4(q) + " = <strong>" + fmt3(q.W) + " cm³</strong>" +
+                " <span class=\"approx\">(chính xác có π: πD³/16 · (1 − η⁴) = " + fmt3(q.Wpi) + " cm³)</span>"
+              : nm(q) + ": " + WO + " ≈ 0,2D³ = 0,2 · " + fmt(q.D) + "³ = <strong>" + fmt3(q.W) + " cm³</strong>" +
+                " <span class=\"approx\">(chính xác có π: πD³/16 = " + fmt3(q.Wpi) + " cm³)</span>";
+          }) + "<p class=\"field-note\">" + PI_NOTE + "</p>" },
       { title: "Tính " + TMAX + " = |" + MZ + "| / " + WO,
         html: "<p>Ứng suất tiếp lớn nhất ở chu vi mặt cắt (ρ = R):</p>" +
           list(function (q) {
             return nm(q) + ": " + TMAX + " = |" + fmtS(q.MzCm) + "| / " + fmt3(q.W) + " = <strong>" + fmt3(q.tau) + " kN/cm²</strong>" +
-              (q.Mz !== 0 ? " <span class=\"approx\">(tính tay theo dạng gần đúng: " + fmt(Math.abs(q.MzCm)) + " / " + fmt3(q.Wapprox) + " ≈ " +
-                fmt3(Math.abs(q.MzCm) / q.Wapprox) + " kN/cm², ≈ " +
-                (Math.round(Math.abs(q.MzCm) / q.Wapprox * 10) / 10).toFixed(1).replace(".", ",") + " kN/cm² khi làm tròn như giáo trình)</span>" : "");
-          }) + "<p class=\"field-note\">Hai giá trị chênh nhẹ là do công thức gần đúng của giáo trình, không phải lỗi.</p>" },
+              (q.Mz !== 0 ? " ≈ " + (Math.round(q.tau * 10) / 10).toFixed(1).replace(".", ",") + " kN/cm² khi làm tròn như giáo trình" +
+                " <span class=\"approx\">(chính xác có π: " + fmt(Math.abs(q.MzCm)) + " / " + fmt3(q.Wpi) + " = " + fmt3(Math.abs(q.MzCm) / q.Wpi) + " kN/cm²)</span>" : "");
+          }) + "<p class=\"field-note\">Giá trị có π chênh nhẹ vì giáo trình dùng công thức gần đúng; website kết luận theo cách tính của giáo trình.</p>" },
       { title: "Tìm đoạn có " + TMAX + " lớn nhất",
         html: "<p>So sánh " + TMAX + " giữa các đoạn:</p>" +
           list(function (q) { return nm(q) + ": " + TMAX + " = " + fmt3(q.tau) + " kN/cm²" + (r.danger.indexOf(q.index) >= 0 ? " <span class=\"danger-tag\">lớn nhất</span>" : ""); }) +
@@ -382,8 +381,8 @@
 
   /* ===================== Điều kiện bền khi xoắn — kiểm tra bền (docs/05 mục C.3) =====================
    * Giáo trình mục 8.3.1.1: τmax = |Mz| / Wo ≤ [τ]. Phiên bản này chỉ làm dạng kiểm tra bền.
-   * τmax lấy từ computeTau (giá trị tính đầy đủ bằng công thức có π). Bằng nhau vẫn thỏa; không dùng dung sai tự đặt.
-   * Kết quả tính theo dạng gần đúng của giáo trình (Wo ≈ 0,2D³(1 − η⁴)) chỉ để hiển thị và đối chiếu.
+   * τmax lấy từ computeTau (công thức của giáo trình Wo ≈ 0,2D³(1 − η⁴)). Bằng nhau vẫn thỏa; không dùng dung sai tự đặt.
+   * Kết quả tính chính xác có π (Wpi) chỉ để ghi chú tham khảo.
    */
   var ALLOW_T = "[τ]";
 
@@ -415,14 +414,14 @@
     var maxTau = r.maxTau;
     var ok = maxTau <= allow;
     var shown = fmtPair(maxTau, allow);
-    var approxMax = r.rows.reduce(function (m, q) { return Math.max(m, Math.abs(q.MzCm) / q.Wapprox); }, 0);
-    var okApprox = approxMax <= allow;
-    var shownA = fmtPair(approxMax, allow);
+    var piMax = r.rows.reduce(function (m, q) { return Math.max(m, Math.abs(q.MzCm) / q.Wpi); }, 0);
+    var okPi = piMax <= allow;
+    var shownA = fmtPair(piMax, allow);
     return { maxTau: maxTau, allow: allow, ok: ok, sign: ok ? "≤" : ">",
       maxText: shown.a, allowText: shown.b, digits: shown.digits, extraDigits: shown.extra,
       danger: r.danger.map(function (i) { return r.rows[i]; }),
-      approxMax: approxMax, okApprox: okApprox, approxText: shownA.a, approxAllowText: shownA.b,
-      approxSign: okApprox ? "≤" : ">", differs: ok !== okApprox };
+      piMax: piMax, okPi: okPi, piText: shownA.a, piAllowText: shownA.b,
+      piSign: okPi ? "≤" : ">", differs: ok !== okPi };
   }
 
   function tauVerdict(c) {
@@ -440,14 +439,13 @@
         "Kết luận dựa trên giá trị tính đầy đủ, không dựa trên số đã làm tròn.</p>" : "");
   }
 
-  // Ghi chú khi kết luận theo dạng gần đúng của giáo trình khác kết luận chính xác (ví dụ Ví dụ 8 của giáo trình)
+  // Ghi chú tham khảo khi tính chính xác có π cho kết luận khác công thức của giáo trình (ví dụ Ví dụ 8 của giáo trình)
   function tauApproxNote(c) {
     if (!c.differs) return "";
-    return "<p class=\"approx-warn\"><strong>Lưu ý:</strong> nếu tính tay theo dạng gần đúng của giáo trình (" + WO + " ≈ 0,2D³), " +
-      TMAX + " ≈ " + c.approxText + " kN/cm² " + c.approxSign + " " + ALLOW_T + " = " + c.approxAllowText + " → " +
-      (c.okApprox ? "thỏa" : "không thỏa") + " điều kiện bền. Website tính chính xác có π nên " + TMAX + " = " + c.maxText + " kN/cm² " + c.sign + " " +
-      c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + ". Hai cách cho kết luận khác nhau vì " + TMAX + " rất gần " + ALLOW_T +
-      "; kết luận của website dựa trên giá trị chính xác.</p>";
+    return "<p class=\"approx-warn\"><strong>Tham khảo:</strong> nếu tính chính xác có π (" + WO + " = πD³/16), " +
+      TMAX + " = " + c.piText + " kN/cm² " + c.piSign + " " + ALLOW_T + " = " + c.piAllowText + " → " +
+      (c.okPi ? "thỏa" : "không thỏa") + " điều kiện bền. Hai cách cho kết luận khác nhau vì " + TMAX + " rất gần " + ALLOW_T +
+      "; website kết luận theo công thức của giáo trình (" + WO + " ≈ 0,2D³), giống cách làm bài.</p>";
   }
 
   // Thanh so sánh trực quan τmax và [τ] (chỉ minh họa; số liệu đã ghi bằng chữ)
@@ -493,8 +491,8 @@
       { title: "So sánh " + TMAX + " với " + ALLOW_T,
         html: "<p>" + TMAX + " = " + c.maxText + " kN/cm²</p><p>" + ALLOW_T + " = " + c.allowText + " kN/cm²</p>" + tauCompareText(c) +
           "<p>" + (c.ok ? (c.maxTau === c.allow ? TMAX + " bằng " + ALLOW_T + "." : TMAX + " nhỏ hơn " + ALLOW_T + ".") : TMAX + " lớn hơn " + ALLOW_T + ".") + "</p>" +
-          "<p class=\"approx\">Tính tay theo dạng gần đúng của giáo trình (" + WO + " ≈ 0,2D³): " + TMAX + " ≈ " + c.approxText + " kN/cm² " +
-          c.approxSign + " " + c.approxAllowText + ".</p>" },
+          "<p class=\"approx\">Tham khảo – tính chính xác có π (" + WO + " = πD³/16): " + TMAX + " = " + c.piText + " kN/cm² " +
+          c.piSign + " " + c.piAllowText + ".</p>" },
       { title: "Kết luận",
         html: tauCheckResult(c) +
           "<p class=\"field-note\">Điều kiện bền: " + TMAX + " = |" + MZ + "| / " + WO + " ≤ " + ALLOW_T + ". Nếu " + TMAX + " = " + ALLOW_T +
@@ -506,7 +504,7 @@
    * Giáo trình mục 8.1.3.2 và 8.3.1.2:
    *   φ = Mz·l / (G·Jρ) (rad), trục nhiều đoạn cộng φ từng đoạn, giữ dấu Mz;
    *   θ = Mz / (G·Jρ) (rad/cm → ×100 rad/m; ×180/π → độ/m);  kiểm tra cứng θmax = |Mz|/(G·Jρ) ≤ [θ].
-   * Đơn vị: Mz kN·cm, l cm, G kN/cm², Jρ cm⁴ (π chính xác). Dạng gần đúng Jρ ≈ 0,1D⁴(1 − η⁴) chỉ để đối chiếu.
+   * Đơn vị: Mz kN·cm, l cm, G kN/cm², Jρ cm⁴ (theo giáo trình Jρ ≈ 0,1D⁴(1 − η⁴)). Giá trị có π chỉ để tham khảo.
    * Chiều quay ghi theo cách của giáo trình (Ví dụ 6, 7, 8): φ > 0 → theo chiều kim đồng hồ; φ < 0 → ngược chiều kim đồng hồ.
    * φ toàn trục = tổng φ các đoạn = góc xoắn của mặt cắt đầu tự do A so với ngàm.
    */
@@ -565,18 +563,18 @@
       var GJ = G * q.J;
       var phi = q.MzCm * lcm / GJ;
       var thetaCm = q.MzCm / GJ;
-      var Japprox = q.Japprox;
+      var Jpi = q.Jpi;
       return { index: q.index, name: q.name, Mz: q.Mz, MzCm: q.MzCm, lcm: lcm, kind: q.kind, D: q.D, d: q.d, eta: q.eta,
-        J: q.J, Japprox: Japprox, GJ: GJ, phi: phi, phiApprox: q.MzCm * lcm / (G * Japprox),
-        theta: thetaCm * 100, thetaDeg: thetaCm * 100 * DEG, thetaApprox: q.MzCm / (G * Japprox) * 100 };
+        J: q.J, Jpi: Jpi, GJ: GJ, phi: phi, phiPi: q.MzCm * lcm / (G * Jpi),
+        theta: thetaCm * 100, thetaDeg: thetaCm * 100 * DEG, thetaPi: q.MzCm / (G * Jpi) * 100 };
     });
     var phiTotal = rows.reduce(function (s, q) { return s + q.phi; }, 0);
-    var phiTotalApprox = rows.reduce(function (s, q) { return s + q.phiApprox; }, 0);
+    var phiTotalPi = rows.reduce(function (s, q) { return s + q.phiPi; }, 0);
     var thetaMax = rows.reduce(function (m, q) { return Math.max(m, Math.abs(q.theta)); }, 0);
-    var thetaMaxApprox = rows.reduce(function (m, q) { return Math.max(m, Math.abs(q.thetaApprox)); }, 0);
+    var thetaMaxPi = rows.reduce(function (m, q) { return Math.max(m, Math.abs(q.thetaPi)); }, 0);
     var danger = thetaMax > 1e-15 ? rows.filter(function (q) { return near(Math.abs(q.theta), thetaMax); }).map(function (q) { return q.index; }) : [];
     var pts = r.points;
-    return { G: G, rows: rows, phiTotal: phiTotal, phiTotalApprox: phiTotalApprox, thetaMax: thetaMax, thetaMaxApprox: thetaMaxApprox,
+    return { G: G, rows: rows, phiTotal: phiTotal, phiTotalPi: phiTotalPi, thetaMax: thetaMax, thetaMaxPi: thetaMaxPi,
       danger: danger, freeName: pts[0].name, fixedName: pts[pts.length - 1].name };
   }
 
@@ -584,16 +582,16 @@
   function checkStiff(t, allow, unit) {
     var f = unit === "degm" ? DEG : 1;
     var maxV = t.thetaMax * f;
-    var apx = t.thetaMaxApprox * f;
+    var apx = t.thetaMaxPi * f;
     var ok = maxV <= allow;
-    var okApprox = apx <= allow;
+    var okPi = apx <= allow;
     var shown = fmtSigPair(maxV, allow);
     var shownA = fmtSigPair(apx, allow);
     return { unit: unit, unitText: unit === "degm" ? "độ/m" : "rad/m", maxV: maxV, allow: allow, ok: ok, sign: ok ? "≤" : ">",
       maxText: shown.a, allowText: shown.b, extra: shown.extra,
       danger: t.danger.map(function (i) { return t.rows[i]; }),
-      approxV: apx, okApprox: okApprox, approxText: shownA.a, approxAllowText: shownA.b, approxSign: okApprox ? "≤" : ">",
-      differs: ok !== okApprox };
+      piV: apx, okPi: okPi, piText: shownA.a, piAllowText: shownA.b, piSign: okPi ? "≤" : ">",
+      differs: ok !== okPi };
   }
 
   // Hình nhỏ: mặt cắt đầu tự do và mũi tên chiều xoay (chỉ minh họa cho câu chữ "theo/ngược chiều kim đồng hồ")
@@ -643,10 +641,9 @@
       ? c.danger.map(function (q) { return "<strong>" + q.name + "</strong>"; }).join(", ")
       : "không có (mọi đoạn đều có " + TH + " = 0)";
     var approx = c.differs
-      ? "<p class=\"approx-warn\"><strong>Lưu ý:</strong> nếu tính tay theo dạng gần đúng của giáo trình (" + JR + " ≈ 0,1D⁴), " + THMAX + " ≈ " +
-        c.approxText + " " + c.unitText + " " + c.approxSign + " " + c.approxAllowText + " → " + (c.okApprox ? "thỏa" : "không thỏa") +
-        " điều kiện cứng. Website tính chính xác có π nên " + THMAX + " = " + c.maxText + " " + c.sign + " " + c.allowText + " → " +
-        (c.ok ? "thỏa" : "không thỏa") + "; kết luận của website dựa trên giá trị chính xác.</p>" : "";
+      ? "<p class=\"approx-warn\"><strong>Tham khảo:</strong> nếu tính chính xác có π (" + JR + " = πD⁴/32), " + THMAX + " = " +
+        c.piText + " " + c.unitText + " " + c.piSign + " " + c.piAllowText + " → " + (c.okPi ? "thỏa" : "không thỏa") +
+        " điều kiện cứng. Website kết luận theo công thức của giáo trình (" + JR + " ≈ 0,1D⁴), giống cách làm bài.</p>" : "";
     return "<div class=\"strength-result tau-check " + (c.ok ? "is-ok" : "is-fail") + "\" role=\"status\">" +
       "<div class=\"tau-check-head\"><span class=\"tau-check-icon\" aria-hidden=\"true\">" + (c.ok ? "✔" : "✘") + "</span>" +
       "<p class=\"strength-verdict tau-verdict\">" + stiffVerdict(c) + "</p></div>" +
@@ -664,18 +661,18 @@
       { title: "Đổi đơn vị cho thống nhất",
         html: "<p>" + MZ + " đổi sang <strong>kN·cm</strong> (1 kN·m = 100 kN·cm), chiều dài đoạn đổi sang <strong>cm</strong> (1 m = 100 cm), " +
           "G (kN/cm²), " + JR + " (cm⁴).</p>" +
-          list(function (q) { return nm(q) + ": " + MZ + " = " + fmtS(q.MzCm) + " kN·cm · l = " + fmt(q.lcm) + " cm · " + JR + " = " + fmt3(q.J) + " cm⁴"; }) +
+          list(function (q) { return nm(q) + ": " + MZ + " = " + fmtS(q.MzCm) + " kN·cm · l = " + fmt(q.lcm) + " cm · " + JR + " ≈ 0,1D⁴" + (q.kind === "rong" ? "(1 − η⁴)" : "") + " = " + fmt3(q.J) + " cm⁴"; }) +
           "<p>G = " + fmt(t.G) + " kN/cm².</p>" },
       { title: "Tính góc xoắn từng đoạn φ = " + MZ + "·l / (G·" + JR + ")",
         html: "<p><strong>Giữ nguyên dấu của " + MZ + "</strong> (giáo trình nhắc: phải chú ý dấu của " + MZ + " và tiết diện của từng đoạn).</p>" +
           list(function (q) {
             return nm(q) + ": φ = " + fmtS(q.MzCm) + " · " + fmt(q.lcm) + " / (" + fmt(t.G) + " · " + fmt3(q.J) + ") = <strong>" + fmtSig(q.phi) + " rad</strong>" +
-              (q.Mz !== 0 ? " <span class=\"approx\">(tính tay với " + JR + " ≈ 0,1D⁴" + (q.kind === "rong" ? "(1 − η⁴)" : "") + ": ≈ " + fmtSig(q.phiApprox) + " rad)</span>" : "");
+              (q.Mz !== 0 ? " <span class=\"approx\">(chính xác có π: " + fmtSig(q.phiPi) + " rad)</span>" : "");
           }) },
       { title: "Cộng góc xoắn các đoạn",
         html: "<p>Góc xoắn tại mặt cắt " + t.freeName + " (đầu tự do) so với ngàm " + t.fixedName + " bằng tổng góc xoắn của các đoạn từ " + t.freeName + " đến " + t.fixedName + ":</p>" +
           "<p class=\"formula\">φ<sub>" + t.freeName + "</sub> = " + sum + " = " + fmtSig(t.phiTotal) + " rad</p>" +
-          "<p class=\"approx\">Tính tay theo dạng gần đúng: φ<sub>" + t.freeName + "</sub> ≈ " + fmtSig(t.phiTotalApprox) + " rad.</p>" },
+          "<p class=\"approx\">Tham khảo – tính chính xác có π: φ<sub>" + t.freeName + "</sub> = " + fmtSig(t.phiTotalPi) + " rad.</p>" },
       { title: "Đọc chiều xoay và đổi sang độ",
         html: "<p>Cách ghi của giáo trình: φ <strong>dương</strong> → xoắn <strong>theo chiều kim đồng hồ</strong>; φ <strong>âm</strong> → xoắn <strong>ngược chiều kim đồng hồ</strong>.</p>" +
           "<p>Đổi sang độ: nhân với 180°/π ≈ 57,3.</p>" + twistResult(t) }
@@ -702,7 +699,7 @@
           "<p class=\"field-note\">Trục bậc: đoạn có |" + MZ + "| lớn nhất chưa chắc có " + TH + " lớn nhất, vì " + JR + " của từng đoạn khác nhau.</p>" },
       { title: "So sánh " + THMAX + " với " + ALLOW_TH + " (cùng đơn vị " + c.unitText + ")",
         html: stiffCompare(c) +
-          "<p class=\"approx\">Tính tay theo dạng gần đúng (" + JR + " ≈ 0,1D⁴): " + THMAX + " ≈ " + c.approxText + " " + c.unitText + " " + c.approxSign + " " + c.approxAllowText + ".</p>" },
+          "<p class=\"approx\">Tham khảo – tính chính xác có π (" + JR + " = πD⁴/32): " + THMAX + " = " + c.piText + " " + c.unitText + " " + c.piSign + " " + c.piAllowText + ".</p>" },
       { title: "Kết luận",
         html: stiffResult(c) + "<p class=\"field-note\">Điều kiện cứng: " + THMAX + " = |" + MZ + "| / (G·" + JR + ") ≤ " + ALLOW_TH +
           ". Nếu " + THMAX + " = " + ALLOW_TH + " thì trục vẫn thỏa điều kiện cứng.</p>" }
@@ -711,7 +708,7 @@
 
   /* ===================== Đơn vị theo giáo trình, chọn kích thước, tải trọng cho phép (docs/05 mục C.5) =====================
    * Giáo trình mục 8.3.1.1–8.3.1.2: Mz ≤ [τ]·Wo; D ≥ ∛(Mz / (0,2(1 − η⁴)[τ])); Mz ≤ [θ]·G·Jρ; D ≥ ⁴√(Mz / (0,1·G·(1 − η⁴)·[θ])).
-   * Website tính chính xác có π (Wo = πD³/16·(1 − η⁴), Jρ = πD⁴/32·(1 − η⁴)), kèm dạng gần đúng của giáo trình để đối chiếu.
+   * Website tính theo công thức của giáo trình (0,2D³, 0,1D⁴), kèm giá trị chính xác có π để tham khảo.
    * Đơn vị nhập được chọn như giáo trình rồi đổi về kN, cm trước khi tính: 1 kN·m = 1000 N·m; 1 cm = 10 mm;
    * 1 kN/cm² = 10 MPa = 10⁷ N/m²; [θ]: rad/m hoặc độ/m (đổi sang rad/cm khi tính).
    */
@@ -739,17 +736,17 @@
   // Chọn đường kính theo điều kiện bền: Wo ≥ |Mz|/[τ]
   function chooseDTau(MzkNm, allowTau, eta) {
     var k = 1 - Math.pow(eta, 4), M = MzkNm * 100;
-    var D = Math.cbrt(16 * M / (Math.PI * k * allowTau));
-    var Da = Math.cbrt(M / (0.2 * k * allowTau));
-    return { D: D, Dapprox: Da, d: D * eta, dApprox: Da * eta, Wmin: M / allowTau, M: M, eta: eta };
+    var D = Math.cbrt(M / (0.2 * k * allowTau));
+    var Dp = Math.cbrt(16 * M / (Math.PI * k * allowTau));
+    return { D: D, Dpi: Dp, d: D * eta, dPi: Dp * eta, Wmin: M / allowTau, M: M, eta: eta };
   }
 
   // Chọn đường kính theo điều kiện cứng: Jρ ≥ |Mz|/(G·[θ]) ([θ] tính bằng rad/cm)
   function chooseDTheta(MzkNm, G, thCm, eta) {
     var k = 1 - Math.pow(eta, 4), M = MzkNm * 100;
-    var D = Math.pow(32 * M / (Math.PI * G * k * thCm), 0.25);
-    var Da = Math.pow(M / (0.1 * G * k * thCm), 0.25);
-    return { D: D, Dapprox: Da, d: D * eta, dApprox: Da * eta, Jmin: M / (G * thCm), M: M, eta: eta };
+    var D = Math.pow(M / (0.1 * G * k * thCm), 0.25);
+    var Dp = Math.pow(32 * M / (Math.PI * G * k * thCm), 0.25);
+    return { D: D, Dpi: Dp, d: D * eta, dPi: Dp * eta, Jmin: M / (G * thCm), M: M, eta: eta };
   }
 
   // Tải trọng cho phép từng đoạn: [Mz] = [τ]·Wo (bền), [Mz] = [θ]·G·Jρ (cứng), đơn vị kN·m
@@ -765,18 +762,38 @@
   function designTextTau(o, allowTau) {
     var hollow = o.eta > 0;
     return "<p>|" + MZ + "|<sub>max</sub> = " + fmt(o.M) + " kN·cm; [τ] = " + fmt(allowTau) + " kN/cm² ⇒ " + WO + " ≥ |" + MZ + "|<sub>max</sub>/[τ] = " + fmt(o.Wmin) + " cm³.</p>" +
-      "<p>" + (hollow ? "Tròn rỗng η = " + fmt(o.eta) + ": πD³/16·(1 − η⁴) ≥ " + WO : "Tròn đặc: πD³/16 ≥ " + WO) + " ⇒ <strong>D ≥ " + fmt(o.D) + " cm</strong>" +
-      (hollow ? ", <strong>d = ηD ≥ " + fmt(o.d) + " cm</strong>" : "") + ".</p>" +
-      "<p class=\"approx\">Tính tay theo giáo trình: D ≥ ∛(" + MZ + " / (0,2" + (hollow ? "(1 − η⁴)" : "") + "[τ])) = " + fmt(o.Dapprox) + " cm" + (hollow ? ", d ≥ " + fmt(o.dApprox) + " cm" : "") + ".</p>";
+      "<p>" + (hollow ? "Tròn rỗng η = " + fmt(o.eta) + ": 0,2D³(1 − η⁴) ≥ " + WO : "Tròn đặc: 0,2D³ ≥ " + WO) + " ⇒ <strong>D ≥ ∛(" + MZ + " / (0,2" + (hollow ? "(1 − η⁴)" : "") +
+      "[τ])) = " + fmt(o.D) + " cm</strong>" + (hollow ? ", <strong>d = ηD ≥ " + fmt(o.d) + " cm</strong>" : "") + ".</p>" +
+      "<p class=\"approx\">Tham khảo – tính chính xác có π (πD³/16): D ≥ " + fmt(o.Dpi) + " cm" + (hollow ? ", d ≥ " + fmt(o.dPi) + " cm" : "") + ".</p>";
   }
 
   function designTextTheta(o, G, thVal, thUnit) {
     var hollow = o.eta > 0;
     return "<p>[θ] = " + fmt(thVal) + " " + (thUnit === "degm" ? "độ/m" : "rad/m") + " = " + fmtSig(thetaPerCm(thVal, thUnit)) + " rad/cm; G = " + fmt(G) + " kN/cm² ⇒ " + JR + " ≥ |" + MZ +
       "|<sub>max</sub>/(G·[θ]) = " + fmt(o.Jmin) + " cm⁴.</p>" +
-      "<p>" + (hollow ? "Tròn rỗng η = " + fmt(o.eta) + ": πD⁴/32·(1 − η⁴) ≥ " + JR : "Tròn đặc: πD⁴/32 ≥ " + JR) + " ⇒ <strong>D ≥ " + fmt(o.D) + " cm</strong>" +
-      (hollow ? ", <strong>d = ηD ≥ " + fmt(o.d) + " cm</strong>" : "") + ".</p>" +
-      "<p class=\"approx\">Tính tay theo giáo trình: D ≥ ⁴√(" + MZ + " / (0,1·G" + (hollow ? "(1 − η⁴)" : "") + "[θ])) = " + fmt(o.Dapprox) + " cm.</p>";
+      "<p>" + (hollow ? "Tròn rỗng η = " + fmt(o.eta) + ": 0,1D⁴(1 − η⁴) ≥ " + JR : "Tròn đặc: 0,1D⁴ ≥ " + JR) + " ⇒ <strong>D ≥ ⁴√(" + MZ + " / (0,1·G" + (hollow ? "(1 − η⁴)" : "") +
+      "[θ])) = " + fmt(o.D) + " cm</strong>" + (hollow ? ", <strong>d = ηD ≥ " + fmt(o.d) + " cm</strong>" : "") + ".</p>" +
+      "<p class=\"approx\">Tham khảo – tính chính xác có π (πD⁴/32): D ≥ " + fmt(o.Dpi) + " cm.</p>";
+  }
+
+  /* ===================== Công suất – tốc độ quay – mômen xoắn (giáo trình mục 8.3.1.1) =====================
+   * m = 9,55·N/n. Đơn vị do giảng viên xác nhận (15/12/2026): N (kW), n (vòng/phút) → m (kN·m); tương đương m = 9550·N/n (N·m).
+   */
+  function powerToMoment(N, n) {
+    var kNm = 9.55 * N / n;
+    return { kNm: kNm, Nm: kNm * 1000 };
+  }
+
+  function validatePower(rawN, rawn) {
+    var e = { N: "", n: "" };
+    var N = parseNum(rawN), n = parseNum(rawn);
+    if (String(rawN).trim() === "") e.N = "Hãy nhập công suất N.";
+    else if (isNaN(N)) e.N = "Hãy nhập một số (ví dụ: 15 hoặc 7,5).";
+    else if (N <= 0) e.N = "Công suất N phải lớn hơn 0.";
+    if (String(rawn).trim() === "") e.n = "Hãy nhập tốc độ quay n.";
+    else if (isNaN(n)) e.n = "Hãy nhập một số (ví dụ: 1450).";
+    else if (n <= 0) e.n = "Tốc độ quay n phải lớn hơn 0.";
+    return { ok: !e.N && !e.n, errors: e, N: N, n: n };
   }
 
   /* ===================== Kiểm tra dữ liệu ===================== */
@@ -1672,7 +1689,7 @@
       moments: [{ x: "0", M: "15", sign: "pos" }, { x: "0,5", M: "22", sign: "neg" }, { x: "0,8", M: "19", sign: "neg" }],
       s0: { kind: "rong", D: "10", d: "6" }, changes: [], sec: "tròn rỗng D = 10 cm, d = 0,6D = 6 cm",
       allow: "15", G: "8000", ask: "twist", acceptBoth: true,
-      book: "b. Trục AD thỏa điều kiện bền (tính gần đúng 0,2D³(1 − η⁴): τ<sub>max</sub> ≈ 14,94 ≤ 15). c. φ<sub>AD</sub> = −0,0109 rad." },
+      book: "b. Trục AD thỏa điều kiện bền (τ<sub>max</sub> ≈ 14,94 ≤ 15; nếu tính chính xác có π thì 15,21 &gt; 15). c. φ<sub>AD</sub> = −0,0109 rad." },
     { title: "Bài 6 (Hình 8.25)", lens: [30, 30, 30], L: "0,9",
       moments: [{ x: "0", M: "9", sign: "pos" }, { x: "0,3", M: "15", sign: "neg" }, { x: "0,6", M: "4", sign: "pos" }],
       s0: { kind: "dac", D: "8", d: "" }, changes: [{ x: "0,6", kind: "dac", D: "12", d: "" }], sec: "trục bậc: d₁ = 8 cm đoạn AC, d₂ = 12 cm đoạn CD",
@@ -1712,23 +1729,23 @@
     var solution = "<p><strong>Website:</strong> " + r.rows.map(function (q) { return MZ + "(" + q.name + ") = " + fmtS(q.Mz) + " kN·m"; }).join("; ") + ".</p>";
     if (ex.ask === "stiff") {
       var cs = checkStiff(t, parseNum(ex.allowTh), ex.thUnit);
-      qs.push({ label: THMAX + " = |" + MZ + "|<sub>max</sub> / (G·" + JR + ")", unit: "rad/m", answer: t.thetaMax, tol: 0.03, alt: [t.thetaMaxApprox] });
+      qs.push({ label: THMAX + " = |" + MZ + "|<sub>max</sub> / (G·" + JR + ")", unit: "rad/m", answer: t.thetaMax, tol: 0.03, alt: [t.thetaMaxPi] });
       qs.push({ label: "Kết luận kiểm tra cứng", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }],
         answer: cs.ok ? "ok" : "fail", hint: "Chưa đúng. So sánh θmax với [θ] cùng đơn vị rad/m." });
       solution += "<p>" + THMAX + " = " + fmtSig(t.thetaMax) + " rad/m " + cs.sign + " [θ] = " + ex.allowTh + " rad/m → " + (cs.ok ? "thỏa" : "không thỏa") +
-        " điều kiện cứng (tính tay với " + JR + " ≈ 0,1D⁴: ≈ " + fmtSig(t.thetaMaxApprox) + " rad/m).</p>";
+        " điều kiện cứng (tham khảo – chính xác có π: " + fmtSig(t.thetaMaxPi) + " rad/m).</p>";
       text += "<p><strong>Yêu cầu:</strong> a. Tính " + MZ + " từng đoạn. b. Với D = 9,5 cm, tính " + THMAX + " và kiểm tra cứng.</p>";
     } else {
       var both = ex.acceptBoth && c.differs;
       qs.push({ label: "Kết luận kiểm tra bền", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }],
-        answer: c.ok ? "ok" : "fail", alt: both ? [c.okApprox ? "ok" : "fail"] : [],
-        altMsg: "Chấp nhận theo giáo trình (tính gần đúng 0,2D³). Tính chính xác có π: τmax = " + c.maxText + " " + c.sign + " " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + ".",
+        answer: c.ok ? "ok" : "fail", alt: both ? [c.okPi ? "ok" : "fail"] : [],
+        altMsg: "Chấp nhận theo cách tính chính xác có π (τmax = " + c.piText + " " + c.piSign + " " + c.piAllowText + "). Theo giáo trình (0,2D³): τmax = " + c.maxText + " " + c.sign + " " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + ".",
         hint: "Chưa đúng. So sánh τmax = " + c.maxText + " kN/cm² với [τ] = " + c.allowText + " kN/cm²." });
-      qs.push({ label: "Góc xoắn φ<sub>" + t.freeName + "</sub> (đầu tự do so với ngàm)", unit: "rad", answer: t.phiTotal, tol: 0.03, alt: [t.phiTotalApprox], signCheck: true });
+      qs.push({ label: "Góc xoắn φ<sub>" + t.freeName + "</sub> (đầu tự do so với ngàm)", unit: "rad", answer: t.phiTotal, tol: 0.03, alt: [t.phiTotalPi], signCheck: true });
       solution += "<p>τ<sub>max</sub> = " + c.maxText + " kN/cm² " + c.sign + " [τ] = " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + " điều kiện bền" +
-        (c.differs ? " (tính gần đúng 0,2D³: ≈ " + c.approxText + " " + c.approxSign + " " + c.approxAllowText + " → " + (c.okApprox ? "thỏa" : "không thỏa") + "; hai cách khác kết luận vì τmax rất gần [τ])" : "") + ".</p>" +
+        (c.differs ? " (tham khảo – chính xác có π: " + c.piText + " " + c.piSign + " " + c.piAllowText + " → " + (c.okPi ? "thỏa" : "không thỏa") + "; hai cách khác kết luận vì τmax rất gần [τ])" : "") + ".</p>" +
         "<p>φ<sub>" + t.freeName + "</sub> = " + t.rows.map(function (q) { return "(" + fmtSig(q.phi) + ")"; }).join(" + ") + " = <strong>" + fmtSig(t.phiTotal) + " rad</strong>, " +
-        dirWord(t.phiTotal) + " (tính tay với " + JR + " ≈ 0,1D⁴: ≈ " + fmtSig(t.phiTotalApprox) + " rad).</p>";
+        dirWord(t.phiTotal) + " (tham khảo – chính xác có π: " + fmtSig(t.phiTotalPi) + " rad).</p>";
       text += "<p><strong>Yêu cầu:</strong> a. Tính " + MZ + " từng đoạn. b. Kiểm tra bền. c. Tính góc xoắn φ<sub>" + t.freeName + "</sub>.</p>";
     }
     solution += "<p><strong>Đáp số giáo trình:</strong> " + ex.book + "</p>";
@@ -1736,42 +1753,44 @@
       text: text, questions: qs, solution: solution, data: ex, result: { r: r, c: c, t: t } };
   }
 
-  // Bài 8, 9, 11: tính tay (không cần công cụ). Đáp án tính bằng công thức chính xác có π; chấp nhận cả dạng gần đúng của giáo trình.
+  // Bài 8, 9, 11: tính tay (không cần công cụ). Đáp án theo công thức của giáo trình (0,2d³, 0,1d⁴); chấp nhận cả giá trị có π.
   function handExercisesXO() {
-    var W08 = Math.PI * Math.pow(0.8, 3) / 16, J08 = Math.PI * Math.pow(0.8, 4) / 32;
+    var W08 = 0.2 * Math.pow(0.8, 3), J08 = 0.1 * Math.pow(0.8, 4);
     var Mmax = 6 * W08;                         // kN·cm
-    var Mapx = 6 * 0.2 * Math.pow(0.8, 3);
+    var Mpi = 6 * Math.PI * Math.pow(0.8, 3) / 16;
     var phi8 = Mmax * 20 / (8000 * J08);
-    var W25 = Math.PI * Math.pow(2.5, 3) / 16;
+    var W25 = 0.2 * Math.pow(2.5, 3);
     var tau9 = 12 * 10 / W25;
-    var d11 = Math.cbrt(16 * 1200 / (Math.PI * 8));
+    var tau9pi = 12 * 10 / (Math.PI * Math.pow(2.5, 3) / 16);
+    var d11 = Math.cbrt(1200 / (0.2 * 8));
+    var d11pi = Math.cbrt(16 * 1200 / (Math.PI * 8));
     return [
       { title: "Bài 8 (Hình 8.27)", tag: "Tải trọng cho phép · Góc xoắn",
         text: "<p>Đoạn trục tròn đặc d = 8 mm, dài L = 200 mm, chịu mômen xoắn m<sub>z</sub> ở đầu tự do (đầu kia ngàm). [τ] = 6 kN/cm², G = 8·10³ kN/cm².</p>" +
           "<p><strong>Yêu cầu:</strong> a. Xác định mômen xoắn lớn nhất để trục thỏa điều kiện bền (M<sub>z</sub> ≤ [τ]·W<sub>o</sub>). b. Tính góc xoắn φ<sub>AB</sub> tương ứng.</p>" +
           "<p class=\"field-note\">Đổi d = 0,8 cm, L = 20 cm. 1 kN·cm = 10 kN·mm.</p>",
         questions: [
-          { label: "M<sub>z,max</sub>", unit: "kN·mm", answer: Mmax * 10, tol: 0.02, alt: [Mapx * 10] },
+          { label: "M<sub>z,max</sub>", unit: "kN·mm", answer: Mmax * 10, tol: 0.02, alt: [Mpi * 10] },
           { label: "φ<sub>AB</sub>", unit: "rad", answer: phi8, tol: 0.03 }],
-        solution: "<p><strong>Website:</strong> W<sub>o</sub> = π·0,8³/16 = " + fmt3(W08) + " cm³ → M<sub>z,max</sub> = 6 · " + fmt3(W08) + " = " + fmtSig(Mmax) + " kN·cm = " +
-          fmtSig(Mmax * 10) + " kN·mm (gần đúng 0,2d³: " + fmtSig(Mapx * 10) + " kN·mm). φ = M<sub>z</sub>·L/(G·" + JR + ") = " + fmtSig(phi8) + " rad.</p>" +
+        solution: "<p><strong>Website:</strong> W<sub>o</sub> ≈ 0,2·0,8³ = " + fmt3(W08) + " cm³ → M<sub>z,max</sub> = 6 · " + fmt3(W08) + " = " + fmtSig(Mmax) + " kN·cm = " +
+          fmtSig(Mmax * 10) + " kN·mm (tham khảo – chính xác có π: " + fmtSig(Mpi * 10) + " kN·mm). φ = M<sub>z</sub>·L/(G·" + JR + "), " + JR + " ≈ 0,1d⁴ → φ = " + fmtSig(phi8) + " rad.</p>" +
           "<p><strong>Đáp số giáo trình:</strong> a. M<sub>zmax</sub><sup>AB</sup> ≤ 6,144 kN·mm. b. φ<sub>AB</sub> = 0,0375 rad.</p>" },
       { title: "Bài 9 (Hình 8.28)", tag: "Ứng suất tiếp",
         text: "<p>Tời quay tay nâng vật nặng W = 12 kN; dây cuốn quanh tang có cánh tay đòn b = 10 cm. Lõi trục tròn đặc d = 2,5 cm chịu xoắn.</p>" +
           "<p><strong>Yêu cầu:</strong> tính mômen xoắn M<sub>z</sub> = W·b và ứng suất tiếp lớn nhất τ<sub>max</sub> = M<sub>z</sub> / W<sub>o</sub> trong lõi trục.</p>",
         questions: [
           { label: "M<sub>z</sub> = W·b", unit: "kN·cm", answer: 120, abs: 0.01, tol: 0 },
-          { label: "τ<sub>max</sub>", unit: "kN/cm²", answer: tau9, tol: 0.02, alt: [38.4] }],
-        solution: "<p><strong>Website:</strong> M<sub>z</sub> = 12 · 10 = 120 kN·cm; W<sub>o</sub> = π·2,5³/16 = " + fmt3(W25) + " cm³ → τ<sub>max</sub> = " + fmt3(tau9) +
-          " kN/cm² (gần đúng 0,2d³ = 3,125 cm³ → 38,4 kN/cm²).</p><p><strong>Đáp số giáo trình:</strong> τ<sub>zmax</sub> = 38,4 kN/cm².</p>" },
+          { label: "τ<sub>max</sub>", unit: "kN/cm²", answer: tau9, tol: 0.02, alt: [tau9pi] }],
+        solution: "<p><strong>Website:</strong> M<sub>z</sub> = 12 · 10 = 120 kN·cm; W<sub>o</sub> ≈ 0,2·2,5³ = " + fmt3(W25) + " cm³ → τ<sub>max</sub> = " + fmt3(tau9) +
+          " kN/cm² (tham khảo – chính xác có π: " + fmt3(tau9pi) + " kN/cm²).</p><p><strong>Đáp số giáo trình:</strong> τ<sub>zmax</sub> = 38,4 kN/cm².</p>" },
       { title: "Bài 11 (Hình 8.30)", tag: "Mômen xoắn · Chọn kích thước",
         text: "<p>Trục truyền động có các bánh răng tại A, B, C, D sinh ra mômen 8 kN·m, 20 kN·m, 5 kN·m, 7 kN·m (A, C, D cùng chiều; B ngược chiều, hệ tự cân bằng). [τ] = 8 kN/cm².</p>" +
           "<p><strong>Yêu cầu:</strong> tìm |M<sub>z</sub>|<sub>max</sub> và đường kính nhỏ nhất d của trục đặc theo điều kiện bền.</p>",
         questions: [
           { label: "|M<sub>z</sub>|<sub>max</sub>", unit: "kN·m", answer: 12, abs: 0.01, tol: 0 },
-          { label: "d<sub>min</sub> = ∛(M<sub>z</sub> / (0,2[τ]))", unit: "cm", answer: d11, tol: 0.02, alt: [Math.cbrt(1200 / (0.2 * 8))] }],
+          { label: "d<sub>min</sub> = ∛(M<sub>z</sub> / (0,2[τ]))", unit: "cm", answer: d11, tol: 0.02, alt: [d11pi] }],
         solution: "<p><strong>Website:</strong> M<sub>z</sub>: AB = 8, BC = 8 − 20 = −12, CD = −12 + 5 = −7 kN·m → |M<sub>z</sub>|<sub>max</sub> = 12 kN·m = 1200 kN·cm. " +
-          "d ≥ ∛(16·1200/(π·8)) = " + fmtSig(d11) + " cm (dạng gần đúng của giáo trình: ∛(1200/(0,2·8)) = " + fmtSig(Math.cbrt(750)) + " cm).</p>" +
+          "d ≥ ∛(1200/(0,2·8)) = " + fmtSig(d11) + " cm (tham khảo – chính xác có π: ∛(16·1200/(π·8)) = " + fmtSig(d11pi) + " cm).</p>" +
           "<p><strong>Đáp số giáo trình:</strong> b. d ≥ 9,09 cm.</p>",
         open: null, data: { L: "1,5", moments: [{ x: "0", M: "8", sign: "pos" }, { x: "0,5", M: "20", sign: "neg" }, { x: "1", M: "5", sign: "pos" }],
           s0: { kind: "dac", D: "9,5", d: "" }, changes: [], allow: "8" } }
@@ -2719,6 +2738,38 @@
       }, 120);
     });
 
+    // Công cụ đổi công suất N (kW), tốc độ quay n (vòng/phút) → mômen m (kN·m)
+    var pwBtn = document.getElementById("pw-go");
+    if (pwBtn) {
+      var pwOut = document.getElementById("pw-out");
+      var pwLast = null;
+      pwBtn.addEventListener("click", function () {
+        var v = validatePower(document.getElementById("pw-N").value, document.getElementById("pw-n").value);
+        document.getElementById("pw-N-err").textContent = v.errors.N;
+        document.getElementById("pw-n-err").textContent = v.errors.n;
+        if (!v.ok) { pwOut.innerHTML = ""; pwLast = null; return; }
+        var m = powerToMoment(v.N, v.n);
+        pwLast = m;
+        pwOut.innerHTML = "<div class=\"twist-result\" role=\"status\"><div><p class=\"twist-main\">m = 9,55 · N / n = 9,55 · " + fmt(v.N) + " / " + fmt(v.n) + "</p>" +
+          "<p class=\"twist-value\">m = " + fmtSig(m.kNm) + " kN·m = " + fmtSig(m.Nm) + " N·m</p>" +
+          "<p class=\"twist-dir\">Dùng làm trị số mômen ngoài tại bánh đai / bánh răng nhận hoặc truyền công suất này.</p></div></div>" +
+          "<div class=\"builder-actions\"><button type=\"button\" class=\"btn btn-outline\" id=\"pw-add\">Thêm mômen này vào công cụ Xoắn</button></div>" +
+          "<p class=\"form-message\" id=\"pw-add-msg\" role=\"status\"></p>";
+        document.getElementById("pw-add").addEventListener("click", function () {
+          var msgEl = document.getElementById("pw-add-msg");
+          if (rows.length >= MAX_MOMENTS) { msgEl.textContent = "Công cụ đã đủ " + MAX_MOMENTS + " mômen. Xóa bớt một mômen rồi thêm lại."; msgEl.className = "form-message is-error"; return; }
+          var val = momUnit() === "Nm" ? pwLast.Nm : pwLast.kNm;
+          rows.push({ id: nextId++, x: "", M: String(Number(val.toPrecision(6))).replace(".", ","), sign: "" });
+          renderRows();
+          markStale();
+          msgEl.innerHTML = "Đã thêm vào công cụ (mômen ngoài " + mName(rows.length) + "). Hãy nhập <strong>vị trí x</strong> và chọn <strong>dấu</strong> rồi bấm “Vẽ sơ đồ trục”.";
+          msgEl.className = "form-message is-ok";
+          var last = box.querySelector(".load-row:last-child input");
+          if (last) { last.scrollIntoView({ behavior: "smooth", block: "center" }); last.focus({ preventScroll: true }); }
+        });
+      });
+    }
+
     setRows(EXAMPLE.moments);
     lastW = svgWidth();
   }
@@ -2735,7 +2786,7 @@
       twistSteps: twistSteps, stiffSteps: stiffSteps, twistResult: twistResult, stiffResult: stiffResult, fmtSig: fmtSig,
       EXERCISES_XO: EXERCISES_XO, buildExerciseXO: buildExerciseXO, handExercisesXO: handExercisesXO,
       chooseDTau: chooseDTau, chooseDTheta: chooseDTheta, allowLoads: allowLoads, thetaPerCm: thetaPerCm, mzMax: mzMax, toBase: toBase,
-      UNIT_M: UNIT_M, UNIT_D: UNIT_D, UNIT_S: UNIT_S };
+      UNIT_M: UNIT_M, UNIT_D: UNIT_D, UNIT_S: UNIT_S, powerToMoment: powerToMoment, validatePower: validatePower };
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

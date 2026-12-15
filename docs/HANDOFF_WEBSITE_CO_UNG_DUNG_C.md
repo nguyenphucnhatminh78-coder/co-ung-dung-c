@@ -2,7 +2,7 @@
 
 > File bàn giao cho một phiên Claude Code mới. Đọc hết file này **trước khi làm bất cứ việc gì**.
 > Trạng thái ghi trong file: `main` sau khi merge PR #12 (Uốn: ứng suất, điều kiện bền, bài tập) — website đã đủ 4 module, ngày 15/12/2026.
-> PR #6 merge tại `12fbf9f`, PR #7 tại `ee51455`, PR #8 tại `9c9e2a6`. PR #9 tại `5c8b655`, PR #10 tại `08a0d66`, PR #11 tại `7daee27`, PR #12 tại `00d3d17`. Sau đó: PR #13 Xoắn đơn vị, chọn kích thước, tải trọng cho phép (xem `git log --merges`). Xem `git log --merges` để biết commit mới nhất.
+> PR #6 merge tại `12fbf9f`, PR #7 tại `ee51455`, PR #8 tại `9c9e2a6`. PR #9 tại `5c8b655`, PR #10 tại `08a0d66`, PR #11 tại `7daee27`, PR #12 tại `00d3d17`, PR #13 tại `9bccb98`. Sau đó: PR #14 Xoắn tính theo giáo trình + công suất (xem `git log --merges`). Xem `git log --merges` để biết commit mới nhất.
 
 ---
 
@@ -57,7 +57,7 @@ Mỗi trang module đều có:
 
 ## 4. Trạng thái git
 
-- `main` chứa PR #1–#13 (xem `git log --merges`). Working tree sạch.
+- `main` chứa PR #1–#14 (xem `git log --merges`). Working tree sạch.
 - Các PR đã merge (đều từ nhánh `claude/sleepy-shannon-k4epy8`):
 
 | PR | Commit merge | Nội dung |
@@ -74,7 +74,8 @@ Mỗi trang module đều có:
 | #10 | `08a0d66` | Bài tập tự luyện Kéo – nén (Bài 1–6) và Xoắn (Bài 2–9, 11) theo giáo trình: nhập đáp số, kiểm tra, mở đề trong công cụ, xem đáp số; `js/luyen-tap.js`; docs/05 mục B.5 |
 | #11 | `7daee27` | Uốn: lý thuyết (9 thẻ), công cụ phản lực + Q<sub>y</sub> + M<sub>x</sub> (hai gối / ngàm; P, m, q), vẽ biểu đồ, hướng dẫn 5 bước, tự làm, Ví dụ 1–7; `js/uon.js`; docs/05 mục D.1 |
 | #12 | `00d3d17` | Uốn: lý thuyết ứng suất uốn (3 thẻ), điều kiện bền (3 thẻ); chế độ "Ứng suất · Bền" (kiểm tra bền, chọn kích thước); bài tập mục 6.3 (14 bài); docs/05 mục D.2 |
-| #13 | (xem `git log --merges`) | Xoắn: chọn đơn vị như giáo trình (N·m, mm, MPa, N/m²), [θ] mặc định 0,15 độ/m, chọn D theo bền/cứng, tải trọng cho phép, "góc xoắn tuyệt đối", nút Ví dụ 4, 5, 7 đúng đơn vị đề; docs/05 mục C.5 |
+| #13 | `9bccb98` | Xoắn: chọn đơn vị như giáo trình (N·m, mm, MPa, N/m²), [θ] mặc định 0,15 độ/m, chọn D theo bền/cứng, tải trọng cho phép, "góc xoắn tuyệt đối", nút Ví dụ 4, 5, 7 đúng đơn vị đề; docs/05 mục C.5 |
+| #14 | (xem `git log --merges`) | Xoắn: **tính và kết luận theo công thức của giáo trình** (0,1D⁴, 0,2D³), π chỉ ghi chú tham khảo; công cụ công suất m = 9,55·N/n; docs/05 mục C.6, C.7 |
 
 **Quy trình làm việc đã dùng (giữ nguyên):**
 - Mỗi phần việc là một PR riêng từ nhánh phát triển.
@@ -142,6 +143,7 @@ Mỗi trang module đều có:
 - Đơn vị phiên bản hiện tại: L (m), mômen (kN·m), M<sub>z</sub> (kN·m).
   Đơn vị của D, d, J<sub>ρ</sub>, W<sub>o</sub>, τ: xem docs/05 mục C.2 (D, d: cm; J<sub>ρ</sub>: cm⁴; W<sub>o</sub>: cm³; τ: kN/cm²; đổi 1 kN·m = 100 kN·cm).
   Đơn vị của G, φ, θ, [θ]: docs/05 mục C.4 (G kN/cm², φ rad, θ rad/m và độ/m, [θ] chọn rad/m hoặc độ/m).
+- **Từ PR #14 (docs/05 mục C.6): Xoắn tính và kết luận theo công thức của giáo trình (J<sub>ρ</sub> ≈ 0,1D⁴, W<sub>o</sub> ≈ 0,2D³); giá trị có π chỉ là ghi chú "Tham khảo". Các dòng nói "π chính xác" bên dưới là lịch sử PR #6–#13.**
 - Ứng suất tiếp (docs/05 mục C.2, nguồn `docs/03_XOAN_REFERENCE_GIAO_TRINH.md`):
   - ký hiệu J<sub>ρ</sub>, W<sub>o</sub> (chữ o thường); không hiển thị J<sub>o</sub>, W₀;
   - engine dùng công thức chính xác có π, không làm tròn trung gian; dạng gần đúng 0,1D⁴ / 0,2D³ chỉ hiển thị trong lý thuyết và bước giải, kèm ghi chú chênh lệch; không thành cột riêng;
@@ -317,7 +319,7 @@ Từ PR #8: validateG, validateAllowTheta, computeTwist, checkStiff, twistSteps,
 
 ## 10. Phần chưa làm
 
-- **Xoắn:** biểu đồ φ dọc trục; mômen xoắn phân bố; công cụ đổi công suất m = 9,55·N/n.
+- **Xoắn:** biểu đồ φ dọc trục; mômen xoắn phân bố. (Công cụ công suất đã có từ PR #14.) Uốn vẫn tính W<sub>x</sub> tròn bằng π (chưa áp dụng mục C.6) — hỏi giảng viên nếu cần thống nhất.
 - **Kéo – nén:** điều kiện bền dạng 2 và 3, tải phân bố q; có thể sửa nguy cơ nét đứng giả (mục 9.1) nếu giảng viên đồng ý.
 - **Uốn:** dạng "tải trọng cho phép" trong công cụ; lực xiên, q bậc nhất.
 - Chưa có favicon (không bắt buộc).

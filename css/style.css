@@ -3225,3 +3225,25 @@ html:not(.js) .progress {
   stroke: #fff;
   stroke-width: 2;
 }
+
+/* ===== Xoắn: công suất → mômen (PR #14) ===== */
+.power-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.power-text p:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 760px) {
+  .power-card {
+    grid-template-columns: 1fr;
+  }
+}

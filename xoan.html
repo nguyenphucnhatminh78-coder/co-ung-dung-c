@@ -336,7 +336,7 @@
               <li>Tròn đặc: <strong>J<sub>ρ</sub> = πD⁴/32</strong> ≈ 0,1D⁴</li>
               <li>Tròn rỗng: đặt η = d/D, <strong>J<sub>ρ</sub> = πD⁴/32 × (1 − η⁴)</strong> ≈ 0,1D⁴(1 − η⁴)</li>
             </ul>
-            <p class="card-note">Website tính bằng công thức có π. Giáo trình dùng dạng gần đúng 0,1D⁴ để tính nhanh, nên đáp số tính tay có thể chênh nhẹ.</p>
+            <p class="card-note">Website tính theo giáo trình: J<sub>ρ</sub> ≈ 0,1D⁴, giống cách làm bài. Giá trị chính xác có π (πD⁴/32) ghi thêm trong bước giải để tham khảo.</p>
           </article>
 
           <article class="rule-card">
@@ -476,15 +476,15 @@
           <article class="rule-card">
             <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Tính chính xác có pi và tính gần đúng 0,2 D mũ 3 có thể chênh nhẹ">
               <text x="120" y="30" class="lbl" text-anchor="middle">W<tspan dy="4" class="sub">o</tspan><tspan dy="-4"> = πD³/16 ≈ 0,2D³</tspan></text>
-              <text x="62" y="66" class="cap" text-anchor="middle">website: π chính xác</text>
-              <text x="178" y="66" class="cap" text-anchor="middle">tính tay: 0,2D³</text>
+              <text x="62" y="66" class="cap" text-anchor="middle">làm bài: 0,2D³</text>
+              <text x="178" y="66" class="cap" text-anchor="middle">tham khảo: π</text>
               <text x="120" y="96" class="cap" text-anchor="middle">→ τ<tspan dy="3" class="sub">max</tspan><tspan dy="-3"> chênh nhẹ</tspan></text>
             </svg>
             <h3>4. Chú ý khi τ<sub>max</sub> rất gần [τ]</h3>
-            <p>Giáo trình tính nhanh bằng W<sub>o</sub> ≈ 0,2D³; website tính chính xác bằng πD³/16. Hai cách chênh nhẹ (khoảng 2%).</p>
-            <p>Khi τ<sub>max</sub> rất gần [τ], hai cách có thể cho <strong>kết luận khác nhau</strong>. Ví dụ 8 của giáo trình (d = 75 mm, [τ] = 12 kN/cm²):
-              tính tay τ<sub>max</sub> ≈ 11,85 ≤ 12, còn tính chính xác τ<sub>max</sub> = 12,072 &gt; 12.</p>
-            <p class="card-note">Website kết luận theo giá trị chính xác và ghi chú rõ khi kết luận của cách tính gần đúng khác đi.</p>
+            <p>Giáo trình tính bằng W<sub>o</sub> ≈ 0,2D³ và J<sub>ρ</sub> ≈ 0,1D⁴; <strong>website tính và kết luận theo đúng cách này</strong>, giống khi làm bài. Tính chính xác có π (πD³/16) chênh khoảng 2%.</p>
+            <p>Khi τ<sub>max</sub> rất gần [τ], hai cách có thể cho kết luận khác nhau. Ví dụ 8 của giáo trình (d = 75 mm, [τ] = 12 kN/cm²):
+              τ<sub>max</sub> ≈ 11,85 ≤ 12 → <strong>thỏa</strong> (như giáo trình); nếu tính có π thì 12,072 &gt; 12.</p>
+            <p class="card-note">Website kết luận theo giáo trình và ghi chú "Tham khảo" khi cách tính có π cho kết luận khác.</p>
           </article>
         </div>
       </div>
@@ -576,8 +576,43 @@
       </div>
     </section>
 
+    <!-- ===== CÔNG SUẤT – TỐC ĐỘ QUAY – MÔMEN XOẮN (giáo trình mục 8.3.1.1) ===== -->
+    <section id="cong-suat" class="section section-alt">
+      <div class="container">
+        <p class="section-tag">Công suất</p>
+        <h2>Từ công suất ra mômen xoắn</h2>
+        <div class="power-card">
+          <div class="power-text">
+            <p>Trục truyền động nhận công suất N ở tốc độ quay n. Mômen xoắn ngoại lực tại bánh đai/bánh răng tính theo giáo trình:</p>
+            <p class="formula">m = 9,55 · N / n</p>
+            <ul class="sign-list">
+              <li>N: công suất (<strong>kW</strong>); n: tốc độ quay (<strong>vòng/phút</strong>) → m (<strong>kN·m</strong>).</li>
+              <li>Tương đương: m = 9550 · N / n (N·m).</li>
+            </ul>
+            <p class="card-note">Đơn vị do giảng viên xác nhận. Công suất lớn ở tốc độ quay chậm → mômen xoắn lớn.</p>
+          </div>
+          <div class="power-form">
+            <div class="stiff-fields">
+              <div class="field">
+                <label for="pw-N">Công suất N (kW)</label>
+                <input id="pw-N" type="text" inputmode="decimal" autocomplete="off" aria-describedby="pw-N-err">
+                <p class="field-error" id="pw-N-err"></p>
+              </div>
+              <div class="field">
+                <label for="pw-n">Tốc độ quay n (vòng/phút)</label>
+                <input id="pw-n" type="text" inputmode="decimal" autocomplete="off" aria-describedby="pw-n-err">
+                <p class="field-error" id="pw-n-err"></p>
+              </div>
+            </div>
+            <div class="builder-actions"><button type="button" class="btn" id="pw-go">Tính mômen m</button></div>
+            <div id="pw-out"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== TỰ TẠO BÀI TOÁN Mz ===== -->
-    <section class="section section-alt">
+    <section class="section">
       <div class="container">
         <p class="section-tag">Thực hành</p>
         <h2 id="tu-tao-mz">Tự tạo bài toán xoắn: M<sub>z</sub>, ứng suất tiếp τ, kiểm tra bền, góc xoắn, kiểm tra cứng</h2>
@@ -643,7 +678,7 @@
     </section>
 
     <!-- ===== BÀI TẬP TỰ LUYỆN (giáo trình mục 8.3) ===== -->
-    <section id="bai-tap" class="section">
+    <section id="bai-tap" class="section section-alt">
       <div class="container">
         <p class="section-tag">Bài tập</p>
         <h2>Bài tập tự luyện</h2>

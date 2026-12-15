@@ -216,3 +216,6 @@ Góc xoắn tỷ đối lớn nhất không được vượt quá góc xoắn t�
 * **Chiều quay của φ (giảng viên chọn ghi chiều kim đồng hồ, 15/12/2026):** theo cách ghi của giáo trình ở Ví dụ 6, 7, 8 —
   φ dương → "theo chiều kim đồng hồ" (Ví dụ 7: 0,025 rad; Ví dụ 8: 0,028 rad); φ âm → "ngược chiều kim đồng hồ" (Ví dụ 6: −5,5·10⁻⁴ rad).
 * PR #8 làm góc xoắn φ, θ và kiểm tra cứng `[θ]` (đơn vị `[θ]` chọn rad/m hoặc độ/m).
+* **Cơ sở tính (giảng viên quyết định 15/12/2026, thay thế ý đầu mục 10):** website tính và kết luận theo công thức gần đúng của giáo trình
+  (`Jρ ≈ 0,1D⁴(1 − η⁴)`, `Wo ≈ 0,2D³(1 − η⁴)`) vì sinh viên làm bài thi theo cách đó; giá trị có π chỉ ghi chú tham khảo. Ví dụ 8: τmax = 11,85 → thỏa.
+* **Công suất:** `m = 9,55·N/n` với N (kW), n (vòng/phút), m (kN·m) — đơn vị do giảng viên xác nhận.
