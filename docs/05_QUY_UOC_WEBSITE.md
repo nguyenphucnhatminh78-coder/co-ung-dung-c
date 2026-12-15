@@ -260,6 +260,26 @@ Yêu cầu của giảng viên ngày 15/12/2026 (trích giáo trình Ch. 8, tr. 
   nên website đặt đầu tự do C bên trái, tên điểm đổi ngược; không tự kiểm tra bền vì giáo trình không cho [τ]), Ví dụ 6, 8, 9.
 - Công thức `m = 9,55·N/n` (công suất – tốc độ quay) chỉ ghi trong file tham chiếu, chưa làm công cụ vì giáo trình không nêu đơn vị.
 
+### C.6. Cơ sở tính của Xoắn: theo công thức của giáo trình (thay thế các mục C.2–C.5 về π)
+
+Giảng viên quyết định ngày 15/12/2026 ("Làm cả hai"): sinh viên làm bài thi theo công thức của giáo trình, nên website **tính và kết luận theo
+`Jρ ≈ 0,1D⁴(1 − η⁴)`, `Wo ≈ 0,2D³(1 − η⁴)`** (mục 8.2.1, 8.3.1). Quy định này **thay thế** các câu "engine dùng công thức chính xác có π",
+"kết luận dựa trên giá trị chính xác" ở mục C.2, C.3, C.4, C.5 (chỉ áp dụng cho module Xoắn).
+
+- Bảng τ, kiểm tra bền, góc xoắn φ, θ, kiểm tra cứng, chọn kích thước, tải trọng cho phép, bài tập: giá trị chính theo giáo trình.
+- Giá trị chính xác có π (`πD⁴/32`, `πD³/16`) chỉ ghi chú **"Tham khảo"** / "(chính xác có π: …)". Khi hai cách cho kết luận khác nhau
+  (Ví dụ 8: 11,85 ≤ 12 thỏa; π: 12,072 > 12) thì kết luận theo giáo trình, ghi chú vàng nêu kết quả có π.
+- Bài tập chấm theo giáo trình, vẫn chấp nhận đáp số có π.
+- Đối chiếu: Ví dụ 3 τ = 11,57 (≈ 11,6) và 23,15; Ví dụ 4 τ = 1 kN/cm²; Ví dụ 5 d ≥ 1,82; Ví dụ 6 τ = 6 và 4,63, φA = −5,5·10⁻⁴ rad;
+  Ví dụ 7 τ = 8,333, φC = 0,025 rad; Ví dụ 8 τ = 11,85 thỏa, θ ≈ 0,04 rad/m thỏa, φ = 0,028 rad; Ví dụ 9 D ≥ 11,3, d ≥ 6,78, φ = 0,017 rad — đều khớp giáo trình.
+- Kéo – nén (F = πd²/4 là công thức đúng của giáo trình) và Uốn không thuộc quyết định này.
+
+### C.7. Công suất – tốc độ quay – mômen xoắn
+
+- `m = 9,55·N/n` (giáo trình mục 8.3.1.1). Đơn vị do giảng viên xác nhận: N (kW), n (vòng/phút) → m (kN·m); tương đương 9550·N/n (N·m).
+- Mục "Từ công suất ra mômen xoắn" trên trang Xoắn: nhập N, n → m (kN·m và N·m); nút "Thêm mômen này vào công cụ Xoắn" thêm một dòng mômen
+  (theo đơn vị mômen đang chọn), sinh viên tự nhập vị trí x và dấu.
+
 ## D. Uốn
 
 - `q` phải có dấu rõ ràng khi nhập.
