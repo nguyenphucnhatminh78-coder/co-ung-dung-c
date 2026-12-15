@@ -2824,3 +2824,141 @@ html:not(.js) .progress {
   stroke: var(--primary);
   stroke-width: 3;
 }
+
+/* ===== Bài tập tự luyện (js/luyen-tap.js) ===== */
+.lt-list {
+  display: grid;
+  gap: 18px;
+}
+
+.lt-card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.lt-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.lt-head h3 {
+  margin: 0;
+  color: var(--primary-dark);
+}
+
+.lt-num {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.lt-tag {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.lt-text {
+  margin: 10px 0;
+}
+
+.lt-qs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px 16px;
+  margin: 12px 0;
+}
+
+.lt-q {
+  padding: 10px 12px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.lt-unit {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.lt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lt-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lt-mark {
+  flex: none;
+  width: 1.4em;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.lt-msg {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+}
+
+.lt-msg:empty {
+  display: none;
+}
+
+.lt-q.is-ok {
+  border-color: var(--green);
+  background: var(--green-bg);
+}
+
+.lt-q.is-ok .lt-mark {
+  color: var(--green);
+}
+
+.lt-q.is-wrong {
+  border-color: var(--red);
+  background: var(--wrong-bg);
+}
+
+.lt-q.is-wrong .lt-mark {
+  color: var(--red);
+}
+
+.lt-score {
+  margin: 10px 0 0;
+  font-weight: 700;
+}
+
+.lt-score.is-ok {
+  color: var(--green);
+}
+
+.lt-score.is-wrong {
+  color: var(--red);
+}
+
+.lt-solution {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--primary);
+  border-radius: 6px;
+  background: var(--bg-alt);
+}
+
+.lt-solution p {
+  margin: 0 0 6px;
+}

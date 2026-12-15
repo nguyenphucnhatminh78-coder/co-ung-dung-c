@@ -1571,6 +1571,137 @@
       s0: { kind: "rong", D: "12", d: "7,2" }, changes: [], allow: "20", G: "8000" }
   ];
 
+  /* ===================== Bài tập tự luyện (giáo trình mục 8.3) =====================
+   * Chiều mômen đọc từ Hình 8.21–8.30 và đã đối chiếu với đáp số của giáo trình (dấu của φ, θ, D).
+   * Website: đầu tự do A bên trái, đầu phải là ngàm (mômen ở đầu phải là mômen phản lực, website tự suy ra).
+   * Bài 2: giáo trình chọn d = 9,5 cm rồi kiểm tra cứng. Bài 3: chọn D = 8, d = 4 cm. Bài 7: giáo trình in "0024 rad", tính lại ≈ 0,024 rad.
+   */
+  var EXERCISES_XO = [
+    { title: "Bài 2 (Hình 8.21)", lens: [60, 30, 50], L: "1,4",
+      moments: [{ x: "0", M: "6", sign: "pos" }, { x: "0,6", M: "14", sign: "pos" }, { x: "0,9", M: "12", sign: "neg" }],
+      s0: { kind: "dac", D: "9,5", d: "" }, changes: [], sec: "tròn đặc D = 9,5 cm (đường kính giáo trình chọn ở câu b)",
+      allow: "12", G: "8000", allowTh: "0,1", thUnit: "radm", ask: "stiff",
+      book: "b. d ≥ 9,41 cm, chọn d = 9,5 cm. c. θ<sub>max</sub><sup>BC</sup> = 3·10⁻² rad/m ≤ [θ], trục AD thỏa điều kiện cứng." },
+    { title: "Bài 3 (Hình 8.22)", lens: [60, 40, 40], L: "1,4",
+      moments: [{ x: "0", M: "5", sign: "neg" }, { x: "0,6", M: "14", sign: "pos" }, { x: "1", M: "17", sign: "neg" }],
+      s0: { kind: "rong", D: "8", d: "4" }, changes: [], sec: "tròn rỗng D = 2d, giáo trình chọn D = 8 cm, d = 4 cm",
+      allow: "10", G: "8000", ask: "twist",
+      book: "b. D ≥ 7,83 cm, d ≥ 3,914 cm. Chọn D = 8 cm, d = 4 cm. c. φ<sub>AD</sub> = −0,0084 rad." },
+    { title: "Bài 4 (Hình 8.23)", lens: [80, 60, 80], L: "2,2",
+      moments: [{ x: "0", M: "8", sign: "pos" }, { x: "0,8", M: "12", sign: "pos" }, { x: "1,4", M: "45", sign: "neg" }],
+      s0: { kind: "dac", D: "9", d: "" }, changes: [], sec: "tròn đặc D = 9 cm",
+      allow: "18", G: "8000", ask: "twist",
+      book: "b. Trục AD thỏa điều kiện bền. c. φ<sub>AD</sub> = −0,003 rad." },
+    { title: "Bài 5 (Hình 8.24)", lens: [50, 30, 50], L: "1,3",
+      moments: [{ x: "0", M: "15", sign: "pos" }, { x: "0,5", M: "22", sign: "neg" }, { x: "0,8", M: "19", sign: "neg" }],
+      s0: { kind: "rong", D: "10", d: "6" }, changes: [], sec: "tròn rỗng D = 10 cm, d = 0,6D = 6 cm",
+      allow: "15", G: "8000", ask: "twist", acceptBoth: true,
+      book: "b. Trục AD thỏa điều kiện bền (tính gần đúng 0,2D³(1 − η⁴): τ<sub>max</sub> ≈ 14,94 ≤ 15). c. φ<sub>AD</sub> = −0,0109 rad." },
+    { title: "Bài 6 (Hình 8.25)", lens: [30, 30, 30], L: "0,9",
+      moments: [{ x: "0", M: "9", sign: "pos" }, { x: "0,3", M: "15", sign: "neg" }, { x: "0,6", M: "4", sign: "pos" }],
+      s0: { kind: "dac", D: "8", d: "" }, changes: [{ x: "0,6", kind: "dac", D: "12", d: "" }], sec: "trục bậc: d₁ = 8 cm đoạn AC, d₂ = 12 cm đoạn CD",
+      allow: "10", G: "8000", ask: "twist",
+      book: "b. Trục AD thỏa điều kiện bền. c. φ<sub>AD</sub> = 2,38·10⁻³ rad." },
+    { title: "Bài 7 (Hình 8.26)", lens: [60, 40, 80], L: "1,8",
+      moments: [{ x: "0", M: "20", sign: "neg" }, { x: "0,6", M: "72", sign: "pos" }, { x: "1", M: "25", sign: "neg" }],
+      s0: { kind: "dac", D: "10", d: "" }, changes: [{ x: "1", kind: "dac", D: "12", d: "" }], sec: "trục bậc: d₁ = 10 cm đoạn AC, d₂ = 12 cm đoạn CD",
+      allow: "30", G: "8000", ask: "twist",
+      book: "b. Trục AD thỏa điều kiện bền. c. φ<sub>AD</sub> = 0024 rad (giáo trình in thiếu dấu phẩy; tính lại ≈ 0,024 rad)." }
+  ];
+
+  function mSign(sign) { return sign === "pos" ? "(+)" : "(−)"; }
+
+  // Dựng câu hỏi, đáp án và lời giải cho một bài (hàm thuần, kiểm thử được bằng Node)
+  function buildExerciseXO(ex) {
+    var v = validate({ L: ex.L, moments: ex.moments });
+    var res = buildMz(v.model);
+    var vs = validateShaftSections(ex.s0, ex.changes, res.L);
+    var r = computeTau(res, vs.sec0, vs.changes);
+    var allow = parseNum(ex.allow);
+    var c = checkTau(r, allow);
+    var t = computeTwist(r, parseNum(ex.G));
+    var pts = r.points.map(function (pt) { return pt.name; });
+    var mText = ex.moments.map(function (m, i) {
+      var at = pts[r.points.findIndex(function (pt) { return near(pt.x, parseNum(m.x)); })];
+      return "tại " + at + ": " + mName(i + 1) + " = " + m.M + " kN·m " + mSign(m.sign);
+    }).join("; ");
+    var text = "<p>Trục " + pts[0] + pts[pts.length - 1] + ": đầu tự do <strong>" + pts[0] + "</strong> (bên trái), đầu phải <strong>" + pts[pts.length - 1] +
+      "</strong>. " + r.rows.map(function (q, i) { return q.name + " = " + ex.lens[i] + " cm"; }).join(", ") + ". Mômen ngoài: " + mText +
+      ". Tiết diện: " + ex.sec + ". [τ] = " + ex.allow + " kN/cm², G = 8·10³ kN/cm²" + (ex.allowTh ? ", [θ] = " + ex.allowTh + " rad/m" : "") + ".</p>" +
+      "<p class=\"field-note\">Chiều mômen (+)/(−) đọc từ " + ex.title.replace(/^.*\(/, "").replace(")", "") + " của giáo trình theo quy ước dấu M<sub>z</sub> của website.</p>";
+    var qs = r.rows.map(function (q) {
+      return { label: MZ + " đoạn " + q.name, unit: "kN·m", answer: q.Mz, abs: 0.01, tol: 0, signCheck: true,
+        hint: "Chưa đúng. Đi từ đầu tự do " + pts[0] + ": mômen (+) nhảy lên, mômen (−) nhảy xuống." };
+    });
+    var solution = "<p><strong>Website:</strong> " + r.rows.map(function (q) { return MZ + "(" + q.name + ") = " + fmtS(q.Mz) + " kN·m"; }).join("; ") + ".</p>";
+    if (ex.ask === "stiff") {
+      var cs = checkStiff(t, parseNum(ex.allowTh), ex.thUnit);
+      qs.push({ label: THMAX + " = |" + MZ + "|<sub>max</sub> / (G·" + JR + ")", unit: "rad/m", answer: t.thetaMax, tol: 0.03, alt: [t.thetaMaxApprox] });
+      qs.push({ label: "Kết luận kiểm tra cứng", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }],
+        answer: cs.ok ? "ok" : "fail", hint: "Chưa đúng. So sánh θmax với [θ] cùng đơn vị rad/m." });
+      solution += "<p>" + THMAX + " = " + fmtSig(t.thetaMax) + " rad/m " + cs.sign + " [θ] = " + ex.allowTh + " rad/m → " + (cs.ok ? "thỏa" : "không thỏa") +
+        " điều kiện cứng (tính tay với " + JR + " ≈ 0,1D⁴: ≈ " + fmtSig(t.thetaMaxApprox) + " rad/m).</p>";
+      text += "<p><strong>Yêu cầu:</strong> a. Tính " + MZ + " từng đoạn. b. Với D = 9,5 cm, tính " + THMAX + " và kiểm tra cứng.</p>";
+    } else {
+      var both = ex.acceptBoth && c.differs;
+      qs.push({ label: "Kết luận kiểm tra bền", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }],
+        answer: c.ok ? "ok" : "fail", alt: both ? [c.okApprox ? "ok" : "fail"] : [],
+        altMsg: "Chấp nhận theo giáo trình (tính gần đúng 0,2D³). Tính chính xác có π: τmax = " + c.maxText + " " + c.sign + " " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + ".",
+        hint: "Chưa đúng. So sánh τmax = " + c.maxText + " kN/cm² với [τ] = " + c.allowText + " kN/cm²." });
+      qs.push({ label: "Góc xoắn φ<sub>" + t.freeName + "</sub> (đầu tự do so với ngàm)", unit: "rad", answer: t.phiTotal, tol: 0.03, alt: [t.phiTotalApprox], signCheck: true });
+      solution += "<p>τ<sub>max</sub> = " + c.maxText + " kN/cm² " + c.sign + " [τ] = " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + " điều kiện bền" +
+        (c.differs ? " (tính gần đúng 0,2D³: ≈ " + c.approxText + " " + c.approxSign + " " + c.approxAllowText + " → " + (c.okApprox ? "thỏa" : "không thỏa") + "; hai cách khác kết luận vì τmax rất gần [τ])" : "") + ".</p>" +
+        "<p>φ<sub>" + t.freeName + "</sub> = " + t.rows.map(function (q) { return "(" + fmtSig(q.phi) + ")"; }).join(" + ") + " = <strong>" + fmtSig(t.phiTotal) + " rad</strong>, " +
+        dirWord(t.phiTotal) + " (tính tay với " + JR + " ≈ 0,1D⁴: ≈ " + fmtSig(t.phiTotalApprox) + " rad).</p>";
+      text += "<p><strong>Yêu cầu:</strong> a. Tính " + MZ + " từng đoạn. b. Kiểm tra bền. c. Tính góc xoắn φ<sub>" + t.freeName + "</sub>.</p>";
+    }
+    solution += "<p><strong>Đáp số giáo trình:</strong> " + ex.book + "</p>";
+    return { title: ex.title, tag: ex.ask === "stiff" ? "Mômen xoắn · Kiểm tra cứng" : "Mômen xoắn · Kiểm tra bền · Góc xoắn",
+      text: text, questions: qs, solution: solution, data: ex, result: { r: r, c: c, t: t } };
+  }
+
+  // Bài 8, 9, 11: tính tay (không cần công cụ). Đáp án tính bằng công thức chính xác có π; chấp nhận cả dạng gần đúng của giáo trình.
+  function handExercisesXO() {
+    var W08 = Math.PI * Math.pow(0.8, 3) / 16, J08 = Math.PI * Math.pow(0.8, 4) / 32;
+    var Mmax = 6 * W08;                         // kN·cm
+    var Mapx = 6 * 0.2 * Math.pow(0.8, 3);
+    var phi8 = Mmax * 20 / (8000 * J08);
+    var W25 = Math.PI * Math.pow(2.5, 3) / 16;
+    var tau9 = 12 * 10 / W25;
+    var d11 = Math.cbrt(16 * 1200 / (Math.PI * 8));
+    return [
+      { title: "Bài 8 (Hình 8.27)", tag: "Tải trọng cho phép · Góc xoắn",
+        text: "<p>Đoạn trục tròn đặc d = 8 mm, dài L = 200 mm, chịu mômen xoắn m<sub>z</sub> ở đầu tự do (đầu kia ngàm). [τ] = 6 kN/cm², G = 8·10³ kN/cm².</p>" +
+          "<p><strong>Yêu cầu:</strong> a. Xác định mômen xoắn lớn nhất để trục thỏa điều kiện bền (M<sub>z</sub> ≤ [τ]·W<sub>o</sub>). b. Tính góc xoắn φ<sub>AB</sub> tương ứng.</p>" +
+          "<p class=\"field-note\">Đổi d = 0,8 cm, L = 20 cm. 1 kN·cm = 10 kN·mm.</p>",
+        questions: [
+          { label: "M<sub>z,max</sub>", unit: "kN·mm", answer: Mmax * 10, tol: 0.02, alt: [Mapx * 10] },
+          { label: "φ<sub>AB</sub>", unit: "rad", answer: phi8, tol: 0.03 }],
+        solution: "<p><strong>Website:</strong> W<sub>o</sub> = π·0,8³/16 = " + fmt3(W08) + " cm³ → M<sub>z,max</sub> = 6 · " + fmt3(W08) + " = " + fmtSig(Mmax) + " kN·cm = " +
+          fmtSig(Mmax * 10) + " kN·mm (gần đúng 0,2d³: " + fmtSig(Mapx * 10) + " kN·mm). φ = M<sub>z</sub>·L/(G·" + JR + ") = " + fmtSig(phi8) + " rad.</p>" +
+          "<p><strong>Đáp số giáo trình:</strong> a. M<sub>zmax</sub><sup>AB</sup> ≤ 6,144 kN·mm. b. φ<sub>AB</sub> = 0,0375 rad.</p>" },
+      { title: "Bài 9 (Hình 8.28)", tag: "Ứng suất tiếp",
+        text: "<p>Tời quay tay nâng vật nặng W = 12 kN; dây cuốn quanh tang có cánh tay đòn b = 10 cm. Lõi trục tròn đặc d = 2,5 cm chịu xoắn.</p>" +
+          "<p><strong>Yêu cầu:</strong> tính mômen xoắn M<sub>z</sub> = W·b và ứng suất tiếp lớn nhất τ<sub>max</sub> = M<sub>z</sub> / W<sub>o</sub> trong lõi trục.</p>",
+        questions: [
+          { label: "M<sub>z</sub> = W·b", unit: "kN·cm", answer: 120, abs: 0.01, tol: 0 },
+          { label: "τ<sub>max</sub>", unit: "kN/cm²", answer: tau9, tol: 0.02, alt: [38.4] }],
+        solution: "<p><strong>Website:</strong> M<sub>z</sub> = 12 · 10 = 120 kN·cm; W<sub>o</sub> = π·2,5³/16 = " + fmt3(W25) + " cm³ → τ<sub>max</sub> = " + fmt3(tau9) +
+          " kN/cm² (gần đúng 0,2d³ = 3,125 cm³ → 38,4 kN/cm²).</p><p><strong>Đáp số giáo trình:</strong> τ<sub>zmax</sub> = 38,4 kN/cm².</p>" },
+      { title: "Bài 11 (Hình 8.30)", tag: "Mômen xoắn · Chọn kích thước",
+        text: "<p>Trục truyền động có các bánh răng tại A, B, C, D sinh ra mômen 8 kN·m, 20 kN·m, 5 kN·m, 7 kN·m (A, C, D cùng chiều; B ngược chiều, hệ tự cân bằng). [τ] = 8 kN/cm².</p>" +
+          "<p><strong>Yêu cầu:</strong> tìm |M<sub>z</sub>|<sub>max</sub> và đường kính nhỏ nhất d của trục đặc theo điều kiện bền.</p>",
+        questions: [
+          { label: "|M<sub>z</sub>|<sub>max</sub>", unit: "kN·m", answer: 12, abs: 0.01, tol: 0 },
+          { label: "d<sub>min</sub> = ∛(M<sub>z</sub> / (0,2[τ]))", unit: "cm", answer: d11, tol: 0.02, alt: [Math.cbrt(1200 / (0.2 * 8))] }],
+        solution: "<p><strong>Website:</strong> M<sub>z</sub>: AB = 8, BC = 8 − 20 = −12, CD = −12 + 5 = −7 kN·m → |M<sub>z</sub>|<sub>max</sub> = 12 kN·m = 1200 kN·cm. " +
+          "d ≥ ∛(16·1200/(π·8)) = " + fmtSig(d11) + " cm (dạng gần đúng của giáo trình: ∛(1200/(0,2·8)) = " + fmtSig(Math.cbrt(750)) + " cm).</p>" +
+          "<p><strong>Đáp số giáo trình:</strong> b. d ≥ 9,09 cm.</p>",
+        open: null, data: { L: "1,5", moments: [{ x: "0", M: "8", sign: "pos" }, { x: "0,5", M: "20", sign: "neg" }, { x: "1", M: "5", sign: "pos" }],
+          s0: { kind: "dac", D: "9,5", d: "" }, changes: [], allow: "8" } }
+    ];
+  }
+
   function randomProblem() {
     var L = 4 + Math.floor(Math.random() * 5);              // 4..8 m
     var n = 1 + Math.floor(Math.random() * 3);              // 1..3 mômen
@@ -2382,6 +2513,21 @@
       if (blk && blk.scrollIntoView) blk.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    // Bài tập tự luyện: "Mở đề trong công cụ" nạp đề rồi tính τ, kiểm tra bền, góc xoắn (và kiểm tra cứng)
+    var ltBox = document.getElementById("mz-luyen-tap");
+    if (ltBox && window.LuyenTap) {
+      var list = EXERCISES_XO.map(function (ex) {
+        var b = buildExerciseXO(ex);
+        b.open = function () { loadTextbook(ex); };
+        return b;
+      });
+      handExercisesXO().forEach(function (h) {
+        if (h.data) h.open = function () { loadTextbook(h.data); };
+        list.push(h);
+      });
+      window.LuyenTap.render(ltBox, list, { prefix: "mzlt" });
+    }
+
     // Ghi chú "Vuốt ngang…" chỉ hiện khi bảng τ cần cuộn ngang
     function updateScrollHint() {
       [["mz-tau-wrap", "mz-tau-hint"], ["mz-tw-wrap", "mz-tw-hint"]].forEach(function (ids) {
@@ -2427,7 +2573,8 @@
       diagnoseWithSections: diagnoseWithSections, validateAllowTau: validateAllowTau, checkTau: checkTau,
       tauCheckSteps: tauCheckSteps, tauCheckResult: tauCheckResult, fmtPair: fmtPair,
       validateG: validateG, validateAllowTheta: validateAllowTheta, computeTwist: computeTwist, checkStiff: checkStiff,
-      twistSteps: twistSteps, stiffSteps: stiffSteps, twistResult: twistResult, stiffResult: stiffResult, fmtSig: fmtSig };
+      twistSteps: twistSteps, stiffSteps: stiffSteps, twistResult: twistResult, stiffResult: stiffResult, fmtSig: fmtSig,
+      EXERCISES_XO: EXERCISES_XO, buildExerciseXO: buildExerciseXO, handExercisesXO: handExercisesXO };
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();
