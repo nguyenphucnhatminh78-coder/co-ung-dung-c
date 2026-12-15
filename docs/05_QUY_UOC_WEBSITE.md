@@ -127,7 +127,7 @@ Công thức lấy từ `02_KEO_NEN.md`, mục 7.
   - không dùng ký hiệu chữ ↺/↻ thay cho hình mômen;
   - thẻ "Quy ước dấu" vẽ theo tinh thần Hình 8.6 (hai phần trục, mặt cắt ngang, trục x, y, z, cung mômen trên mặt cắt).
 - Đơn vị của phiên bản này: `L` (m), mômen ngoài (kN·m), `M_z` (kN·m).
-  Đơn vị của D, d, `Jρ`, `Wo`, τ: xem mục C.2. Đơn vị của G, θ chưa quyết định.
+  Đơn vị của D, d, `Jρ`, `Wo`, τ: xem mục C.2. Đơn vị của G, φ, θ: xem mục C.4.
 - Dữ liệu nhập: chiều dài trục L và các mômen ngoài (vị trí x, trị số > 0, chiều (+)/(−)).
   - Phạm vi hỗ trợ của phiên bản hiện tại: `0 ≤ x < L` (x đo từ đầu trái).
   - Tối đa 6 mômen: đây là giới hạn giao diện.
@@ -144,7 +144,7 @@ Công thức lấy từ `02_KEO_NEN.md`, mục 7.
 Nguồn công thức: `03_XOAN_REFERENCE_GIAO_TRINH.md` (bản trích yếu Chương 8, mục 8.2 do giảng viên cung cấp).
 
 - Phạm vi: `Jρ`, `Wo`, `τρ` (chỉ để giải thích phân bố), `τmax`; tròn đặc, tròn rỗng, trục thay đổi tiết diện; đoạn có `τmax` lớn nhất.
-  Điều kiện bền `[τ]`: xem mục C.3. Chưa làm góc xoắn, `G`, điều kiện cứng. Chưa cho sinh viên nhập `ρ`.
+  Điều kiện bền `[τ]`: xem mục C.3. Góc xoắn, `G`, điều kiện cứng: xem mục C.4. Chưa cho sinh viên nhập `ρ`.
 - Ký hiệu hiển thị: `Jρ` và `Wo` (chữ o thường, không phải số 0). Không hiển thị `Jo` xen kẽ trong giao diện.
 - Đơn vị: `D, d` (cm), `Jρ` (cm⁴), `Wo` (cm³), `Mz` (kN·m), `τ` (kN/cm²).
   Khi tính ứng suất đổi `1 kN·m = 100 kN·cm` rồi mới dùng `τmax = |Mz| / Wo`.
@@ -189,6 +189,31 @@ Nguồn công thức: Giáo trình 2025, mục 8.3.1.1, chép trong `03_XOAN_REF
 - "Hướng dẫn tôi kiểm tra bền" gồm 4 bước: (1) lấy `τmax` từng đoạn; (2) tìm `τmax` lớn nhất (đoạn nguy hiểm); (3) so sánh với `[τ]`; (4) kết luận.
 - Nút "Thử nhanh với ví dụ của giáo trình": Ví dụ 4, 6, 8, đổi về mô hình đầu trái tự do – đầu phải ngàm của website
   (mômen ở đầu phải là mômen phản lực, website tự suy ra). Bấm nút thì dữ liệu đang nhập được thay bằng đề của ví dụ.
+  Từ PR #8 có thêm Ví dụ 9 (tròn rỗng); Ví dụ 6, 8, 9 tự tính luôn góc xoắn, Ví dụ 8 tự kiểm tra cứng.
+
+### C.4. Góc xoắn φ, góc xoắn tỷ đối θ và kiểm tra cứng `[θ]` (phiên bản hiện tại)
+
+Đây là quy ước triển khai website; giảng viên giao Claude lựa chọn và quyết định cách ghi chiều quay ngày 15/12/2026.
+Nguồn công thức: Giáo trình 2025, mục 8.1.3.2 và 8.3.1.2, chép trong `03_XOAN_REFERENCE_GIAO_TRINH.md` mục 8–10.
+
+- Công thức: `φ = Mz·l / (G·Jρ)` (rad) cho từng đoạn; trục nhiều đoạn cộng φ các đoạn, **giữ dấu Mz**, mỗi đoạn dùng `Jρ` của đoạn đó.
+  `θ = Mz / (G·Jρ)`; kiểm tra cứng `θmax = |Mz| / (G·Jρ) ≤ [θ]`.
+- Đơn vị: `Mz` (kN·cm), `l` (cm), `G` (kN/cm²), `Jρ` (cm⁴) → `φ` (rad, kèm độ = ×180/π); `θ` hiển thị cả rad/m (= rad/cm × 100) và độ/m.
+- `G` do sinh viên nhập, điền sẵn 8000 kN/cm² (các ví dụ giáo trình dùng `G = 8·10³`). `G > 0`.
+- `φ` toàn trục: `φA` = tổng φ các đoạn = góc xoắn của mặt cắt đầu tự do A so với ngàm.
+- **Chiều quay (giảng viên chọn ghi chiều kim đồng hồ):** theo cách ghi của giáo trình ở Ví dụ 6, 7, 8:
+  `φ > 0` → "theo chiều kim đồng hồ"; `φ < 0` → "ngược chiều kim đồng hồ"; `φ = 0` → "không xoay".
+  Hình nhỏ cạnh kết quả có mũi tên cung (xanh lá: theo chiều KĐH; tím: ngược chiều KĐH) chỉ để minh họa câu chữ.
+- Số rất nhỏ hiển thị 4 chữ số có nghĩa; `|x| < 0,001` viết dạng `a·10⁻ⁿ` (như giáo trình `−5,5·10⁻⁴ rad`).
+- Kiểm tra cứng chỉ làm dạng **kiểm tra cứng**. `[θ] > 0`, sinh viên chọn đơn vị **rad/m** hoặc **độ/m** (giáo trình dùng cả hai);
+  website đổi `θmax` về đơn vị của `[θ]` rồi so sánh. Bằng nhau vẫn thỏa; không dung sai; hai số gần nhau thì hiển thị thêm chữ số.
+  Câu kết luận: "Trục thỏa điều kiện cứng." / "Trục không thỏa điều kiện cứng." Đoạn có `|θ|` lớn nhất ghi là "Đoạn có |θ| lớn nhất"
+  (không gọi "đoạn nguy hiểm" để khỏi lẫn với điều kiện bền).
+- Giữ công thức chính xác có π. Bước giải nêu thêm kết quả tính tay với `Jρ ≈ 0,1D⁴(1 − η⁴)`; nếu kết luận cứng theo dạng gần đúng khác
+  kết luận chính xác thì hiện ghi chú vàng như mục C.3.
+- Hướng dẫn: "Hướng dẫn tôi tính góc xoắn" 4 bước (đổi đơn vị; φ từng đoạn giữ dấu; cộng; đọc chiều và đổi độ);
+  "Hướng dẫn tôi kiểm tra cứng" 4 bước (θ từng đoạn; |θ| lớn nhất; so sánh cùng đơn vị; kết luận).
+- Chưa làm: dạng "tải trọng cho phép" và "chọn kích thước" theo điều kiện cứng; biểu đồ φ dọc trục.
 
 ## D. Uốn
 

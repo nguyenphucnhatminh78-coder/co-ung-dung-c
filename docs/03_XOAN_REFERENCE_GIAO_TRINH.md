@@ -213,3 +213,6 @@ Góc xoắn tỷ đối lớn nhất không được vượt quá góc xoắn t�
 * **Lỗi in của giáo trình được hiểu như sau:** Ví dụ 6 ghi `[τ] = 10 N/cm²`, hiểu là `10 kN/cm²`;
   Hình 8.16b ghi CD = 1 m, DE = 1,5 m, dùng theo Hình 8.16a là 0,1 m và 0,15 m.
 * Ví dụ 8 gọi `φ` là "biến dạng dọc trục tuyệt đối"; website gọi là **góc xoắn**.
+* **Chiều quay của φ (giảng viên chọn ghi chiều kim đồng hồ, 15/12/2026):** theo cách ghi của giáo trình ở Ví dụ 6, 7, 8 —
+  φ dương → "theo chiều kim đồng hồ" (Ví dụ 7: 0,025 rad; Ví dụ 8: 0,028 rad); φ âm → "ngược chiều kim đồng hồ" (Ví dụ 6: −5,5·10⁻⁴ rad).
+* PR #8 làm góc xoắn φ, θ và kiểm tra cứng `[θ]` (đơn vị `[θ]` chọn rad/m hoặc độ/m).

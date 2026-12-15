@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Module Xoắn thuần túy: mômen xoắn nội lực Mz, vẽ nhanh biểu đồ Mz, Jρ, Wo, ứng suất tiếp τ và kiểm tra bền – Cơ ứng dụng C.">
+  <meta name="description" content="Module Xoắn thuần túy: mômen xoắn nội lực Mz, vẽ nhanh biểu đồ Mz, Jρ, Wo, ứng suất tiếp τ, kiểm tra bền, góc xoắn và kiểm tra cứng – Cơ ứng dụng C.">
   <title>Xoắn thuần túy – Cơ ứng dụng C</title>
   <link rel="stylesheet" href="css/style.css">
   <script>document.documentElement.classList.add("js");</script>
@@ -490,11 +490,97 @@
       </div>
     </section>
 
+    <!-- ===== GÓC XOẮN VÀ ĐIỀU KIỆN CỨNG (giáo trình mục 8.1.3.2, 8.3.1.2; docs/05 mục C.4) ===== -->
+    <section id="bien-dang" class="section">
+      <div class="container">
+        <p class="section-tag">Biến dạng · Điều kiện cứng</p>
+        <h2>Góc xoắn và điều kiện cứng</h2>
+        <div class="rule-grid">
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Trục bị xoắn: đường thẳng trên mặt trục thành đường xoắn, mặt cắt xoay một góc phi">
+              <line x1="30" y1="34" x2="190" y2="34" class="mz-shaft-r"/>
+              <line x1="30" y1="70" x2="190" y2="70" class="mz-shaft-r"/>
+              <line x1="30" y1="34" x2="30" y2="70" class="mz-shaft-r"/>
+              <ellipse cx="190" cy="52" rx="9" ry="18" class="kb-end"/>
+              <line x1="30" y1="52" x2="190" y2="52" class="kb-fiber-0"/>
+              <path d="M30 52 C 90 52, 140 46, 190 37" class="kb-fiber"/>
+              <path d="M200 52 A 14 14 0 0 0 194 39" class="kb-phi"/>
+              <text x="212" y="44" class="lbl lbl-red" text-anchor="middle">φ</text>
+              <text x="110" y="96" class="cap" text-anchor="middle">mặt cắt xoay quanh trục một góc φ</text>
+            </svg>
+            <h3>1. Góc xoắn φ</h3>
+            <p>Khi trục tròn chịu xoắn, mặt cắt ngang <strong>xoay</strong> quanh trục. Góc xoay giữa hai mặt cắt gọi là <strong>góc xoắn</strong> của đoạn trục đó.</p>
+            <p class="formula">φ = M<sub>z</sub> · l / (G · J<sub>ρ</sub>)  (rad)</p>
+            <p>Đổi sang độ: nhân 180°/π (1 rad ≈ 57,3°).</p>
+            <p class="card-note">Đơn vị trên website: M<sub>z</sub> (kN·cm), l (cm), G (kN/cm²), J<sub>ρ</sub> (cm⁴) → φ (rad).</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Phi dương: theo chiều kim đồng hồ; phi âm: ngược chiều kim đồng hồ">
+              <circle cx="62" cy="48" r="16" class="mz-face-r"/>
+              <path d="M62 22 A26 26 0 1 1 36 48" class="kb-cw"/>
+              <path d="M36 38 L30 49 L42 49 Z" class="kb-cw-head"/>
+              <text x="62" y="88" class="cap" text-anchor="middle">φ &gt; 0:</text>
+              <text x="62" y="102" class="cap" text-anchor="middle">theo chiều KĐH</text>
+              <circle cx="178" cy="48" r="16" class="mz-face-r"/>
+              <path d="M178 22 A26 26 0 1 0 204 48" class="kb-ccw"/>
+              <path d="M204 38 L198 49 L210 49 Z" class="kb-ccw-head"/>
+              <text x="178" y="88" class="cap" text-anchor="middle">φ &lt; 0:</text>
+              <text x="178" y="102" class="cap" text-anchor="middle">ngược chiều KĐH</text>
+            </svg>
+            <h3>2. Trục nhiều đoạn</h3>
+            <p>Tính φ cho <strong>từng đoạn</strong> rồi <strong>cộng lại</strong>:</p>
+            <p class="formula">φ<sub>A</sub> = Σ M<sub>z</sub> · l / (G · J<sub>ρ</sub>)</p>
+            <ul class="sign-list">
+              <li><strong>Giữ nguyên dấu của M<sub>z</sub></strong>; mỗi đoạn dùng J<sub>ρ</sub> của chính đoạn đó.</li>
+              <li>Cách ghi của giáo trình: φ dương → xoắn <strong>theo chiều kim đồng hồ</strong>; φ âm → <strong>ngược chiều kim đồng hồ</strong>.</li>
+            </ul>
+            <p class="card-note">Trên website: φ<sub>A</sub> là góc xoắn của mặt cắt đầu tự do A so với ngàm.</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Góc xoắn tỷ đối theta bằng góc xoắn trên một đơn vị chiều dài">
+              <text x="120" y="34" class="lbl" text-anchor="middle">θ = φ / l = M<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> / (G·J</tspan><tspan dy="4" class="sub">ρ</tspan><tspan dy="-4">)</tspan></text>
+              <text x="120" y="66" class="cap" text-anchor="middle">rad/cm  × 100  →  rad/m</text>
+              <text x="120" y="90" class="cap" text-anchor="middle">rad/m  × 180/π  →  độ/m</text>
+            </svg>
+            <h3>3. Góc xoắn tỷ đối θ</h3>
+            <p>θ là góc xoắn trên <strong>một đơn vị chiều dài</strong>:</p>
+            <p class="formula">θ = M<sub>z</sub> / (G · J<sub>ρ</sub>)</p>
+            <ul class="sign-list">
+              <li>G: môđun đàn hồi khi trượt. Tích <strong>G·J<sub>ρ</sub></strong> gọi là <strong>độ cứng xoắn</strong>.</li>
+              <li>Đơn vị: rad/cm hay rad/m; đổi ra độ/m thì nhân 180°/π.</li>
+            </ul>
+            <p class="card-note">Các ví dụ của giáo trình thường dùng G = 8·10³ kN/cm².</p>
+          </article>
+
+          <article class="rule-card" id="dieu-kien-cung">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Điều kiện cứng: theta max nhỏ hơn hoặc bằng [theta]">
+              <rect x="30" y="22" width="180" height="14" rx="7" class="kb-track"/>
+              <rect x="30" y="22" width="100" height="14" rx="7" class="kb-ok"/>
+              <line x1="170" y1="14" x2="170" y2="44" class="kb-limit"/>
+              <text x="170" y="58" class="cap" text-anchor="middle">[θ]</text>
+              <text x="80" y="58" class="cap" text-anchor="middle">θ<tspan dy="3" class="sub">max</tspan></text>
+              <text x="120" y="92" class="lbl lbl-red" text-anchor="middle">θ<tspan dy="4" class="sub">max</tspan><tspan dy="-4"> = |M</tspan><tspan dy="4" class="sub">z</tspan><tspan dy="-4">| / (G·J</tspan><tspan dy="4" class="sub">ρ</tspan><tspan dy="-4">) ≤ [θ]</tspan></text>
+            </svg>
+            <h3>4. Điều kiện cứng</h3>
+            <p>Góc xoắn tỷ đối lớn nhất không được vượt quá góc xoắn tỷ đối cho phép:</p>
+            <p class="formula">θ<sub>max</sub> = |M<sub>z</sub>| / (G · J<sub>ρ</sub>) ≤ [θ]</p>
+            <ul class="sign-list">
+              <li>[θ] cho trong sổ tay kỹ thuật; thường [θ] = 0,15 độ/m.</li>
+              <li>Ba dạng: kiểm tra cứng; tải trọng cho phép M<sub>z</sub> ≤ [θ]·G·J<sub>ρ</sub>; chọn kích thước D ≥ ∜(M<sub>z</sub> / (0,1·G·[θ])).</li>
+            </ul>
+            <p class="card-note">Công cụ bên dưới làm dạng <strong>kiểm tra cứng</strong>. Nhớ đổi θ và [θ] về <strong>cùng đơn vị</strong> trước khi so sánh.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== TỰ TẠO BÀI TOÁN Mz ===== -->
-    <section class="section">
+    <section class="section section-alt">
       <div class="container">
         <p class="section-tag">Thực hành</p>
-        <h2 id="tu-tao-mz">Tự tạo bài toán M<sub>z</sub>, ứng suất tiếp τ và kiểm tra bền</h2>
+        <h2 id="tu-tao-mz">Tự tạo bài toán xoắn: M<sub>z</sub>, ứng suất tiếp τ, kiểm tra bền, góc xoắn, kiểm tra cứng</h2>
         <p class="note-scope"><strong>Phạm vi hỗ trợ của phiên bản hiện tại:</strong> trục nằm ngang, <strong>đầu trái tự do</strong>,
           <strong>đầu phải là ngàm</strong>, chỉ có mômen xoắn tập trung, vị trí 0 ≤ x &lt; L (x đo từ đầu trái).
           Tối đa 6 mômen (giới hạn giao diện). Có thể đặt nhiều mômen tại cùng một vị trí.</p>
@@ -538,7 +624,7 @@
                 <button type="button" class="btn" id="mz-btn-full" disabled aria-pressed="false">Vẽ biểu đồ M<sub>z</sub></button>
                 <button type="button" class="btn btn-outline" id="mz-btn-guide" disabled aria-pressed="false">Hướng dẫn tôi vẽ</button>
                 <button type="button" class="btn btn-outline" id="mz-btn-self" disabled aria-pressed="false">Tôi tự vẽ</button>
-                <button type="button" class="btn btn-outline" id="mz-btn-tau" disabled aria-pressed="false">Ứng suất tiếp τ và kiểm tra bền</button>
+                <button type="button" class="btn btn-outline" id="mz-btn-tau" disabled aria-pressed="false">Tính τ · Bền · Góc xoắn · Cứng</button>
               </div>
             </div>
           </div>
@@ -549,29 +635,13 @@
     </section>
 
     <!-- ===== CÁC PHẦN ĐANG PHÁT TRIỂN ===== -->
-    <section class="section section-alt">
+    <section class="section">
       <div class="container">
         <p class="dev-notice" role="status"><strong>Đang phát triển.</strong> Các phần dưới đây sẽ được bổ sung dần theo giáo trình.</p>
         <ol class="topic-grid">
-          <li class="topic-card" id="bien-dang">
-            <div class="topic-head">
-              <span class="topic-num">5</span>
-              <h3>Biến dạng</h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
-          <li class="topic-card" id="dieu-kien-cung">
-            <div class="topic-head">
-              <span class="topic-num">6</span>
-              <h3>Điều kiện cứng</h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
           <li class="topic-card" id="bai-tap">
             <div class="topic-head">
-              <span class="topic-num">7</span>
+              <span class="topic-num">5</span>
               <h3>Bài tập</h3>
             </div>
             <span class="status-badge status-dev">Đang phát triển</span>

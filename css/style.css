@@ -2529,3 +2529,183 @@ html:not(.js) .progress {
   stroke: #94a3b8;
   stroke-width: 2;
 }
+
+/* ===== Xoắn: góc xoắn φ, θ và kiểm tra cứng [θ] (PR #8) ===== */
+.twist-block {
+  border-color: #a7f3d0;
+  background: linear-gradient(180deg, #ecfdf5 0%, var(--surface) 70%);
+}
+
+.twist-result {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 2px solid #34d399;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.twist-icon {
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+
+.twist-icon .tw-face {
+  fill: #e0f2fe;
+  stroke: var(--primary-dark);
+  stroke-width: 2;
+}
+
+.twist-icon .tw-dot {
+  fill: var(--primary-dark);
+}
+
+.twist-icon .tw-arc {
+  fill: none;
+  stroke: #059669;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.twist-icon .tw-head {
+  fill: #059669;
+}
+
+.twist-icon.is-cw,
+.twist-icon.is-ccw {
+  animation: tau-pop 0.35s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twist-icon.is-cw,
+  .twist-icon.is-ccw {
+    animation: none;
+  }
+}
+
+.twist-main {
+  margin: 0;
+  color: var(--muted);
+}
+
+.twist-value {
+  margin: 2px 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  overflow-wrap: anywhere;
+}
+
+.twist-dir {
+  margin: 0;
+}
+
+.twist-dir strong {
+  color: #047857;
+}
+
+.twist-total {
+  background: #ecfdf5;
+}
+
+#mz-twist-out .guide-block,
+#mz-stiff-out .guide-block {
+  margin-top: 12px;
+}
+
+.stiff-sub {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 2px dashed #a7f3d0;
+}
+
+.stiff-sub h4 {
+  margin-top: 0;
+}
+
+.stiff-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.stiff-fields .field {
+  flex: 1 1 180px;
+  max-width: 260px;
+}
+
+/* Hình minh họa mục "Góc xoắn và điều kiện cứng" */
+.rule-svg .kb-end {
+  fill: #e0f2fe;
+  stroke: #0f172a;
+  stroke-width: 1.5;
+}
+
+.rule-svg .kb-fiber-0 {
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.rule-svg .kb-fiber {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2;
+}
+
+.rule-svg .kb-phi {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1.5;
+}
+
+.rule-svg .kb-cw,
+.rule-svg .kb-ccw {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.rule-svg .kb-cw {
+  stroke: #059669;
+}
+
+.rule-svg .kb-ccw {
+  stroke: #7c3aed;
+}
+
+.rule-svg .kb-cw-head {
+  fill: #059669;
+}
+
+.rule-svg .kb-ccw-head {
+  fill: #7c3aed;
+}
+
+.twist-icon.is-ccw .tw-arc {
+  stroke: #7c3aed;
+}
+
+.twist-icon.is-ccw .tw-head {
+  fill: #7c3aed;
+}
+
+.twist-dir .dir-ccw {
+  color: #6d28d9;
+}
+
+@media (max-width: 480px) {
+  .twist-result {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .twist-value {
+    font-size: 1.15rem;
+  }
+}
