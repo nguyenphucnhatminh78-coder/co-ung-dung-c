@@ -2,7 +2,7 @@
 
 > File bàn giao cho một phiên Claude Code mới. Đọc hết file này **trước khi làm bất cứ việc gì**.
 > Trạng thái ghi trong file: `main` sau khi merge PR #12 (Uốn: ứng suất, điều kiện bền, bài tập) — website đã đủ 4 module, ngày 15/12/2026.
-> PR #6 merge tại `12fbf9f`, PR #7 tại `ee51455`, PR #8 tại `9c9e2a6`. PR #9 tại `5c8b655`, PR #10 tại `08a0d66`, PR #11 tại `7daee27`, PR #12 tại `00d3d17`, PR #13 tại `9bccb98`. Sau đó: PR #14 Xoắn tính theo giáo trình + công suất (xem `git log --merges`). Xem `git log --merges` để biết commit mới nhất.
+> PR #6 merge tại `12fbf9f`, PR #7 tại `ee51455`, PR #8 tại `9c9e2a6`. PR #9 tại `5c8b655`, PR #10 tại `08a0d66`, PR #11 tại `7daee27`, PR #12 tại `00d3d17`, PR #13 tại `9bccb98`, PR #14 tại `d7dd8ec`. Sau đó: PR #15 Uốn tính theo giáo trình (xem `git log --merges`). Xem `git log --merges` để biết commit mới nhất.
 
 ---
 
@@ -57,7 +57,7 @@ Mỗi trang module đều có:
 
 ## 4. Trạng thái git
 
-- `main` chứa PR #1–#14 (xem `git log --merges`). Working tree sạch.
+- `main` chứa PR #1–#15 (xem `git log --merges`). Working tree sạch.
 - Các PR đã merge (đều từ nhánh `claude/sleepy-shannon-k4epy8`):
 
 | PR | Commit merge | Nội dung |
@@ -75,7 +75,8 @@ Mỗi trang module đều có:
 | #11 | `7daee27` | Uốn: lý thuyết (9 thẻ), công cụ phản lực + Q<sub>y</sub> + M<sub>x</sub> (hai gối / ngàm; P, m, q), vẽ biểu đồ, hướng dẫn 5 bước, tự làm, Ví dụ 1–7; `js/uon.js`; docs/05 mục D.1 |
 | #12 | `00d3d17` | Uốn: lý thuyết ứng suất uốn (3 thẻ), điều kiện bền (3 thẻ); chế độ "Ứng suất · Bền" (kiểm tra bền, chọn kích thước); bài tập mục 6.3 (14 bài); docs/05 mục D.2 |
 | #13 | `9bccb98` | Xoắn: chọn đơn vị như giáo trình (N·m, mm, MPa, N/m²), [θ] mặc định 0,15 độ/m, chọn D theo bền/cứng, tải trọng cho phép, "góc xoắn tuyệt đối", nút Ví dụ 4, 5, 7 đúng đơn vị đề; docs/05 mục C.5 |
-| #14 | (xem `git log --merges`) | Xoắn: **tính và kết luận theo công thức của giáo trình** (0,1D⁴, 0,2D³), π chỉ ghi chú tham khảo; công cụ công suất m = 9,55·N/n; docs/05 mục C.6, C.7 |
+| #14 | `d7dd8ec` | Xoắn: **tính và kết luận theo công thức của giáo trình** (0,1D⁴, 0,2D³), π chỉ ghi chú tham khảo; công cụ công suất m = 9,55·N/n; docs/05 mục C.6, C.7 |
+| #15 | (xem `git log --merges`) | Uốn: W<sub>x</sub> tròn/vành khăn theo giáo trình (0,1D³(1 − η⁴)), π chỉ ghi chú tham khảo; docs/05 mục D.3 |
 
 **Quy trình làm việc đã dùng (giữ nguyên):**
 - Mỗi phần việc là một PR riêng từ nhánh phát triển.
@@ -319,7 +320,7 @@ Từ PR #8: validateG, validateAllowTheta, computeTwist, checkStiff, twistSteps,
 
 ## 10. Phần chưa làm
 
-- **Xoắn:** biểu đồ φ dọc trục; mômen xoắn phân bố. (Công cụ công suất đã có từ PR #14.) Uốn vẫn tính W<sub>x</sub> tròn bằng π (chưa áp dụng mục C.6) — hỏi giảng viên nếu cần thống nhất.
+- **Xoắn:** biểu đồ φ dọc trục; mômen xoắn phân bố. (Công cụ công suất đã có từ PR #14.) Uốn cũng tính theo giáo trình từ PR #15 (docs/05 mục D.3).
 - **Kéo – nén:** điều kiện bền dạng 2 và 3, tải phân bố q; có thể sửa nguy cơ nét đứng giả (mục 9.1) nếu giảng viên đồng ý.
 - **Uốn:** dạng "tải trọng cho phép" trong công cụ; lực xiên, q bậc nhất.
 - Chưa có favicon (không bắt buộc).
