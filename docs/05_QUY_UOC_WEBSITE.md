@@ -144,7 +144,7 @@ Công thức lấy từ `02_KEO_NEN.md`, mục 7.
 Nguồn công thức: `03_XOAN_REFERENCE_GIAO_TRINH.md` (bản trích yếu Chương 8, mục 8.2 do giảng viên cung cấp).
 
 - Phạm vi: `Jρ`, `Wo`, `τρ` (chỉ để giải thích phân bố), `τmax`; tròn đặc, tròn rỗng, trục thay đổi tiết diện; đoạn có `τmax` lớn nhất.
-  Chưa làm `[τ]`, điều kiện bền, góc xoắn, `G`, điều kiện cứng. Chưa cho sinh viên nhập `ρ`.
+  Điều kiện bền `[τ]`: xem mục C.3. Chưa làm góc xoắn, `G`, điều kiện cứng. Chưa cho sinh viên nhập `ρ`.
 - Ký hiệu hiển thị: `Jρ` và `Wo` (chữ o thường, không phải số 0). Không hiển thị `Jo` xen kẽ trong giao diện.
 - Đơn vị: `D, d` (cm), `Jρ` (cm⁴), `Wo` (cm³), `Mz` (kN·m), `τ` (kN/cm²).
   Khi tính ứng suất đổi `1 kN·m = 100 kN·cm` rồi mới dùng `τmax = |Mz| / Wo`.
@@ -162,7 +162,33 @@ Nguồn công thức: `03_XOAN_REFERENCE_GIAO_TRINH.md` (bản trích yếu Chư
     chỉ cấm hai điểm đổi tiết diện riêng biệt trùng x; tối đa 6 điểm đổi tiết diện (giới hạn giao diện);
   - trên hình, trục bậc thể hiện thay đổi bề dày tại vị trí đổi tiết diện, theo tinh thần Hình 8.16–8.17 của giáo trình, chỉ mang tính sơ đồ
     (không theo tỷ lệ tuyệt đối với D); đoạn rỗng phân biệt bằng nhãn và mặt cắt nhỏ, chưa vẽ hình dọc trục rỗng.
-- Câu kết luận: "Đoạn có τmax lớn nhất trong bài toán hiện tại: …". Chưa dùng "đoạn nguy hiểm", chưa kiểm tra bền.
+- Câu kết luận: "Đoạn có τmax lớn nhất trong bài toán hiện tại: …". Phần tính τ không dùng chữ "đoạn nguy hiểm";
+  chữ này chỉ dùng trong khu "Kiểm tra bền" (mục C.3).
+
+### C.3. Điều kiện bền khi xoắn — kiểm tra bền `[τ]` (phiên bản hiện tại)
+
+Đây là quy ước triển khai website do giảng viên giao Claude lựa chọn ngày 15/12/2026, không phải đoạn trích nguyên văn từ giáo trình.
+Nguồn công thức: Giáo trình 2025, mục 8.3.1.1, chép trong `03_XOAN_REFERENCE_GIAO_TRINH.md` mục 8–10.
+
+- Phiên bản hiện tại chỉ làm dạng **kiểm tra bền**: `τmax = |Mz| / Wo ≤ [τ]`.
+  Chưa làm: xác định tải trọng cho phép, chọn kích thước mặt cắt (thẻ lý thuyết có nêu công thức của giáo trình).
+- Dữ liệu nhập thêm: "Ứng suất tiếp cho phép [τ] (kN/cm²)", điều kiện `[τ] > 0`. Không dùng MPa, N/mm².
+- `τmax` của trục là giá trị lớn nhất trong các `τmax` từng đoạn (lấy từ `computeTau`, công thức chính xác có π).
+  Đoạn có `τmax` lớn nhất gọi là **đoạn nguy hiểm** (như Kéo – nén mục B.3), tô đỏ trên hình và trong bảng.
+- Câu kết luận (theo giáo trình "Vậy trục … thỏa điều kiện bền"):
+  - `τmax ≤ [τ]`: "Trục thỏa điều kiện bền."
+  - `τmax > [τ]`: "Trục không thỏa điều kiện bền."
+  - Trường hợp bằng nhau vẫn thỏa điều kiện bền.
+- Phép so sánh dùng giá trị tính đầy đủ, không dùng số đã làm tròn, không dùng dung sai tự đặt;
+  nếu hai số làm tròn ra giống nhau nhưng thực tế khác nhau thì hiển thị thêm chữ số.
+- **Tính chính xác và tính gần đúng:** website kết luận theo giá trị chính xác có π. Nếu kết luận tính theo dạng gần đúng của giáo trình
+  (`Wo ≈ 0,2D³(1 − η⁴)`) khác kết luận chính xác (ví dụ Ví dụ 8 của giáo trình: 11,85 ≤ 12 nhưng chính xác 12,072 > 12),
+  khu kết quả hiện ghi chú màu vàng nêu cả hai kết quả. Bước 3 của hướng dẫn luôn nêu kết quả tính tay theo dạng gần đúng.
+- Cách trình bày: sau bảng τ là khu "Kiểm tra bền": kết luận (biểu tượng ✔/✘), đoạn nguy hiểm, `τmax`, `[τ]`, phép so sánh `≤`/`>`,
+  thanh so sánh trực quan `τmax` và `[τ]` (chỉ minh họa, số liệu đã ghi bằng chữ).
+- "Hướng dẫn tôi kiểm tra bền" gồm 4 bước: (1) lấy `τmax` từng đoạn; (2) tìm `τmax` lớn nhất (đoạn nguy hiểm); (3) so sánh với `[τ]`; (4) kết luận.
+- Nút "Thử nhanh với ví dụ của giáo trình": Ví dụ 4, 6, 8, đổi về mô hình đầu trái tự do – đầu phải ngàm của website
+  (mômen ở đầu phải là mômen phản lực, website tự suy ra). Bấm nút thì dữ liệu đang nhập được thay bằng đề của ví dụ.
 
 ## D. Uốn
 
