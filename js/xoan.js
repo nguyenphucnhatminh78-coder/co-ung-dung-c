@@ -617,7 +617,7 @@
 
   function twistResult(t) {
     return "<div class=\"twist-result\" role=\"status\">" + twistIcon(t.phiTotal) +
-      "<div><p class=\"twist-main\">Góc xoắn tại mặt cắt " + t.freeName + " (đầu tự do, so với ngàm " + t.fixedName + "):</p>" +
+      "<div><p class=\"twist-main\">Góc xoắn tuyệt đối tại mặt cắt " + t.freeName + " (đầu tự do, so với ngàm " + t.fixedName + "):</p>" +
       "<p class=\"twist-value\">φ<sub>" + t.freeName + "</sub> = " + fmtSig(t.phiTotal) + " rad ≈ " + phiDegText(t.phiTotal) + "</p>" +
       "<p class=\"twist-dir\">" + (Math.abs(t.phiTotal) < 1e-15 ? "Mặt cắt " + t.freeName + " không xoay so với ngàm."
         : "Mặt cắt " + t.freeName + " xoắn một góc " + fmtSig(Math.abs(t.phiTotal)) + " rad <strong class=\"" + (t.phiTotal > 0 ? "dir-cw" : "dir-ccw") + "\">" + dirWord(t.phiTotal) + "</strong>.") + "</p></div></div>";
@@ -707,6 +707,76 @@
         html: stiffResult(c) + "<p class=\"field-note\">Điều kiện cứng: " + THMAX + " = |" + MZ + "| / (G·" + JR + ") ≤ " + ALLOW_TH +
           ". Nếu " + THMAX + " = " + ALLOW_TH + " thì trục vẫn thỏa điều kiện cứng.</p>" }
     ];
+  }
+
+  /* ===================== Đơn vị theo giáo trình, chọn kích thước, tải trọng cho phép (docs/05 mục C.5) =====================
+   * Giáo trình mục 8.3.1.1–8.3.1.2: Mz ≤ [τ]·Wo; D ≥ ∛(Mz / (0,2(1 − η⁴)[τ])); Mz ≤ [θ]·G·Jρ; D ≥ ⁴√(Mz / (0,1·G·(1 − η⁴)·[θ])).
+   * Website tính chính xác có π (Wo = πD³/16·(1 − η⁴), Jρ = πD⁴/32·(1 − η⁴)), kèm dạng gần đúng của giáo trình để đối chiếu.
+   * Đơn vị nhập được chọn như giáo trình rồi đổi về kN, cm trước khi tính: 1 kN·m = 1000 N·m; 1 cm = 10 mm;
+   * 1 kN/cm² = 10 MPa = 10⁷ N/m²; [θ]: rad/m hoặc độ/m (đổi sang rad/cm khi tính).
+   */
+  var UNIT_M = { kNm: { t: "kN·m", f: 1 }, Nm: { t: "N·m", f: 0.001 } };
+  var UNIT_D = { cm: { t: "cm", f: 1 }, mm: { t: "mm", f: 0.1 } };
+  var UNIT_S = { kNcm2: { t: "kN/cm²", f: 1 }, MPa: { t: "MPa (N/mm²)", f: 0.1 }, Nm2: { t: "N/m²", f: 1e-7 } };
+
+  // Đổi chuỗi số nhập theo đơn vị đã chọn sang đơn vị chuẩn; giữ nguyên chuỗi nếu không đọc được (để báo lỗi như cũ)
+  function toBase(raw, factor) {
+    var v = parseNum(raw);
+    if (isNaN(v) || factor === 1) return raw;
+    return String(v * factor);
+  }
+
+  function unitOptions(map, sel) {
+    return Object.keys(map).map(function (k) { return "<option value=\"" + k + "\"" + (k === sel ? " selected" : "") + ">" + map[k].t + "</option>"; }).join("");
+  }
+
+  // [θ] (rad/m hoặc độ/m) → rad/cm
+  function thetaPerCm(val, unit) { return (unit === "degm" ? val / DEG : val) / 100; }
+
+  // |Mz|max (kN·m) của bài toán
+  function mzMax(res) { return res.segments.reduce(function (m, sg) { return Math.max(m, Math.abs(sg.m)); }, 0); }
+
+  // Chọn đường kính theo điều kiện bền: Wo ≥ |Mz|/[τ]
+  function chooseDTau(MzkNm, allowTau, eta) {
+    var k = 1 - Math.pow(eta, 4), M = MzkNm * 100;
+    var D = Math.cbrt(16 * M / (Math.PI * k * allowTau));
+    var Da = Math.cbrt(M / (0.2 * k * allowTau));
+    return { D: D, Dapprox: Da, d: D * eta, dApprox: Da * eta, Wmin: M / allowTau, M: M, eta: eta };
+  }
+
+  // Chọn đường kính theo điều kiện cứng: Jρ ≥ |Mz|/(G·[θ]) ([θ] tính bằng rad/cm)
+  function chooseDTheta(MzkNm, G, thCm, eta) {
+    var k = 1 - Math.pow(eta, 4), M = MzkNm * 100;
+    var D = Math.pow(32 * M / (Math.PI * G * k * thCm), 0.25);
+    var Da = Math.pow(M / (0.1 * G * k * thCm), 0.25);
+    return { D: D, Dapprox: Da, d: D * eta, dApprox: Da * eta, Jmin: M / (G * thCm), M: M, eta: eta };
+  }
+
+  // Tải trọng cho phép từng đoạn: [Mz] = [τ]·Wo (bền), [Mz] = [θ]·G·Jρ (cứng), đơn vị kN·m
+  function allowLoads(r, allowTau, G, thCm) {
+    return r.rows.map(function (q) {
+      var b = allowTau ? allowTau * q.W / 100 : null;
+      var c = G && thCm ? thCm * G * q.J / 100 : null;
+      var lim = b !== null && c !== null ? Math.min(b, c) : b !== null ? b : c;
+      return { name: q.name, Mz: q.Mz, ben: b, cung: c, lim: lim, ok: lim === null ? null : Math.abs(q.Mz) <= lim };
+    });
+  }
+
+  function designTextTau(o, allowTau) {
+    var hollow = o.eta > 0;
+    return "<p>|" + MZ + "|<sub>max</sub> = " + fmt(o.M) + " kN·cm; [τ] = " + fmt(allowTau) + " kN/cm² ⇒ " + WO + " ≥ |" + MZ + "|<sub>max</sub>/[τ] = " + fmt(o.Wmin) + " cm³.</p>" +
+      "<p>" + (hollow ? "Tròn rỗng η = " + fmt(o.eta) + ": πD³/16·(1 − η⁴) ≥ " + WO : "Tròn đặc: πD³/16 ≥ " + WO) + " ⇒ <strong>D ≥ " + fmt(o.D) + " cm</strong>" +
+      (hollow ? ", <strong>d = ηD ≥ " + fmt(o.d) + " cm</strong>" : "") + ".</p>" +
+      "<p class=\"approx\">Tính tay theo giáo trình: D ≥ ∛(" + MZ + " / (0,2" + (hollow ? "(1 − η⁴)" : "") + "[τ])) = " + fmt(o.Dapprox) + " cm" + (hollow ? ", d ≥ " + fmt(o.dApprox) + " cm" : "") + ".</p>";
+  }
+
+  function designTextTheta(o, G, thVal, thUnit) {
+    var hollow = o.eta > 0;
+    return "<p>[θ] = " + fmt(thVal) + " " + (thUnit === "degm" ? "độ/m" : "rad/m") + " = " + fmtSig(thetaPerCm(thVal, thUnit)) + " rad/cm; G = " + fmt(G) + " kN/cm² ⇒ " + JR + " ≥ |" + MZ +
+      "|<sub>max</sub>/(G·[θ]) = " + fmt(o.Jmin) + " cm⁴.</p>" +
+      "<p>" + (hollow ? "Tròn rỗng η = " + fmt(o.eta) + ": πD⁴/32·(1 − η⁴) ≥ " + JR : "Tròn đặc: πD⁴/32 ≥ " + JR) + " ⇒ <strong>D ≥ " + fmt(o.D) + " cm</strong>" +
+      (hollow ? ", <strong>d = ηD ≥ " + fmt(o.d) + " cm</strong>" : "") + ".</p>" +
+      "<p class=\"approx\">Tính tay theo giáo trình: D ≥ ⁴√(" + MZ + " / (0,1·G" + (hollow ? "(1 − η⁴)" : "") + "[θ])) = " + fmt(o.Dapprox) + " cm.</p>";
   }
 
   /* ===================== Kiểm tra dữ liệu ===================== */
@@ -1557,12 +1627,18 @@
    * Ví dụ 9: d = 0,6D với D = 12 cm đã chọn ở câu c của giáo trình → d = 7,2 cm.
    */
   var TEXTBOOK = [
-    { label: "Ví dụ 4", note: "Hình 8.14 · d = 50 mm · [τ] = 14", L: "1,4",
-      moments: [{ x: "0", M: "0,15", sign: "pos" }, { x: "0,5", M: "0,325", sign: "neg" }, { x: "0,9", M: "0,075", sign: "neg" }],
-      s0: { kind: "dac", D: "5", d: "" }, changes: [], allow: "14" },
+    { label: "Ví dụ 4", note: "Hình 8.14 · N·m, d = 50 mm, [τ] = 14·10⁷ N/m²", L: "1,4", mUnit: "Nm",
+      moments: [{ x: "0", M: "150", sign: "pos" }, { x: "0,5", M: "325", sign: "neg" }, { x: "0,9", M: "75", sign: "neg" }],
+      s0: { kind: "dac", D: "50", d: "" }, changes: [], allow: "140000000", dUnit: "mm", sUnit: "Nm2" },
+    { label: "Ví dụ 5", note: "Hình 8.15 · N·m, chọn d theo bền, [τ] = 14", L: "1,2", mUnit: "Nm",
+      moments: [{ x: "0", M: "150", sign: "pos" }, { x: "0,4", M: "280", sign: "neg" }, { x: "0,7", M: "40", sign: "neg" }],
+      s0: { kind: "dac", D: "2", d: "" }, changes: [], allow: "14", design: "ben" },
     { label: "Ví dụ 6", note: "Hình 8.16 · trục bậc d₁ = 5, d₂ = 6 · [τ] = 10 · góc xoắn", L: "0,65",
       moments: [{ x: "0", M: "1", sign: "pos" }, { x: "0,2", M: "2,5", sign: "neg" }, { x: "0,5", M: "3,5", sign: "pos" }],
       s0: { kind: "dac", D: "5", d: "" }, changes: [{ x: "0,4", kind: "dac", D: "6", d: "" }], allow: "10", G: "8000" },
+    { label: "Ví dụ 7", note: "Hình 8.17 · ngàm A đặt bên phải (đổi chiều trục) · G = 1,15·10⁴", L: "0,8", mUnit: "Nm",
+      moments: [{ x: "0", M: "450", sign: "pos" }, { x: "0,5", M: "250", sign: "neg" }],
+      s0: { kind: "dac", D: "3", d: "" }, changes: [{ x: "0,5", kind: "dac", D: "5", d: "" }], allow: "", G: "11500" },
     { label: "Ví dụ 8", note: "Hình 8.18 · d = 75 mm · [τ] = 12 · [θ] = 0,1 rad/m", L: "0,8",
       moments: [{ x: "0", M: "7", sign: "pos" }, { x: "0,3", M: "3", sign: "pos" }],
       s0: { kind: "dac", D: "7,5", d: "" }, changes: [], allow: "12", G: "8000", allowTh: "0,1", thUnit: "radm" },
@@ -1746,6 +1822,7 @@
     var mode = null;      // null | "full" | "guide" | "self"
     var guide = null;     // { steps, i }
     var self = null;      // { values, wrong, checked }
+    function momUnit() { var u = document.getElementById("mz-unit-m"); return u && UNIT_M[u.value] ? u.value : "kNm"; }
     var tau = null;       // { s0, changes, nextId, result, step, allow, check, cmode, cstep, G, twist, tmode, tstep, allowTh, thUnit, stiff, smode, sstep }
 
     /* ----- Danh sách mômen ----- */
@@ -1761,7 +1838,7 @@
           "<div class=\"field\"><label for=\"mz-x-" + r.id + "\">Vị trí x (m)</label>" +
           "<input id=\"mz-x-" + r.id + "\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" data-k=\"x\">" +
           "<p class=\"field-error\"></p></div>" +
-          "<div class=\"field\"><label for=\"mz-m-" + r.id + "\">Trị số (kN·m)</label>" +
+          "<div class=\"field\"><label for=\"mz-m-" + r.id + "\">Trị số (" + UNIT_M[momUnit()].t + ")</label>" +
           "<input id=\"mz-m-" + r.id + "\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" data-k=\"M\">" +
           "<p class=\"field-error\"></p></div>" +
           "<div class=\"field\"><label for=\"mz-s-" + r.id + "\">Dấu mômen</label>" +
@@ -1887,7 +1964,8 @@
 
     /* ----- Vẽ sơ đồ trục ----- */
     function submit() {
-      var v = validate({ L: inL.value, moments: rows.map(function (r) { return { x: r.x, M: r.M, sign: r.sign }; }) });
+      var fM = UNIT_M[momUnit()].f;
+      var v = validate({ L: inL.value, moments: rows.map(function (r) { return { x: r.x, M: toBase(r.M, fM), sign: r.sign }; }) });
       errL.textContent = v.errors.L;
       if (v.errors.L) inL.setAttribute("aria-invalid", "true"); else inL.removeAttribute("aria-invalid");
       errMoments.textContent = v.errors.general;
@@ -1900,7 +1978,8 @@
       var res = buildMz(v.model);
       current = { model: v.model, res: res, pts: specialPoints(res) };
       tau = { s0: { kind: "dac", D: "", d: "" }, changes: [], nextId: 1, result: null, step: 0, allow: "", check: null, cmode: null, cstep: 0,
-        G: G_DEFAULT, twist: null, tmode: null, tstep: 0, allowTh: "", thUnit: "radm", stiff: null, smode: null, sstep: 0 };
+        G: G_DEFAULT, twist: null, tmode: null, tstep: 0, allowTh: "0,15", thUnit: "degm", stiff: null, smode: null, sstep: 0,
+        dUnit: "cm", sUnit: "kNcm2", gUnit: "kNcm2", design: null };
       placeholder.hidden = true;
       stale.hidden = true;
       legend.hidden = false;
@@ -1911,12 +1990,15 @@
       return true;
     }
 
+    document.getElementById("mz-unit-m").addEventListener("change", function () { renderRows(); markStale(); });
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       submit();
     });
 
     function fill(p) {
+      document.getElementById("mz-unit-m").value = p.mUnit || "kNm";
       inL.value = p.L;
       setRows(p.moments);
     }
@@ -2078,10 +2160,10 @@
       return "<div class=\"field\"><label for=\"" + prefix + "-k\">Tiết diện</label>" +
         "<select id=\"" + prefix + "-k\" data-k=\"kind\"><option value=\"dac\">Tròn đặc</option><option value=\"rong\">Tròn rỗng</option></select>" +
         "<p class=\"field-error\">" + (e.kind || "") + "</p></div>" +
-        "<div class=\"field\"><label for=\"" + prefix + "-D\">Đường kính D (cm)</label>" +
+        "<div class=\"field\"><label for=\"" + prefix + "-D\">Đường kính D (" + UNIT_D[tau.dUnit].t + ")</label>" +
         "<input id=\"" + prefix + "-D\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" data-k=\"D\">" +
         "<p class=\"field-error\">" + (e.D || "") + "</p></div>" +
-        "<div class=\"field mz-d-field\"><label for=\"" + prefix + "-d\">Đường kính trong d (cm)</label>" +
+        "<div class=\"field mz-d-field\"><label for=\"" + prefix + "-d\">Đường kính trong d (" + UNIT_D[tau.dUnit].t + ")</label>" +
         "<input id=\"" + prefix + "-d\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" data-k=\"d\">" +
         "<p class=\"field-error\">" + (e.d || "") + "</p></div>";
     }
@@ -2110,6 +2192,7 @@
         "</div><p class=\"field-note\">Bấm một ví dụ: website tự điền mômen, tiết diện và [τ] theo đề rồi tính ngay. Dữ liệu đang nhập sẽ được thay bằng đề của ví dụ.</p></div>" +
         "<p class=\"unit-line\">Đơn vị: D, d (cm) · " + JR + " (cm⁴) · " + WO + " (cm³) · " + MZ + " (kN·m → kN·cm) · " + TMAX + " (kN/cm²) · Công thức: " +
         TMAX + " = |" + MZ + "| / " + WO + "</p>" +
+        "<div class=\"field mz-unit-d\"><label for=\"mz-unit-d\">Đơn vị đường kính D, d</label><select id=\"mz-unit-d\">" + unitOptions(UNIT_D, tau.dUnit) + "</select></div>" +
         "<h4>Tiết diện ban đầu (từ đầu trái)</h4>" +
         "<div class=\"section-row mz-sec-row\" id=\"mz-s0\"></div>" +
         "<h4>Điểm đổi tiết diện</h4>" +
@@ -2123,18 +2206,21 @@
         "<div id=\"mz-tau-out\"></div>" +
         "<div class=\"strength-block tau-strength\" id=\"mz-strength\" hidden><h3>🛡️ Kiểm tra bền</h3>" +
         "<p class=\"unit-line\">Điều kiện bền: " + TMAX + " = |" + MZ + "| / " + WO + " ≤ " + ALLOW_T + " · Đơn vị: kN/cm²</p>" +
-        "<div class=\"field f0-field\"><label for=\"mz-allow\">Ứng suất tiếp cho phép [τ] (kN/cm²)</label>" +
+        "<div class=\"stiff-fields\"><div class=\"field\"><label for=\"mz-allow\">Ứng suất tiếp cho phép [τ]</label>" +
         "<input id=\"mz-allow\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"mz-allow-err\">" +
         "<p class=\"field-error\" id=\"mz-allow-err\"></p></div>" +
+        "<div class=\"field\"><label for=\"mz-allow-unit\">Đơn vị của [τ]</label><select id=\"mz-allow-unit\">" + unitOptions(UNIT_S, tau.sUnit) + "</select></div></div>" +
+        "<p class=\"field-note\">1 kN/cm² = 10 MPa = 10⁷ N/m². Website đổi về kN/cm² trước khi so sánh.</p>" +
         "<p class=\"form-message\" id=\"mz-check-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-check-go\">Kiểm tra bền</button>" +
         "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-check-guide\">Hướng dẫn tôi kiểm tra bền</button></div>" +
         "<div id=\"mz-check-out\"></div></div>" +
         "<div class=\"strength-block tau-strength twist-block\" id=\"mz-twist\" hidden><h3>🌀 Góc xoắn và kiểm tra cứng</h3>" +
         "<p class=\"unit-line\">φ = " + MZ + "·l / (G·" + JR + ") (rad) · " + TH + " = " + MZ + " / (G·" + JR + ") · Đơn vị: " + MZ + " kN·cm, l cm, G kN/cm², " + JR + " cm⁴</p>" +
-        "<div class=\"field f0-field\"><label for=\"mz-G\">Môđun đàn hồi trượt G (kN/cm²)</label>" +
+        "<div class=\"stiff-fields\"><div class=\"field\"><label for=\"mz-G\">Môđun đàn hồi trượt G</label>" +
         "<input id=\"mz-G\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"mz-G-err mz-G-note\">" +
-        "<p class=\"field-error\" id=\"mz-G-err\"></p>" +
+        "<p class=\"field-error\" id=\"mz-G-err\"></p></div>" +
+        "<div class=\"field\"><label for=\"mz-G-unit\">Đơn vị của G</label><select id=\"mz-G-unit\">" + unitOptions(UNIT_S, tau.gUnit) + "</select></div></div><div class=\"field\">" +
         "<p class=\"field-note\" id=\"mz-G-note\">Các ví dụ của giáo trình thường dùng G = 8·10³ = 8000 kN/cm² (Ví dụ 7 dùng 1,15·10⁴, nhập 11500). Ô này đã điền sẵn 8000.</p></div>" +
         "<p class=\"form-message\" id=\"mz-twist-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-twist-go\">Tính góc xoắn</button>" +
@@ -2147,11 +2233,20 @@
         "<p class=\"field-error\" id=\"mz-allowth-err\"></p></div>" +
         "<div class=\"field\"><label for=\"mz-thunit\">Đơn vị của [θ]</label>" +
         "<select id=\"mz-thunit\"><option value=\"radm\">rad/m</option><option value=\"degm\">độ/m</option></select></div></div>" +
-        "<p class=\"field-note\">Giáo trình: thường [θ] = 0,15 độ/m; Ví dụ 8 cho [θ] = 0,1 rad/m. Chọn đúng đơn vị theo đề.</p>" +
+        "<p class=\"field-note\">Giáo trình: thường [θ] = 0,15 độ/m (ô này điền sẵn); Ví dụ 8 cho [θ] = 0,1 rad/m. Chọn đúng đơn vị theo đề.</p>" +
         "<p class=\"form-message\" id=\"mz-stiff-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-stiff-go\">Kiểm tra cứng</button>" +
         "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-stiff-guide\">Hướng dẫn tôi kiểm tra cứng</button></div>" +
-        "<div id=\"mz-stiff-out\"></div></div></div></div>";
+        "<div id=\"mz-stiff-out\"></div></div></div>" +
+        "<div class=\"strength-block tau-strength\" id=\"mz-design\" hidden><h3>📐 Chọn kích thước · Tải trọng cho phép</h3>" +
+        "<p class=\"unit-line\">Dùng [τ], G, [θ] đã nhập ở trên. Bền: " + WO + " ≥ |" + MZ + "|/[τ], " + MZ + " ≤ [τ]·" + WO + " · Cứng: " + JR + " ≥ |" + MZ + "|/(G·[θ]), " + MZ + " ≤ [θ]·G·" + JR + "</p>" +
+        "<div class=\"stiff-fields\"><div class=\"field\"><label for=\"mz-dz-kind\">Trục cần chọn</label><select id=\"mz-dz-kind\"><option value=\"dac\">Tròn đặc</option><option value=\"rong\">Tròn rỗng, biết η = d/D</option></select></div>" +
+        "<div class=\"field\" id=\"mz-dz-eta-f\" hidden><label for=\"mz-dz-eta\">η = d/D (0 &lt; η &lt; 1)</label><input id=\"mz-dz-eta\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\"></div></div>" +
+        "<p class=\"form-message\" id=\"mz-dz-msg\" role=\"alert\"></p>" +
+        "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-dz-ben\">Chọn D theo điều kiện bền</button>" +
+        "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-dz-cung\">Chọn D theo điều kiện cứng</button>" +
+        "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-dz-load\">Tải trọng cho phép từng đoạn</button></div>" +
+        "<div id=\"mz-dz-out\"></div></div></div>";
       panel.hidden = false;
 
       panel.querySelectorAll(".tb-chip").forEach(function (b) {
@@ -2183,6 +2278,61 @@
       gIn.value = tau.G;
       thIn.value = tau.allowTh;
       thUnit.value = tau.thUnit;
+      var designBox = document.getElementById("mz-design");
+      var dzOut = document.getElementById("mz-dz-out");
+      var dzMsg = document.getElementById("mz-dz-msg");
+      var dzKind = document.getElementById("mz-dz-kind");
+      var dzEta = document.getElementById("mz-dz-eta");
+      document.getElementById("mz-unit-d").addEventListener("change", function () {
+        tau.dUnit = this.value;
+        renderS0();
+        renderSections();
+        invalidate();
+      });
+      document.getElementById("mz-allow-unit").addEventListener("change", function () { tau.sUnit = this.value; clearCheck(); dzOut.innerHTML = ""; });
+      document.getElementById("mz-G-unit").addEventListener("change", function () { tau.gUnit = this.value; clearTwist(); dzOut.innerHTML = ""; });
+      dzKind.addEventListener("change", function () { document.getElementById("mz-dz-eta-f").hidden = dzKind.value !== "rong"; dzOut.innerHTML = ""; });
+      dzEta.addEventListener("input", function () { dzOut.innerHTML = ""; });
+      function dzError(t) { dzMsg.textContent = t; dzMsg.className = "form-message is-error"; dzOut.innerHTML = ""; }
+      function dzEtaVal() {
+        if (dzKind.value !== "rong") return 0;
+        var e = parseNum(dzEta.value);
+        return e > 0 && e < 1 ? e : NaN;
+      }
+      function readTau() { var v = validateAllowTau(tau.allow); return v.ok ? v.value * UNIT_S[tau.sUnit].f : null; }
+      function readG() { var v = validateG(tau.G); return v.ok ? v.value * UNIT_S[tau.gUnit].f : null; }
+      function readTh() { var v = validateAllowTheta(tau.allowTh); return v.ok ? thetaPerCm(v.value, tau.thUnit) : null; }
+      document.getElementById("mz-dz-ben").addEventListener("click", function () {
+        var a = readTau(), e = dzEtaVal();
+        if (a === null) return dzError("Hãy nhập [τ] hợp lệ ở khu Kiểm tra bền phía trên.");
+        if (isNaN(e)) return dzError("Hãy nhập η = d/D trong khoảng 0 < η < 1.");
+        dzMsg.textContent = ""; dzMsg.className = "form-message";
+        dzOut.innerHTML = "<div class=\"guide-block\"><h4>Chọn D theo điều kiện bền</h4>" + designTextTau(chooseDTau(mzMax(current.res), a, e), a) +
+          "<p class=\"field-note\">Chọn kích thước thực tế làm tròn <strong>lên</strong> (ví dụ giáo trình: d ≥ 1,82 cm, chọn d = 2 cm).</p></div>";
+      });
+      document.getElementById("mz-dz-cung").addEventListener("click", function () {
+        var G = readG(), th = readTh(), e = dzEtaVal();
+        if (G === null) return dzError("Hãy nhập G hợp lệ ở khu Góc xoắn phía trên.");
+        if (th === null) return dzError("Hãy nhập [θ] hợp lệ ở khu Kiểm tra cứng phía trên.");
+        if (isNaN(e)) return dzError("Hãy nhập η = d/D trong khoảng 0 < η < 1.");
+        dzMsg.textContent = ""; dzMsg.className = "form-message";
+        dzOut.innerHTML = "<div class=\"guide-block\"><h4>Chọn D theo điều kiện cứng</h4>" + designTextTheta(chooseDTheta(mzMax(current.res), G, th, e), G, parseNum(tau.allowTh), tau.thUnit) +
+          "<p class=\"field-note\">Khi phải thỏa cả bền và cứng, chọn D lớn hơn trong hai kết quả rồi làm tròn lên.</p></div>";
+      });
+      document.getElementById("mz-dz-load").addEventListener("click", function () {
+        var a = readTau(), G = readG(), th = readTh();
+        if (a === null && (G === null || th === null)) return dzError("Hãy nhập [τ] (hoặc G và [θ]) ở các khu phía trên.");
+        dzMsg.textContent = ""; dzMsg.className = "form-message";
+        var rowsL = allowLoads(tau.result, a, G, th);
+        dzOut.innerHTML = "<div class=\"guide-block\"><h4>Tải trọng cho phép từng đoạn</h4>" +
+          "<div class=\"table-wrap\"><table class=\"summary-table nz-table stress-table tau-table\"><thead><tr><th scope=\"col\">Đoạn</th><th scope=\"col\">|" + MZ + "| (kN·m)</th>" +
+          "<th scope=\"col\">[" + MZ + "] bền = [τ]·" + WO + "</th><th scope=\"col\">[" + MZ + "] cứng = [θ]·G·" + JR + "</th><th scope=\"col\">Đạt?</th></tr></thead><tbody>" +
+          rowsL.map(function (q) {
+            return "<tr><td><strong>" + q.name + "</strong></td><td>" + fmt(Math.abs(q.Mz)) + "</td><td>" + (q.ben === null ? "—" : fmt(q.ben)) + "</td><td>" + (q.cung === null ? "—" : fmt(q.cung)) +
+              "</td><td>" + (q.ok === null ? "—" : q.ok ? "<span class=\"st-keo\">đạt</span>" : "<span class=\"st-nen\">vượt</span>") + "</td></tr>";
+          }).join("") + "</tbody></table></div>" +
+          "<p class=\"field-note\">Mỗi đoạn: |" + MZ + "| phải ≤ [" + MZ + "] (lấy giá trị nhỏ hơn khi xét cả bền và cứng). Đơn vị kN·m.</p></div>";
+      });
 
       function clearStiff() {
         tau.stiff = null;
@@ -2263,7 +2413,9 @@
       renderSections();
 
       document.getElementById("mz-tau-go").addEventListener("click", function () {
-        var v = validateShaftSections(tau.s0, tau.changes.map(function (c) { return { x: c.x, kind: c.kind, D: c.D, d: c.d }; }), current.res.L);
+        var fD = UNIT_D[tau.dUnit].f;
+        var s0b = { kind: tau.s0.kind, D: toBase(tau.s0.D, fD), d: toBase(tau.s0.d, fD) };
+        var v = validateShaftSections(s0b, tau.changes.map(function (c) { return { x: c.x, kind: c.kind, D: toBase(c.D, fD), d: toBase(c.d, fD) }; }), current.res.L);
         renderS0(v.errors.s0);
         renderSections(v.errors.changes);
         document.getElementById("mz-sec-err").textContent = v.errors.general;
@@ -2280,12 +2432,15 @@
         clearTwist();
         strengthBox.hidden = false;
         twistBox.hidden = false;
+        designBox.hidden = false;
+        dzOut.innerHTML = "";
         renderOut();
         render();
       });
       if (tau.result) {
         strengthBox.hidden = false;
         twistBox.hidden = false;
+        designBox.hidden = false;
         renderOut();
         renderCheck();
         if (tau.twist) { stiffBox.hidden = false; renderTwist(); renderStiff(); }
@@ -2311,7 +2466,7 @@
         }
         twistMsg.textContent = "";
         twistMsg.className = "form-message";
-        tau.twist = computeTwist(tau.result, v.value);
+        tau.twist = computeTwist(tau.result, v.value * UNIT_S[tau.gUnit].f);
         tau.tmode = tmode;
         tau.tstep = 0;
         clearStiff();
@@ -2431,7 +2586,7 @@
         }
         checkMsg.textContent = "";
         checkMsg.className = "form-message";
-        tau.check = checkTau(tau.result, v.value);
+        tau.check = checkTau(tau.result, v.value * UNIT_S[tau.sUnit].f);
         tau.cmode = cmode;
         tau.cstep = 0;
         renderCheck();
@@ -2495,20 +2650,24 @@
 
     // Nạp đề ví dụ giáo trình: điền mômen, tiết diện, [τ], tính τ rồi kiểm tra bền
     function loadTextbook(ex) {
-      fill({ L: ex.L, moments: ex.moments });
+      fill({ L: ex.L, moments: ex.moments, mUnit: ex.mUnit });
       if (!submit()) return;
       tau.s0 = { kind: ex.s0.kind, D: ex.s0.D, d: ex.s0.d };
       tau.changes = ex.changes.map(function (c) { return { id: tau.nextId++, x: c.x, kind: c.kind, D: c.D, d: c.d }; });
       tau.allow = ex.allow;
       tau.G = ex.G || G_DEFAULT;
-      tau.allowTh = ex.allowTh || "";
-      tau.thUnit = ex.thUnit || "radm";
+      tau.allowTh = ex.allowTh || "0,15";
+      tau.thUnit = ex.thUnit || "degm";
+      tau.dUnit = ex.dUnit || "cm";
+      tau.sUnit = ex.sUnit || "kNcm2";
+      tau.gUnit = ex.gUnit || "kNcm2";
       setMode("tau");
       showTau();
       document.getElementById("mz-tau-go").click();
-      if (tau.result) document.getElementById("mz-check-go").click();
+      if (tau.result && ex.allow) document.getElementById("mz-check-go").click();
       if (tau.result && ex.G) document.getElementById("mz-twist-go").click();
       if (tau.twist && ex.allowTh) document.getElementById("mz-stiff-go").click();
+      if (tau.result && ex.design === "ben") document.getElementById("mz-dz-ben").click();
       var blk = document.getElementById("mz-strength");
       if (blk && blk.scrollIntoView) blk.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -2574,7 +2733,9 @@
       tauCheckSteps: tauCheckSteps, tauCheckResult: tauCheckResult, fmtPair: fmtPair,
       validateG: validateG, validateAllowTheta: validateAllowTheta, computeTwist: computeTwist, checkStiff: checkStiff,
       twistSteps: twistSteps, stiffSteps: stiffSteps, twistResult: twistResult, stiffResult: stiffResult, fmtSig: fmtSig,
-      EXERCISES_XO: EXERCISES_XO, buildExerciseXO: buildExerciseXO, handExercisesXO: handExercisesXO };
+      EXERCISES_XO: EXERCISES_XO, buildExerciseXO: buildExerciseXO, handExercisesXO: handExercisesXO,
+      chooseDTau: chooseDTau, chooseDTheta: chooseDTheta, allowLoads: allowLoads, thetaPerCm: thetaPerCm, mzMax: mzMax, toBase: toBase,
+      UNIT_M: UNIT_M, UNIT_D: UNIT_D, UNIT_S: UNIT_S };
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

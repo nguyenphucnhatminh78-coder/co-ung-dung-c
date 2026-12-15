@@ -243,6 +243,23 @@ Nguồn công thức: Giáo trình 2025, mục 8.1.3.2 và 8.3.1.2, chép trong 
   "Hướng dẫn tôi kiểm tra cứng" 4 bước (θ từng đoạn; |θ| lớn nhất; so sánh cùng đơn vị; kết luận).
 - Chưa làm: dạng "tải trọng cho phép" và "chọn kích thước" theo điều kiện cứng; biểu đồ φ dọc trục.
 
+### C.5. Đơn vị theo giáo trình, chọn kích thước, tải trọng cho phép (Xoắn, phiên bản hiện tại)
+
+Yêu cầu của giảng viên ngày 15/12/2026 (trích giáo trình Ch. 8, tr. 103–111). Nguồn: Giáo trình 2025 mục 8.3.1.1–8.3.1.2.
+
+- Chọn đơn vị như đề: mômen **kN·m hoặc N·m**; đường kính **cm hoặc mm**; [τ] và G **kN/cm², MPa (N/mm²) hoặc N/m²**; [θ] **rad/m hoặc độ/m**.
+  Website đổi về kN, cm trước khi tính (1 kN·m = 1000 N·m; 1 cm = 10 mm; 1 kN/cm² = 10 MPa = 10⁷ N/m²); kết quả hiển thị theo kN, cm, kN/cm².
+- [θ] điền sẵn **0,15 độ/m** (giá trị thường dùng theo giáo trình); G điền sẵn 8000 kN/cm².
+- Khối "Chọn kích thước · Tải trọng cho phép" (dùng [τ], G, [θ] đã nhập):
+  - chọn D theo bền: `Wo ≥ |Mz|max/[τ]` ⇒ `D ≥ ∛(16·Mz/(π(1 − η⁴)[τ]))`, kèm dạng giáo trình `∛(Mz/(0,2(1 − η⁴)[τ]))`;
+  - chọn D theo cứng: `Jρ ≥ |Mz|max/(G·[θ])` ⇒ `D ≥ ⁴√(32·Mz/(πG(1 − η⁴)[θ]))`, kèm `⁴√(Mz/(0,1·G(1 − η⁴)[θ]))`; [θ] đổi sang rad/cm;
+  - tròn rỗng nhập η = d/D; nhắc làm tròn lên; khi cần cả bền và cứng thì lấy D lớn hơn;
+  - tải trọng cho phép từng đoạn: `[Mz] = [τ]·Wo` và `[Mz] = [θ]·G·Jρ` (kN·m), so với |Mz|.
+- Góc xoắn của đầu tự do gọi là **góc xoắn tuyệt đối** tại mặt cắt A (giáo trình Ví dụ 6, 7; Ví dụ 8 gọi nhầm là "biến dạng dọc trục").
+- Nút ví dụ giáo trình nhập đúng đơn vị của đề: Ví dụ 4 (N·m, mm, N/m²), Ví dụ 5 (N·m, chọn d), Ví dụ 7 (N·m; ngàm A của giáo trình ở bên trái
+  nên website đặt đầu tự do C bên trái, tên điểm đổi ngược; không tự kiểm tra bền vì giáo trình không cho [τ]), Ví dụ 6, 8, 9.
+- Công thức `m = 9,55·N/n` (công suất – tốc độ quay) chỉ ghi trong file tham chiếu, chưa làm công cụ vì giáo trình không nêu đơn vị.
+
 ## D. Uốn
 
 - `q` phải có dấu rõ ràng khi nhập.
