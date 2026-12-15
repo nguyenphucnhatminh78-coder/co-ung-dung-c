@@ -101,6 +101,21 @@ Nguồn: Giáo trình 2025 mục 7.1.3.2–7.1.3.3 (cũng có trong `02_KEO_NEN.
 - Nút ví dụ giáo trình: Ví dụ 5 (Hình 7.6, d = 5 cm → F = 19,635 cm²) và Ví dụ 4 (Hình 7.8, d = 20 mm → F = 3,1416 cm²).
 - Chưa làm: tải phân bố q (Ví dụ 6, Hình 7.9), ứng suất cho phép từ hệ số an toàn, dạng 2 và 3 của điều kiện bền.
 
+### B.5. Bài tập tự luyện (Kéo – nén và Xoắn, dùng chung `js/luyen-tap.js`)
+
+Quy ước triển khai website; giảng viên giao Claude tự hoàn thiện ngày 15/12/2026.
+
+- Đề lấy từ phần **Bài tập** của giáo trình: Kéo – nén mục 7.3 Bài 1–6 (Hình 7.15–7.21); Xoắn mục 8.3 Bài 2–9, 11.
+  Chưa đưa vào: bài cần tĩnh học hệ thanh (Kéo – nén Bài 7–12), bài chỉ vẽ Mz không có đáp số (Xoắn Bài 1), Xoắn Bài 10 (đáp số giáo trình không đối chiếu được).
+- Chiều lực/mômen đọc từ hình của giáo trình và **đã đối chiếu với đáp số** của giáo trình; đề ghi rõ "(+)/(−)" hoặc "kéo/nén" theo quy ước website.
+  Hình gốc vẽ thanh thẳng đứng hoặc ngàm bên trái được đặt lại theo mô hình website (đầu tự do bên trái, ngàm bên phải).
+- Đáp án do bộ tính của website tính (π chính xác). Câu số chấp nhận sai số tương đối nhỏ và chấp nhận cả đáp số tính tay theo dạng gần đúng
+  của giáo trình (0,1D⁴, 0,2D³) hoặc làm tròn như giáo trình. Nhập sai dấu thì báo "Sai dấu".
+  Khi kết luận chính xác và gần đúng khác nhau (Xoắn Bài 5) thì chấp nhận cả hai và giải thích.
+- Mỗi bài có: "Kiểm tra đáp án" (✔/✘ từng câu, điểm), "Mở đề trong công cụ" (nạp đề vào phần Tự tạo bài toán), "Xem đáp số"
+  (lời giải của website + đáp số giáo trình).
+- Lỗi in của giáo trình: Xoắn Bài 7 in "φAD = 0024 rad", tính lại ≈ 0,024 rad.
+
 ## C. Xoắn
 
 - Người dùng chọn chiều mômen:

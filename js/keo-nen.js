@@ -1173,6 +1173,87 @@
       loads: [{ x: "0", P: "50", sign: "keo" }], F0: "3,1416", changes: [], E: "20000" }
   ];
 
+  /* ===================== Bài tập tự luyện (giáo trình mục 7.3, Bài 1–6) =====================
+   * Chiều lực đọc từ Hình 7.15–7.21 và đã đối chiếu với đáp số của giáo trình. Hình gốc vẽ thanh thẳng đứng;
+   * website đặt nằm ngang: đầu tự do A bên trái, ngàm D bên phải. Đáp án do bộ tính của website tính ra.
+   * Bài 2, 4 (tìm d): giáo trình chọn d = 2 cm để tính ΔL.
+   */
+  var EXERCISES_KN = [
+    { title: "Bài 1 (Hình 7.15)", L: "1,5", lens: [30, 70, 50],
+      loads: [{ x: "0", P: "30", sign: "nen" }, { x: "0,3", P: "60", sign: "keo" }, { x: "1", P: "20", sign: "keo" }],
+      F0: "6", changes: [], sec: "chữ nhật h = 3 cm, b = 2 cm (F = 6 cm²)", allow: "14", ask: "check",
+      book: "b. Trục thép AD thỏa điều kiện bền. c. ΔL<sub>AD</sub> = 0,03 cm." },
+    { title: "Bài 2 (Hình 7.16)", L: "1,6", lens: [50, 40, 70],
+      loads: [{ x: "0", P: "12", sign: "nen" }, { x: "0,5", P: "16", sign: "nen" }, { x: "0,9", P: "60", sign: "keo" }],
+      F0: "3,1416", changes: [], sec: "tròn đặc đường kính d", allow: "16", ask: "dmin", dChosen: 2,
+      book: "b. d ≥ 1,6 cm. c. Chọn d = 2 cm: ΔL<sub>AD</sub> = 0,0083 cm." },
+    { title: "Bài 3 (Hình 7.17)", L: "2,3", lens: [100, 80, 50],
+      loads: [{ x: "0", P: "20", sign: "keo" }, { x: "1", P: "32", sign: "nen" }, { x: "1,8", P: "40", sign: "keo" }],
+      F0: "7,0686", changes: [], sec: "tròn đặc d = 3 cm (F = 7,0686 cm²)", allow: "16", ask: "check",
+      book: "b. Trục thép AD thỏa điều kiện bền. c. ΔL<sub>AD</sub> = 0,0173 cm." },
+    { title: "Bài 4 (Hình 7.18)", L: "1,5", lens: [50, 60, 40],
+      loads: [{ x: "0", P: "8", sign: "keo" }, { x: "0,5", P: "15", sign: "keo" }, { x: "1,1", P: "71", sign: "nen" }],
+      F0: "3,1416", changes: [], sec: "tròn đặc đường kính d", allow: "16", ask: "dmin", dChosen: 2,
+      book: "b. d ≥ 1,95 cm. c. Chọn d = 2 cm: ΔL<sub>AD</sub> = −0,00223 cm." },
+    { title: "Bài 5 (Hình 7.19)", L: "1,6", lens: [50, 50, 60],
+      loads: [{ x: "0", P: "30", sign: "keo" }, { x: "0,5", P: "76", sign: "nen" }, { x: "1", P: "98", sign: "keo" }],
+      F0: "7,0686", changes: [{ x: "1", F: "19,635" }], sec: "trục bậc: d₁ = 3 cm đoạn AC (F₁ = 7,0686 cm²), d₂ = 5 cm đoạn CD (F₂ = 19,635 cm²)",
+      allow: "16", ask: "check", book: "b. Trục thép AD thỏa điều kiện bền. c. ΔL<sub>AD</sub> = 0,0023 cm." },
+    { title: "Bài 6 (Hình 7.20)", L: "1,6", lens: [50, 50, 60],
+      loads: [{ x: "0", P: "28", sign: "keo" }, { x: "0,5", P: "60", sign: "nen" }, { x: "1", P: "72", sign: "keo" }],
+      F0: "4", changes: [{ x: "1", F: "6" }], sec: "trục bậc: F₁ = 4 cm² đoạn AC, F₂ = 6 cm² đoạn CD",
+      allow: "16", ask: "check", book: "b. Trục thép AD thỏa điều kiện bền. c. ΔL<sub>AD</sub> = 0,0175 cm." },
+    { title: "Bài 6' (Hình 7.21)", L: "1,3", lens: [40, 40, 50],
+      loads: [{ x: "0", P: "16", sign: "keo" }, { x: "0,4", P: "68", sign: "nen" }, { x: "0,8", P: "72", sign: "keo" }],
+      F0: "3,1416", changes: [{ x: "0,8", F: "7,0686" }], sec: "trục bậc: d₁ = 2 cm đoạn AC (F₁ = 3,1416 cm²), d₂ = 3 cm đoạn CD (F₂ = 7,0686 cm²)",
+      allow: "16", ask: "check", book: "b. Trục thép AD không thỏa điều kiện bền. c. ΔL<sub>AD</sub> = −0,016 cm." }
+  ];
+
+  function signName(sign) { return sign === "keo" ? "kéo" : "nén"; }
+
+  // Dựng câu hỏi, đáp án và lời giải cho một bài (hàm thuần, kiểm thử được bằng Node)
+  function buildExerciseKN(ex) {
+    var v = validate({ L: ex.L, loads: ex.loads });
+    var res = buildNz(v.model);
+    var vs = validateSections(ex.F0, ex.changes, res.L);
+    var r = computeStress(res, vs.F0, vs.changes);
+    var E = 20000;
+    var allow = parseNum(ex.allow);
+    var c = checkStrength(r, allow);
+    var t = computeElong(r, E);
+    var pts = r.points.map(function (pt) { return pt.name; });
+    var loadsText = ex.loads.map(function (ld, i) {
+      return "tại " + pts[r.points.findIndex(function (pt) { return near(pt.x, parseNum(ld.x)); })] + ": P" + "₁₂₃₄₅₆"[i] + " = " + ld.P + " kN (" + signName(ld.sign) + ")";
+    }).join("; ");
+    var segText = r.rows.map(function (q, i) { return q.name + " = " + ex.lens[i] + " cm"; }).join(", ");
+    var text = "<p>Thanh thép " + pts[0] + pts[pts.length - 1] + " nằm ngang: đầu tự do <strong>" + pts[0] + "</strong> (bên trái), ngàm <strong>" + pts[pts.length - 1] +
+      "</strong> (bên phải). " + segText + ". Lực: " + loadsText + ". Mặt cắt: " + ex.sec + ". [σ] = " + ex.allow + " kN/cm², E = 2·10⁴ kN/cm².</p>" +
+      "<p class=\"field-note\">Chiều lực đọc từ " + ex.title.replace(/^.*\(/, "").replace(")", "") + " của giáo trình (hình gốc vẽ thanh thẳng đứng).</p>";
+    var qs = r.rows.map(function (q) {
+      return { label: NZ + " đoạn " + q.name, unit: "kN", answer: q.N, abs: 0.01, tol: 0, signCheck: true,
+        hint: "Chưa đúng. Đi từ đầu tự do " + pts[0] + ", cộng dồn: kéo (+), nén (−)." };
+    });
+    var Nmax = r.rows.reduce(function (m, q) { return Math.max(m, Math.abs(q.N)); }, 0);
+    var dmin = Math.sqrt(4 * Nmax / (Math.PI * allow));
+    if (ex.ask === "dmin") {
+      qs.push({ label: "Đường kính nhỏ nhất d<sub>min</sub> = √(4·|" + NZ + "|<sub>max</sub> / (π·[σ]))", unit: "cm", answer: dmin, tol: 0.02 });
+      qs.push({ label: "ΔL<sub>" + t.name + "</sub> khi chọn d = " + ex.dChosen + " cm", unit: "cm", answer: t.dL, tol: 0.04, signCheck: true });
+      text += "<p><strong>Yêu cầu:</strong> a. Tính " + NZ + " từng đoạn. b. Tìm d nhỏ nhất theo điều kiện bền. c. Chọn d = " + ex.dChosen + " cm, tính ΔL<sub>" + t.name + "</sub>.</p>";
+    } else {
+      qs.push({ label: "Kết luận kiểm tra bền", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }],
+        answer: c.ok ? "ok" : "fail", hint: "Chưa đúng. So sánh |σz|max = " + c.maxText + " kN/cm² với [σ] = " + c.allowText + " kN/cm²." });
+      qs.push({ label: "ΔL<sub>" + t.name + "</sub>", unit: "cm", answer: t.dL, tol: 0.04, signCheck: true });
+      text += "<p><strong>Yêu cầu:</strong> a. Tính " + NZ + " từng đoạn. b. Kiểm tra bền. c. Tính biến dạng dọc tuyệt đối ΔL<sub>" + t.name + "</sub>.</p>";
+    }
+    var solution = "<p><strong>Website:</strong> " + r.rows.map(function (q) { return NZ + "(" + q.name + ") = " + fmtS(q.N) + " kN"; }).join("; ") + ".</p>" +
+      "<p>|σ<sub>z</sub>|<sub>max</sub> = " + c.maxText + " kN/cm² " + c.sign + " [σ] = " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + " điều kiện bền.</p>" +
+      (ex.ask === "dmin" ? "<p>d<sub>min</sub> = √(4 · " + fmt(Nmax) + " / (π · " + fmt(allow) + ")) = " + fmtSig(dmin) + " cm.</p>" : "") +
+      "<p>ΔL<sub>" + t.name + "</sub> = " + t.rows.map(function (q) { return "(" + fmtSig(q.dL) + ")"; }).join(" + ") + " = <strong>" + fmtSig(t.dL) + " cm</strong> (" + elongWord(t.dL) + ").</p>" +
+      "<p><strong>Đáp số giáo trình:</strong> " + ex.book + "</p>";
+    return { title: ex.title, tag: ex.ask === "dmin" ? "Nội lực · Chọn kích thước · Biến dạng" : "Nội lực · Kiểm tra bền · Biến dạng",
+      text: text, questions: qs, solution: solution, data: ex, result: { r: r, c: c, t: t, dmin: dmin } };
+  }
+
   function randomProblem() {
     var L = 4 + Math.floor(Math.random() * 5);              // 4..8 m
     var n = 1 + Math.floor(Math.random() * 3);              // 1..3 lực
@@ -1980,6 +2061,21 @@
       if (blk && blk.scrollIntoView) blk.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    // Bài tập tự luyện: "Mở đề trong công cụ" nạp đề rồi tính ứng suất, kiểm tra bền, biến dạng
+    var ltBox = document.getElementById("nz-luyen-tap");
+    if (ltBox && window.LuyenTap) {
+      window.LuyenTap.render(ltBox, EXERCISES_KN.map(function (ex) {
+        var b = buildExerciseKN(ex);
+        b.open = function () {
+          loadTextbook({ L: ex.L, loads: ex.loads, F0: ex.F0, changes: ex.changes, E: "20000" });
+          stress.allow = ex.allow;
+          var ai = document.getElementById("nz-allow");
+          if (ai) { ai.value = ex.allow; document.getElementById("nz-check-go").click(); }
+        };
+        return b;
+      }), { prefix: "nzlt" });
+    }
+
     btnFull.addEventListener("click", function () { if (current) { setMode("full"); showFull(); } });
     btnGuide.addEventListener("click", function () {
       if (!current) return;
@@ -2009,7 +2105,8 @@
     module.exports = { buildNz: buildNz, validate: validate, diagnose: diagnose, buildGuide: buildGuide, parseNum: parseNum, fmt: fmt,
       computeStress: computeStress, validateSections: validateSections, specialPoints: specialPoints, splitAtSections: splitAtSections,
       validateAllow: validateAllow, checkStrength: checkStrength, fmtPair: fmtPair,
-      validateE: validateE, computeElong: computeElong, elongSteps: elongSteps, elongResult: elongResult, fmtSig: fmtSig };
+      validateE: validateE, computeElong: computeElong, elongSteps: elongSteps, elongResult: elongResult, fmtSig: fmtSig,
+      EXERCISES_KN: EXERCISES_KN, buildExerciseKN: buildExerciseKN };
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();
