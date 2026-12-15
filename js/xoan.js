@@ -380,6 +380,128 @@
     });
   }
 
+  /* ===================== Điều kiện bền khi xoắn — kiểm tra bền (docs/05 mục C.3) =====================
+   * Giáo trình mục 8.3.1.1: τmax = |Mz| / Wo ≤ [τ]. Phiên bản này chỉ làm dạng kiểm tra bền.
+   * τmax lấy từ computeTau (giá trị tính đầy đủ bằng công thức có π). Bằng nhau vẫn thỏa; không dùng dung sai tự đặt.
+   * Kết quả tính theo dạng gần đúng của giáo trình (Wo ≈ 0,2D³(1 − η⁴)) chỉ để hiển thị và đối chiếu.
+   */
+  var ALLOW_T = "[τ]";
+
+  // Ứng suất tiếp cho phép [τ] (kN/cm²): bắt buộc [τ] > 0
+  function validateAllowTau(raw) {
+    var error = "";
+    var v = parseNum(raw);
+    if (String(raw).trim() === "") error = "Hãy nhập ứng suất tiếp cho phép [τ].";
+    else if (isNaN(v)) error = "Hãy nhập một số (ví dụ: 12 hoặc 6,5).";
+    else if (v <= 0) error = "Ứng suất tiếp cho phép [τ] phải lớn hơn 0.";
+    return { ok: !error, error: error, value: error ? null : v };
+  }
+
+  // Hai số để so sánh: mặc định 3 chữ số thập phân; nếu khác nhau mà làm tròn ra giống nhau thì thêm chữ số
+  function fmtD(x, d) {
+    var s = Math.abs(x).toFixed(d);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    if (Number(s) === 0) return "0";
+    return (x < 0 ? "−" : "") + s.replace(".", ",");
+  }
+
+  function fmtPair(a, b) {
+    var d = 3;
+    while (d < 15 && a !== b && fmtD(a, d) === fmtD(b, d)) d++;
+    return { a: fmtD(a, d), b: fmtD(b, d), digits: d, extra: d > 3 };
+  }
+
+  function checkTau(r, allow) {
+    var maxTau = r.maxTau;
+    var ok = maxTau <= allow;
+    var shown = fmtPair(maxTau, allow);
+    var approxMax = r.rows.reduce(function (m, q) { return Math.max(m, Math.abs(q.MzCm) / q.Wapprox); }, 0);
+    var okApprox = approxMax <= allow;
+    var shownA = fmtPair(approxMax, allow);
+    return { maxTau: maxTau, allow: allow, ok: ok, sign: ok ? "≤" : ">",
+      maxText: shown.a, allowText: shown.b, digits: shown.digits, extraDigits: shown.extra,
+      danger: r.danger.map(function (i) { return r.rows[i]; }),
+      approxMax: approxMax, okApprox: okApprox, approxText: shownA.a, approxAllowText: shownA.b,
+      approxSign: okApprox ? "≤" : ">", differs: ok !== okApprox };
+  }
+
+  function tauVerdict(c) {
+    return c.ok ? "Trục thỏa điều kiện bền." : "Trục không thỏa điều kiện bền.";
+  }
+
+  function tauDangerText(c) {
+    if (!c.danger.length) return "không có (mọi đoạn đều có " + TMAX + " = 0)";
+    return c.danger.map(function (q) { return "<strong>" + q.name + "</strong> (" + TMAX + " = " + fmtD(q.tau, c.digits) + " kN/cm²)"; }).join(", ");
+  }
+
+  function tauCompareText(c) {
+    return "<p class=\"strength-compare\">" + TMAX + " = " + c.maxText + " " + c.sign + " " + ALLOW_T + " = " + c.allowText + "</p>" +
+      (c.extraDigits ? "<p class=\"field-note\">Hai số rất gần nhau nên hiển thị thêm chữ số để thấy rõ sự khác biệt. " +
+        "Kết luận dựa trên giá trị tính đầy đủ, không dựa trên số đã làm tròn.</p>" : "");
+  }
+
+  // Ghi chú khi kết luận theo dạng gần đúng của giáo trình khác kết luận chính xác (ví dụ Ví dụ 8 của giáo trình)
+  function tauApproxNote(c) {
+    if (!c.differs) return "";
+    return "<p class=\"approx-warn\"><strong>Lưu ý:</strong> nếu tính tay theo dạng gần đúng của giáo trình (" + WO + " ≈ 0,2D³), " +
+      TMAX + " ≈ " + c.approxText + " kN/cm² " + c.approxSign + " " + ALLOW_T + " = " + c.approxAllowText + " → " +
+      (c.okApprox ? "thỏa" : "không thỏa") + " điều kiện bền. Website tính chính xác có π nên " + TMAX + " = " + c.maxText + " kN/cm² " + c.sign + " " +
+      c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + ". Hai cách cho kết luận khác nhau vì " + TMAX + " rất gần " + ALLOW_T +
+      "; kết luận của website dựa trên giá trị chính xác.</p>";
+  }
+
+  // Thanh so sánh trực quan τmax và [τ] (chỉ minh họa; số liệu đã ghi bằng chữ)
+  function tauMeter(c) {
+    var top = Math.max(c.maxTau, c.allow) * 1.12;
+    var pct = function (v) { return Math.max(1.5, Math.round(v / top * 1000) / 10); };
+    return "<div class=\"tau-meter\" aria-hidden=\"true\">" +
+      "<div class=\"tau-meter-row\"><span class=\"tau-meter-name\">" + TMAX + "</span><span class=\"tau-meter-track\">" +
+      "<span class=\"tau-meter-bar " + (c.ok ? "is-ok" : "is-fail") + "\" style=\"width:" + pct(c.maxTau) + "%\"></span>" +
+      "<span class=\"tau-meter-limit\" style=\"left:" + pct(c.allow) + "%\"></span></span><span class=\"tau-meter-val\">" + c.maxText + "</span></div>" +
+      "<div class=\"tau-meter-row\"><span class=\"tau-meter-name\">" + ALLOW_T + "</span><span class=\"tau-meter-track\">" +
+      "<span class=\"tau-meter-bar is-allow\" style=\"width:" + pct(c.allow) + "%\"></span>" +
+      "<span class=\"tau-meter-limit\" style=\"left:" + pct(c.allow) + "%\"></span></span><span class=\"tau-meter-val\">" + c.allowText + "</span></div>" +
+      "</div>";
+  }
+
+  function tauCheckResult(c) {
+    return "<div class=\"strength-result tau-check " + (c.ok ? "is-ok" : "is-fail") + "\" role=\"status\">" +
+      "<div class=\"tau-check-head\"><span class=\"tau-check-icon\" aria-hidden=\"true\">" + (c.ok ? "✔" : "✘") + "</span>" +
+      "<p class=\"strength-verdict tau-verdict\">" + tauVerdict(c) + "</p></div>" +
+      "<p class=\"strength-line\">" + (c.danger.length > 1 ? "Các đoạn nguy hiểm" : "Đoạn nguy hiểm") + ": " + tauDangerText(c) + "</p>" +
+      "<p class=\"strength-line\">" + TMAX + " = <strong>" + c.maxText + "</strong> kN/cm² · " + ALLOW_T + " = <strong>" + c.allowText + "</strong> kN/cm²</p>" +
+      tauCompareText(c) + tauMeter(c) + tauApproxNote(c) + "</div>";
+  }
+
+  // Các bước "Hướng dẫn tôi kiểm tra bền" (hàm thuần, kiểm thử được bằng Node)
+  function tauCheckSteps(r, c) {
+    var list = function (fn) { return "<ul class=\"guide-list\">" + r.rows.map(function (q) { return "<li>" + fn(q) + "</li>"; }).join("") + "</ul>"; };
+    var isMax = function (q) { return r.danger.indexOf(q.index) >= 0; };
+    var where = c.danger.length ? " (đoạn " + c.danger.map(function (q) { return q.name; }).join(", ") + ")" : "";
+    return [
+      { title: "Lấy " + TMAX + " của từng đoạn",
+        html: "<p>" + TMAX + " = |" + MZ + "| / " + WO + " đã tính ở bảng kết quả (đổi " + MZ + " sang kN·cm, " + WO + " tính bằng cm³):</p>" +
+          list(function (q) {
+            return "Đoạn <strong>" + q.name + "</strong>: " + TMAX + " = |" + fmtS(q.MzCm) + "| / " + fmt3(q.W) + " = <strong>" + fmtD(q.tau, c.digits) + " kN/cm²</strong>";
+          }) },
+      { title: "Tìm " + TMAX + " lớn nhất của trục",
+        html: list(function (q) {
+            return "Đoạn <strong>" + q.name + "</strong>: " + fmtD(q.tau, c.digits) + " kN/cm²" + (isMax(q) ? " <span class=\"danger-tag\">lớn nhất</span>" : "");
+          }) +
+          "<p><strong>" + TMAX + " = " + c.maxText + " kN/cm²</strong>" + where + ". " +
+          (c.danger.length ? "Đây là <strong>đoạn nguy hiểm</strong> (tô đỏ trên hình và trong bảng)." : "") + "</p>" },
+      { title: "So sánh " + TMAX + " với " + ALLOW_T,
+        html: "<p>" + TMAX + " = " + c.maxText + " kN/cm²</p><p>" + ALLOW_T + " = " + c.allowText + " kN/cm²</p>" + tauCompareText(c) +
+          "<p>" + (c.ok ? (c.maxTau === c.allow ? TMAX + " bằng " + ALLOW_T + "." : TMAX + " nhỏ hơn " + ALLOW_T + ".") : TMAX + " lớn hơn " + ALLOW_T + ".") + "</p>" +
+          "<p class=\"approx\">Tính tay theo dạng gần đúng của giáo trình (" + WO + " ≈ 0,2D³): " + TMAX + " ≈ " + c.approxText + " kN/cm² " +
+          c.approxSign + " " + c.approxAllowText + ".</p>" },
+      { title: "Kết luận",
+        html: tauCheckResult(c) +
+          "<p class=\"field-note\">Điều kiện bền: " + TMAX + " = |" + MZ + "| / " + WO + " ≤ " + ALLOW_T + ". Nếu " + TMAX + " = " + ALLOW_T +
+          " thì trục vẫn thỏa điều kiện bền.</p>" }
+    ];
+  }
+
   /* ===================== Kiểm tra dữ liệu ===================== */
 
   function validate(raw) {
@@ -1222,6 +1344,22 @@
 
   var EXAMPLE = { L: "6", moments: [{ x: "1", M: "20", sign: "pos" }, { x: "3", M: "30", sign: "neg" }, { x: "5", M: "15", sign: "pos" }] };
 
+  /* Đề kiểm tra bền lấy từ giáo trình (mục 8.3.1.1, Ví dụ 4, 6, 8), đã đổi về mô hình của website
+   * (đầu trái tự do, đầu phải ngàm; mômen ở đầu phải là mômen phản lực, website tự suy ra) và đơn vị kN·m, cm, kN/cm².
+   * Ví dụ 6: giáo trình in [τ] = 10 N/cm², hiểu là 10 kN/cm²; chiều dài CD = 0,1 m, DE = 0,15 m theo Hình 8.16a.
+   */
+  var TEXTBOOK = [
+    { label: "Ví dụ 4", note: "Hình 8.14 · d = 50 mm · [τ] = 14", L: "1,4",
+      moments: [{ x: "0", M: "0,15", sign: "pos" }, { x: "0,5", M: "0,325", sign: "neg" }, { x: "0,9", M: "0,075", sign: "neg" }],
+      s0: { kind: "dac", D: "5", d: "" }, changes: [], allow: "14" },
+    { label: "Ví dụ 6", note: "Hình 8.16 · trục bậc d₁ = 5, d₂ = 6 · [τ] = 10", L: "0,65",
+      moments: [{ x: "0", M: "1", sign: "pos" }, { x: "0,2", M: "2,5", sign: "neg" }, { x: "0,5", M: "3,5", sign: "pos" }],
+      s0: { kind: "dac", D: "5", d: "" }, changes: [{ x: "0,4", kind: "dac", D: "6", d: "" }], allow: "10" },
+    { label: "Ví dụ 8", note: "Hình 8.18 · d = 75 mm · [τ] = 12", L: "0,8",
+      moments: [{ x: "0", M: "7", sign: "pos" }, { x: "0,3", M: "3", sign: "pos" }],
+      s0: { kind: "dac", D: "7,5", d: "" }, changes: [], allow: "12" }
+  ];
+
   function randomProblem() {
     var L = 4 + Math.floor(Math.random() * 5);              // 4..8 m
     var n = 1 + Math.floor(Math.random() * 3);              // 1..3 mômen
@@ -1266,7 +1404,7 @@
     var mode = null;      // null | "full" | "guide" | "self"
     var guide = null;     // { steps, i }
     var self = null;      // { values, wrong, checked }
-    var tau = null;       // { s0, changes, nextId, result, step } – tiết diện và ứng suất tiếp τ
+    var tau = null;       // { s0, changes, nextId, result, step, allow, check, cmode, cstep } – tiết diện, ứng suất tiếp τ, kiểm tra bền
 
     /* ----- Danh sách mômen ----- */
     function renderRows(errors) {
@@ -1419,7 +1557,7 @@
       }
       var res = buildMz(v.model);
       current = { model: v.model, res: res, pts: specialPoints(res) };
-      tau = { s0: { kind: "dac", D: "", d: "" }, changes: [], nextId: 1, result: null, step: 0 };
+      tau = { s0: { kind: "dac", D: "", d: "" }, changes: [], nextId: 1, result: null, step: 0, allow: "", check: null, cmode: null, cstep: 0 };
       placeholder.hidden = true;
       stale.hidden = true;
       legend.hidden = false;
@@ -1622,6 +1760,11 @@
     function showTau() {
       panel.innerHTML =
         "<div class=\"solution-block\"><h3>Tính ứng suất tiếp từng đoạn</h3>" +
+        "<div class=\"tb-examples\"><p class=\"tb-examples-title\">📘 Thử nhanh với ví dụ của giáo trình</p><div class=\"tb-examples-list\">" +
+        TEXTBOOK.map(function (ex, i) {
+          return "<button type=\"button\" class=\"tb-chip\" data-ex=\"" + i + "\"><strong>" + ex.label + "</strong><span>" + ex.note + "</span></button>";
+        }).join("") +
+        "</div><p class=\"field-note\">Bấm một ví dụ: website tự điền mômen, tiết diện và [τ] theo đề rồi tính ngay. Dữ liệu đang nhập sẽ được thay bằng đề của ví dụ.</p></div>" +
         "<p class=\"unit-line\">Đơn vị: D, d (cm) · " + JR + " (cm⁴) · " + WO + " (cm³) · " + MZ + " (kN·m → kN·cm) · " + TMAX + " (kN/cm²) · Công thức: " +
         TMAX + " = |" + MZ + "| / " + WO + "</p>" +
         "<h4>Tiết diện ban đầu (từ đầu trái)</h4>" +
@@ -1634,18 +1777,45 @@
         "<p class=\"field-error\" id=\"mz-sec-err\"></p>" +
         "<p class=\"form-message\" id=\"mz-tau-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-tau-go\">Tính ứng suất tiếp</button></div>" +
-        "<div id=\"mz-tau-out\"></div></div>";
+        "<div id=\"mz-tau-out\"></div>" +
+        "<div class=\"strength-block tau-strength\" id=\"mz-strength\" hidden><h3>🛡️ Kiểm tra bền</h3>" +
+        "<p class=\"unit-line\">Điều kiện bền: " + TMAX + " = |" + MZ + "| / " + WO + " ≤ " + ALLOW_T + " · Đơn vị: kN/cm²</p>" +
+        "<div class=\"field f0-field\"><label for=\"mz-allow\">Ứng suất tiếp cho phép [τ] (kN/cm²)</label>" +
+        "<input id=\"mz-allow\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"mz-allow-err\">" +
+        "<p class=\"field-error\" id=\"mz-allow-err\"></p></div>" +
+        "<p class=\"form-message\" id=\"mz-check-msg\" role=\"alert\"></p>" +
+        "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-check-go\">Kiểm tra bền</button>" +
+        "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-check-guide\">Hướng dẫn tôi kiểm tra bền</button></div>" +
+        "<div id=\"mz-check-out\"></div></div></div>";
       panel.hidden = false;
+
+      panel.querySelectorAll(".tb-chip").forEach(function (b) {
+        b.addEventListener("click", function () { loadTextbook(TEXTBOOK[Number(b.getAttribute("data-ex"))]); });
+      });
 
       var s0Box = document.getElementById("mz-s0");
       var secBox = document.getElementById("mz-sections");
       var addSec = document.getElementById("mz-sec-add");
       var out = document.getElementById("mz-tau-out");
       var msg = document.getElementById("mz-tau-msg");
+      var strengthBox = document.getElementById("mz-strength");
+      var allowIn = document.getElementById("mz-allow");
+      var allowErr = document.getElementById("mz-allow-err");
+      var checkMsg = document.getElementById("mz-check-msg");
+      var checkOut = document.getElementById("mz-check-out");
+      allowIn.value = tau.allow;
+
+      function clearCheck() {
+        tau.check = null;
+        tau.cmode = null;
+        checkOut.innerHTML = "";
+      }
 
       function invalidate() {
         if (!tau.result) return;
         tau.result = null;
+        strengthBox.hidden = true;
+        clearCheck();
         out.innerHTML = "";
         msg.textContent = "";
         msg.className = "form-message";
@@ -1711,10 +1881,60 @@
         msg.className = "form-message";
         tau.result = computeTau(current.res, v.sec0, v.changes);
         tau.step = 0;
+        clearCheck();
+        strengthBox.hidden = false;
         renderOut();
         render();
       });
-      if (tau.result) renderOut();
+      if (tau.result) { strengthBox.hidden = false; renderOut(); renderCheck(); }
+
+      /* ----- Kiểm tra bền: τmax ≤ [τ] ----- */
+      allowIn.addEventListener("input", function () {
+        tau.allow = allowIn.value;
+        checkMsg.textContent = "";
+        checkMsg.className = "form-message";
+        clearCheck();
+      });
+
+      function runCheck(cmode) {
+        var v = validateAllowTau(tau.allow);
+        allowErr.textContent = v.error;
+        if (v.error) allowIn.setAttribute("aria-invalid", "true"); else allowIn.removeAttribute("aria-invalid");
+        if (!v.ok) {
+          clearCheck();
+          checkMsg.textContent = "Dữ liệu chưa hợp lệ. Hãy nhập [τ] là một số lớn hơn 0.";
+          checkMsg.className = "form-message is-error";
+          return;
+        }
+        checkMsg.textContent = "";
+        checkMsg.className = "form-message";
+        tau.check = checkTau(tau.result, v.value);
+        tau.cmode = cmode;
+        tau.cstep = 0;
+        renderCheck();
+      }
+      document.getElementById("mz-check-go").addEventListener("click", function () { runCheck("result"); });
+      document.getElementById("mz-check-guide").addEventListener("click", function () { runCheck("guide"); });
+
+      function renderCheck() {
+        var c = tau.check;
+        if (!c) { checkOut.innerHTML = ""; return; }
+        if (tau.cmode === "result") { checkOut.innerHTML = tauCheckResult(c); return; }
+        var steps = tauCheckSteps(tau.result, c);
+        var st = steps[tau.cstep];
+        checkOut.innerHTML =
+          "<div class=\"guide-block\"><h4>Hướng dẫn tôi kiểm tra bền</h4>" +
+          "<div class=\"progress\" aria-hidden=\"true\"><div class=\"progress-bar\" style=\"width:" + Math.round((tau.cstep + 1) / steps.length * 100) + "%\"></div></div>" +
+          "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + (tau.cstep + 1) + ". " + st.title + "</h3>" + st.html + "</div>" +
+          "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"mz-c-prev\"" + (tau.cstep === 0 ? " disabled" : "") + ">← Trước</button>" +
+          "<span class=\"step-counter\">Bước " + (tau.cstep + 1) + " / " + steps.length + "</span>" +
+          "<button type=\"button\" class=\"btn\" id=\"mz-c-next\">" + (tau.cstep === steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div></div>";
+        document.getElementById("mz-c-prev").addEventListener("click", function () { tau.cstep = Math.max(0, tau.cstep - 1); renderCheck(); });
+        document.getElementById("mz-c-next").addEventListener("click", function () {
+          tau.cstep = tau.cstep === steps.length - 1 ? 0 : tau.cstep + 1;
+          renderCheck();
+        });
+      }
 
       function renderOut() {
         var r = tau.result;
@@ -1748,6 +1968,21 @@
           renderOut();
         });
       }
+    }
+
+    // Nạp đề ví dụ giáo trình: điền mômen, tiết diện, [τ], tính τ rồi kiểm tra bền
+    function loadTextbook(ex) {
+      fill({ L: ex.L, moments: ex.moments });
+      if (!submit()) return;
+      tau.s0 = { kind: ex.s0.kind, D: ex.s0.D, d: ex.s0.d };
+      tau.changes = ex.changes.map(function (c) { return { id: tau.nextId++, x: c.x, kind: c.kind, D: c.D, d: c.d }; });
+      tau.allow = ex.allow;
+      setMode("tau");
+      showTau();
+      document.getElementById("mz-tau-go").click();
+      if (tau.result) document.getElementById("mz-check-go").click();
+      var blk = document.getElementById("mz-strength");
+      if (blk && blk.scrollIntoView) blk.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     // Ghi chú "Vuốt ngang…" chỉ hiện khi bảng τ cần cuộn ngang
@@ -1790,7 +2025,8 @@
       specialPoints: specialPoints, segName: segName, parseNum: parseNum, fmt: fmt, mName: mName,
       sectionProps: sectionProps, validateShaftSections: validateShaftSections, shaftPoints: shaftPoints,
       splitMzAtSections: splitMzAtSections, computeTau: computeTau, tauSteps: tauSteps, fmt3: fmt3,
-      diagnoseWithSections: diagnoseWithSections };
+      diagnoseWithSections: diagnoseWithSections, validateAllowTau: validateAllowTau, checkTau: checkTau,
+      tauCheckSteps: tauCheckSteps, tauCheckResult: tauCheckResult, fmtPair: fmtPair };
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

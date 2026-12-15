@@ -2283,3 +2283,249 @@ html:not(.js) .progress {
   padding-top: 12px;
   border-top: 1px solid var(--border);
 }
+
+/* ===== Xoắn: kiểm tra bền [τ] (PR #7) ===== */
+
+/* Ví dụ giáo trình: các thẻ bấm nhanh */
+.tb-examples {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px dashed #93c5fd;
+  border-radius: var(--radius);
+  background: #eff6ff;
+}
+
+.tb-examples-title {
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.tb-examples-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tb-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 2px solid #bfdbfe;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.tb-chip strong {
+  color: var(--primary);
+}
+
+.tb-chip span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.tb-chip:hover,
+.tb-chip:focus-visible {
+  border-color: var(--primary);
+  box-shadow: var(--shadow);
+  transform: translateY(-1px);
+}
+
+.tb-examples .field-note {
+  margin: 8px 0 0;
+}
+
+/* Khu kiểm tra bền của Xoắn */
+.tau-strength {
+  padding: 16px;
+  border: 2px solid #c7d2fe;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #eef2ff 0%, var(--surface) 70%);
+}
+
+#mz-check-out .guide-block {
+  margin-top: 12px;
+}
+
+.tau-check {
+  box-shadow: var(--shadow);
+}
+
+.tau-check-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+/* Đặt sau .strength-verdict để ghi đè cỡ chữ và lề */
+.tau-verdict {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.tau-check-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  animation: tau-pop 0.35s ease-out;
+}
+
+.tau-check.is-fail .tau-check-icon {
+  background: var(--red);
+}
+
+@keyframes tau-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tau-check-icon {
+    animation: none;
+  }
+
+  .tb-chip {
+    transition: none;
+  }
+}
+
+/* Thanh so sánh τmax và [τ] */
+.tau-meter {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+
+.tau-meter-row {
+  display: grid;
+  grid-template-columns: 3.6em 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.tau-meter-name {
+  font-weight: 700;
+}
+
+.tau-meter-track {
+  position: relative;
+  height: 16px;
+  border-radius: 8px;
+  background: #e2e8f0;
+}
+
+.tau-meter-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 8px;
+  background: var(--green);
+  transition: width 0.5s ease-out;
+}
+
+.tau-meter-bar.is-fail {
+  background: var(--red);
+}
+
+.tau-meter-bar.is-allow {
+  background: #94a3b8;
+}
+
+.tau-meter-limit {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--primary-dark);
+}
+
+.tau-meter-val {
+  min-width: 4.5em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Ghi chú khi kết luận gần đúng (giáo trình) khác kết luận chính xác */
+.approx-warn {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-left: 4px solid var(--yellow);
+  border-radius: 6px;
+  background: #fefce8;
+  font-size: 0.95rem;
+}
+
+/* Hình minh họa mục "Điều kiện bền khi xoắn" */
+.rule-svg .kb-track {
+  fill: #e2e8f0;
+}
+
+.rule-svg .kb-ok {
+  fill: var(--green);
+}
+
+.rule-svg .kb-limit {
+  stroke: var(--primary-dark);
+  stroke-width: 3;
+}
+
+.rule-svg .kb-box {
+  fill: var(--surface);
+  stroke: #cbd5e1;
+  stroke-width: 1.5;
+}
+
+.rule-svg .kb-box-on {
+  fill: #dbeafe;
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+.rule-svg .kb-step {
+  fill: var(--primary);
+}
+
+.rule-svg .kb-step-end {
+  fill: var(--green);
+}
+
+.rule-svg .kb-step-num {
+  fill: #fff;
+  font-weight: 700;
+}
+
+.rule-svg .kb-link {
+  stroke: #94a3b8;
+  stroke-width: 2;
+}
