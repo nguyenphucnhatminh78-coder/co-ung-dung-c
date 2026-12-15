@@ -2,7 +2,7 @@
 
 > File bàn giao cho một phiên Claude Code mới. Đọc hết file này **trước khi làm bất cứ việc gì**.
 > Trạng thái ghi trong file: `main` sau khi merge PR #12 (Uốn: ứng suất, điều kiện bền, bài tập) — website đã đủ 4 module, ngày 15/12/2026.
-> PR #6 merge tại `12fbf9f`, PR #7 tại `ee51455`, PR #8 tại `9c9e2a6`. PR #9 tại `5c8b655`, PR #10 tại `08a0d66`, PR #11 tại `7daee27`. Sau đó: PR #12 Uốn ứng suất, bền, bài tập (xem `git log --merges`). Xem `git log --merges` để biết commit mới nhất.
+> PR #6 merge tại `12fbf9f`, PR #7 tại `ee51455`, PR #8 tại `9c9e2a6`. PR #9 tại `5c8b655`, PR #10 tại `08a0d66`, PR #11 tại `7daee27`, PR #12 tại `00d3d17`. Sau đó: PR #13 Xoắn đơn vị, chọn kích thước, tải trọng cho phép (xem `git log --merges`). Xem `git log --merges` để biết commit mới nhất.
 
 ---
 
@@ -57,7 +57,7 @@ Mỗi trang module đều có:
 
 ## 4. Trạng thái git
 
-- `main` chứa PR #1–#12 (xem `git log --merges`). Working tree sạch.
+- `main` chứa PR #1–#13 (xem `git log --merges`). Working tree sạch.
 - Các PR đã merge (đều từ nhánh `claude/sleepy-shannon-k4epy8`):
 
 | PR | Commit merge | Nội dung |
@@ -73,7 +73,8 @@ Mỗi trang module đều có:
 | #9 | `5c8b655` | Kéo – nén: biến dạng dọc ΔL, ε, định luật Hooke (công cụ + lý thuyết 4 thẻ), ví dụ giáo trình 4, 5; docs/05 mục B.4 |
 | #10 | `08a0d66` | Bài tập tự luyện Kéo – nén (Bài 1–6) và Xoắn (Bài 2–9, 11) theo giáo trình: nhập đáp số, kiểm tra, mở đề trong công cụ, xem đáp số; `js/luyen-tap.js`; docs/05 mục B.5 |
 | #11 | `7daee27` | Uốn: lý thuyết (9 thẻ), công cụ phản lực + Q<sub>y</sub> + M<sub>x</sub> (hai gối / ngàm; P, m, q), vẽ biểu đồ, hướng dẫn 5 bước, tự làm, Ví dụ 1–7; `js/uon.js`; docs/05 mục D.1 |
-| #12 | (xem `git log --merges`) | Uốn: lý thuyết ứng suất uốn (3 thẻ), điều kiện bền (3 thẻ); chế độ "Ứng suất · Bền" (kiểm tra bền, chọn kích thước); bài tập mục 6.3 (14 bài); docs/05 mục D.2 |
+| #12 | `00d3d17` | Uốn: lý thuyết ứng suất uốn (3 thẻ), điều kiện bền (3 thẻ); chế độ "Ứng suất · Bền" (kiểm tra bền, chọn kích thước); bài tập mục 6.3 (14 bài); docs/05 mục D.2 |
+| #13 | (xem `git log --merges`) | Xoắn: chọn đơn vị như giáo trình (N·m, mm, MPa, N/m²), [θ] mặc định 0,15 độ/m, chọn D theo bền/cứng, tải trọng cho phép, "góc xoắn tuyệt đối", nút Ví dụ 4, 5, 7 đúng đơn vị đề; docs/05 mục C.5 |
 
 **Quy trình làm việc đã dùng (giữ nguyên):**
 - Mỗi phần việc là một PR riêng từ nhánh phát triển.
@@ -316,7 +317,7 @@ Từ PR #8: validateG, validateAllowTheta, computeTwist, checkStiff, twistSteps,
 
 ## 10. Phần chưa làm
 
-- **Xoắn:** dạng "tải trọng cho phép" và "chọn kích thước" (bền và cứng) trong công cụ, biểu đồ φ dọc trục; mômen xoắn phân bố.
+- **Xoắn:** biểu đồ φ dọc trục; mômen xoắn phân bố; công cụ đổi công suất m = 9,55·N/n.
 - **Kéo – nén:** điều kiện bền dạng 2 và 3, tải phân bố q; có thể sửa nguy cơ nét đứng giả (mục 9.1) nếu giảng viên đồng ý.
 - **Uốn:** dạng "tải trọng cho phép" trong công cụ; lực xiên, q bậc nhất.
 - Chưa có favicon (không bắt buộc).
@@ -325,7 +326,7 @@ Từ PR #8: validateG, validateAllowTheta, computeTwist, checkStiff, twistSteps,
 
 1. **Website đã đủ 4 module** (Tĩnh học, Kéo – nén, Xoắn, Uốn) theo giáo trình 2025; mọi thẻ "đang phát triển" đã được thay bằng nội dung.
    Từ 15/12/2026 giảng viên giao Claude tự hoàn thiện, không cần duyệt từng PR (PR #9–#12 đã tự merge sau khi test đạt).
-2. Việc có thể làm tiếp (chưa có trong công cụ, đã ghi ở mục 10): dạng "tải trọng cho phép" và "chọn kích thước" của Kéo – nén, Xoắn;
+2. Việc có thể làm tiếp (chưa có trong công cụ, đã ghi ở mục 10): dạng "tải trọng cho phép" và "chọn kích thước" của Kéo – nén (Xoắn đã có từ PR #13);
    "tải trọng cho phép" của Uốn; tải phân bố q của Kéo – nén; lực xiên, q bậc nhất của Uốn; biểu đồ φ dọc trục.
    Nguồn đã có: `docs/03_XOAN_REFERENCE_GIAO_TRINH.md` mục 8–10 và PDF Giáo trình 2025 giảng viên gửi.
    Giữ nguyên các bộ tính đã duyệt (`solve` Tĩnh học, `buildNz`, `computeStress`, `buildMz`, `computeTau`, `checkTau`, `computeTwist`, `checkStiff`, `solve` Uốn).
