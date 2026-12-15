@@ -274,6 +274,23 @@ Nguồn: Giáo trình 2025 Chương 6 mục 6.1.2 (Ví dụ 1–7, Hình 6.3–6
   Qy → Mx → Qy = 0 và cực trị; hình hiện dần), "Tôi tự làm" (nhập phản lực, Qy từng đoạn, Mx tại các điểm, |Mx|max; dùng `js/luyen-tap.js`).
 - Nút ví dụ giáo trình: Ví dụ 1–7.
 
+### D.2. Ứng suất uốn, điều kiện bền, bài tập (phiên bản hiện tại)
+
+Quy ước triển khai website; giảng viên giao Claude tự hoàn thiện ngày 15/12/2026. Nguồn: Giáo trình 2025 mục 6.2.1–6.2.4, 6.3; `04_UON_NGANG_PHANG.md` mục 7.
+
+- Lý thuyết: lớp trung hòa (dầm võng xuống: trên nén, dưới kéo); Bernoulli `σz = Mx·y/Jx`; `Wx` của chữ nhật, tròn, vành khăn, thép định hình (bảng tra);
+  mặt cắt nguy hiểm; vật liệu dẻo/giòn; ba bài toán cơ bản.
+- Chế độ "Ứng suất · Bền": mặt cắt chữ nhật, chữ nhật rỗng (như Ví dụ 4: `Jx = (b₁h₁³ − b₂h₂³)/12`, `Wx = Jx/(h₁/2)`), tròn đặc, vành khăn,
+  hoặc nhập `Wx` theo bảng tra. `σmax = |Mx|max·100 / Wx` (kN/cm²) so với `[σ]`; câu kết luận "Dầm thỏa / không thỏa điều kiện bền."
+  (theo giáo trình "Vậy dầm AD thỏa điều kiện bền"). Bỏ qua ảnh hưởng của lực cắt như giáo trình.
+  Mặt cắt tròn: tính chính xác `πD³/32`; nếu kết luận theo `0,1D³` khác thì ghi chú vàng (như mục C.3). Hướng dẫn 4 bước.
+- "Chọn kích thước": `Wx ≥ |Mx|max/[σ]` ⇒ tròn đặc D, vành khăn (biết η), chữ nhật (biết h = k·b); nhắc làm tròn lên.
+  Chưa làm dạng "xác định tải trọng cho phép" trong công cụ (có trong thẻ lý thuyết).
+- Bài tập (mục 6.3): Bài 1a, b, d, e, f; Bài 2–10. Chiều tải đọc từ hình (ảnh phóng to) và đã đối chiếu với đáp số phản lực của giáo trình.
+  Không đưa Bài 1c (hình vẽ m ngược chiều KĐH nhưng đáp số ứng với m cùng chiều KĐH). Bài 2, 3 giáo trình in `N_D` nhưng gối di động ở C.
+  Bài 4: σ chính xác 20,32 > 20, gần đúng 19,95 ≤ 20 (giáo trình: thỏa) → chấp nhận cả hai. Phản lực nhập có dấu (+ hướng lên).
+- Ví dụ 5 của giáo trình ghi h ≥ 15,14 cm (b ≥ 7,54 cm, h = 2b); website tính h ≥ 15,07 cm.
+
 ## E. Trình tự hướng dẫn Tĩnh học
 
 Lời giải được chia thành hai giai đoạn để sinh viên nhìn rõ:
