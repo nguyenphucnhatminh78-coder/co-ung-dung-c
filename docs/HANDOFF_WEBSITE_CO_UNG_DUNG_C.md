@@ -2,7 +2,7 @@
 
 > File bàn giao cho một phiên Claude Code mới. Đọc hết file này **trước khi làm bất cứ việc gì**.
 > Trạng thái ghi trong file: `main` sau khi merge PR #8 (Xoắn: góc xoắn φ, θ và kiểm tra cứng [θ]), ngày 15/12/2026.
-> PR #6 merge tại `12fbf9f`, PR #7 tại `ee51455`, PR #8 tại `9c9e2a6`. PR #9 tại `5c8b655`. Sau đó: PR #10 Bài tập Kéo – nén và Xoắn (xem `git log --merges`). Xem `git log --merges` để biết commit mới nhất.
+> PR #6 merge tại `12fbf9f`, PR #7 tại `ee51455`, PR #8 tại `9c9e2a6`. PR #9 tại `5c8b655`, PR #10 tại `08a0d66`. Sau đó: PR #11 Uốn (phản lực, Qy, Mx) (xem `git log --merges`). Xem `git log --merges` để biết commit mới nhất.
 
 ---
 
@@ -57,7 +57,7 @@ Mỗi trang module đều có:
 
 ## 4. Trạng thái git
 
-- `main` chứa PR #1–#10 (xem `git log --merges`). Working tree sạch.
+- `main` chứa PR #1–#11 (xem `git log --merges`). Working tree sạch.
 - Các PR đã merge (đều từ nhánh `claude/sleepy-shannon-k4epy8`):
 
 | PR | Commit merge | Nội dung |
@@ -71,7 +71,8 @@ Mỗi trang module đều có:
 | #7 | `ee51455` | Xoắn: điều kiện bền [τ] dạng kiểm tra bền; mục lý thuyết "Điều kiện bền khi xoắn"; nút ví dụ giáo trình (Ví dụ 4, 6, 8); trích yếu Giáo trình 2025 mục 8.1.3.2, 8.3.1 vào `docs/03_XOAN_REFERENCE_GIAO_TRINH.md` mục 8–10; docs/05 mục C.3 |
 | #8 | `9c9e2a6` | Xoắn: góc xoắn φ (từng đoạn, toàn trục, ghi chiều kim đồng hồ theo giáo trình), θ (rad/m, độ/m), kiểm tra cứng [θ]; mục lý thuyết "Góc xoắn và điều kiện cứng"; Ví dụ 9; docs/05 mục C.4 |
 | #9 | `5c8b655` | Kéo – nén: biến dạng dọc ΔL, ε, định luật Hooke (công cụ + lý thuyết 4 thẻ), ví dụ giáo trình 4, 5; docs/05 mục B.4 |
-| #10 | (xem `git log --merges`) | Bài tập tự luyện Kéo – nén (Bài 1–6) và Xoắn (Bài 2–9, 11) theo giáo trình: nhập đáp số, kiểm tra, mở đề trong công cụ, xem đáp số; `js/luyen-tap.js`; docs/05 mục B.5 |
+| #10 | `08a0d66` | Bài tập tự luyện Kéo – nén (Bài 1–6) và Xoắn (Bài 2–9, 11) theo giáo trình: nhập đáp số, kiểm tra, mở đề trong công cụ, xem đáp số; `js/luyen-tap.js`; docs/05 mục B.5 |
+| #11 | (xem `git log --merges`) | Uốn: lý thuyết (9 thẻ), công cụ phản lực + Q<sub>y</sub> + M<sub>x</sub> (hai gối / ngàm; P, m, q), vẽ biểu đồ, hướng dẫn 5 bước, tự làm, Ví dụ 1–7; `js/uon.js`; docs/05 mục D.1 |
 
 **Quy trình làm việc đã dùng (giữ nguyên):**
 - Mỗi phần việc là một PR riêng từ nhánh phát triển.
@@ -215,8 +216,11 @@ Mỗi trang module đều có:
     "Hướng dẫn tôi tính góc xoắn" 4 bước; nhập [θ] + đơn vị → "Kiểm tra cứng" / "Hướng dẫn tôi kiểm tra cứng" 4 bước.
 - **Chưa làm:** dạng "tải trọng cho phép" và "chọn kích thước" (bền và cứng), biểu đồ φ dọc trục, mômen xoắn phân bố; chưa cho nhập ρ. Bài tập tự luyện: PR #10 (9 bài, giáo trình mục 8.3).
 
-### Uốn — chưa làm
-Chỉ có khung trang và thẻ "Đang phát triển".
+### Uốn — đã có phản lực, Qy, Mx, vẽ nhanh biểu đồ (PR #11, docs/05 mục D.1)
+- Lý thuyết: khái niệm, nội lực Q<sub>y</sub>/M<sub>x</sub>, phản lực (3 thẻ); quy tắc vẽ nhanh Q<sub>y</sub> (3 thẻ), M<sub>x</sub> (3 thẻ).
+- Công cụ `js/uon.js`: hai gối hoặc ngàm trái/phải; P, m, q đều; phản lực từng phương trình; biểu đồ Q<sub>y</sub>, M<sub>x</sub> (tô màu theo dấu, Q<sub>y</sub> = 0, cực trị, |M<sub>x</sub>|max);
+  3 chế độ (Vẽ biểu đồ, Hướng dẫn 5 bước, Tôi tự làm); nút Ví dụ 1–7 của giáo trình (đã đối chiếu: phản lực, M<sub>x</sub> tại các điểm, 137/4 của Ví dụ 5).
+- **Chưa làm:** ứng suất uốn, điều kiện bền, bài tập (PR #12).
 
 ## 7. Các hàm quan trọng
 
@@ -311,7 +315,7 @@ Từ PR #8: validateG, validateAllowTheta, computeTwist, checkStiff, twistSteps,
 
 - **Xoắn:** dạng "tải trọng cho phép" và "chọn kích thước" (bền và cứng) trong công cụ, biểu đồ φ dọc trục; mômen xoắn phân bố.
 - **Kéo – nén:** điều kiện bền dạng 2 và 3, tải phân bố q; có thể sửa nguy cơ nét đứng giả (mục 9.1) nếu giảng viên đồng ý.
-- **Uốn:** toàn bộ (phản lực, Q<sub>y</sub>, M<sub>x</sub>, vẽ nhanh, ứng suất uốn, điều kiện bền). Docs/05 mục D đã có một số quy ước sơ bộ.
+- **Uốn:** ứng suất uốn, điều kiện bền, bài tập; lực xiên, q bậc nhất.
 - Chưa có favicon (không bắt buộc).
 
 ## 11. NEXT STEP
