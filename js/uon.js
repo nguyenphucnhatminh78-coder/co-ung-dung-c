@@ -396,7 +396,8 @@
    * σz = Mx·y/Jx (Bernoulli); σmax = |Mx|max / Wx ≤ [σ] (vật liệu dẻo [σ]k = [σ]n = [σ]).
    * Wx: chữ nhật b·h²/6; chữ nhật rỗng Jx/(h₁/2) với Jx = (b₁h₁³ − b₂h₂³)/12 (như Ví dụ 4); tròn πD³/32 ≈ 0,1D³;
    * vành khăn πD³/32·(1 − η⁴) ≈ 0,1D³(1 − η⁴); thép định hình: nhập Wx theo bảng tra.
-   * Website tính chính xác có π; dạng gần đúng 0,1D³ của giáo trình chỉ để đối chiếu (như mục C.3 của Xoắn).
+   * Giảng viên quyết định (15/12/2026): mặt cắt tròn/vành khăn tính và kết luận theo giáo trình Wx ≈ 0,1D³(1 − η⁴);
+   * giá trị chính xác có π (πD³/32) chỉ ghi chú tham khảo (Wpi). Chữ nhật b·h²/6 không đổi.
    */
   var SECTION_KINDS = [
     { v: "rect", t: "Chữ nhật b × h", fields: [["b", "b (cm)"], ["h", "h (cm)"]] },
@@ -425,7 +426,7 @@
     return { ok: ok, errors: errors, sec: ok ? v : null };
   }
 
-  // Đặc trưng hình học: Jx (cm⁴, nếu có), ymax (cm), Wx (cm³), Wapprox (dạng gần đúng của giáo trình, nếu có)
+  // Đặc trưng hình học: Jx (cm⁴, nếu có), ymax (cm), Wx (cm³, theo giáo trình), Wpi (chính xác có π, để tham khảo)
   function sectionWx(sec) {
     if (sec.kind === "rect") return { J: sec.b * Math.pow(sec.h, 3) / 12, y: sec.h / 2, W: sec.b * sec.h * sec.h / 6,
       text: "W<sub>x</sub> = b·h²/6 = " + fmt(sec.b) + " · " + fmt(sec.h) + "² / 6" };
@@ -435,12 +436,12 @@
         text: "J<sub>x</sub> = (b₁h₁³ − b₂h₂³)/12 = (" + fmt(sec.b1) + "·" + fmt(sec.h1) + "³ − " + fmt(sec.b2) + "·" + fmt(sec.h2) + "³)/12 = " + fmt(J) +
           " cm⁴; y<sub>max</sub> = h₁/2 = " + fmt(sec.h1 / 2) + " cm; W<sub>x</sub> = J<sub>x</sub>/y<sub>max</sub>" };
     }
-    if (sec.kind === "circle") return { J: Math.PI * Math.pow(sec.D, 4) / 64, y: sec.D / 2, W: Math.PI * Math.pow(sec.D, 3) / 32,
-      Wapprox: 0.1 * Math.pow(sec.D, 3), text: "W<sub>x</sub> = πD³/32 = π · " + fmt(sec.D) + "³ / 32" };
+    if (sec.kind === "circle") return { J: Math.PI * Math.pow(sec.D, 4) / 64, y: sec.D / 2, W: 0.1 * Math.pow(sec.D, 3),
+      Wpi: Math.PI * Math.pow(sec.D, 3) / 32, text: "W<sub>x</sub> ≈ 0,1D³ = 0,1 · " + fmt(sec.D) + "³" };
     if (sec.kind === "ring") {
       var k = 1 - Math.pow(sec.d / sec.D, 4);
-      return { J: Math.PI * Math.pow(sec.D, 4) / 64 * k, y: sec.D / 2, W: Math.PI * Math.pow(sec.D, 3) / 32 * k, Wapprox: 0.1 * Math.pow(sec.D, 3) * k, eta: sec.d / sec.D,
-        text: "η = d/D = " + fmt(sec.d / sec.D) + "; W<sub>x</sub> = πD³/32 · (1 − η⁴) = π · " + fmt(sec.D) + "³/32 · (1 − " + fmt(sec.d / sec.D) + "⁴)" };
+      return { J: Math.PI * Math.pow(sec.D, 4) / 64 * k, y: sec.D / 2, W: 0.1 * Math.pow(sec.D, 3) * k, Wpi: Math.PI * Math.pow(sec.D, 3) / 32 * k, eta: sec.d / sec.D,
+        text: "η = d/D = " + fmt(sec.d / sec.D) + "; W<sub>x</sub> ≈ 0,1D³(1 − η⁴) = 0,1 · " + fmt(sec.D) + "³ · (1 − " + fmt(sec.d / sec.D) + "⁴)" };
     }
     return { J: null, y: null, W: sec.W, text: "W<sub>x</sub> theo bảng tra" };
   }
@@ -467,10 +468,10 @@
     var sh = fmtPair(sigma, allow);
     var res = { sec: sec, geo: g, M: r.Mmax, Mcm: Mcm, sigma: sigma, allow: allow, ok: ok, sign: ok ? "≤" : ">", sText: sh.a, aText: sh.b, extra: sh.extra,
       where: r.MmaxAt.map(function (w) { return w.at; }).join(", ") };
-    if (g.Wapprox) {
-      res.sApprox = Mcm / g.Wapprox;
-      res.okApprox = res.sApprox <= allow;
-      res.differs = res.okApprox !== ok;
+    if (g.Wpi) {
+      res.sPi = Mcm / g.Wpi;
+      res.okPi = res.sPi <= allow;
+      res.differs = res.okPi !== ok;
     }
     return res;
   }
@@ -491,9 +492,9 @@
       "<span class=\"tau-meter-val\">" + c.sText + "</span></div><div class=\"tau-meter-row\"><span class=\"tau-meter-name\">[σ]</span><span class=\"tau-meter-track\">" +
       "<span class=\"tau-meter-bar is-allow\" style=\"width:" + pct(c.allow) + "%\"></span><span class=\"tau-meter-limit\" style=\"left:" + pct(c.allow) + "%\"></span></span>" +
       "<span class=\"tau-meter-val\">" + c.aText + "</span></div></div>" +
-      (c.differs ? "<p class=\"approx-warn\"><strong>Lưu ý:</strong> nếu tính tay theo dạng gần đúng của giáo trình (W<sub>x</sub> ≈ 0,1D³" + (c.sec.kind === "ring" ? "(1 − η⁴)" : "") +
-        "), σ<sub>max</sub> ≈ " + fmtD(c.sApprox, 3) + " kN/cm² → " + (c.okApprox ? "thỏa" : "không thỏa") + " điều kiện bền. Website tính chính xác có π nên σ<sub>max</sub> = " +
-        c.sText + " → " + (c.ok ? "thỏa" : "không thỏa") + ". Hai cách khác kết luận vì σ<sub>max</sub> rất gần [σ]; kết luận của website dựa trên giá trị chính xác.</p>" : "") + "</div>";
+      (c.differs ? "<p class=\"approx-warn\"><strong>Tham khảo:</strong> nếu tính chính xác có π (W<sub>x</sub> = πD³/32" + (c.sec.kind === "ring" ? "·(1 − η⁴)" : "") +
+        "), σ<sub>max</sub> = " + fmtD(c.sPi, 3) + " kN/cm² → " + (c.okPi ? "thỏa" : "không thỏa") + " điều kiện bền. Hai cách khác kết luận vì σ<sub>max</sub> rất gần [σ]; " +
+        "website kết luận theo công thức của giáo trình (W<sub>x</sub> ≈ 0,1D³), giống cách làm bài.</p>" : "") + "</div>";
   }
 
   // "Hướng dẫn tôi kiểm tra bền" (4 bước)
@@ -505,11 +506,11 @@
           "<p>|" + MX + "|<sub>max</sub> = " + fmt(c.M) + " kN·m = <strong>" + fmt(c.Mcm) + " kN·cm</strong> (đổi 1 kN·m = 100 kN·cm vì W<sub>x</sub> tính bằng cm³).</p>" },
       { title: "Tính W<sub>x</sub> của mặt cắt",
         html: "<p>" + g.text + " = <strong>" + fmt(g.W) + " cm³</strong>" + (g.J ? " (J<sub>x</sub> = " + fmt(g.J) + " cm⁴)" : "") + ".</p>" +
-          (g.Wapprox ? "<p class=\"approx\">Dạng gần đúng của giáo trình: W<sub>x</sub> ≈ 0,1D³" + (c.sec.kind === "ring" ? "(1 − η⁴)" : "") + " = " + fmt(g.Wapprox) + " cm³.</p>" : "") },
+          (g.Wpi ? "<p class=\"approx\">Tham khảo – chính xác có π: W<sub>x</sub> = πD³/32" + (c.sec.kind === "ring" ? "·(1 − η⁴)" : "") + " = " + fmt(g.Wpi) + " cm³.</p>" : "") },
       { title: "Tính σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub>",
         html: "<p>σ<sub>max</sub> = " + fmt(c.Mcm) + " / " + fmt(g.W) + " = <strong>" + c.sText + " kN/cm²</strong>.</p>" +
           "<p class=\"field-note\">Bỏ qua ảnh hưởng của lực cắt (như giáo trình). Ứng suất lớn nhất ở thớ ngoài cùng: σ = " + MX + "·y<sub>max</sub>/J<sub>x</sub> = " + MX + "/W<sub>x</sub>.</p>" +
-          (c.sApprox !== undefined ? "<p class=\"approx\">Tính tay theo dạng gần đúng: σ<sub>max</sub> ≈ " + fmtD(c.sApprox, 3) + " kN/cm².</p>" : "") },
+          (c.sPi !== undefined ? "<p class=\"approx\">Tham khảo – chính xác có π: σ<sub>max</sub> = " + fmtD(c.sPi, 3) + " kN/cm².</p>" : "") },
       { title: "So sánh với [σ] và kết luận",
         html: bendResult(c) + "<p class=\"field-note\">Điều kiện bền: σ<sub>max</sub> = |" + MX + "|<sub>max</sub>/W<sub>x</sub> ≤ [σ]. Bằng nhau vẫn thỏa.</p>" }
     ];
@@ -519,16 +520,16 @@
   function chooseSize(r, allow, kind, param) {
     var Wmin = r.Mmax * 100 / allow;
     var out = { Wmin: Wmin, kind: kind };
-    if (kind === "circle") { out.D = Math.cbrt(32 * Wmin / Math.PI); out.Dapprox = Math.cbrt(Wmin / 0.1); }
-    else if (kind === "ring") { var k = 1 - Math.pow(param, 4); out.D = Math.cbrt(32 * Wmin / (Math.PI * k)); out.Dapprox = Math.cbrt(Wmin / (0.1 * k)); out.d = out.D * param; out.eta = param; }
+    if (kind === "circle") { out.D = Math.cbrt(Wmin / 0.1); out.Dpi = Math.cbrt(32 * Wmin / Math.PI); }
+    else if (kind === "ring") { var k = 1 - Math.pow(param, 4); out.D = Math.cbrt(Wmin / (0.1 * k)); out.Dpi = Math.cbrt(32 * Wmin / (Math.PI * k)); out.d = out.D * param; out.eta = param; }
     else if (kind === "rect") { out.b = Math.cbrt(6 * Wmin / (param * param)); out.h = out.b * param; out.k = param; }
     return out;
   }
 
   function chooseText(o) {
     var s = "<p>W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] = <strong>" + fmt(o.Wmin) + " cm³</strong>.</p>";
-    if (o.kind === "circle") s += "<p>Tròn đặc: πD³/32 ≥ W<sub>x</sub> ⇒ <strong>D ≥ " + fmt(o.D) + " cm</strong> <span class=\"approx\">(gần đúng 0,1D³: D ≥ " + fmt(o.Dapprox) + " cm)</span>.</p>";
-    if (o.kind === "ring") s += "<p>Vành khăn η = " + fmt(o.eta) + ": <strong>D ≥ " + fmt(o.D) + " cm, d = ηD ≥ " + fmt(o.d) + " cm</strong> <span class=\"approx\">(gần đúng: D ≥ " + fmt(o.Dapprox) + " cm)</span>.</p>";
+    if (o.kind === "circle") s += "<p>Tròn đặc: 0,1D³ ≥ W<sub>x</sub> ⇒ <strong>D ≥ ∛(W<sub>x</sub>/0,1) = " + fmt(o.D) + " cm</strong> <span class=\"approx\">(tham khảo – chính xác có π: D ≥ " + fmt(o.Dpi) + " cm)</span>.</p>";
+    if (o.kind === "ring") s += "<p>Vành khăn η = " + fmt(o.eta) + ": 0,1D³(1 − η⁴) ≥ W<sub>x</sub> ⇒ <strong>D ≥ " + fmt(o.D) + " cm, d = ηD ≥ " + fmt(o.d) + " cm</strong> <span class=\"approx\">(tham khảo – chính xác có π: D ≥ " + fmt(o.Dpi) + " cm)</span>.</p>";
     if (o.kind === "rect") s += "<p>Chữ nhật h = " + fmt(o.k) + "·b: W<sub>x</sub> = b·h²/6 = " + fmt(o.k * o.k) + "·b³/6 ⇒ <strong>b ≥ " + fmt(o.b) + " cm, h ≥ " + fmt(o.h) + " cm</strong>.</p>";
     return s + "<p class=\"field-note\">Chọn kích thước thực tế làm tròn <strong>lên</strong>.</p>";
   }
@@ -786,7 +787,7 @@
       book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 31 kN, N = 49 kN (giáo trình in N<sub>D</sub>; gối di động ở C), D ≥ 12,9 cm." },
     { title: "Bài 4 (Hình 6.21)", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" }, loads: [L_("m", "1", "20", "cw"), L_("P", "1", "10", "down"), L_("P", "3", "30", "up")] },
       check: { sec: { kind: "ring", D: "12", d: "7,2" }, text: "tròn rỗng D = 12 cm, d = 0,6D = 7,2 cm" }, allow: "20", acceptBoth: true,
-      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 10 kN, N<sub>C</sub> = 30 kN. Dầm AD thỏa điều kiện bền (tính gần đúng 0,1D³(1 − η⁴))." },
+      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 10 kN, N<sub>C</sub> = 30 kN. Dầm AD thỏa điều kiện bền." },
     { title: "Bài 5 (Hình 6.22)", data: { L: "4", support: { type: "goi", pin: "0", roller: "3" }, loads: [L_("P", "1", "12", "down"), L_("m", "2", "19", "ccw"), L_("P", "4", "28", "down")] },
       check: { sec: { kind: "circle", D: "9" }, text: "tròn đặc D = 9 cm" }, allow: "20",
       book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 5 kN, N<sub>D</sub> = 35 kN." },
@@ -829,12 +830,12 @@
     if (ex.check) {
       c = checkBend(r, validateSection(ex.check.sec).sec, allow);
       var both = ex.acceptBoth && c.differs;
-      qs.push({ label: "σ<sub>max</sub>", unit: "kN/cm²", answer: c.sigma, tol: 0.02, alt: c.sApprox !== undefined ? [c.sApprox] : [] });
+      qs.push({ label: "σ<sub>max</sub>", unit: "kN/cm²", answer: c.sigma, tol: 0.02, alt: c.sPi !== undefined ? [c.sPi] : [] });
       qs.push({ label: "Kết luận kiểm tra bền", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }], answer: c.ok ? "ok" : "fail",
-        alt: both ? [c.okApprox ? "ok" : "fail"] : [], altMsg: "Chấp nhận theo giáo trình (tính gần đúng 0,1D³). Tính chính xác có π: σmax = " + c.sText + " " + c.sign + " " + c.aText + ".",
+        alt: both ? [c.okPi ? "ok" : "fail"] : [], altMsg: "Chấp nhận theo cách tính chính xác có π (σmax = " + fmtD(c.sPi, 3) + "). Theo giáo trình (0,1D³): σmax = " + c.sText + " " + c.sign + " " + c.aText + ".",
         hint: "Chưa đúng. So sánh σmax với [σ] = " + ex.allow + " kN/cm²." });
       sol += "<p>W<sub>x</sub> = " + fmt(c.geo.W) + " cm³ → σ<sub>max</sub> = " + fmt(c.Mcm) + " / " + fmt(c.geo.W) + " = " + c.sText + " kN/cm² " + c.sign + " [σ] = " + c.aText + " → " +
-        (c.ok ? "thỏa" : "không thỏa") + " điều kiện bền" + (c.sApprox !== undefined ? " (gần đúng: " + fmtD(c.sApprox, 3) + " kN/cm²" + (c.differs ? ", kết luận khác vì σ rất gần [σ]" : "") + ")" : "") + ".</p>";
+        (c.ok ? "thỏa" : "không thỏa") + " điều kiện bền" + (c.sPi !== undefined ? " (tham khảo – chính xác có π: " + fmtD(c.sPi, 3) + " kN/cm²" + (c.differs ? ", kết luận khác vì σ rất gần [σ]" : "") + ")" : "") + ".</p>";
       req += " c. Bỏ qua ảnh hưởng của lực cắt, tính σ<sub>max</sub> và kiểm tra bền.";
     } else if (ex.size) {
       z = chooseSize(r, allow, ex.size.kind, ex.size.kind === "rect" ? ex.size.k : ex.size.eta);
@@ -842,7 +843,7 @@
         qs.push({ label: "h<sub>min</sub>", unit: "cm", answer: z.h, tol: 0.02 });
         qs.push({ label: "b<sub>min</sub>", unit: "cm", answer: z.b, tol: 0.02 });
       } else {
-        qs.push({ label: "D<sub>min</sub>", unit: "cm", answer: z.D, tol: 0.02, alt: [z.Dapprox] });
+        qs.push({ label: "D<sub>min</sub>", unit: "cm", answer: z.D, tol: 0.02, alt: [z.Dpi] });
       }
       sol += chooseText(z);
       req += " c. Tính kích thước mặt cắt theo điều kiện bền.";

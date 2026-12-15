@@ -328,6 +328,16 @@ Quy ước triển khai website; giảng viên giao Claude tự hoàn thiện ng
   Bài 4: σ chính xác 20,32 > 20, gần đúng 19,95 ≤ 20 (giáo trình: thỏa) → chấp nhận cả hai. Phản lực nhập có dấu (+ hướng lên).
 - Ví dụ 5 của giáo trình ghi h ≥ 15,14 cm (b ≥ 7,54 cm, h = 2b); website tính h ≥ 15,07 cm.
 
+### D.3. Cơ sở tính của Uốn: theo công thức của giáo trình (thay thế các câu về π ở mục D.2)
+
+Giảng viên quyết định ngày 15/12/2026 ("Uốn cũng theo giáo trình"), giống mục C.6 của Xoắn:
+
+- Mặt cắt tròn: **Wx ≈ 0,1D³**; vành khăn: **Wx ≈ 0,1D³(1 − η⁴)** (giáo trình mục 6.2.3) là giá trị chính để tính σmax, kết luận bền,
+  chọn kích thước (D ≥ ∛(Wx/0,1), ∛(Wx/(0,1(1 − η⁴)))) và chấm bài tập. Giá trị có π (πD³/32) chỉ ghi chú "Tham khảo".
+- Chữ nhật (b·h²/6), chữ nhật rỗng (Jx/ymax), thép định hình (bảng tra) không đổi.
+- Đối chiếu: Ví dụ 3 d ≥ 12,48 (≈ 12,5); Ví dụ 6 σ = 14,63; Ví dụ 7 Wx = 172,8, σ = 17,36; Bài 3 D ≥ 12,89 (≈ 12,9);
+  Bài 4 σ = 19,95 ≤ 20 → thỏa (π: 20,32, ghi chú tham khảo); Bài 10 thỏa — đều khớp giáo trình.
+
 ## E. Trình tự hướng dẫn Tĩnh học
 
 Lời giải được chia thành hai giai đoạn để sinh viên nhìn rõ:
