@@ -1,8 +1,8 @@
 # HANDOFF — Website "Cơ ứng dụng C – Học từ căn bản"
 
 > File bàn giao cho một phiên Claude Code mới. Đọc hết file này **trước khi làm bất cứ việc gì**.
-> Trạng thái ghi trong file: `main` sau khi merge PR #7 (Xoắn: điều kiện bền [τ], dạng kiểm tra bền), ngày 15/12/2026.
-> PR #6 merge tại `12fbf9f`. Xem `git log --merges` để biết commit mới nhất.
+> Trạng thái ghi trong file: `main` sau khi merge PR #8 (Xoắn: góc xoắn φ, θ và kiểm tra cứng [θ]), ngày 15/12/2026.
+> PR #6 merge tại `12fbf9f`, PR #7 tại `ee51455`. Xem `git log --merges` để biết commit mới nhất.
 
 ---
 
@@ -57,7 +57,7 @@ Mỗi trang module đều có:
 
 ## 4. Trạng thái git
 
-- `main` chứa PR #1–#7 (xem `git log --merges`). Working tree sạch.
+- `main` chứa PR #1–#8 (xem `git log --merges`). Working tree sạch.
 - Các PR đã merge (đều từ nhánh `claude/sleepy-shannon-k4epy8`):
 
 | PR | Commit merge | Nội dung |
@@ -68,7 +68,8 @@ Mỗi trang module đều có:
 | #4 | `3528a7f` | Kéo – nén: điều kiện bền, dạng **kiểm tra bền** `|σz|max ≤ [σ]` |
 | #5 | `6400c49` | Xoắn: Mz và biểu đồ Mz (bộ tính riêng `buildMz`, 3 chế độ học); hình mômen theo giáo trình; ký hiệu m₁, m₂ |
 | #6 | `12fbf9f` | Xoắn: đặc trưng tiết diện J<sub>ρ</sub>, W<sub>o</sub>, ứng suất tiếp τ<sub>ρ</sub>, τ<sub>max</sub>; trục bậc, tròn đặc/rỗng; `docs/03_XOAN_REFERENCE_GIAO_TRINH.md`; docs/05 mục C.2 |
-| #7 | (xem `git log --merges`) | Xoắn: điều kiện bền [τ] dạng kiểm tra bền; mục lý thuyết "Điều kiện bền khi xoắn"; nút ví dụ giáo trình (Ví dụ 4, 6, 8); trích yếu Giáo trình 2025 mục 8.1.3.2, 8.3.1 vào `docs/03_XOAN_REFERENCE_GIAO_TRINH.md` mục 8–10; docs/05 mục C.3 |
+| #7 | `ee51455` | Xoắn: điều kiện bền [τ] dạng kiểm tra bền; mục lý thuyết "Điều kiện bền khi xoắn"; nút ví dụ giáo trình (Ví dụ 4, 6, 8); trích yếu Giáo trình 2025 mục 8.1.3.2, 8.3.1 vào `docs/03_XOAN_REFERENCE_GIAO_TRINH.md` mục 8–10; docs/05 mục C.3 |
+| #8 | (xem `git log --merges`) | Xoắn: góc xoắn φ (từng đoạn, toàn trục, ghi chiều kim đồng hồ theo giáo trình), θ (rad/m, độ/m), kiểm tra cứng [θ]; mục lý thuyết "Góc xoắn và điều kiện cứng"; Ví dụ 9; docs/05 mục C.4 |
 
 **Quy trình làm việc đã dùng (giữ nguyên):**
 - Mỗi phần việc là một PR riêng từ nhánh phát triển.
@@ -135,7 +136,7 @@ Mỗi trang module đều có:
 - Phạm vi nhập: 0 ≤ x < L, trị số > 0, tối đa 6 mômen; cho phép mômen rất gần nhau và cùng vị trí.
 - Đơn vị phiên bản hiện tại: L (m), mômen (kN·m), M<sub>z</sub> (kN·m).
   Đơn vị của D, d, J<sub>ρ</sub>, W<sub>o</sub>, τ: xem docs/05 mục C.2 (D, d: cm; J<sub>ρ</sub>: cm⁴; W<sub>o</sub>: cm³; τ: kN/cm²; đổi 1 kN·m = 100 kN·cm).
-  Đơn vị của G, θ **chưa quyết định**; phải hỏi giảng viên.
+  Đơn vị của G, φ, θ, [θ]: docs/05 mục C.4 (G kN/cm², φ rad, θ rad/m và độ/m, [θ] chọn rad/m hoặc độ/m).
 - Ứng suất tiếp (docs/05 mục C.2, nguồn `docs/03_XOAN_REFERENCE_GIAO_TRINH.md`):
   - ký hiệu J<sub>ρ</sub>, W<sub>o</sub> (chữ o thường); không hiển thị J<sub>o</sub>, W₀;
   - engine dùng công thức chính xác có π, không làm tròn trung gian; dạng gần đúng 0,1D⁴ / 0,2D³ chỉ hiển thị trong lý thuyết và bước giải, kèm ghi chú chênh lệch; không thành cột riêng;
@@ -148,6 +149,11 @@ Mỗi trang module đều có:
   - so sánh bằng giá trị chính xác có π, bằng nhau vẫn thỏa, không dung sai; "Trục thỏa / không thỏa điều kiện bền.";
   - "đoạn nguy hiểm" chỉ dùng trong khu Kiểm tra bền;
   - khi kết luận gần đúng (0,2D³) khác kết luận chính xác (Ví dụ 8 giáo trình: 11,85 ≤ 12 nhưng 12,072 &gt; 12) thì hiện ghi chú vàng nêu cả hai.
+- Góc xoắn và kiểm tra cứng (docs/05 mục C.4, nguồn Giáo trình 2025 mục 8.1.3.2, 8.3.1.2):
+  - φ = M<sub>z</sub>·l/(G·J<sub>ρ</sub>) từng đoạn, giữ dấu M<sub>z</sub>; φ<sub>A</sub> = tổng = góc xoắn đầu tự do A so với ngàm;
+  - **chiều quay (giảng viên chọn):** φ &gt; 0 → "theo chiều kim đồng hồ", φ &lt; 0 → "ngược chiều kim đồng hồ" (theo cách ghi của giáo trình Ví dụ 6, 7, 8);
+  - G điền sẵn 8000 kN/cm²; θ hiển thị rad/m và độ/m; [θ] chọn rad/m hoặc độ/m;
+  - "Trục thỏa / không thỏa điều kiện cứng."; "Đoạn có |θ| lớn nhất" (không gọi đoạn nguy hiểm).
 
 ### 5.5. Cách vẽ mômen xoắn đã chốt (theo Hình 8.5, 8.6, 8.7b, 8.8b của giáo trình)
 - **Trục** (8.7b, 8.8b): hai nét song song, đường tâm nét chấm gạch, chấm nhỏ tại các điểm A, B, C…; tên điểm ở dưới.
@@ -187,10 +193,11 @@ Mỗi trang module đều có:
   - Tính ứng suất từng đoạn (F ban đầu, điểm đổi tiết diện, bảng σ<sub>z</sub>, hướng dẫn 6 bước, đoạn có |σ<sub>z</sub>| lớn nhất), kèm khu vực **Kiểm tra bền** (nhập [σ], kết luận, "Hướng dẫn tôi kiểm tra bền" 4 bước).
 - **Chưa làm:** Biến dạng (ΔL, Hooke, E), Bài tập; điều kiện bền dạng 2 (xác định F) và dạng 3 (tải trọng cho phép); tải phân bố q.
 
-### Xoắn — đã có Mz, vẽ nhanh Mz, Jρ, Wo, ứng suất tiếp τ, kiểm tra bền [τ]
+### Xoắn — đã có Mz, vẽ nhanh Mz, Jρ, Wo, ứng suất tiếp τ, kiểm tra bền [τ], góc xoắn φ, θ, kiểm tra cứng [θ]
 - Lý thuyết 3 thẻ: nội lực M<sub>z</sub>, quy ước dấu (Hình 8.6), ý nghĩa biểu đồ. Có 9 thẻ quy tắc vẽ nhanh.
 - Lý thuyết "Ứng suất tiếp" 4 thẻ: J<sub>ρ</sub>; τ<sub>ρ</sub> (chỉ để giải thích; tròn rỗng chỉ xét vành khăn); W<sub>o</sub> và τ<sub>max</sub>; trục thay đổi tiết diện.
 - Lý thuyết "Điều kiện bền khi xoắn" 4 thẻ: điều kiện bền; ba dạng bài toán; các bước kiểm tra bền; chú ý tính chính xác/gần đúng (Ví dụ 8).
+- Lý thuyết "Góc xoắn và điều kiện cứng" (`#bien-dang`) 4 thẻ: góc xoắn φ; trục nhiều đoạn và chiều quay; góc xoắn tỷ đối θ; điều kiện cứng (`#dieu-kien-cung`).
 - Công cụ "Tự tạo bài toán M<sub>z</sub>, ứng suất tiếp τ và kiểm tra bền" có 4 chế độ:
   - Vẽ biểu đồ (bảng AB, BC…, các bước nhảy, mômen phản lực tại ngàm);
   - Hướng dẫn tôi vẽ (8 bước);
@@ -199,8 +206,10 @@ Mỗi trang module đều có:
     bảng M<sub>z</sub> (kN·m, kN·cm), D, d, J<sub>ρ</sub>, W<sub>o</sub>, τ<sub>max</sub>; ghi chú "Vuốt ngang…" khi bảng cần cuộn; đoạn có τ<sub>max</sub> lớn nhất tô đỏ.
     Sơ đồ trục bậc đổi bề dày tại điểm đổi tiết diện (sơ đồ), mặt cắt nhỏ đặc/rỗng kèm D, d.
     Sau bảng τ là khu **Kiểm tra bền**: nhập [τ], "Kiểm tra bền" (thẻ ✔/✘, đoạn nguy hiểm, phép so sánh, thanh so sánh τ<sub>max</sub>–[τ]),
-    "Hướng dẫn tôi kiểm tra bền" 4 bước. Đầu chế độ có nút "Thử nhanh với ví dụ của giáo trình" (Ví dụ 4, 6, 8).
-- **Chưa làm:** góc xoắn φ/θ, G, điều kiện cứng [θ], dạng "tải trọng cho phép" và "chọn kích thước", bài tập, mômen xoắn phân bố; chưa cho nhập ρ.
+    "Hướng dẫn tôi kiểm tra bền" 4 bước. Đầu chế độ có nút "Thử nhanh với ví dụ của giáo trình" (Ví dụ 4, 6, 8, 9).
+    Tiếp theo là khu **Góc xoắn và kiểm tra cứng**: nhập G → thẻ φ<sub>A</sub> (rad, độ, chiều quay, hình mũi tên), bảng φ, θ từng đoạn,
+    "Hướng dẫn tôi tính góc xoắn" 4 bước; nhập [θ] + đơn vị → "Kiểm tra cứng" / "Hướng dẫn tôi kiểm tra cứng" 4 bước.
+- **Chưa làm:** dạng "tải trọng cho phép" và "chọn kích thước" (bền và cứng), biểu đồ φ dọc trục, bài tập, mômen xoắn phân bố; chưa cho nhập ρ.
 
 ### Uốn — chưa làm
 Chỉ có khung trang và thẻ "Đang phát triển".
@@ -234,9 +243,11 @@ Chỉ có khung trang và thẻ "Đang phát triển".
 | `tauSteps`, `diagnoseWithSections` | Hướng dẫn 6 bước tính τ; chẩn đoán đoạn qua điểm đổi tiết diện | Giữ nguyên logic |
 
 | `validateAllowTau`, `checkTau`, `tauCheckSteps`, `tauCheckResult` | Kiểm tra bền [τ]: so sánh τ<sub>max</sub> chính xác với [τ]; đối chiếu kết luận gần đúng 0,2D³ | **KHÔNG tự sửa** (đã duyệt) |
+| `computeTwist`, `checkStiff`, `twistSteps`, `stiffSteps`, `twistResult`, `stiffResult` | φ, θ từng đoạn, φ<sub>A</sub>, chiều quay; kiểm tra cứng theo đơn vị [θ]; đối chiếu gần đúng 0,1D⁴ | **KHÔNG tự sửa** (đã duyệt) |
 
 Các hàm xuất thêm cho Node từ PR #6: sectionProps, validateShaftSections, shaftPoints, splitMzAtSections, computeTau, tauSteps, fmt3, diagnoseWithSections.
 Từ PR #7: validateAllowTau, checkTau, tauCheckSteps, tauCheckResult, fmtPair.
+Từ PR #8: validateG, validateAllowTheta, computeTwist, checkStiff, twistSteps, stiffSteps, twistResult, stiffResult, fmtSig.
 
 ### `js/bai-toan.js`
 `solve(d)`: thuật toán tính phản lực **không được thay đổi**.
@@ -274,6 +285,7 @@ Từ PR #7: validateAllowTau, checkTau, tauCheckSteps, tauCheckResult, fmtPair.
 | Hình Xoắn | 11 ca × 3 chế độ × 3 cỡ màn hình: cung đúng vị trí, đúng đầu mũi tên theo dấu; nhãn m<sub>i</sub> đúng; đường gióng không cắt nhãn; không ↺/↻; trục hai nét + đường tâm |
 | J<sub>ρ</sub>, W<sub>o</sub>, τ | T1 tròn đặc D = 10: J<sub>ρ</sub> = 981,748 cm⁴, W<sub>o</sub> = 196,350 cm³, τ(M<sub>z</sub> = 5 kN·m) = 2,546 kN/cm²; T2 rỗng D = 10, d = 8: τ = 4,313; T5 trục bậc (ví dụ mẫu, đổi D 10 → 6 tại x = 4): τ = 0; 10,186; 5,093; 23,579; 11,789 (lớn nhất DE); T7 rỗng D = 8, d = 4, M<sub>z</sub> = 3: τ = 3,183; **Ví dụ 3 giáo trình** D = 6, M<sub>z</sub> = 5: website 11,789; tính tay W<sub>o</sub> ≈ 0,2D³ = 43,2 cm³ → ≈ 11,574 (≈ 11,6) — chênh do xấp xỉ, không phải lỗi; T6 trùng vị trí mômen chỉ tạo một điểm; T10 dữ liệu sai bị chặn; T11 không có bước nhảy tại điểm đổi tiết diện |
 | Kiểm tra bền [τ] | Ví dụ 4: τ<sub>max</sub> = 1,019 ≤ 14, thỏa (CD); Ví dụ 6 trục bậc: τ<sub>BC</sub> = 6,112, τ<sub>DE</sub> = 4,716 ≤ 10, thỏa (BC); **Ví dụ 8**: 12,072 &gt; 12 không thỏa, gần đúng 11,852 ≤ 12 → có ghi chú; bằng nhau thỏa; gần nhau hiện thêm chữ số; [τ] rỗng/chữ/0/âm bị chặn; mọi M<sub>z</sub> = 0 → không có đoạn nguy hiểm |
+| Góc xoắn, kiểm tra cứng | Ví dụ 6: φ<sub>A</sub> = −5,635·10⁻⁴ rad (giáo trình −5,5·10⁻⁴), ngược chiều KĐH; Ví dụ 7 (đổi chiều trục): 0,02545 rad (0,025), theo chiều KĐH; Ví dụ 8: φ = 0,02857 rad (0,028), θ<sub>max</sub> = 0,04024 rad/m ≤ 0,1 thỏa cứng; Ví dụ 9 rỗng: 0,01693 rad (0,017); [θ] độ/m; bằng nhau thỏa; gần nhau thêm chữ số; M<sub>z</sub> = 0 → không xoay |
 
 ## 9. Lỗi đã phát hiện và đã sửa (đừng tái phạm)
 
@@ -293,7 +305,7 @@ Từ PR #7: validateAllowTau, checkTau, tauCheckSteps, tauCheckResult, fmtPair.
 
 ## 10. Phần chưa làm
 
-- **Xoắn:** góc xoắn (G, φ, θ), điều kiện cứng [θ], dạng "tải trọng cho phép" và "chọn kích thước" (bền và cứng), bài tập; mômen xoắn phân bố.
+- **Xoắn:** dạng "tải trọng cho phép" và "chọn kích thước" (bền và cứng), biểu đồ φ dọc trục, bài tập; mômen xoắn phân bố.
 - **Kéo – nén:** biến dạng (ΔL, ε, Hooke, E), bài tập, điều kiện bền dạng 2 và 3, tải phân bố q; có thể sửa nguy cơ nét đứng giả (mục 9.1) nếu giảng viên đồng ý.
 - **Uốn:** toàn bộ (phản lực, Q<sub>y</sub>, M<sub>x</sub>, vẽ nhanh, ứng suất uốn, điều kiện bền). Docs/05 mục D đã có một số quy ước sơ bộ.
 - Chưa có favicon (không bắt buộc).
@@ -301,11 +313,10 @@ Từ PR #7: validateAllowTau, checkTau, tauCheckSteps, tauCheckResult, fmtPair.
 ## 11. NEXT STEP
 
 1. **Tiếp tục module Xoắn.**
-2. J<sub>ρ</sub>, W<sub>o</sub>, τ (PR #6) và kiểm tra bền [τ] (PR #7) **đã xong**. Bước kế tiếp đã thống nhất: **góc xoắn φ, θ và kiểm tra cứng [θ]** (một PR).
-   Nguồn đã có trong `docs/03_XOAN_REFERENCE_GIAO_TRINH.md` mục 8–10 (chép từ PDF Giáo trình 2025 giảng viên gửi; Ví dụ 6–9 có số liệu để test).
-   Đề xuất đã trình bày với giảng viên: G nhập, mặc định 8·10³ kN/cm²; [θ] cho chọn rad/m hoặc độ/m; φ từng đoạn và φ toàn trục, hiển thị có dấu;
-   giữ π chính xác và ghi chú như Ví dụ 8. **Còn phải hỏi:** có ghi "theo/ngược chiều kim đồng hồ" cho φ không (giáo trình chưa nhất quán ở Ví dụ 6 và 7, 8).
-   Giữ nguyên `buildMz`, `computeTau`, `checkTau` và phần hình đã duyệt.
+2. Đã xong: J<sub>ρ</sub>, W<sub>o</sub>, τ (PR #6), kiểm tra bền [τ] (PR #7), góc xoắn φ, θ và kiểm tra cứng [θ] (PR #8).
+   Bước kế tiếp **chờ giảng viên chọn**, ví dụ: dạng "tải trọng cho phép" và "chọn kích thước" (giáo trình Ví dụ 5, 9; Bài tập 2, 3, 8, 11),
+   phần Bài tập Xoắn, hoặc bắt đầu Uốn. Nguồn Xoắn đã có trong `docs/03_XOAN_REFERENCE_GIAO_TRINH.md` mục 8–10.
+   Giữ nguyên `buildMz`, `computeTau`, `checkTau`, `computeTwist`, `checkStiff` và phần hình đã duyệt.
 3. **Trước khi code** phần nào chưa có trong file tham chiếu, phải có nguồn giáo trình (giảng viên có thể gửi PDF như lần 15/12/2026).
 4. **Không được tự suy diễn từ `docs/03`** nếu giáo trình gốc có thông tin đầy đủ hơn. Nếu docs/03 và giáo trình khác nhau, báo giảng viên.
    Tập bài giảng 2026 của giảng viên dùng ký hiệu W<sub>p</sub>, J<sub>p</sub>, d; website giữ W<sub>o</sub>, J<sub>ρ</sub>, D theo giáo trình.

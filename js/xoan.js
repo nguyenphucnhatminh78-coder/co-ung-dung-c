@@ -502,6 +502,213 @@
     ];
   }
 
+  /* ===================== Góc xoắn φ, góc xoắn tỷ đối θ, kiểm tra cứng [θ] (docs/05 mục C.4) =====================
+   * Giáo trình mục 8.1.3.2 và 8.3.1.2:
+   *   φ = Mz·l / (G·Jρ) (rad), trục nhiều đoạn cộng φ từng đoạn, giữ dấu Mz;
+   *   θ = Mz / (G·Jρ) (rad/cm → ×100 rad/m; ×180/π → độ/m);  kiểm tra cứng θmax = |Mz|/(G·Jρ) ≤ [θ].
+   * Đơn vị: Mz kN·cm, l cm, G kN/cm², Jρ cm⁴ (π chính xác). Dạng gần đúng Jρ ≈ 0,1D⁴(1 − η⁴) chỉ để đối chiếu.
+   * Chiều quay ghi theo cách của giáo trình (Ví dụ 6, 7, 8): φ > 0 → theo chiều kim đồng hồ; φ < 0 → ngược chiều kim đồng hồ.
+   * φ toàn trục = tổng φ các đoạn = góc xoắn của mặt cắt đầu tự do A so với ngàm.
+   */
+  var G_DEFAULT = "8000";
+  var ALLOW_TH = "[θ]";
+  var TH = "θ";
+  var THMAX = "θ<sub>max</sub>";
+  var DEG = 180 / Math.PI;
+
+  function validatePositive(raw, name, example) {
+    var error = "";
+    var v = parseNum(raw);
+    if (String(raw).trim() === "") error = "Hãy nhập " + name + ".";
+    else if (isNaN(v)) error = "Hãy nhập một số (ví dụ: " + example + ").";
+    else if (v <= 0) error = name.charAt(0).toUpperCase() + name.slice(1) + " phải lớn hơn 0.";
+    return { ok: !error, error: error, value: error ? null : v };
+  }
+
+  function validateG(raw) { return validatePositive(raw, "môđun đàn hồi trượt G", "8000"); }
+  function validateAllowTheta(raw) { return validatePositive(raw, "góc xoắn tỷ đối cho phép [θ]", "0,1 hoặc 0,25"); }
+
+  // Số rất nhỏ: n chữ số có nghĩa; |x| < 0,001 viết dạng a·10⁻ⁿ (như giáo trình: −5,5·10⁻⁴ rad)
+  var SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  function fmtSig(x, n) {
+    n = n || 4;
+    if (x === 0 || Math.abs(x) < 1e-15) return "0";
+    var sign = x < 0 ? "−" : "";
+    var a = Math.abs(x);
+    if (a < 1e-3) {
+      var e = Math.floor(Math.log10(a));
+      var m = a / Math.pow(10, e);
+      var ms = Number(m.toPrecision(n));
+      if (ms >= 10) { ms = ms / 10; e += 1; }
+      var mt = String(Number(ms.toPrecision(n))).replace(".", ",");
+      return sign + mt + "·10" + String(e).split("").map(function (ch) { return SUP[ch]; }).join("");
+    }
+    var s = String(Number(a.toPrecision(n)));
+    if (/e/.test(s)) s = a.toFixed(0);
+    return sign + s.replace(".", ",");
+  }
+
+  function fmtSigPair(a, b) {
+    var n = 4;
+    while (n < 15 && a !== b && fmtSig(a, n) === fmtSig(b, n)) n++;
+    return { a: fmtSig(a, n), b: fmtSig(b, n), sig: n, extra: n > 4 };
+  }
+
+  function dirWord(phi) {
+    return phi > 1e-15 ? "theo chiều kim đồng hồ" : phi < -1e-15 ? "ngược chiều kim đồng hồ" : "không xoay";
+  }
+
+  // r: kết quả computeTau; G (kN/cm²)
+  function computeTwist(r, G) {
+    var rows = r.rows.map(function (q) {
+      var lcm = (q.x1 - q.x0) * 100;
+      var GJ = G * q.J;
+      var phi = q.MzCm * lcm / GJ;
+      var thetaCm = q.MzCm / GJ;
+      var Japprox = q.Japprox;
+      return { index: q.index, name: q.name, Mz: q.Mz, MzCm: q.MzCm, lcm: lcm, kind: q.kind, D: q.D, d: q.d, eta: q.eta,
+        J: q.J, Japprox: Japprox, GJ: GJ, phi: phi, phiApprox: q.MzCm * lcm / (G * Japprox),
+        theta: thetaCm * 100, thetaDeg: thetaCm * 100 * DEG, thetaApprox: q.MzCm / (G * Japprox) * 100 };
+    });
+    var phiTotal = rows.reduce(function (s, q) { return s + q.phi; }, 0);
+    var phiTotalApprox = rows.reduce(function (s, q) { return s + q.phiApprox; }, 0);
+    var thetaMax = rows.reduce(function (m, q) { return Math.max(m, Math.abs(q.theta)); }, 0);
+    var thetaMaxApprox = rows.reduce(function (m, q) { return Math.max(m, Math.abs(q.thetaApprox)); }, 0);
+    var danger = thetaMax > 1e-15 ? rows.filter(function (q) { return near(Math.abs(q.theta), thetaMax); }).map(function (q) { return q.index; }) : [];
+    var pts = r.points;
+    return { G: G, rows: rows, phiTotal: phiTotal, phiTotalApprox: phiTotalApprox, thetaMax: thetaMax, thetaMaxApprox: thetaMaxApprox,
+      danger: danger, freeName: pts[0].name, fixedName: pts[pts.length - 1].name };
+  }
+
+  // unit: "radm" (rad/m) hoặc "degm" (độ/m)
+  function checkStiff(t, allow, unit) {
+    var f = unit === "degm" ? DEG : 1;
+    var maxV = t.thetaMax * f;
+    var apx = t.thetaMaxApprox * f;
+    var ok = maxV <= allow;
+    var okApprox = apx <= allow;
+    var shown = fmtSigPair(maxV, allow);
+    var shownA = fmtSigPair(apx, allow);
+    return { unit: unit, unitText: unit === "degm" ? "độ/m" : "rad/m", maxV: maxV, allow: allow, ok: ok, sign: ok ? "≤" : ">",
+      maxText: shown.a, allowText: shown.b, extra: shown.extra,
+      danger: t.danger.map(function (i) { return t.rows[i]; }),
+      approxV: apx, okApprox: okApprox, approxText: shownA.a, approxAllowText: shownA.b, approxSign: okApprox ? "≤" : ">",
+      differs: ok !== okApprox };
+  }
+
+  // Hình nhỏ: mặt cắt đầu tự do và mũi tên chiều xoay (chỉ minh họa cho câu chữ "theo/ngược chiều kim đồng hồ")
+  function twistIcon(phi) {
+    if (Math.abs(phi) < 1e-15) {
+      return "<svg class=\"twist-icon\" viewBox=\"0 0 64 64\" aria-hidden=\"true\"><circle cx=\"32\" cy=\"32\" r=\"20\" class=\"tw-face\"/>" +
+        "<circle cx=\"32\" cy=\"32\" r=\"2.5\" class=\"tw-dot\"/></svg>";
+    }
+    var cw = phi > 0;
+    // Cung 270° quanh tâm, đầu mũi tên ở cuối cung
+    var p = cw ? "M32 6 A26 26 0 1 1 6 32" : "M32 6 A26 26 0 1 0 58 32";
+    var head = cw ? "M6 22 L0 33 L12 33 Z" : "M58 22 L52 33 L64 33 Z";
+    return "<svg class=\"twist-icon " + (cw ? "is-cw" : "is-ccw") + "\" viewBox=\"0 0 64 64\" aria-hidden=\"true\">" +
+      "<circle cx=\"32\" cy=\"32\" r=\"16\" class=\"tw-face\"/><circle cx=\"32\" cy=\"32\" r=\"2.5\" class=\"tw-dot\"/>" +
+      "<path d=\"" + p + "\" class=\"tw-arc\"/><path d=\"" + head + "\" class=\"tw-head\"/></svg>";
+  }
+
+  function phiDegText(phi) {
+    return fmtSig(phi * DEG, 4) + "°";
+  }
+
+  function twistResult(t) {
+    return "<div class=\"twist-result\" role=\"status\">" + twistIcon(t.phiTotal) +
+      "<div><p class=\"twist-main\">Góc xoắn tại mặt cắt " + t.freeName + " (đầu tự do, so với ngàm " + t.fixedName + "):</p>" +
+      "<p class=\"twist-value\">φ<sub>" + t.freeName + "</sub> = " + fmtSig(t.phiTotal) + " rad ≈ " + phiDegText(t.phiTotal) + "</p>" +
+      "<p class=\"twist-dir\">" + (Math.abs(t.phiTotal) < 1e-15 ? "Mặt cắt " + t.freeName + " không xoay so với ngàm."
+        : "Mặt cắt " + t.freeName + " xoắn một góc " + fmtSig(Math.abs(t.phiTotal)) + " rad <strong class=\"" + (t.phiTotal > 0 ? "dir-cw" : "dir-ccw") + "\">" + dirWord(t.phiTotal) + "</strong>.") + "</p></div></div>";
+  }
+
+  function stiffVerdict(c) {
+    return c.ok ? "Trục thỏa điều kiện cứng." : "Trục không thỏa điều kiện cứng.";
+  }
+
+  function stiffCompare(c) {
+    return "<p class=\"strength-compare\">" + THMAX + " = " + c.maxText + " " + c.sign + " " + ALLOW_TH + " = " + c.allowText + " " + c.unitText + "</p>" +
+      (c.extra ? "<p class=\"field-note\">Hai số rất gần nhau nên hiển thị thêm chữ số để thấy rõ sự khác biệt. " +
+        "Kết luận dựa trên giá trị tính đầy đủ, không dựa trên số đã làm tròn.</p>" : "");
+  }
+
+  function stiffMeter(c) {
+    return tauMeter({ maxTau: c.maxV, allow: c.allow, ok: c.ok, maxText: c.maxText, allowText: c.allowText })
+      .replace(TMAX, THMAX).replace(ALLOW_T, ALLOW_TH);
+  }
+
+  function stiffResult(c) {
+    var dn = c.danger.length
+      ? c.danger.map(function (q) { return "<strong>" + q.name + "</strong>"; }).join(", ")
+      : "không có (mọi đoạn đều có " + TH + " = 0)";
+    var approx = c.differs
+      ? "<p class=\"approx-warn\"><strong>Lưu ý:</strong> nếu tính tay theo dạng gần đúng của giáo trình (" + JR + " ≈ 0,1D⁴), " + THMAX + " ≈ " +
+        c.approxText + " " + c.unitText + " " + c.approxSign + " " + c.approxAllowText + " → " + (c.okApprox ? "thỏa" : "không thỏa") +
+        " điều kiện cứng. Website tính chính xác có π nên " + THMAX + " = " + c.maxText + " " + c.sign + " " + c.allowText + " → " +
+        (c.ok ? "thỏa" : "không thỏa") + "; kết luận của website dựa trên giá trị chính xác.</p>" : "";
+    return "<div class=\"strength-result tau-check " + (c.ok ? "is-ok" : "is-fail") + "\" role=\"status\">" +
+      "<div class=\"tau-check-head\"><span class=\"tau-check-icon\" aria-hidden=\"true\">" + (c.ok ? "✔" : "✘") + "</span>" +
+      "<p class=\"strength-verdict tau-verdict\">" + stiffVerdict(c) + "</p></div>" +
+      "<p class=\"strength-line\">Đoạn có |" + TH + "| lớn nhất: " + dn + "</p>" +
+      "<p class=\"strength-line\">" + THMAX + " = <strong>" + c.maxText + "</strong> " + c.unitText + " · " + ALLOW_TH + " = <strong>" + c.allowText + "</strong> " + c.unitText + "</p>" +
+      stiffCompare(c) + stiffMeter(c) + approx + "</div>";
+  }
+
+  // "Hướng dẫn tôi tính góc xoắn" (4 bước)
+  function twistSteps(t) {
+    var list = function (fn) { return "<ul class=\"guide-list\">" + t.rows.map(function (q) { return "<li>" + fn(q) + "</li>"; }).join("") + "</ul>"; };
+    var nm = function (q) { return "Đoạn <strong>" + q.name + "</strong>"; };
+    var sum = t.rows.map(function (q) { return "(" + fmtSig(q.phi) + ")"; }).join(" + ");
+    return [
+      { title: "Đổi đơn vị cho thống nhất",
+        html: "<p>" + MZ + " đổi sang <strong>kN·cm</strong> (1 kN·m = 100 kN·cm), chiều dài đoạn đổi sang <strong>cm</strong> (1 m = 100 cm), " +
+          "G (kN/cm²), " + JR + " (cm⁴).</p>" +
+          list(function (q) { return nm(q) + ": " + MZ + " = " + fmtS(q.MzCm) + " kN·cm · l = " + fmt(q.lcm) + " cm · " + JR + " = " + fmt3(q.J) + " cm⁴"; }) +
+          "<p>G = " + fmt(t.G) + " kN/cm².</p>" },
+      { title: "Tính góc xoắn từng đoạn φ = " + MZ + "·l / (G·" + JR + ")",
+        html: "<p><strong>Giữ nguyên dấu của " + MZ + "</strong> (giáo trình nhắc: phải chú ý dấu của " + MZ + " và tiết diện của từng đoạn).</p>" +
+          list(function (q) {
+            return nm(q) + ": φ = " + fmtS(q.MzCm) + " · " + fmt(q.lcm) + " / (" + fmt(t.G) + " · " + fmt3(q.J) + ") = <strong>" + fmtSig(q.phi) + " rad</strong>" +
+              (q.Mz !== 0 ? " <span class=\"approx\">(tính tay với " + JR + " ≈ 0,1D⁴" + (q.kind === "rong" ? "(1 − η⁴)" : "") + ": ≈ " + fmtSig(q.phiApprox) + " rad)</span>" : "");
+          }) },
+      { title: "Cộng góc xoắn các đoạn",
+        html: "<p>Góc xoắn tại mặt cắt " + t.freeName + " (đầu tự do) so với ngàm " + t.fixedName + " bằng tổng góc xoắn của các đoạn từ " + t.freeName + " đến " + t.fixedName + ":</p>" +
+          "<p class=\"formula\">φ<sub>" + t.freeName + "</sub> = " + sum + " = " + fmtSig(t.phiTotal) + " rad</p>" +
+          "<p class=\"approx\">Tính tay theo dạng gần đúng: φ<sub>" + t.freeName + "</sub> ≈ " + fmtSig(t.phiTotalApprox) + " rad.</p>" },
+      { title: "Đọc chiều xoay và đổi sang độ",
+        html: "<p>Cách ghi của giáo trình: φ <strong>dương</strong> → xoắn <strong>theo chiều kim đồng hồ</strong>; φ <strong>âm</strong> → xoắn <strong>ngược chiều kim đồng hồ</strong>.</p>" +
+          "<p>Đổi sang độ: nhân với 180°/π ≈ 57,3.</p>" + twistResult(t) }
+    ];
+  }
+
+  // "Hướng dẫn tôi kiểm tra cứng" (4 bước)
+  function stiffSteps(t, c) {
+    var list = function (fn) { return "<ul class=\"guide-list\">" + t.rows.map(function (q) { return "<li>" + fn(q) + "</li>"; }).join("") + "</ul>"; };
+    var isMax = function (q) { return t.danger.indexOf(q.index) >= 0; };
+    var deg = c.unit === "degm";
+    var val = function (q) { return deg ? q.thetaDeg : q.theta; };
+    return [
+      { title: "Tính " + TH + " = " + MZ + " / (G·" + JR + ") cho từng đoạn",
+        html: "<p>" + TH + " tính ra rad/cm; nhân 100 để ra <strong>rad/m</strong>" + (deg ? ", rồi nhân 180/π để ra <strong>độ/m</strong>" : "") + ".</p>" +
+          list(function (q) {
+            return "Đoạn <strong>" + q.name + "</strong>: " + TH + " = " + fmtS(q.MzCm) + " / (" + fmt(t.G) + " · " + fmt3(q.J) + ") × 100 = <strong>" +
+              fmtSig(q.theta) + " rad/m</strong>" + (deg ? " = <strong>" + fmtSig(q.thetaDeg) + " độ/m</strong>" : "");
+          }) },
+      { title: "Tìm |" + TH + "| lớn nhất",
+        html: "<p>Khi kiểm tra cứng, bỏ dấu: dùng |" + TH + "|.</p>" +
+          list(function (q) { return "Đoạn <strong>" + q.name + "</strong>: |" + TH + "| = " + fmtSig(Math.abs(val(q))) + " " + c.unitText + (isMax(q) ? " <span class=\"danger-tag\">lớn nhất</span>" : ""); }) +
+          "<p><strong>" + THMAX + " = " + c.maxText + " " + c.unitText + "</strong>.</p>" +
+          "<p class=\"field-note\">Trục bậc: đoạn có |" + MZ + "| lớn nhất chưa chắc có " + TH + " lớn nhất, vì " + JR + " của từng đoạn khác nhau.</p>" },
+      { title: "So sánh " + THMAX + " với " + ALLOW_TH + " (cùng đơn vị " + c.unitText + ")",
+        html: stiffCompare(c) +
+          "<p class=\"approx\">Tính tay theo dạng gần đúng (" + JR + " ≈ 0,1D⁴): " + THMAX + " ≈ " + c.approxText + " " + c.unitText + " " + c.approxSign + " " + c.approxAllowText + ".</p>" },
+      { title: "Kết luận",
+        html: stiffResult(c) + "<p class=\"field-note\">Điều kiện cứng: " + THMAX + " = |" + MZ + "| / (G·" + JR + ") ≤ " + ALLOW_TH +
+          ". Nếu " + THMAX + " = " + ALLOW_TH + " thì trục vẫn thỏa điều kiện cứng.</p>" }
+    ];
+  }
+
   /* ===================== Kiểm tra dữ liệu ===================== */
 
   function validate(raw) {
@@ -1344,20 +1551,24 @@
 
   var EXAMPLE = { L: "6", moments: [{ x: "1", M: "20", sign: "pos" }, { x: "3", M: "30", sign: "neg" }, { x: "5", M: "15", sign: "pos" }] };
 
-  /* Đề kiểm tra bền lấy từ giáo trình (mục 8.3.1.1, Ví dụ 4, 6, 8), đã đổi về mô hình của website
+  /* Đề lấy từ giáo trình (mục 8.3.1, Ví dụ 4, 6, 8, 9), đã đổi về mô hình của website
    * (đầu trái tự do, đầu phải ngàm; mômen ở đầu phải là mômen phản lực, website tự suy ra) và đơn vị kN·m, cm, kN/cm².
    * Ví dụ 6: giáo trình in [τ] = 10 N/cm², hiểu là 10 kN/cm²; chiều dài CD = 0,1 m, DE = 0,15 m theo Hình 8.16a.
+   * Ví dụ 9: d = 0,6D với D = 12 cm đã chọn ở câu c của giáo trình → d = 7,2 cm.
    */
   var TEXTBOOK = [
     { label: "Ví dụ 4", note: "Hình 8.14 · d = 50 mm · [τ] = 14", L: "1,4",
       moments: [{ x: "0", M: "0,15", sign: "pos" }, { x: "0,5", M: "0,325", sign: "neg" }, { x: "0,9", M: "0,075", sign: "neg" }],
       s0: { kind: "dac", D: "5", d: "" }, changes: [], allow: "14" },
-    { label: "Ví dụ 6", note: "Hình 8.16 · trục bậc d₁ = 5, d₂ = 6 · [τ] = 10", L: "0,65",
+    { label: "Ví dụ 6", note: "Hình 8.16 · trục bậc d₁ = 5, d₂ = 6 · [τ] = 10 · góc xoắn", L: "0,65",
       moments: [{ x: "0", M: "1", sign: "pos" }, { x: "0,2", M: "2,5", sign: "neg" }, { x: "0,5", M: "3,5", sign: "pos" }],
-      s0: { kind: "dac", D: "5", d: "" }, changes: [{ x: "0,4", kind: "dac", D: "6", d: "" }], allow: "10" },
-    { label: "Ví dụ 8", note: "Hình 8.18 · d = 75 mm · [τ] = 12", L: "0,8",
+      s0: { kind: "dac", D: "5", d: "" }, changes: [{ x: "0,4", kind: "dac", D: "6", d: "" }], allow: "10", G: "8000" },
+    { label: "Ví dụ 8", note: "Hình 8.18 · d = 75 mm · [τ] = 12 · [θ] = 0,1 rad/m", L: "0,8",
       moments: [{ x: "0", M: "7", sign: "pos" }, { x: "0,3", M: "3", sign: "pos" }],
-      s0: { kind: "dac", D: "7,5", d: "" }, changes: [], allow: "12" }
+      s0: { kind: "dac", D: "7,5", d: "" }, changes: [], allow: "12", G: "8000", allowTh: "0,1", thUnit: "radm" },
+    { label: "Ví dụ 9", note: "Hình 8.19 · tròn rỗng D = 12, d = 7,2 · [τ] = 20 · góc xoắn", L: "1,8",
+      moments: [{ x: "0", M: "40", sign: "neg" }, { x: "0,6", M: "90", sign: "pos" }, { x: "1,2", M: "20", sign: "neg" }],
+      s0: { kind: "rong", D: "12", d: "7,2" }, changes: [], allow: "20", G: "8000" }
   ];
 
   function randomProblem() {
@@ -1404,7 +1615,7 @@
     var mode = null;      // null | "full" | "guide" | "self"
     var guide = null;     // { steps, i }
     var self = null;      // { values, wrong, checked }
-    var tau = null;       // { s0, changes, nextId, result, step, allow, check, cmode, cstep } – tiết diện, ứng suất tiếp τ, kiểm tra bền
+    var tau = null;       // { s0, changes, nextId, result, step, allow, check, cmode, cstep, G, twist, tmode, tstep, allowTh, thUnit, stiff, smode, sstep }
 
     /* ----- Danh sách mômen ----- */
     function renderRows(errors) {
@@ -1557,7 +1768,8 @@
       }
       var res = buildMz(v.model);
       current = { model: v.model, res: res, pts: specialPoints(res) };
-      tau = { s0: { kind: "dac", D: "", d: "" }, changes: [], nextId: 1, result: null, step: 0, allow: "", check: null, cmode: null, cstep: 0 };
+      tau = { s0: { kind: "dac", D: "", d: "" }, changes: [], nextId: 1, result: null, step: 0, allow: "", check: null, cmode: null, cstep: 0,
+        G: G_DEFAULT, twist: null, tmode: null, tstep: 0, allowTh: "", thUnit: "radm", stiff: null, smode: null, sstep: 0 };
       placeholder.hidden = true;
       stale.hidden = true;
       legend.hidden = false;
@@ -1786,7 +1998,29 @@
         "<p class=\"form-message\" id=\"mz-check-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-check-go\">Kiểm tra bền</button>" +
         "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-check-guide\">Hướng dẫn tôi kiểm tra bền</button></div>" +
-        "<div id=\"mz-check-out\"></div></div></div>";
+        "<div id=\"mz-check-out\"></div></div>" +
+        "<div class=\"strength-block tau-strength twist-block\" id=\"mz-twist\" hidden><h3>🌀 Góc xoắn và kiểm tra cứng</h3>" +
+        "<p class=\"unit-line\">φ = " + MZ + "·l / (G·" + JR + ") (rad) · " + TH + " = " + MZ + " / (G·" + JR + ") · Đơn vị: " + MZ + " kN·cm, l cm, G kN/cm², " + JR + " cm⁴</p>" +
+        "<div class=\"field f0-field\"><label for=\"mz-G\">Môđun đàn hồi trượt G (kN/cm²)</label>" +
+        "<input id=\"mz-G\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"mz-G-err mz-G-note\">" +
+        "<p class=\"field-error\" id=\"mz-G-err\"></p>" +
+        "<p class=\"field-note\" id=\"mz-G-note\">Các ví dụ của giáo trình thường dùng G = 8·10³ = 8000 kN/cm² (Ví dụ 7 dùng 1,15·10⁴, nhập 11500). Ô này đã điền sẵn 8000.</p></div>" +
+        "<p class=\"form-message\" id=\"mz-twist-msg\" role=\"alert\"></p>" +
+        "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-twist-go\">Tính góc xoắn</button>" +
+        "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-twist-guide\">Hướng dẫn tôi tính góc xoắn</button></div>" +
+        "<div id=\"mz-twist-out\"></div>" +
+        "<div class=\"stiff-sub\" id=\"mz-stiff\" hidden><h4>Kiểm tra cứng</h4>" +
+        "<p class=\"unit-line\">Điều kiện cứng: " + THMAX + " = |" + MZ + "| / (G·" + JR + ") ≤ " + ALLOW_TH + "</p>" +
+        "<div class=\"stiff-fields\"><div class=\"field\"><label for=\"mz-allowth\">Góc xoắn tỷ đối cho phép [θ]</label>" +
+        "<input id=\"mz-allowth\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"mz-allowth-err\">" +
+        "<p class=\"field-error\" id=\"mz-allowth-err\"></p></div>" +
+        "<div class=\"field\"><label for=\"mz-thunit\">Đơn vị của [θ]</label>" +
+        "<select id=\"mz-thunit\"><option value=\"radm\">rad/m</option><option value=\"degm\">độ/m</option></select></div></div>" +
+        "<p class=\"field-note\">Giáo trình: thường [θ] = 0,15 độ/m; Ví dụ 8 cho [θ] = 0,1 rad/m. Chọn đúng đơn vị theo đề.</p>" +
+        "<p class=\"form-message\" id=\"mz-stiff-msg\" role=\"alert\"></p>" +
+        "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-stiff-go\">Kiểm tra cứng</button>" +
+        "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-stiff-guide\">Hướng dẫn tôi kiểm tra cứng</button></div>" +
+        "<div id=\"mz-stiff-out\"></div></div></div></div>";
       panel.hidden = false;
 
       panel.querySelectorAll(".tb-chip").forEach(function (b) {
@@ -1804,6 +2038,34 @@
       var checkMsg = document.getElementById("mz-check-msg");
       var checkOut = document.getElementById("mz-check-out");
       allowIn.value = tau.allow;
+      var twistBox = document.getElementById("mz-twist");
+      var gIn = document.getElementById("mz-G");
+      var gErr = document.getElementById("mz-G-err");
+      var twistMsg = document.getElementById("mz-twist-msg");
+      var twistOut = document.getElementById("mz-twist-out");
+      var stiffBox = document.getElementById("mz-stiff");
+      var thIn = document.getElementById("mz-allowth");
+      var thUnit = document.getElementById("mz-thunit");
+      var thErr = document.getElementById("mz-allowth-err");
+      var stiffMsg = document.getElementById("mz-stiff-msg");
+      var stiffOut = document.getElementById("mz-stiff-out");
+      gIn.value = tau.G;
+      thIn.value = tau.allowTh;
+      thUnit.value = tau.thUnit;
+
+      function clearStiff() {
+        tau.stiff = null;
+        tau.smode = null;
+        stiffOut.innerHTML = "";
+      }
+
+      function clearTwist() {
+        tau.twist = null;
+        tau.tmode = null;
+        twistOut.innerHTML = "";
+        stiffBox.hidden = true;
+        clearStiff();
+      }
 
       function clearCheck() {
         tau.check = null;
@@ -1815,7 +2077,9 @@
         if (!tau.result) return;
         tau.result = null;
         strengthBox.hidden = true;
+        twistBox.hidden = true;
         clearCheck();
+        clearTwist();
         out.innerHTML = "";
         msg.textContent = "";
         msg.className = "form-message";
@@ -1882,11 +2146,139 @@
         tau.result = computeTau(current.res, v.sec0, v.changes);
         tau.step = 0;
         clearCheck();
+        clearTwist();
         strengthBox.hidden = false;
+        twistBox.hidden = false;
         renderOut();
         render();
       });
-      if (tau.result) { strengthBox.hidden = false; renderOut(); renderCheck(); }
+      if (tau.result) {
+        strengthBox.hidden = false;
+        twistBox.hidden = false;
+        renderOut();
+        renderCheck();
+        if (tau.twist) { stiffBox.hidden = false; renderTwist(); renderStiff(); }
+      }
+
+      /* ----- Góc xoắn φ, θ ----- */
+      gIn.addEventListener("input", function () {
+        tau.G = gIn.value;
+        twistMsg.textContent = "";
+        twistMsg.className = "form-message";
+        clearTwist();
+      });
+
+      function runTwist(tmode) {
+        var v = validateG(tau.G);
+        gErr.textContent = v.error;
+        if (v.error) gIn.setAttribute("aria-invalid", "true"); else gIn.removeAttribute("aria-invalid");
+        if (!v.ok) {
+          clearTwist();
+          twistMsg.textContent = "Dữ liệu chưa hợp lệ. Hãy nhập G là một số lớn hơn 0.";
+          twistMsg.className = "form-message is-error";
+          return;
+        }
+        twistMsg.textContent = "";
+        twistMsg.className = "form-message";
+        tau.twist = computeTwist(tau.result, v.value);
+        tau.tmode = tmode;
+        tau.tstep = 0;
+        clearStiff();
+        stiffBox.hidden = false;
+        renderTwist();
+      }
+      document.getElementById("mz-twist-go").addEventListener("click", function () { runTwist("result"); });
+      document.getElementById("mz-twist-guide").addEventListener("click", function () { runTwist("guide"); });
+
+      function twistTable(t) {
+        var body = t.rows.map(function (q) {
+          var isMax = t.danger.indexOf(q.index) >= 0;
+          return "<tr><td><strong>" + q.name + "</strong></td><td>" + fmtS(q.MzCm) + "</td><td>" + fmt(q.lcm) + "</td><td>" + fmt3(q.J) +
+            "</td><td>" + fmtSig(q.phi) + "</td><td>" + fmtSig(q.theta) + "</td><td>" + fmtSig(q.thetaDeg) +
+            (isMax ? " <span class=\"danger-tag\">|θ| lớn nhất</span>" : "") + "</td></tr>";
+        }).join("");
+        return "<h4>Bảng góc xoắn từng đoạn</h4>" +
+          "<p class=\"field-note tau-scroll-hint\" id=\"mz-tw-hint\" hidden>Vuốt ngang để xem đầy đủ φ và " + TH + ".</p>" +
+          "<div class=\"table-wrap\" id=\"mz-tw-wrap\"><table class=\"summary-table nz-table stress-table tau-table twist-table\"><thead><tr>" +
+          "<th scope=\"col\">Đoạn</th><th scope=\"col\">" + MZ + " (kN·cm)</th><th scope=\"col\">l (cm)</th><th scope=\"col\">" + JR + " (cm⁴)</th>" +
+          "<th scope=\"col\">φ (rad)</th><th scope=\"col\">" + TH + " (rad/m)</th><th scope=\"col\">" + TH + " (độ/m)</th></tr></thead><tbody>" + body +
+          "</tbody><tfoot><tr class=\"twist-total\"><td colspan=\"4\"><strong>Tổng: φ<sub>" + t.freeName + "</sub></strong></td><td colspan=\"3\"><strong>" + fmtSig(t.phiTotal) +
+          " rad</strong> (" + dirWord(t.phiTotal) + ")</td></tr></tfoot></table></div>";
+      }
+
+      function renderTwist() {
+        var t = tau.twist;
+        if (!t) { twistOut.innerHTML = ""; return; }
+        if (tau.tmode === "result") {
+          twistOut.innerHTML = twistResult(t) + twistTable(t);
+        } else {
+          var steps = twistSteps(t);
+          var st = steps[tau.tstep];
+          twistOut.innerHTML =
+            "<div class=\"guide-block\"><h4>Hướng dẫn tôi tính góc xoắn</h4>" +
+            "<div class=\"progress\" aria-hidden=\"true\"><div class=\"progress-bar\" style=\"width:" + Math.round((tau.tstep + 1) / steps.length * 100) + "%\"></div></div>" +
+            "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + (tau.tstep + 1) + ". " + st.title + "</h3>" + st.html + "</div>" +
+            "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"mz-w-prev\"" + (tau.tstep === 0 ? " disabled" : "") + ">← Trước</button>" +
+            "<span class=\"step-counter\">Bước " + (tau.tstep + 1) + " / " + steps.length + "</span>" +
+            "<button type=\"button\" class=\"btn\" id=\"mz-w-next\">" + (tau.tstep === steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div></div>" +
+            twistTable(t);
+          document.getElementById("mz-w-prev").addEventListener("click", function () { tau.tstep = Math.max(0, tau.tstep - 1); renderTwist(); });
+          document.getElementById("mz-w-next").addEventListener("click", function () {
+            tau.tstep = tau.tstep === steps.length - 1 ? 0 : tau.tstep + 1;
+            renderTwist();
+          });
+        }
+        updateScrollHint();
+      }
+
+      /* ----- Kiểm tra cứng: θmax ≤ [θ] ----- */
+      thIn.addEventListener("input", function () {
+        tau.allowTh = thIn.value;
+        stiffMsg.textContent = "";
+        stiffMsg.className = "form-message";
+        clearStiff();
+      });
+      thUnit.addEventListener("change", function () { tau.thUnit = thUnit.value; clearStiff(); });
+
+      function runStiff(smode) {
+        var v = validateAllowTheta(tau.allowTh);
+        thErr.textContent = v.error;
+        if (v.error) thIn.setAttribute("aria-invalid", "true"); else thIn.removeAttribute("aria-invalid");
+        if (!v.ok) {
+          clearStiff();
+          stiffMsg.textContent = "Dữ liệu chưa hợp lệ. Hãy nhập [θ] là một số lớn hơn 0.";
+          stiffMsg.className = "form-message is-error";
+          return;
+        }
+        stiffMsg.textContent = "";
+        stiffMsg.className = "form-message";
+        tau.stiff = checkStiff(tau.twist, v.value, tau.thUnit);
+        tau.smode = smode;
+        tau.sstep = 0;
+        renderStiff();
+      }
+      document.getElementById("mz-stiff-go").addEventListener("click", function () { runStiff("result"); });
+      document.getElementById("mz-stiff-guide").addEventListener("click", function () { runStiff("guide"); });
+
+      function renderStiff() {
+        var c = tau.stiff;
+        if (!c) { stiffOut.innerHTML = ""; return; }
+        if (tau.smode === "result") { stiffOut.innerHTML = stiffResult(c); return; }
+        var steps = stiffSteps(tau.twist, c);
+        var st = steps[tau.sstep];
+        stiffOut.innerHTML =
+          "<div class=\"guide-block\"><h4>Hướng dẫn tôi kiểm tra cứng</h4>" +
+          "<div class=\"progress\" aria-hidden=\"true\"><div class=\"progress-bar\" style=\"width:" + Math.round((tau.sstep + 1) / steps.length * 100) + "%\"></div></div>" +
+          "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + (tau.sstep + 1) + ". " + st.title + "</h3>" + st.html + "</div>" +
+          "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"mz-s-prev\"" + (tau.sstep === 0 ? " disabled" : "") + ">← Trước</button>" +
+          "<span class=\"step-counter\">Bước " + (tau.sstep + 1) + " / " + steps.length + "</span>" +
+          "<button type=\"button\" class=\"btn\" id=\"mz-s-next\">" + (tau.sstep === steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div></div>";
+        document.getElementById("mz-s-prev").addEventListener("click", function () { tau.sstep = Math.max(0, tau.sstep - 1); renderStiff(); });
+        document.getElementById("mz-s-next").addEventListener("click", function () {
+          tau.sstep = tau.sstep === steps.length - 1 ? 0 : tau.sstep + 1;
+          renderStiff();
+        });
+      }
 
       /* ----- Kiểm tra bền: τmax ≤ [τ] ----- */
       allowIn.addEventListener("input", function () {
@@ -1977,19 +2369,26 @@
       tau.s0 = { kind: ex.s0.kind, D: ex.s0.D, d: ex.s0.d };
       tau.changes = ex.changes.map(function (c) { return { id: tau.nextId++, x: c.x, kind: c.kind, D: c.D, d: c.d }; });
       tau.allow = ex.allow;
+      tau.G = ex.G || G_DEFAULT;
+      tau.allowTh = ex.allowTh || "";
+      tau.thUnit = ex.thUnit || "radm";
       setMode("tau");
       showTau();
       document.getElementById("mz-tau-go").click();
       if (tau.result) document.getElementById("mz-check-go").click();
+      if (tau.result && ex.G) document.getElementById("mz-twist-go").click();
+      if (tau.twist && ex.allowTh) document.getElementById("mz-stiff-go").click();
       var blk = document.getElementById("mz-strength");
       if (blk && blk.scrollIntoView) blk.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     // Ghi chú "Vuốt ngang…" chỉ hiện khi bảng τ cần cuộn ngang
     function updateScrollHint() {
-      var wrap = document.getElementById("mz-tau-wrap");
-      var hint = document.getElementById("mz-tau-hint");
-      if (wrap && hint) hint.hidden = wrap.scrollWidth <= wrap.clientWidth + 1;
+      [["mz-tau-wrap", "mz-tau-hint"], ["mz-tw-wrap", "mz-tw-hint"]].forEach(function (ids) {
+        var wrap = document.getElementById(ids[0]);
+        var hint = document.getElementById(ids[1]);
+        if (wrap && hint) hint.hidden = wrap.scrollWidth <= wrap.clientWidth + 1;
+      });
     }
     window.addEventListener("resize", updateScrollHint);
 
@@ -2026,7 +2425,9 @@
       sectionProps: sectionProps, validateShaftSections: validateShaftSections, shaftPoints: shaftPoints,
       splitMzAtSections: splitMzAtSections, computeTau: computeTau, tauSteps: tauSteps, fmt3: fmt3,
       diagnoseWithSections: diagnoseWithSections, validateAllowTau: validateAllowTau, checkTau: checkTau,
-      tauCheckSteps: tauCheckSteps, tauCheckResult: tauCheckResult, fmtPair: fmtPair };
+      tauCheckSteps: tauCheckSteps, tauCheckResult: tauCheckResult, fmtPair: fmtPair,
+      validateG: validateG, validateAllowTheta: validateAllowTheta, computeTwist: computeTwist, checkStiff: checkStiff,
+      twistSteps: twistSteps, stiffSteps: stiffSteps, twistResult: twistResult, stiffResult: stiffResult, fmtSig: fmtSig };
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();
