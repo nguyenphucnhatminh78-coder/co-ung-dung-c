@@ -2709,3 +2709,118 @@ html:not(.js) .progress {
     font-size: 1.15rem;
   }
 }
+
+/* ===== Kéo – nén: biến dạng dọc ΔL (PR #9) ===== */
+.elong-fig {
+  flex: none;
+  width: 240px;
+  max-width: 100%;
+  height: auto;
+}
+
+.elong-fig .el-wall {
+  fill: url("#hatch");
+  stroke: #475569;
+}
+
+.elong-fig .el-before {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+}
+
+.elong-fig .el-after {
+  stroke: #0f172a;
+  stroke-width: 1;
+}
+
+.elong-fig .el-keo {
+  fill: #dbeafe;
+}
+
+.elong-fig .el-nen {
+  fill: #fee2e2;
+}
+
+.elong-fig .el-zero {
+  fill: #e2e8f0;
+}
+
+.elong-fig .el-dim {
+  stroke: var(--red);
+  stroke-width: 2;
+}
+
+.elong-fig .el-guide {
+  stroke: #94a3b8;
+  stroke-dasharray: 3 3;
+}
+
+.elong-fig .el-cap {
+  font: 500 11px system-ui, sans-serif;
+  fill: var(--muted);
+}
+
+.elong-fig .el-dl {
+  font-weight: 700;
+  fill: var(--red);
+}
+
+.twist-dir .dir-keo {
+  color: var(--primary-dark);
+}
+
+.twist-dir .dir-nen {
+  color: #b91c1c;
+}
+
+@media (max-width: 700px) {
+  .elong-result {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Hình minh họa mục "Biến dạng dọc và định luật Hooke" */
+.rule-svg .kd-before {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-dasharray: 4 3;
+}
+
+.rule-svg .kd-keo {
+  fill: #dbeafe;
+  stroke: #0f172a;
+}
+
+.rule-svg .kd-nen {
+  fill: #fee2e2;
+  stroke: #0f172a;
+}
+
+.rule-svg .kd-arrow {
+  stroke: var(--blue);
+  stroke-width: 2;
+}
+
+.rule-svg .kd-arrow-b {
+  stroke: var(--red);
+  stroke-width: 2;
+}
+
+.rule-svg .kd-dim,
+.rule-svg .kd-axis {
+  stroke: #0f172a;
+  stroke-width: 1.5;
+}
+
+.rule-svg .kd-dim-red {
+  stroke: var(--red);
+  stroke-width: 3;
+}
+
+.rule-svg .kd-line {
+  stroke: var(--primary);
+  stroke-width: 3;
+}

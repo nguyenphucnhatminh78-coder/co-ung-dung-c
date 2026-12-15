@@ -291,6 +291,117 @@
       danger: stressResult.danger.map(function (i) { return stressResult.rows[i]; }) };
   }
 
+  /* ===================== Biến dạng dọc, định luật Hooke (docs/05 mục B.4) =====================
+   * Giáo trình mục 7.1.3.2–7.1.3.3: ΔL = Σ S_Nzi/(E·Fi); đoạn có Nz không đổi (biểu đồ hình chữ nhật): ΔLi = Nzi·Li/(E·Fi);
+   * ε = ΔL/L; định luật Hooke σz = E·εz.
+   * Đơn vị website: Nz (kN), Li (m → cm), E (kN/cm²), F (cm²) → ΔL (cm). Giữ dấu Nz: kéo làm giãn, nén làm co.
+   */
+  var E_DEFAULT = "20000";
+
+  function validateE(raw) {
+    var error = "";
+    var v = parseNum(raw);
+    if (String(raw).trim() === "") error = "Hãy nhập môđun đàn hồi E.";
+    else if (isNaN(v)) error = "Hãy nhập một số (ví dụ: 20000).";
+    else if (v <= 0) error = "Môđun đàn hồi E phải lớn hơn 0.";
+    return { ok: !error, error: error, value: error ? null : v };
+  }
+
+  // 4 chữ số có nghĩa; |x| < 0,001 viết dạng a·10⁻ⁿ
+  var SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  function fmtSig(x, n) {
+    n = n || 4;
+    if (x === 0 || Math.abs(x) < 1e-15) return "0";
+    var sign = x < 0 ? "−" : "";
+    var a = Math.abs(x);
+    if (a < 1e-3) {
+      var e = Math.floor(Math.log10(a));
+      var ms = Number((a / Math.pow(10, e)).toPrecision(n));
+      if (ms >= 10) { ms = ms / 10; e += 1; }
+      return sign + String(Number(ms.toPrecision(n))).replace(".", ",") + "·10" + String(e).split("").map(function (ch) { return SUP[ch]; }).join("");
+    }
+    var s = String(Number(a.toPrecision(n)));
+    if (/e/.test(s)) s = a.toFixed(0);
+    return sign + s.replace(".", ",");
+  }
+
+  function fmtSigS(x) {
+    return x > 1e-15 ? "+" + fmtSig(x) : fmtSig(x);
+  }
+
+  // r: kết quả computeStress; E (kN/cm²)
+  function computeElong(r, E) {
+    var rows = r.rows.map(function (q) {
+      var Lcm = (q.x1 - q.x0) * 100;
+      var dL = q.N * Lcm / (E * q.F);
+      return { index: q.index, name: q.name, N: q.N, F: q.F, Lcm: Lcm, sigma: q.sigma, dL: dL, eps: dL / Lcm };
+    });
+    var total = rows.reduce(function (s, q) { return s + q.dL; }, 0);
+    var Ltot = rows.reduce(function (s, q) { return s + q.Lcm; }, 0);
+    var pts = r.points;
+    return { E: E, rows: rows, dL: total, Lcm: Ltot, eps: total / Ltot,
+      name: pts[0].name + pts[pts.length - 1].name };
+  }
+
+  function elongWord(dL) {
+    return dL > 1e-15 ? "giãn ra" : dL < -1e-15 ? "co ngắn lại" : "không đổi chiều dài";
+  }
+
+  // Hình minh họa (phóng đại): ngàm bên phải, đầu tự do bên trái dịch chuyển theo ΔL
+  function elongFigure(dL) {
+    var s = dL > 1e-15 ? 1 : dL < -1e-15 ? -1 : 0;
+    var x0 = 60;
+    var xd = x0 - s * 34;
+    var tone = s > 0 ? "el-keo" : s < 0 ? "el-nen" : "el-zero";
+    return "<svg class=\"elong-fig\" viewBox=\"0 0 300 96\" aria-hidden=\"true\">" +
+      "<rect x=\"262\" y=\"14\" width=\"12\" height=\"58\" class=\"el-wall\"/>" +
+      "<rect x=\"" + x0 + "\" y=\"22\" width=\"" + (262 - x0) + "\" height=\"14\" class=\"el-before\"/>" +
+      "<text x=\"" + (x0 - 6) + "\" y=\"33\" class=\"el-cap\" text-anchor=\"end\">trước</text>" +
+      "<rect x=\"" + xd + "\" y=\"48\" width=\"" + (262 - xd) + "\" height=\"14\" class=\"el-after " + tone + "\"/>" +
+      "<text x=\"" + (Math.min(x0, xd) - 6) + "\" y=\"59\" class=\"el-cap\" text-anchor=\"end\">sau</text>" +
+      (s ? "<line x1=\"" + x0 + "\" y1=\"74\" x2=\"" + xd + "\" y2=\"74\" class=\"el-dim\"/>" +
+        "<line x1=\"" + x0 + "\" y1=\"40\" x2=\"" + x0 + "\" y2=\"80\" class=\"el-guide\"/>" +
+        "<text x=\"" + ((x0 + xd) / 2) + "\" y=\"90\" class=\"el-cap el-dl\" text-anchor=\"middle\">ΔL</text>" : "") +
+      "<text x=\"160\" y=\"12\" class=\"el-cap\" text-anchor=\"middle\">(phóng đại để dễ nhìn)</text></svg>";
+  }
+
+  function elongResult(t) {
+    var a = Math.abs(t.dL);
+    return "<div class=\"twist-result elong-result\" role=\"status\">" + elongFigure(t.dL) +
+      "<div><p class=\"twist-main\">Biến dạng dọc tuyệt đối của thanh " + t.name + ":</p>" +
+      "<p class=\"twist-value\">ΔL<sub>" + t.name + "</sub> = " + fmtSig(t.dL) + " cm</p>" +
+      "<p class=\"twist-dir\">" + (a < 1e-15 ? "Chiều dài thanh không đổi."
+        : "Thanh " + t.name + " bị <strong class=\"" + (t.dL > 0 ? "dir-keo" : "dir-nen") + "\">" + elongWord(t.dL) + "</strong> một đoạn " + fmtSig(a) + " cm.") + "</p>" +
+      "<p class=\"twist-dir\">Biến dạng dọc tương đối: ε = ΔL / L = " + fmtSig(t.dL) + " / " + fmt(t.Lcm) + " = " + fmtSig(t.eps) + "</p></div></div>";
+  }
+
+  // "Hướng dẫn tôi tính biến dạng" (4 bước)
+  function elongSteps(t) {
+    var list = function (fn) { return "<ul class=\"guide-list\">" + t.rows.map(function (q) { return "<li>" + fn(q) + "</li>"; }).join("") + "</ul>"; };
+    var nm = function (q) { return "Đoạn <strong>" + q.name + "</strong>"; };
+    var sum = t.rows.map(function (q) { return "(" + fmtSig(q.dL) + ")"; }).join(" + ");
+    return [
+      { title: "Đổi đơn vị cho thống nhất",
+        html: "<p>Chiều dài đoạn đổi sang <strong>cm</strong> (1 m = 100 cm) vì F tính bằng cm² và E bằng kN/cm²; " + NZ + " giữ đơn vị kN.</p>" +
+          list(function (q) { return nm(q) + ": " + NZ + " = " + fmtS(q.N) + " kN · L = " + fmt(q.Lcm) + " cm · F = " + fmt(q.F) + " cm²"; }) +
+          "<p>E = " + fmt(t.E) + " kN/cm².</p>" },
+      { title: "Tính ΔL từng đoạn = " + NZ + "·L / (E·F)",
+        html: "<p>Trên mỗi đoạn " + NZ + " không đổi (biểu đồ là hình chữ nhật). <strong>Giữ nguyên dấu " + NZ + "</strong>: kéo (+) làm đoạn giãn, nén (−) làm đoạn co.</p>" +
+          list(function (q) {
+            return nm(q) + ": ΔL = " + fmtS(q.N) + " · " + fmt(q.Lcm) + " / (" + fmt(t.E) + " · " + fmt(q.F) + ") = <strong>" + fmtSig(q.dL) + " cm</strong>";
+          }) },
+      { title: "Cộng biến dạng các đoạn",
+        html: "<p class=\"formula\">ΔL<sub>" + t.name + "</sub> = " + sum + " = " + fmtSig(t.dL) + " cm</p>" +
+          "<p>ΔL &gt; 0: thanh <strong>giãn ra</strong>; ΔL &lt; 0: thanh <strong>co ngắn lại</strong>.</p>" },
+      { title: "Biến dạng tương đối và định luật Hooke",
+        html: elongResult(t) +
+          "<p>Định luật Hooke: σ<sub>z</sub> = E·ε<sub>z</sub>. Kiểm tra trên từng đoạn (ε = ΔL/L):</p>" +
+          list(function (q) {
+            return nm(q) + ": ε = " + fmtSig(q.dL) + " / " + fmt(q.Lcm) + " = " + fmtSig(q.eps) + " → E·ε = " + fmt(t.E) + " · " + fmtSig(q.eps) + " = <strong>" + fmtSig(t.E * q.eps) + " kN/cm²</strong> = σ<sub>z</sub>";
+          }) }
+    ];
+  }
+
   /* ===================== Kiểm tra dữ liệu ===================== */
 
   function validate(raw) {
@@ -1049,6 +1160,19 @@
 
   var EXAMPLE = { L: "6", loads: [{ x: "1", P: "20", sign: "keo" }, { x: "3", P: "30", sign: "nen" }, { x: "5", P: "15", sign: "keo" }] };
 
+  /* Đề lấy từ giáo trình (mục 7.1.3.2), đổi về mô hình của website: đầu trái tự do (điểm A của giáo trình), đầu phải ngàm;
+   * lực tại ngàm là phản lực, website tự suy ra. F nhập bằng diện tích: tròn đặc F = πd²/4.
+   * Ví dụ 3 và 5 (Hình 7.6): d = 5 cm → F = 19,635 cm²; AB = 50, BC = 60, CD = 40 cm; P₁ = 30 kéo, P₂ = 50 nén, P₃ = 60 kéo.
+   * Ví dụ 4 (Hình 7.8): d = 20 mm → F = 3,1416 cm²; dài 600 mm; P = 50 kN kéo.
+   */
+  var TEXTBOOK = [
+    { label: "Ví dụ 5", note: "Hình 7.6 · d = 5 cm (F = 19,635 cm²) · E = 2·10⁴", L: "1,5",
+      loads: [{ x: "0", P: "30", sign: "keo" }, { x: "0,5", P: "50", sign: "nen" }, { x: "1,1", P: "60", sign: "keo" }],
+      F0: "19,635", changes: [], E: "20000" },
+    { label: "Ví dụ 4", note: "Hình 7.8 · d = 20 mm (F = 3,1416 cm²) · E = 2·10⁴", L: "0,6",
+      loads: [{ x: "0", P: "50", sign: "keo" }], F0: "3,1416", changes: [], E: "20000" }
+  ];
+
   function randomProblem() {
     var L = 4 + Math.floor(Math.random() * 5);              // 4..8 m
     var n = 1 + Math.floor(Math.random() * 3);              // 1..3 lực
@@ -1093,7 +1217,7 @@
     var mode = null;      // null | "full" | "guide" | "self"
     var guide = null;     // { steps, i }
     var self = null;      // { values, wrong, checked }
-    var stress = null;    // { F0, changes, result, step, allow ([σ] chuỗi nhập), check, cmode, cstep }
+    var stress = null;    // { F0, changes, result, step, allow ([σ] chuỗi nhập), check, cmode, cstep, E, elong, emode, estep }
 
     /* ----- Danh sách lực ----- */
     function renderRows(errors) {
@@ -1246,7 +1370,8 @@
       legend.hidden = false;
       svg.classList.remove("is-stale");
       modeButtons.forEach(function (b) { b.disabled = false; });
-      stress = { F0: "", changes: [], nextId: 1, result: null, step: 0, allow: "", check: null, cmode: null, cstep: 0 };
+      stress = { F0: "", changes: [], nextId: 1, result: null, step: 0, allow: "", check: null, cmode: null, cstep: 0,
+        E: E_DEFAULT, elong: null, emode: null, estep: 0 };
       setMessage("Đã vẽ sơ đồ thanh. Chọn <strong>Vẽ biểu đồ N<sub>z</sub></strong>, <strong>Hướng dẫn tôi vẽ</strong> hoặc <strong>Tôi tự vẽ</strong>.", "ok");
       setMode(null);
       return true;
@@ -1540,6 +1665,11 @@
     function showStress() {
       panel.innerHTML =
         "<div class=\"solution-block\"><h3>Tính ứng suất từng đoạn</h3>" +
+        "<div class=\"tb-examples\"><p class=\"tb-examples-title\">📘 Thử nhanh với ví dụ của giáo trình</p><div class=\"tb-examples-list\">" +
+        TEXTBOOK.map(function (ex, i) {
+          return "<button type=\"button\" class=\"tb-chip\" data-ex=\"" + i + "\"><strong>" + ex.label + "</strong><span>" + ex.note + "</span></button>";
+        }).join("") +
+        "</div><p class=\"field-note\">Bấm một ví dụ: website tự điền lực, diện tích F và E theo đề rồi tính ngay. Dữ liệu đang nhập sẽ được thay bằng đề của ví dụ.</p></div>" +
         "<p class=\"unit-line\">Đơn vị: " + NZ + " (kN) · F (cm²) → " + SIG + " (kN/cm²) · Công thức: " + SIG + " = " + NZ + " / F</p>" +
         "<div class=\"field f0-field\"><label for=\"nz-F0\">F ban đầu của thanh (cm²)</label>" +
         "<input id=\"nz-F0\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-F0-err\">" +
@@ -1562,8 +1692,22 @@
         "<p class=\"form-message\" id=\"nz-check-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"nz-check-go\">Kiểm tra bền</button>" +
         "<button type=\"button\" class=\"btn btn-outline\" id=\"nz-check-guide\">Hướng dẫn tôi kiểm tra bền</button></div>" +
-        "<div id=\"nz-check-out\"></div></div></div>";
+        "<div id=\"nz-check-out\"></div></div>" +
+        "<div class=\"strength-block tau-strength twist-block\" id=\"nz-elong\" hidden><h3>📏 Biến dạng dọc</h3>" +
+        "<p class=\"unit-line\">ΔL = Σ " + NZ + "·L / (E·F) · ε = ΔL / L · Đơn vị: " + NZ + " kN, L cm, E kN/cm², F cm² → ΔL cm</p>" +
+        "<div class=\"field f0-field\"><label for=\"nz-E\">Môđun đàn hồi E (kN/cm²)</label>" +
+        "<input id=\"nz-E\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-E-err nz-E-note\">" +
+        "<p class=\"field-error\" id=\"nz-E-err\"></p>" +
+        "<p class=\"field-note\" id=\"nz-E-note\">Các ví dụ thép của giáo trình dùng E = 2·10⁴ = 20000 kN/cm². Ô này đã điền sẵn 20000.</p></div>" +
+        "<p class=\"form-message\" id=\"nz-elong-msg\" role=\"alert\"></p>" +
+        "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"nz-elong-go\">Tính biến dạng</button>" +
+        "<button type=\"button\" class=\"btn btn-outline\" id=\"nz-elong-guide\">Hướng dẫn tôi tính biến dạng</button></div>" +
+        "<div id=\"nz-elong-out\"></div></div></div>";
       panel.hidden = false;
+
+      panel.querySelectorAll(".tb-chip").forEach(function (b) {
+        b.addEventListener("click", function () { loadTextbook(TEXTBOOK[Number(b.getAttribute("data-ex"))]); });
+      });
 
       var F0in = document.getElementById("nz-F0");
       var secBox = document.getElementById("nz-sections");
@@ -1577,6 +1721,18 @@
       var checkOut = document.getElementById("nz-check-out");
       F0in.value = stress.F0;
       allowIn.value = stress.allow;
+      var elongBox = document.getElementById("nz-elong");
+      var eIn = document.getElementById("nz-E");
+      var eErr = document.getElementById("nz-E-err");
+      var elongMsg = document.getElementById("nz-elong-msg");
+      var elongOut = document.getElementById("nz-elong-out");
+      eIn.value = stress.E;
+
+      function clearElong() {
+        stress.elong = null;
+        stress.emode = null;
+        elongOut.innerHTML = "";
+      }
 
       function clearCheck() {
         stress.check = null;
@@ -1588,7 +1744,9 @@
         if (!stress.result) return;
         stress.result = null;
         strengthBox.hidden = true;
+        elongBox.hidden = true;
         clearCheck();
+        clearElong();
         out.innerHTML = "";
         msg.textContent = "";
         msg.className = "form-message";
@@ -1655,11 +1813,73 @@
         stress.result = computeStress(current.res, v.F0, v.changes);
         stress.step = 0;
         clearCheck();
+        clearElong();
         strengthBox.hidden = false;
+        elongBox.hidden = false;
         renderStressOut();
         render();
       });
-      if (stress.result) { strengthBox.hidden = false; renderStressOut(); renderCheck(); }
+      if (stress.result) { strengthBox.hidden = false; elongBox.hidden = false; renderStressOut(); renderCheck(); renderElong(); }
+
+      /* ----- Biến dạng dọc ΔL, ε ----- */
+      eIn.addEventListener("input", function () {
+        stress.E = eIn.value;
+        elongMsg.textContent = "";
+        elongMsg.className = "form-message";
+        clearElong();
+      });
+
+      function runElong(emode) {
+        var v = validateE(stress.E);
+        eErr.textContent = v.error;
+        if (v.error) eIn.setAttribute("aria-invalid", "true"); else eIn.removeAttribute("aria-invalid");
+        if (!v.ok) {
+          clearElong();
+          elongMsg.textContent = "Dữ liệu chưa hợp lệ. Hãy nhập E là một số lớn hơn 0.";
+          elongMsg.className = "form-message is-error";
+          return;
+        }
+        elongMsg.textContent = "";
+        elongMsg.className = "form-message";
+        stress.elong = computeElong(stress.result, v.value);
+        stress.emode = emode;
+        stress.estep = 0;
+        renderElong();
+      }
+      document.getElementById("nz-elong-go").addEventListener("click", function () { runElong("result"); });
+      document.getElementById("nz-elong-guide").addEventListener("click", function () { runElong("guide"); });
+
+      function elongTable(t) {
+        var body = t.rows.map(function (q) {
+          return "<tr><td><strong>" + q.name + "</strong></td><td>" + fmtS(q.N) + "</td><td>" + fmt(q.Lcm) + "</td><td>" + fmt(q.F) +
+            "</td><td>" + fmtSigS(q.dL) + "</td><td>" + (q.dL > 1e-15 ? "<span class=\"st-keo\">giãn</span>" : q.dL < -1e-15 ? "<span class=\"st-nen\">co</span>" : "—") + "</td></tr>";
+        }).join("");
+        return "<h4>Bảng biến dạng từng đoạn</h4><div class=\"table-wrap\"><table class=\"summary-table nz-table stress-table elong-table\"><thead><tr>" +
+          "<th scope=\"col\">Đoạn</th><th scope=\"col\">" + NZ + " (kN)</th><th scope=\"col\">L (cm)</th><th scope=\"col\">F (cm²)</th>" +
+          "<th scope=\"col\">ΔL (cm)</th><th scope=\"col\">Biến dạng</th></tr></thead><tbody>" + body +
+          "</tbody><tfoot><tr class=\"twist-total\"><td colspan=\"4\"><strong>Tổng: ΔL<sub>" + t.name + "</sub></strong></td><td colspan=\"2\"><strong>" +
+          fmtSigS(t.dL) + " cm</strong> (" + elongWord(t.dL) + ")</td></tr></tfoot></table></div>";
+      }
+
+      function renderElong() {
+        var t = stress.elong;
+        if (!t) { elongOut.innerHTML = ""; return; }
+        if (stress.emode === "result") { elongOut.innerHTML = elongResult(t) + elongTable(t); return; }
+        var steps = elongSteps(t);
+        var st = steps[stress.estep];
+        elongOut.innerHTML =
+          "<div class=\"guide-block\"><h4>Hướng dẫn tôi tính biến dạng</h4>" +
+          "<div class=\"progress\" aria-hidden=\"true\"><div class=\"progress-bar\" style=\"width:" + Math.round((stress.estep + 1) / steps.length * 100) + "%\"></div></div>" +
+          "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + (stress.estep + 1) + ". " + st.title + "</h3>" + st.html + "</div>" +
+          "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"nz-e-prev\"" + (stress.estep === 0 ? " disabled" : "") + ">← Trước</button>" +
+          "<span class=\"step-counter\">Bước " + (stress.estep + 1) + " / " + steps.length + "</span>" +
+          "<button type=\"button\" class=\"btn\" id=\"nz-e-next\">" + (stress.estep === steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div></div>" + elongTable(t);
+        document.getElementById("nz-e-prev").addEventListener("click", function () { stress.estep = Math.max(0, stress.estep - 1); renderElong(); });
+        document.getElementById("nz-e-next").addEventListener("click", function () {
+          stress.estep = stress.estep === steps.length - 1 ? 0 : stress.estep + 1;
+          renderElong();
+        });
+      }
 
       /* ----- Kiểm tra bền: |σz|max ≤ [σ] ----- */
       allowIn.addEventListener("input", function () {
@@ -1745,6 +1965,21 @@
 
     btnStress.addEventListener("click", function () { if (current) { setMode("stress"); showStress(); } });
 
+    // Nạp đề ví dụ giáo trình: điền lực, F, E rồi tính ứng suất và biến dạng
+    function loadTextbook(ex) {
+      fill({ L: ex.L, loads: ex.loads });
+      if (!submit()) return;
+      stress.F0 = ex.F0;
+      stress.changes = ex.changes.map(function (c) { return { id: stress.nextId++, x: c.x, F: c.F }; });
+      stress.E = ex.E;
+      setMode("stress");
+      showStress();
+      document.getElementById("nz-stress-go").click();
+      if (stress.result) document.getElementById("nz-elong-go").click();
+      var blk = document.getElementById("nz-elong");
+      if (blk && blk.scrollIntoView) blk.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     btnFull.addEventListener("click", function () { if (current) { setMode("full"); showFull(); } });
     btnGuide.addEventListener("click", function () {
       if (!current) return;
@@ -1773,7 +2008,8 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { buildNz: buildNz, validate: validate, diagnose: diagnose, buildGuide: buildGuide, parseNum: parseNum, fmt: fmt,
       computeStress: computeStress, validateSections: validateSections, specialPoints: specialPoints, splitAtSections: splitAtSections,
-      validateAllow: validateAllow, checkStrength: checkStrength, fmtPair: fmtPair };
+      validateAllow: validateAllow, checkStrength: checkStrength, fmtPair: fmtPair,
+      validateE: validateE, computeElong: computeElong, elongSteps: elongSteps, elongResult: elongResult, fmtSig: fmtSig };
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

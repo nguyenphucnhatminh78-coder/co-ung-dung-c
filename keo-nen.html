@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Module Kéo – nén đúng tâm: nội lực Nz, vẽ nhanh biểu đồ Nz và ứng suất pháp σz – Cơ ứng dụng C.">
+  <meta name="description" content="Module Kéo – nén đúng tâm: nội lực Nz, vẽ nhanh biểu đồ Nz, ứng suất pháp σz, kiểm tra bền, biến dạng và định luật Hooke – Cơ ứng dụng C.">
   <title>Kéo – nén đúng tâm – Cơ ứng dụng C</title>
   <link rel="stylesheet" href="css/style.css">
   <script>document.documentElement.classList.add("js");</script>
@@ -389,11 +389,82 @@
       </div>
     </section>
 
+    <!-- ===== BIẾN DẠNG VÀ ĐỊNH LUẬT HOOKE (giáo trình mục 7.1.3.2–7.1.3.3; docs/02 mục 6; docs/05 mục B.4) ===== -->
+    <section id="bien-dang" class="section section-alt">
+      <div class="container">
+        <p class="section-tag">Biến dạng</p>
+        <h2>Biến dạng dọc và định luật Hooke</h2>
+        <div class="rule-grid">
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Thanh chịu kéo dài ra, thanh chịu nén ngắn lại một đoạn delta L">
+              <rect x="40" y="16" width="150" height="16" class="kd-before"/>
+              <rect x="22" y="16" width="186" height="16" class="kd-keo"/>
+              <line x1="22" y1="24" x2="6" y2="24" class="kd-arrow" marker-end="url(#arrow-blue)"/>
+              <line x1="208" y1="24" x2="224" y2="24" class="kd-arrow" marker-end="url(#arrow-blue)"/>
+              <text x="120" y="48" class="cap" text-anchor="middle">kéo: thanh giãn ra (ΔL &gt; 0)</text>
+              <rect x="40" y="62" width="150" height="16" class="kd-before"/>
+              <rect x="56" y="62" width="118" height="16" class="kd-nen"/>
+              <line x1="30" y1="70" x2="52" y2="70" class="kd-arrow-b" marker-end="url(#arrow-red)"/>
+              <line x1="200" y1="70" x2="178" y2="70" class="kd-arrow-b" marker-end="url(#arrow-red)"/>
+              <text x="120" y="96" class="cap" text-anchor="middle">nén: thanh co ngắn lại (ΔL &lt; 0)</text>
+            </svg>
+            <h3>1. Biến dạng dọc tuyệt đối ΔL</h3>
+            <p>Độ <strong>dãn dài thêm ra</strong> (hoặc độ <strong>co ngắn lại</strong>) của thanh gọi là biến dạng dọc tuyệt đối của thanh.</p>
+            <p class="card-note">Theo Hình 7.7a, 7.7b của giáo trình: thanh chịu kéo thì dài ra, chịu nén thì ngắn lại.</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Công thức biến dạng dọc tuyệt đối">
+              <text x="120" y="38" class="lbl" text-anchor="middle">ΔL = Σ S<tspan dy="4" class="sub">Nz</tspan><tspan dy="-4"> / (E·F)</tspan></text>
+              <text x="120" y="70" class="lbl lbl-red" text-anchor="middle">ΔL<tspan dy="4" class="sub">i</tspan><tspan dy="-4"> = N</tspan><tspan dy="4" class="sub">zi</tspan><tspan dy="-4">·L</tspan><tspan dy="4" class="sub">i</tspan><tspan dy="-4"> / (E·F</tspan><tspan dy="4" class="sub">i</tspan><tspan dy="-4">)</tspan></text>
+              <text x="120" y="98" class="cap" text-anchor="middle">khi biểu đồ Nz trên đoạn là hình chữ nhật</text>
+            </svg>
+            <h3>2. Công thức tính ΔL</h3>
+            <p class="formula">ΔL = Σ S<sub>Nzi</sub> / (E · F<sub>i</sub>)</p>
+            <ul class="sign-list">
+              <li>S<sub>Nzi</sub>: diện tích biểu đồ N<sub>z</sub> trên từng đoạn; E: môđun đàn hồi; F<sub>i</sub>: diện tích mặt cắt.</li>
+              <li>Đoạn có N<sub>z</sub> không đổi: <strong>ΔL<sub>i</sub> = N<sub>zi</sub> · L<sub>i</sub> / (E · F<sub>i</sub>)</strong>. Giữ dấu N<sub>z</sub>, rồi cộng các đoạn.</li>
+            </ul>
+            <p class="card-note">Đơn vị trên website: N<sub>z</sub> (kN), L (cm), E (kN/cm²), F (cm²) → ΔL (cm). Nhớ đổi chiều dài từ m sang cm.</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Biến dạng dọc tương đối epsilon bằng delta L chia L">
+              <line x1="30" y1="40" x2="190" y2="40" class="kd-dim"/>
+              <text x="110" y="32" class="cap" text-anchor="middle">L</text>
+              <line x1="190" y1="40" x2="212" y2="40" class="kd-dim-red"/>
+              <text x="201" y="32" class="cap" text-anchor="middle">ΔL</text>
+              <text x="120" y="84" class="lbl lbl-red" text-anchor="middle">ε = ΔL / L</text>
+            </svg>
+            <h3>3. Biến dạng dọc tương đối ε</h3>
+            <p>Là biến dạng dọc tuyệt đối trên <strong>một đơn vị chiều dài</strong> của trục thanh:</p>
+            <p class="formula">ε = ΔL / L</p>
+            <p class="card-note">ε không có đơn vị (ΔL và L cùng đơn vị cm).</p>
+          </article>
+
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Đồ thị đường thẳng: sigma tỷ lệ thuận với epsilon">
+              <line x1="40" y1="92" x2="210" y2="92" class="kd-axis"/>
+              <line x1="40" y1="92" x2="40" y2="12" class="kd-axis"/>
+              <line x1="40" y1="92" x2="180" y2="24" class="kd-line"/>
+              <text x="214" y="96" class="cap">ε</text>
+              <text x="30" y="16" class="cap" text-anchor="end">σ</text>
+              <text x="150" y="70" class="lbl lbl-red" text-anchor="middle">σ = E·ε</text>
+            </svg>
+            <h3>4. Định luật Hooke</h3>
+            <p>Thanh chịu kéo (nén) đúng tâm thì ứng suất pháp σ <strong>tỷ lệ thuận</strong> với biến dạng dọc tương đối ε (Hình 7.10):</p>
+            <p class="formula">σ<sub>z</sub> = E · ε<sub>z</sub></p>
+            <p class="card-note">Các ví dụ thép của giáo trình dùng E = 2·10⁴ kN/cm². Thực hành ở phần <a href="#tu-tao-nz">Tự tạo bài toán</a> (sau khi tính ứng suất).</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== TỰ TẠO BÀI TOÁN Nz, ỨNG SUẤT σz VÀ KIỂM TRA BỀN ===== -->
-    <section class="section section-alt">
+    <section class="section">
       <div class="container">
         <p class="section-tag">Thực hành</p>
-        <h2 id="tu-tao-nz">Tự tạo bài toán N<sub>z</sub>, ứng suất σ<sub>z</sub> và kiểm tra bền</h2>
+        <h2 id="tu-tao-nz">Tự tạo bài toán N<sub>z</sub>, ứng suất σ<sub>z</sub>, kiểm tra bền và biến dạng</h2>
         <p class="note-scope"><strong>Phạm vi hỗ trợ của phiên bản hiện tại:</strong> thanh thẳng nằm ngang, <strong>đầu trái tự do</strong>,
           <strong>đầu phải là ngàm</strong>, chỉ có lực tập trung dọc trục, vị trí 0 ≤ x &lt; L (x đo từ đầu tự do).
           Tối đa 6 lực (giới hạn giao diện). Có thể đặt nhiều lực tại cùng một vị trí.</p>
@@ -437,7 +508,7 @@
                 <button type="button" class="btn" id="nz-btn-full" disabled aria-pressed="false">Vẽ biểu đồ N<sub>z</sub></button>
                 <button type="button" class="btn btn-outline" id="nz-btn-guide" disabled aria-pressed="false">Hướng dẫn tôi vẽ</button>
                 <button type="button" class="btn btn-outline" id="nz-btn-self" disabled aria-pressed="false">Tôi tự vẽ</button>
-                <button type="button" class="btn btn-outline" id="nz-btn-stress" disabled aria-pressed="false">Tính ứng suất từng đoạn</button>
+                <button type="button" class="btn btn-outline" id="nz-btn-stress" disabled aria-pressed="false">Ứng suất · Bền · Biến dạng</button>
               </div>
             </div>
           </div>
@@ -448,21 +519,13 @@
     </section>
 
     <!-- ===== CÁC PHẦN ĐANG PHÁT TRIỂN ===== -->
-    <section class="section">
+    <section class="section section-alt">
       <div class="container">
         <p class="dev-notice" role="status"><strong>Đang phát triển.</strong> Các phần dưới đây sẽ được bổ sung dần theo giáo trình.</p>
         <ol class="topic-grid">
-          <li class="topic-card" id="bien-dang">
-            <div class="topic-head">
-              <span class="topic-num">5</span>
-              <h3>Biến dạng</h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
           <li class="topic-card" id="bai-tap">
             <div class="topic-head">
-              <span class="topic-num">7</span>
+              <span class="topic-num">5</span>
               <h3>Bài tập</h3>
             </div>
             <span class="status-badge status-dev">Đang phát triển</span>
