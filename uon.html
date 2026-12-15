@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Module Uốn ngang phẳng: phản lực liên kết, lực cắt Qy, mômen uốn Mx, vẽ nhanh biểu đồ Qy, Mx – Cơ ứng dụng C.">
+  <meta name="description" content="Module Uốn ngang phẳng: phản lực liên kết, lực cắt Qy, mômen uốn Mx, vẽ nhanh biểu đồ Qy, Mx, ứng suất uốn, điều kiện bền và bài tập – Cơ ứng dụng C.">
   <title>Uốn ngang phẳng – Cơ ứng dụng C</title>
   <link rel="stylesheet" href="css/style.css">
   <script>document.documentElement.classList.add("js");</script>
@@ -248,11 +248,135 @@
       </div>
     </section>
 
+    <!-- ===== ỨNG SUẤT UỐN (giáo trình mục 6.2.1–6.2.3) ===== -->
+    <section id="ung-suat-uon" class="section section-alt">
+      <div class="container">
+        <p class="section-tag">Ứng suất uốn</p>
+        <h2>Ứng suất pháp khi uốn và đặc trưng mặt cắt</h2>
+        <div class="rule-grid rule-grid-3">
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Dầm võng xuống: thớ trên bị nén, thớ dưới bị kéo, lớp giữa là lớp trung hòa">
+              <path d="M30 30 Q120 56 210 30" class="ub-line"/>
+              <path d="M30 70 Q120 96 210 70" class="ub-line"/>
+              <path d="M30 50 Q120 76 210 50" class="ub-dash"/>
+              <text x="120" y="34" class="cap" text-anchor="middle">thớ trên: bị nén</text>
+              <text x="120" y="77" class="cap" text-anchor="middle">lớp trung hòa</text>
+              <text x="120" y="106" class="cap" text-anchor="middle">thớ dưới: bị kéo</text>
+            </svg>
+            <h3>1. Biến dạng và lớp trung hòa</h3>
+            <p>Dưới tác dụng của ngoại lực, trục dầm bị uốn cong (đường đàn hồi). Khi dầm võng xuống: <strong>phần trên bị nén</strong>, <strong>phần dưới bị kéo</strong>.</p>
+            <p>Giữa hai phần là các thớ không bị kéo cũng không bị nén: <strong>lớp trung hòa</strong>; giao tuyến với mặt cắt là <strong>đường trung hòa</strong>.</p>
+          </article>
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Ứng suất phân bố bậc nhất theo y, lớn nhất ở thớ ngoài cùng">
+              <rect x="40" y="16" width="40" height="80" class="ub-body"/>
+              <line x1="30" y1="56" x2="96" y2="56" class="ub-dash"/>
+              <line x1="140" y1="16" x2="140" y2="96" class="ub-axis"/>
+              <path d="M140 56 L180 16 V56 Z" class="ub-neg"/>
+              <path d="M140 56 L100 96 V56 Z" class="ub-pos"/>
+              <text x="186" y="24" class="cap">σ<tspan dy="3" class="sub">max</tspan></text>
+              <text x="150" y="80" class="cap">σ = M·y/J</text>
+            </svg>
+            <h3>2. Công thức Bernoulli</h3>
+            <p class="formula">σ<sub>z</sub> = M<sub>x</sub> · y / J<sub>x</sub></p>
+            <ul class="sign-list">
+              <li>M<sub>x</sub>: mômen uốn tại mặt cắt; J<sub>x</sub>: mômen quán tính của mặt cắt đối với trục trung hòa x (cm⁴);</li>
+              <li>y: khoảng cách từ điểm đang xét đến trục trung hòa. Lớn nhất ở thớ ngoài cùng (y<sub>max</sub>).</li>
+            </ul>
+            <p class="card-note">Ứng suất tiếp do lực cắt Q ảnh hưởng rất ít nên khi tính toán thường bỏ qua.</p>
+          </article>
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Ba mặt cắt: chữ nhật, tròn đặc, vành khăn">
+              <rect x="22" y="22" width="40" height="60" class="ub-body"/>
+              <text x="42" y="100" class="cap" text-anchor="middle">b·h²/6</text>
+              <circle cx="120" cy="52" r="30" class="ub-body"/>
+              <text x="120" y="100" class="cap" text-anchor="middle">πD³/32 ≈ 0,1D³</text>
+              <circle cx="200" cy="52" r="30" class="ub-body"/>
+              <circle cx="200" cy="52" r="16" class="ub-hole"/>
+              <text x="200" y="100" class="cap" text-anchor="middle">× (1 − η⁴)</text>
+            </svg>
+            <h3>3. Mômen chống uốn W<sub>x</sub></h3>
+            <ul class="sign-list">
+              <li>Chữ nhật: J<sub>x</sub> = b·h³/12, <strong>W<sub>x</sub> = b·h²/6</strong>;</li>
+              <li>Tròn: J<sub>x</sub> = πD⁴/64, <strong>W<sub>x</sub> = πD³/32 ≈ 0,1D³</strong>;</li>
+              <li>Vành khăn (η = d/D): <strong>W<sub>x</sub> = πD³/32 · (1 − η⁴)</strong> ≈ 0,1D³(1 − η⁴);</li>
+              <li>Thép định hình chữ I, U…: W<sub>x</sub> tra bảng.</li>
+            </ul>
+            <p class="card-note">W<sub>x</sub> = J<sub>x</sub> / y<sub>max</sub> (cm³). Website tính chính xác có π; giáo trình tính nhanh bằng 0,1D³.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ĐIỀU KIỆN BỀN (giáo trình mục 6.2.4) ===== -->
+    <section id="dieu-kien-ben" class="section">
+      <div class="container">
+        <p class="section-tag">Điều kiện bền</p>
+        <h2>Điều kiện bền khi uốn</h2>
+        <div class="rule-grid rule-grid-3">
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Mặt cắt nguy hiểm là nơi trị số mômen uốn lớn nhất">
+              <line x1="20" y1="70" x2="220" y2="70" class="ub-axis"/>
+              <path d="M30 70 L110 22 L210 70 Z" class="ub-pos"/>
+              <circle cx="110" cy="22" r="6" class="ub-danger"/>
+              <text x="122" y="20" class="cap">|M<tspan dy="3" class="sub">x</tspan><tspan dy="-3">|</tspan><tspan dy="3" class="sub">max</tspan></text>
+              <text x="120" y="96" class="cap" text-anchor="middle">mặt cắt nguy hiểm</text>
+            </svg>
+            <h3>1. Mặt cắt nguy hiểm</h3>
+            <p>Là mặt cắt có trị số ứng suất tuyệt đối lớn nhất trên toàn dầm (nơi |M<sub>x</sub>| lớn nhất):</p>
+            <p class="formula">σ<sub>max</sub> = |M<sub>x</sub>|<sub>max</sub> / W<sub>x</sub></p>
+            <p class="card-note">Vật liệu dẻo: [σ]<sub>k</sub> = [σ]<sub>n</sub> = [σ]. Vật liệu giòn: [σ]<sub>k</sub> ≤ [σ]<sub>n</sub>.</p>
+          </article>
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Ba dạng bài toán theo điều kiện bền">
+              <rect x="14" y="14" width="64" height="40" rx="8" class="kb-box kb-box-on"/>
+              <text x="46" y="31" class="cap" text-anchor="middle">Kiểm tra</text><text x="46" y="45" class="cap" text-anchor="middle">bền</text>
+              <rect x="88" y="14" width="64" height="40" rx="8" class="kb-box kb-box-on"/>
+              <text x="120" y="31" class="cap" text-anchor="middle">Chọn</text><text x="120" y="45" class="cap" text-anchor="middle">mặt cắt</text>
+              <rect x="162" y="14" width="64" height="40" rx="8" class="kb-box"/>
+              <text x="194" y="31" class="cap" text-anchor="middle">Tải trọng</text><text x="194" y="45" class="cap" text-anchor="middle">cho phép</text>
+              <text x="46" y="76" class="cap" text-anchor="middle">σmax ≤ [σ]</text>
+              <text x="120" y="76" class="cap" text-anchor="middle">Wx ≥ M/[σ]</text>
+              <text x="194" y="76" class="cap" text-anchor="middle">M ≤ Wx·[σ]</text>
+            </svg>
+            <h3>2. Ba bài toán cơ bản</h3>
+            <ul class="sign-list">
+              <li><strong>Kiểm tra bền:</strong> σ<sub>max</sub> = |M<sub>x</sub>|<sub>max</sub> / W<sub>x</sub> ≤ [σ];</li>
+              <li><strong>Chọn mặt cắt:</strong> W<sub>x</sub> ≥ |M<sub>x</sub>|<sub>max</sub> / [σ];</li>
+              <li><strong>Xác định tải trọng:</strong> |M<sub>x</sub>|<sub>max</sub> ≤ W<sub>x</sub> · [σ].</li>
+            </ul>
+            <p class="card-note">Công cụ bên dưới (nút <strong>Ứng suất · Bền</strong>) làm dạng kiểm tra bền và chọn kích thước.</p>
+          </article>
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Bốn bước kiểm tra bền khi uốn">
+              <circle cx="32" cy="40" r="16" class="kb-step"/><text x="32" y="45" class="lbl kb-step-num" text-anchor="middle">1</text>
+              <circle cx="90" cy="40" r="16" class="kb-step"/><text x="90" y="45" class="lbl kb-step-num" text-anchor="middle">2</text>
+              <circle cx="148" cy="40" r="16" class="kb-step"/><text x="148" y="45" class="lbl kb-step-num" text-anchor="middle">3</text>
+              <circle cx="206" cy="40" r="16" class="kb-step kb-step-end"/><text x="206" y="45" class="lbl kb-step-num" text-anchor="middle">✔</text>
+              <line x1="50" y1="40" x2="72" y2="40" class="kb-link"/><line x1="108" y1="40" x2="130" y2="40" class="kb-link"/><line x1="166" y1="40" x2="188" y2="40" class="kb-link"/>
+              <text x="32" y="76" class="cap" text-anchor="middle">|M|max</text>
+              <text x="90" y="76" class="cap" text-anchor="middle">Wx</text>
+              <text x="148" y="76" class="cap" text-anchor="middle">σmax</text>
+              <text x="206" y="76" class="cap" text-anchor="middle">kết luận</text>
+            </svg>
+            <h3>3. Các bước kiểm tra bền</h3>
+            <ol class="sign-list">
+              <li>Vẽ biểu đồ M<sub>x</sub>, tìm |M<sub>x</sub>|<sub>max</sub> (đổi kN·m → kN·cm).</li>
+              <li>Tính W<sub>x</sub> của mặt cắt (cm³).</li>
+              <li>σ<sub>max</sub> = |M<sub>x</sub>|<sub>max</sub> / W<sub>x</sub> (kN/cm²).</li>
+              <li>So với [σ]: “Dầm thỏa / không thỏa điều kiện bền.”</li>
+            </ol>
+            <p class="card-note">Khi σ<sub>max</sub> rất gần [σ], cách tính gần đúng 0,1D³ và cách tính chính xác có thể cho kết luận khác nhau; website ghi chú rõ.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== TỰ TẠO BÀI TOÁN UỐN ===== -->
     <section class="section section-alt">
       <div class="container">
         <p class="section-tag">Thực hành</p>
-        <h2 id="tu-tao-uon">Tự tạo bài toán uốn: phản lực, Q<sub>y</sub>, M<sub>x</sub></h2>
+        <h2 id="tu-tao-uon">Tự tạo bài toán uốn: phản lực, Q<sub>y</sub>, M<sub>x</sub>, ứng suất và điều kiện bền</h2>
         <p class="note-scope"><strong>Phạm vi hỗ trợ của phiên bản hiện tại:</strong> dầm nằm ngang; <strong>hai gối</strong> (gối cố định + gối di động, đặt ở vị trí bất kỳ, có thể có đầu thừa)
           hoặc <strong>ngàm</strong> ở đầu trái/phải; lực tập trung thẳng đứng, mômen tập trung, lực phân bố đều q. Tối đa 6 tải (giới hạn giao diện).</p>
 
@@ -313,6 +437,7 @@
                 <button type="button" class="btn" id="uon-btn-full" disabled aria-pressed="false">Vẽ biểu đồ Q<sub>y</sub>, M<sub>x</sub></button>
                 <button type="button" class="btn btn-outline" id="uon-btn-guide" disabled aria-pressed="false">Hướng dẫn tôi vẽ</button>
                 <button type="button" class="btn btn-outline" id="uon-btn-self" disabled aria-pressed="false">Tôi tự làm</button>
+                <button type="button" class="btn btn-outline" id="uon-btn-ben" disabled aria-pressed="false">Ứng suất · Bền</button>
               </div>
             </div>
           </div>
@@ -322,36 +447,15 @@
       </div>
     </section>
 
-    <!-- ===== CÁC PHẦN ĐANG PHÁT TRIỂN ===== -->
-    <section class="section">
+    <!-- ===== BÀI TẬP TỰ LUYỆN (giáo trình mục 6.3) ===== -->
+    <section id="bai-tap" class="section">
       <div class="container">
-        <p class="dev-notice" role="status"><strong>Đang phát triển.</strong> Các phần dưới đây sẽ được bổ sung dần theo giáo trình.</p>
-        <ol class="topic-grid">
-          <li class="topic-card" id="ung-suat-uon">
-            <div class="topic-head">
-              <span class="topic-num">6</span>
-              <h3>Ứng suất uốn</h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
-          <li class="topic-card" id="dieu-kien-ben">
-            <div class="topic-head">
-              <span class="topic-num">7</span>
-              <h3>Điều kiện bền</h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
-          <li class="topic-card" id="bai-tap">
-            <div class="topic-head">
-              <span class="topic-num">8</span>
-              <h3>Bài tập</h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn. Hiện có thể luyện tập bằng chế độ <a href="#tu-tao-uon">“Tôi tự làm”</a>.</p>
-          </li>
-        </ol>
+        <p class="section-tag">Bài tập</p>
+        <h2>Bài tập tự luyện</h2>
+        <p class="note-scope">Đề lấy từ phần <strong>Bài tập</strong> (mục 6.3) của giáo trình. Làm ra giấy, nhập đáp số rồi bấm <strong>Kiểm tra đáp án</strong>.
+          Bí thì bấm <strong>Mở đề trong công cụ</strong> để xem sơ đồ, biểu đồ Q<sub>y</sub>, M<sub>x</sub> và hướng dẫn từng bước.
+          Phản lực nhập dấu (+) nếu hướng lên. Đáp số tính tay theo dạng gần đúng của giáo trình (0,1D³) vẫn được chấp nhận.</p>
+        <div class="lt-list" id="uon-luyen-tap"></div>
         <p class="back-home"><a class="btn btn-outline" href="index.html">← Về trang chủ</a></p>
       </div>
     </section>

@@ -3137,6 +3137,7 @@ html:not(.js) .progress {
 
 .rule-svg .ub-ghost,
 .rule-svg .ub-dash {
+  fill: none;
   stroke: #94a3b8;
   stroke-dasharray: 5 4;
 }
@@ -3205,4 +3206,22 @@ html:not(.js) .progress {
 .rule-svg .ub-qarr {
   stroke: #475569;
   stroke-width: 1.4;
+}
+
+/* ===== Uốn: ứng suất, điều kiện bền (PR #12) ===== */
+.uon-sec-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0 12px;
+}
+
+.rule-svg .ub-hole {
+  fill: #f8fafc;
+  stroke: #0f172a;
+}
+
+.rule-svg .ub-danger {
+  fill: var(--red);
+  stroke: #fff;
+  stroke-width: 2;
 }
