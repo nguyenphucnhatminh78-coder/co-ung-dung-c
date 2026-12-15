@@ -252,6 +252,28 @@ Nguồn công thức: Giáo trình 2025, mục 8.1.3.2 và 8.3.1.2, chép trong 
 - Mômen dương tạo bước nhảy lên.
 - Mômen âm tạo bước nhảy xuống.
 
+### D.1. Phản lực, Qy, Mx và vẽ nhanh biểu đồ (phiên bản hiện tại)
+
+Quy ước triển khai website; giảng viên giao Claude tự hoàn thiện ngày 15/12/2026.
+Nguồn: Giáo trình 2025 Chương 6 mục 6.1.2 (Ví dụ 1–7, Hình 6.3–6.17); `04_UON_NGANG_PHANG.md` mục 2–6, 8, 9.
+
+- Mô hình: dầm nằm ngang; **hai gối** (gối cố định + gối di động, vị trí bất kỳ, cho phép đầu thừa) hoặc **ngàm** ở đầu trái/phải.
+  Tải: lực tập trung thẳng đứng (lên/xuống), mômen tập trung (cùng/ngược chiều KĐH), lực phân bố đều q (lên/xuống) trên một đoạn. Tối đa 6 tải.
+  Chưa hỗ trợ: lực xiên, q thay đổi bậc nhất (chỉ nêu trong lý thuyết).
+- Tên điểm A, B, C, … từ trái sang phải tại: hai đầu dầm, gối, điểm đặt tải, hai đầu đoạn q. Đoạn AB, BC, ….
+- Phản lực theo cách viết của giáo trình: gối cố định `X`, `Y`; gối di động `N`; ngàm `X`, `Y`, `m` (ví dụ `X_A, Y_A, N_C`; `X_D, Y_D, m_D`),
+  hiển thị bằng chỉ số dưới. Giả định `Y`, `N` hướng lên, `m` ngàm ngược chiều KĐH; phương trình mômen lấy ngược chiều KĐH dương
+  (như Ví dụ 1–7). Kết quả âm thì ghi "chiều thực hướng xuống, ngược chiều giả định" (như Tĩnh học).
+  Gối hai đầu: ΣX = 0, Σm tại gối cố định = 0 (tìm N), Σm tại gối di động = 0 (tìm Y), kiểm tra ΣY = 0. Ngàm: ΣX, ΣY, Σm tại ngàm.
+- **Quy tắc vẽ nhanh (đối chiếu Ví dụ 1–7):** vẽ trái → phải; tung độ dương ở trên; khởi đầu tại trục thì kết thúc tại trục.
+  Qy: bước nhảy tại lực tập trung (kể cả phản lực), **theo chiều lực** (lên → nhảy lên); biến thiên trên đoạn = diện tích q.
+  Mx: bước nhảy tại mômen tập trung, **cùng chiều KĐH mang dấu (+)** (nhảy lên); biến thiên trên đoạn = diện tích Qy.
+  Đoạn có q mà Qy đổi dấu: đánh dấu điểm Qy = 0 (chấm cam), Mx cực trị (đường nét đứt, số màu cam).
+- `|Mx|max` và vị trí ("mặt cắt nguy hiểm", chấm đỏ trên biểu đồ Mx).
+- Ba chế độ: "Vẽ biểu đồ Qy, Mx" (phản lực từng phương trình, bảng từng đoạn với dạng đường), "Hướng dẫn tôi vẽ" (5 bước: nhìn sơ đồ → phản lực →
+  Qy → Mx → Qy = 0 và cực trị; hình hiện dần), "Tôi tự làm" (nhập phản lực, Qy từng đoạn, Mx tại các điểm, |Mx|max; dùng `js/luyen-tap.js`).
+- Nút ví dụ giáo trình: Ví dụ 1–7.
+
 ## E. Trình tự hướng dẫn Tĩnh học
 
 Lời giải được chia thành hai giai đoạn để sinh viên nhìn rõ:

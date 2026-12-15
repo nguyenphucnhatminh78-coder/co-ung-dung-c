@@ -2962,3 +2962,247 @@ html:not(.js) .progress {
 .lt-solution p {
   margin: 0 0 6px;
 }
+
+/* ===== Uốn ngang phẳng (PR #11) ===== */
+.uon-goi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+.uon-goi[hidden] {
+  display: none;
+}
+
+.uon-load-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.uon-load-row .field:first-of-type,
+.uon-load-row .load-del {
+  grid-column: 1 / -1;
+}
+
+.uon-load-row .load-del {
+  justify-self: start;
+}
+
+.uon-svg .uon-beam {
+  fill: #cbd5e1;
+  stroke: #0f172a;
+  stroke-width: 1.5;
+}
+
+.uon-svg .uon-sup {
+  fill: #fff;
+  stroke: #0f172a;
+  stroke-width: 1.5;
+}
+
+.uon-svg .uon-hatch {
+  fill: url("#hatch");
+  stroke: #475569;
+}
+
+.uon-svg .uon-qband {
+  fill: rgba(37, 99, 235, 0.08);
+}
+
+.uon-svg .uon-qline,
+.uon-svg .uon-qarr {
+  stroke: #475569;
+  stroke-width: 1.4;
+}
+
+.uon-svg .uon-force {
+  stroke: var(--red);
+  stroke-width: 2.4;
+}
+
+.uon-svg .uon-mom {
+  fill: none;
+  stroke: #7c3aed;
+  stroke-width: 2.4;
+}
+
+.uon-svg .uon-react {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.4;
+}
+
+.uon-svg .uon-lab {
+  font: 600 12px system-ui, sans-serif;
+  fill: #0f172a;
+}
+
+.uon-svg .uon-lab-f {
+  fill: #b91c1c;
+}
+
+.uon-svg .uon-lab-m {
+  fill: #6d28d9;
+}
+
+.uon-svg .uon-lab-q {
+  fill: #1e3a8a;
+}
+
+.uon-svg .uon-lab-r {
+  fill: var(--green);
+}
+
+.uon-svg .uon-lab-dim {
+  font-weight: 500;
+  fill: var(--muted);
+}
+
+.uon-svg .uon-pt {
+  font: 700 14px system-ui, sans-serif;
+  fill: #0f172a;
+}
+
+.uon-svg .uon-dim {
+  stroke: #94a3b8;
+  stroke-width: 1;
+}
+
+.uon-svg .uon-dtitle {
+  font: 700 12px system-ui, sans-serif;
+  fill: var(--primary-dark);
+}
+
+.uon-svg .uon-pos {
+  fill: #dbeafe;
+}
+
+.uon-svg .uon-neg {
+  fill: #fee2e2;
+}
+
+.uon-svg .uon-curve {
+  fill: none;
+  stroke: #0f172a;
+  stroke-width: 2;
+}
+
+.uon-svg .uon-axis {
+  stroke: #0f172a;
+  stroke-width: 1.2;
+}
+
+.uon-svg .uon-sign {
+  font: 700 14px system-ui, sans-serif;
+  fill: #334155;
+  text-anchor: middle;
+}
+
+.uon-svg .uon-val {
+  font: 600 11.5px system-ui, sans-serif;
+  fill: #0f172a;
+}
+
+.uon-svg .uon-val-ext {
+  fill: #b45309;
+}
+
+.uon-svg .uon-zero {
+  stroke: #b45309;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+.uon-svg .uon-zero-dot {
+  fill: #b45309;
+}
+
+.uon-svg .uon-danger {
+  fill: var(--red);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+/* Hình minh họa lý thuyết Uốn */
+.rule-svg .ub-beam,
+.rule-svg .ub-line {
+  fill: none;
+  stroke: #0f172a;
+  stroke-width: 2.4;
+}
+
+.rule-svg .ub-beamline {
+  stroke: #0f172a;
+  stroke-width: 6;
+}
+
+.rule-svg .ub-ghost,
+.rule-svg .ub-dash {
+  stroke: #94a3b8;
+  stroke-dasharray: 5 4;
+}
+
+.rule-svg .ub-sup {
+  fill: #fff;
+  stroke: #0f172a;
+  stroke-width: 1.5;
+}
+
+.rule-svg .ub-force {
+  stroke: var(--red);
+  stroke-width: 2.4;
+}
+
+.rule-svg .ub-mom {
+  fill: none;
+  stroke: #7c3aed;
+  stroke-width: 2.4;
+}
+
+.rule-svg .ub-body {
+  fill: #e2e8f0;
+  stroke: #0f172a;
+}
+
+.rule-svg .ub-cut {
+  stroke: var(--red);
+  stroke-dasharray: 4 3;
+}
+
+.rule-svg .ub-axis {
+  stroke: #0f172a;
+  stroke-width: 1.2;
+}
+
+.rule-svg .ub-dir {
+  stroke: #475569;
+  stroke-width: 1.5;
+}
+
+.rule-svg .ub-pos {
+  fill: #dbeafe;
+  stroke: #0f172a;
+}
+
+.rule-svg .ub-neg {
+  fill: #fee2e2;
+  stroke: #0f172a;
+}
+
+.rule-svg .ub-s {
+  font: 700 14px system-ui, sans-serif;
+  fill: #334155;
+}
+
+.rule-svg .ub-dot {
+  fill: #b45309;
+}
+
+.rule-svg .ub-qband {
+  fill: rgba(37, 99, 235, 0.08);
+  stroke: #475569;
+}
+
+.rule-svg .ub-qarr {
+  stroke: #475569;
+  stroke-width: 1.4;
+}

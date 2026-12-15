@@ -3,12 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Module Uốn ngang phẳng – Cơ ứng dụng C (đang phát triển).">
+  <meta name="description" content="Module Uốn ngang phẳng: phản lực liên kết, lực cắt Qy, mômen uốn Mx, vẽ nhanh biểu đồ Qy, Mx – Cơ ứng dụng C.">
   <title>Uốn ngang phẳng – Cơ ứng dụng C</title>
   <link rel="stylesheet" href="css/style.css">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
+  <!-- Định nghĩa dùng chung cho mọi hình SVG: mũi tên và nền gạch chéo -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <marker id="uon-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" fill="#475569"/>
+      </marker>
+      <marker id="uon-head-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" fill="#dc2626"/>
+      </marker>
+      <marker id="uon-head-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" fill="#7c3aed"/>
+      </marker>
+      <marker id="uon-head-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" fill="#15803d"/>
+      </marker>
+      <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="8" height="8" fill="#e2e8f0"/>
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" stroke-width="2"/>
+      </pattern>
+    </defs>
+  </svg>
   <a class="skip-link" href="#noi-dung">Bỏ qua menu</a>
 
   <header class="site-header">
@@ -52,51 +73,260 @@
       </div>
     </section>
 
+    <!-- ===== LÝ THUYẾT CƠ BẢN (giáo trình mục 6.1; docs/04 mục 2) ===== -->
+    <section id="ly-thuyet" class="section">
+      <div class="container">
+        <p class="section-tag">Lý thuyết cơ bản</p>
+        <h2>Uốn ngang phẳng và nội lực Q<sub>y</sub>, M<sub>x</sub></h2>
+        <div class="rule-grid rule-grid-3">
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Dầm bị uốn cong dưới tác dụng của lực">
+              <path d="M30 50 Q120 78 210 50" class="ub-beam"/>
+              <line x1="30" y1="40" x2="210" y2="40" class="ub-ghost"/>
+              <path d="M30 56 L22 70 L38 70 Z" class="ub-sup"/>
+              <path d="M210 56 L202 70 L218 70 Z" class="ub-sup"/>
+              <line x1="120" y1="14" x2="120" y2="58" class="ub-force" marker-end="url(#uon-head-red)"/>
+              <text x="128" y="24" class="lbl lbl-red">P</text>
+              <text x="120" y="98" class="cap" text-anchor="middle">trục dầm bị uốn cong</text>
+            </svg>
+            <h3>1. Uốn ngang phẳng</h3>
+            <p>Thanh chịu uốn ngang phẳng là thanh <strong>bị uốn cong</strong> dưới tác dụng của ngoại lực (thường gọi là <strong>dầm</strong>).</p>
+            <p>Mọi ngoại lực nằm trong mặt phẳng chứa trục thanh (mặt phẳng tải trọng).</p>
+          </article>
+          <article class="rule-card" id="noi-luc">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Trên mặt cắt có lực cắt Q y và mômen uốn M x">
+              <rect x="30" y="40" width="110" height="24" class="ub-body"/>
+              <line x1="140" y1="30" x2="140" y2="74" class="ub-cut"/>
+              <line x1="152" y1="36" x2="152" y2="72" class="ub-force" marker-end="url(#uon-head-red)"/>
+              <text x="160" y="62" class="lbl lbl-red">Q<tspan dy="4" class="sub">y</tspan></text>
+              <path d="M128 26 A22 22 0 0 1 162 44" class="ub-mom" marker-end="url(#uon-head-purple)"/>
+              <text x="172" y="30" class="lbl">M<tspan dy="4" class="sub">x</tspan></text>
+              <text x="84" y="96" class="cap" text-anchor="middle">phần dầm bên trái mặt cắt</text>
+            </svg>
+            <h3>2. Nội lực: Q<sub>y</sub> và M<sub>x</sub></h3>
+            <p>Dùng phương pháp mặt cắt. Trên mặt cắt ngang có <strong>hai</strong> thành phần nội lực:</p>
+            <ul class="sign-list">
+              <li><strong>Lực cắt Q<sub>y</sub></strong> nằm trong mặt cắt ngang;</li>
+              <li><strong>Mômen uốn M<sub>x</sub></strong> nằm trong mặt phẳng tải trọng, quay quanh trục Ox.</li>
+            </ul>
+          </article>
+          <article class="rule-card" id="phan-luc">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Gối cố định có X, Y; gối di động có N; ngàm có X, Y, m">
+              <path d="M40 30 L28 50 L52 50 Z" class="ub-sup"/><rect x="24" y="50" width="32" height="6" fill="url(#hatch)"/>
+              <text x="40" y="74" class="cap" text-anchor="middle">gối cố định</text><text x="40" y="90" class="cap" text-anchor="middle">X, Y</text>
+              <path d="M120 30 L109 46 L131 46 Z" class="ub-sup"/><circle cx="114" cy="50" r="3.5" class="ub-sup"/><circle cx="126" cy="50" r="3.5" class="ub-sup"/>
+              <rect x="104" y="54" width="32" height="5" fill="url(#hatch)"/>
+              <text x="120" y="74" class="cap" text-anchor="middle">gối di động</text><text x="120" y="90" class="cap" text-anchor="middle">N</text>
+              <rect x="196" y="18" width="10" height="46" fill="url(#hatch)"/><line x1="176" y1="41" x2="196" y2="41" class="ub-beamline"/>
+              <text x="196" y="74" class="cap" text-anchor="middle">ngàm</text><text x="196" y="90" class="cap" text-anchor="middle">X, Y, m</text>
+            </svg>
+            <h3>3. Trước khi vẽ: tìm phản lực</h3>
+            <p>Trước khi vẽ biểu đồ nội lực phải <strong>vẽ sơ đồ tĩnh</strong> và <strong>xác định phản lực liên kết</strong> (tại gối đỡ hoặc tại ngàm).</p>
+            <p class="card-note">Ôn lại cách tìm phản lực ở module <a href="tinh-hoc.html#tu-tao">Tĩnh học → Tự tạo bài toán</a>. Công cụ bên dưới tính phản lực từng bước.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VẼ NHANH BIỂU ĐỒ Qy (giáo trình mục 6.1.2.2; docs/04 mục 3–4) ===== -->
+    <section id="bieu-do-qy" class="section section-alt">
+      <div class="container">
+        <p class="section-tag">Vẽ nhanh</p>
+        <h2>Quy tắc vẽ nhanh biểu đồ Q<sub>y</sub></h2>
+        <div class="rule-grid rule-grid-3">
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Vẽ từ trái qua phải; tung độ dương ở trên; khởi đầu tại trục thì kết thúc tại trục">
+              <path d="M30 60 V34 H120 V78 H210 V60 Z" class="ub-pos"/>
+              <path d="M120 60 V78 H210 V60 Z" class="ub-neg"/>
+              <line x1="16" y1="60" x2="224" y2="60" class="ub-axis"/>
+              <line x1="40" y1="16" x2="200" y2="16" class="ub-dir" marker-end="url(#uon-head)"/>
+              <text x="120" y="12" class="cap" text-anchor="middle">trái → phải</text>
+              <text x="75" y="52" class="ub-s">+</text><text x="165" y="74" class="ub-s">−</text>
+              <circle cx="30" cy="60" r="5" class="ub-dot"/><circle cx="210" cy="60" r="5" class="ub-dot"/>
+              <text x="120" y="100" class="cap" text-anchor="middle">bắt đầu tại trục → kết thúc tại trục</text>
+            </svg>
+            <h3>1. Cách đặt biểu đồ</h3>
+            <ul class="sign-list">
+              <li>Trục hoành song song, dài bằng trục dầm.</li>
+              <li>Tung độ <strong>dương ở trên</strong>, âm ở dưới.</li>
+              <li>Vẽ <strong>từ trái qua phải</strong>; khởi đầu tại trục thì kết thúc tại trục.</li>
+            </ul>
+          </article>
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Lực tập trung hướng lên: Q y nhảy lên; hướng xuống: nhảy xuống">
+              <line x1="70" y1="40" x2="70" y2="12" class="ub-force" marker-end="url(#uon-head-red)"/>
+              <line x1="170" y1="12" x2="170" y2="40" class="ub-force" marker-end="url(#uon-head-red)"/>
+              <line x1="20" y1="70" x2="220" y2="70" class="ub-axis"/>
+              <path d="M20 70 H70 V50 H170 V70 H220" class="ub-line"/>
+              <text x="78" y="62" class="cap">nhảy lên P</text>
+              <text x="160" y="96" class="cap" text-anchor="end">nhảy xuống P</text>
+            </svg>
+            <h3>2. Lực tập trung → bước nhảy</h3>
+            <p>Tại vị trí có <strong>ngoại lực tập trung</strong> (kể cả phản lực), Q<sub>y</sub> có <strong>bước nhảy</strong>:</p>
+            <ul class="sign-list">
+              <li>trị số bước nhảy = trị số lực;</li>
+              <li><strong>chiều bước nhảy theo chiều lực</strong>: lực hướng lên → nhảy lên; hướng xuống → nhảy xuống.</li>
+            </ul>
+          </article>
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Đoạn có q: Q y là đường xiên; không có q: Q y song song trục">
+              <rect x="40" y="10" width="100" height="22" class="ub-qband"/>
+              <line x1="60" y1="12" x2="60" y2="30" class="ub-qarr" marker-end="url(#uon-head)"/>
+              <line x1="90" y1="12" x2="90" y2="30" class="ub-qarr" marker-end="url(#uon-head)"/>
+              <line x1="120" y1="12" x2="120" y2="30" class="ub-qarr" marker-end="url(#uon-head)"/>
+              <text x="152" y="26" class="cap">q</text>
+              <line x1="20" y1="76" x2="220" y2="76" class="ub-axis"/>
+              <path d="M40 76 V48 L140 90 H200 V76" class="ub-line"/>
+              <text x="90" y="104" class="cap" text-anchor="middle">có q: xiên</text>
+              <text x="170" y="104" class="cap" text-anchor="middle">q = 0: song song</text>
+            </svg>
+            <h3>3. Lực phân bố → đường xiên</h3>
+            <p>Độ biến thiên của Q<sub>y</sub> trên một đoạn = <strong>diện tích đại số biểu đồ lực phân bố q</strong> trên đoạn đó.</p>
+            <ul class="sign-list">
+              <li>q = 0: Q<sub>y</sub> là đoạn <strong>song song</strong> trục dầm;</li>
+              <li>q = const: Q<sub>y</sub> là đoạn <strong>thẳng xiên</strong> (bậc nhất).</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VẼ NHANH BIỂU ĐỒ Mx (giáo trình mục 6.1.2.2; docs/04 mục 5–6) ===== -->
+    <section id="bieu-do-mx" class="section">
+      <div class="container">
+        <p class="section-tag">Vẽ nhanh</p>
+        <h2>Quy tắc vẽ nhanh biểu đồ M<sub>x</sub></h2>
+        <div class="rule-grid rule-grid-3">
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Mômen tập trung cùng chiều kim đồng hồ: M x nhảy lên">
+              <path d="M58 40 A16 16 0 0 1 90 40" class="ub-mom" marker-end="url(#uon-head-purple)"/>
+              <text x="74" y="16" class="cap" text-anchor="middle">cùng KĐH (+)</text>
+              <path d="M182 40 A16 16 0 0 0 150 40" class="ub-mom" marker-end="url(#uon-head-purple)"/>
+              <text x="166" y="16" class="cap" text-anchor="middle">ngược KĐH (−)</text>
+              <line x1="20" y1="80" x2="220" y2="80" class="ub-axis"/>
+              <path d="M20 80 H74 V58 H166 V80 H220" class="ub-line"/>
+              <text x="74" y="100" class="cap" text-anchor="middle">nhảy lên</text><text x="166" y="100" class="cap" text-anchor="middle">nhảy xuống</text>
+            </svg>
+            <h3>1. Mômen tập trung → bước nhảy</h3>
+            <p>Tại vị trí có <strong>mômen ngoại lực tập trung</strong>, M<sub>x</sub> có bước nhảy bằng trị số mômen.</p>
+            <p><strong>Chỉ riêng biểu đồ này:</strong> mômen <strong>cùng chiều kim đồng hồ mang dấu (+)</strong> → nhảy lên; ngược chiều kim đồng hồ → nhảy xuống.</p>
+          </article>
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Độ biến thiên M x bằng diện tích biểu đồ Q y">
+              <rect x="40" y="18" width="80" height="22" class="ub-pos"/>
+              <line x1="20" y1="40" x2="220" y2="40" class="ub-axis"/>
+              <text x="80" y="34" class="cap" text-anchor="middle">S = Q·l</text>
+              <line x1="20" y1="96" x2="220" y2="96" class="ub-axis"/>
+              <path d="M40 96 L120 64 H200" class="ub-line"/>
+              <line x1="120" y1="64" x2="120" y2="96" class="ub-dash"/>
+              <text x="160" y="58" class="cap" text-anchor="middle">M tăng thêm S</text>
+            </svg>
+            <h3>2. Biến thiên M<sub>x</sub> = diện tích Q<sub>y</sub></h3>
+            <p>Độ biến thiên của M<sub>x</sub> trên một đoạn = <strong>diện tích đại số của biểu đồ Q<sub>y</sub></strong> trên đoạn đó.</p>
+            <p class="card-note">Q<sub>y</sub> dương → M<sub>x</sub> tăng; Q<sub>y</sub> âm → M<sub>x</sub> giảm.</p>
+          </article>
+          <article class="rule-card">
+            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Có q: M x là cung parabol, cực trị tại chỗ Q y bằng 0">
+              <line x1="20" y1="40" x2="220" y2="40" class="ub-axis"/>
+              <path d="M40 40 V20 L200 60 V40" class="ub-line"/>
+              <circle cx="120" cy="40" r="4" class="ub-dot"/>
+              <text x="128" y="34" class="cap">Q = 0</text>
+              <line x1="20" y1="96" x2="220" y2="96" class="ub-axis"/>
+              <path d="M40 96 Q120 36 200 96" class="ub-line"/>
+              <line x1="120" y1="40" x2="120" y2="66" class="ub-dash"/>
+              <text x="128" y="62" class="cap">cực trị</text>
+            </svg>
+            <h3>3. Dạng đường của M<sub>x</sub></h3>
+            <ul class="sign-list">
+              <li>q = 0: M<sub>x</sub> là đoạn <strong>thẳng xiên</strong> bậc nhất;</li>
+              <li>Q<sub>y</sub> = 0: M<sub>x</sub> <strong>song song</strong> trục dầm;</li>
+              <li>q = const: M<sub>x</sub> là <strong>cung parabol</strong>; chỗ <strong>Q<sub>y</sub> = 0</strong> thì M<sub>x</sub> <strong>đạt cực trị</strong>;</li>
+              <li>q bậc nhất: Q<sub>y</sub> là parabol, M<sub>x</sub> là hàm bậc 3.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TỰ TẠO BÀI TOÁN UỐN ===== -->
+    <section class="section section-alt">
+      <div class="container">
+        <p class="section-tag">Thực hành</p>
+        <h2 id="tu-tao-uon">Tự tạo bài toán uốn: phản lực, Q<sub>y</sub>, M<sub>x</sub></h2>
+        <p class="note-scope"><strong>Phạm vi hỗ trợ của phiên bản hiện tại:</strong> dầm nằm ngang; <strong>hai gối</strong> (gối cố định + gối di động, đặt ở vị trí bất kỳ, có thể có đầu thừa)
+          hoặc <strong>ngàm</strong> ở đầu trái/phải; lực tập trung thẳng đứng, mômen tập trung, lực phân bố đều q. Tối đa 6 tải (giới hạn giao diện).</p>
+
+        <div class="builder nz-builder">
+          <form id="uon-form" class="builder-form" novalidate>
+            <fieldset class="field-group">
+              <legend>Dầm và liên kết</legend>
+              <div class="field">
+                <label for="uon-L">Chiều dài dầm L (m)</label>
+                <input id="uon-L" type="text" inputmode="decimal" autocomplete="off" aria-describedby="uon-err-L">
+                <p class="field-error" id="uon-err-L"></p>
+              </div>
+              <div class="field">
+                <label for="uon-sup">Kiểu liên kết</label>
+                <select id="uon-sup">
+                  <option value="goi">Hai gối: gối cố định + gối di động</option>
+                  <option value="ngam-trai">Ngàm ở đầu trái</option>
+                  <option value="ngam-phai">Ngàm ở đầu phải</option>
+                </select>
+              </div>
+              <div class="uon-goi" id="uon-goi">
+                <div class="field">
+                  <label for="uon-pin">Gối cố định tại x (m)</label>
+                  <input id="uon-pin" type="text" inputmode="decimal" autocomplete="off" aria-describedby="uon-err-pin">
+                  <p class="field-error" id="uon-err-pin"></p>
+                </div>
+                <div class="field">
+                  <label for="uon-roller">Gối di động tại x (m)</label>
+                  <input id="uon-roller" type="text" inputmode="decimal" autocomplete="off" aria-describedby="uon-err-roller">
+                  <p class="field-error" id="uon-err-roller"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-group">
+              <legend>Tải trọng</legend>
+              <p class="field-note">Chọn rõ chiều từng tải: lực/q <strong>hướng lên</strong> hoặc <strong>hướng xuống</strong>; mômen <strong>cùng</strong> hoặc <strong>ngược chiều kim đồng hồ</strong>. x đo từ đầu trái.</p>
+              <div id="uon-loads" class="load-list"></div>
+              <button type="button" class="btn btn-outline btn-small" id="uon-add">+ Thêm tải trọng</button>
+              <p class="field-error" id="uon-err-loads"></p>
+            </fieldset>
+
+            <p class="form-message" id="uon-message" role="alert"></p>
+
+            <div class="builder-actions">
+              <button type="submit" class="btn">Vẽ sơ đồ dầm</button>
+              <button type="button" class="btn btn-outline" id="uon-example">Ví dụ mẫu</button>
+            </div>
+          </form>
+
+          <div class="builder-output">
+            <div class="builder-figure">
+              <p class="figure-title" id="uon-title">Sơ đồ dầm</p>
+              <svg id="uon-svg" class="nz-svg uon-svg" viewBox="0 0 640 200" role="img" aria-label="Sơ đồ dầm và biểu đồ Q y, M x"></svg>
+              <p class="figure-placeholder" id="uon-placeholder">Bấm <strong>“Vẽ sơ đồ dầm”</strong> để vẽ dầm theo dữ liệu bạn nhập.</p>
+              <p class="figure-stale" id="uon-stale" hidden>Dữ liệu đã thay đổi. Bấm <strong>“Vẽ sơ đồ dầm”</strong> để vẽ lại.</p>
+              <div class="builder-actions">
+                <button type="button" class="btn" id="uon-btn-full" disabled aria-pressed="false">Vẽ biểu đồ Q<sub>y</sub>, M<sub>x</sub></button>
+                <button type="button" class="btn btn-outline" id="uon-btn-guide" disabled aria-pressed="false">Hướng dẫn tôi vẽ</button>
+                <button type="button" class="btn btn-outline" id="uon-btn-self" disabled aria-pressed="false">Tôi tự làm</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nz-panel" id="uon-panel" hidden></div>
+      </div>
+    </section>
+
+    <!-- ===== CÁC PHẦN ĐANG PHÁT TRIỂN ===== -->
     <section class="section">
       <div class="container">
-        <p class="dev-notice" role="status"><strong>Đang phát triển.</strong> Module này mới có khung nội dung. Các phần sẽ được bổ sung dần theo giáo trình.</p>
+        <p class="dev-notice" role="status"><strong>Đang phát triển.</strong> Các phần dưới đây sẽ được bổ sung dần theo giáo trình.</p>
         <ol class="topic-grid">
-          <li class="topic-card" id="ly-thuyet">
-            <div class="topic-head">
-              <span class="topic-num">1</span>
-              <h3>Lý thuyết cơ bản</h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
-          <li class="topic-card" id="phan-luc">
-            <div class="topic-head">
-              <span class="topic-num">2</span>
-              <h3>Phản lực liên kết</h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-            <p class="topic-link">Ôn lại cách tìm phản lực ở module <a href="tinh-hoc.html#tu-tao">Tĩnh học → Tự tạo bài toán</a>.</p>
-          </li>
-          <li class="topic-card" id="noi-luc">
-            <div class="topic-head">
-              <span class="topic-num">3</span>
-              <h3>Nội lực Q<sub>y</sub> và M<sub>x</sub></h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
-          <li class="topic-card" id="bieu-do-qy">
-            <div class="topic-head">
-              <span class="topic-num">4</span>
-              <h3>Vẽ nhanh biểu đồ Q<sub>y</sub></h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
-          <li class="topic-card" id="bieu-do-mx">
-            <div class="topic-head">
-              <span class="topic-num">5</span>
-              <h3>Vẽ nhanh biểu đồ M<sub>x</sub></h3>
-            </div>
-            <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
-          </li>
           <li class="topic-card" id="ung-suat-uon">
             <div class="topic-head">
               <span class="topic-num">6</span>
@@ -119,7 +349,7 @@
               <h3>Bài tập</h3>
             </div>
             <span class="status-badge status-dev">Đang phát triển</span>
-            <p class="topic-text">Nội dung đang được biên soạn.</p>
+            <p class="topic-text">Nội dung đang được biên soạn. Hiện có thể luyện tập bằng chế độ <a href="#tu-tao-uon">“Tôi tự làm”</a>.</p>
           </li>
         </ol>
         <p class="back-home"><a class="btn btn-outline" href="index.html">← Về trang chủ</a></p>
@@ -134,5 +364,7 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/luyen-tap.js"></script>
+  <script src="js/uon.js"></script>
 </body>
 </html>
