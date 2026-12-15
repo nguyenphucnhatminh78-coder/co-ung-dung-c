@@ -88,6 +88,19 @@ Công thức lấy từ `02_KEO_NEN.md`, mục 7.
   3. So sánh `|σ_z|_max` với `[σ]`.
   4. Kết luận thanh thỏa hoặc không thỏa điều kiện bền.
 
+### B.4. Biến dạng dọc ΔL, biến dạng tương đối ε, định luật Hooke (phiên bản hiện tại)
+
+Quy ước triển khai website; giảng viên giao Claude tự hoàn thiện ngày 15/12/2026.
+Nguồn: Giáo trình 2025 mục 7.1.3.2–7.1.3.3 (cũng có trong `02_KEO_NEN.md` mục 6).
+
+- `ΔL = Σ S_Nzi/(E·Fi)`; website chỉ có lực tập trung nên trên mỗi đoạn `Nz` không đổi: `ΔLi = Nzi·Li/(E·Fi)`; giữ dấu `Nz`.
+- Đơn vị: `Nz` (kN), `Li` (m đổi sang cm), `E` (kN/cm²), `F` (cm²) → `ΔL` (cm). `E` điền sẵn 20000 kN/cm² (ví dụ thép của giáo trình `E = 2·10⁴`).
+- `ε = ΔL/L` (L toàn thanh, cm). Bước 4 của hướng dẫn kiểm tra định luật Hooke trên từng đoạn: `E·ε = σz`.
+- Câu kết luận theo giáo trình: "Thanh AD bị giãn ra một đoạn …" (ΔL > 0) / "bị co ngắn lại một đoạn …" (ΔL < 0).
+- Số hiển thị 4 chữ số có nghĩa (giống mục C.4). Hình minh họa giãn/co là hình phóng đại, ghi rõ "(phóng đại để dễ nhìn)".
+- Nút ví dụ giáo trình: Ví dụ 5 (Hình 7.6, d = 5 cm → F = 19,635 cm²) và Ví dụ 4 (Hình 7.8, d = 20 mm → F = 3,1416 cm²).
+- Chưa làm: tải phân bố q (Ví dụ 6, Hình 7.9), ứng suất cho phép từ hệ số an toàn, dạng 2 và 3 của điều kiện bền.
+
 ## C. Xoắn
 
 - Người dùng chọn chiều mômen:
