@@ -751,7 +751,7 @@
     var defs = el("defs", {}, svg);
     var mk = el("marker", { id: "nz-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 9, markerHeight: 9,
       markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, defs);
-    el("path", { d: "M0 0 L10 5 L0 10 Z", fill: "#2563eb" }, mk);
+    el("path", { d: "M0 1 L10 5 L0 9 L2.6 5 Z", fill: "#2563eb" }, mk);
 
     // Mũi tên lực (chỉ để minh họa): chiếm khoảng [x − len, x] bên trái điểm đặt
     arrowGroups.forEach(function (g, gi) {

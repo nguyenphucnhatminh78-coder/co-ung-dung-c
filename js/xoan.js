@@ -1240,7 +1240,7 @@
     [["mz-head", "#2563eb"], ["mz-head-hl", "#b45309"]].forEach(function (mkr) {
       var mk = el("marker", { id: mkr[0], viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 12, markerHeight: 12,
         markerUnits: "userSpaceOnUse", orient: "auto" }, defs);
-      el("path", { d: "M0 0 L10 5 L0 10 Z", fill: mkr[1] }, mk);
+      el("path", { d: "M0 1 L10 5 L0 9 L2.6 5 Z", fill: mkr[1] }, mk);
     });
 
     // Mômen xoắn ngoại lực (Hình 8.7b / 8.8b): đường gióng, đoạn xiên, cung có đầu mũi tên

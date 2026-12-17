@@ -16,17 +16,17 @@
   <!-- Định nghĩa dùng chung cho mọi hình SVG: mũi tên và nền gạch chéo -->
   <svg class="svg-defs" aria-hidden="true" focusable="false">
     <defs>
-      <marker id="uon-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 Z" fill="#475569"/>
+      <marker id="uon-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 1 L10 5 L0 9 L2.6 5 Z" fill="#475569"/>
       </marker>
-      <marker id="uon-head-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 Z" fill="#dc2626"/>
+      <marker id="uon-head-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 1 L10 5 L0 9 L2.6 5 Z" fill="#dc2626"/>
       </marker>
-      <marker id="uon-head-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 Z" fill="#7c3aed"/>
+      <marker id="uon-head-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 1 L10 5 L0 9 L2.6 5 Z" fill="#7c3aed"/>
       </marker>
-      <marker id="uon-head-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 Z" fill="#15803d"/>
+      <marker id="uon-head-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 1 L10 5 L0 9 L2.6 5 Z" fill="#15803d"/>
       </marker>
       <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <rect width="8" height="8" fill="#e2e8f0"/>
@@ -94,6 +94,17 @@
             <li><a class="path-step" href="#dieu-kien-ben"><span class="path-num">5</span><span class="path-body"><strong>Kiểm tra bền</strong><span>σ<sub>max</sub> = |M<sub>x</sub>|<sub>max</sub> / W<sub>x</sub> ≤ [σ].</span></span></a></li>
           </ol>
           <p class="path-more">Làm xong 5 bước, luyện tập ở <a href="#tu-tao-uon">Tự tạo bài toán</a> và <a href="#bai-tap">Bài tập tự luyện</a>.</p>
+          <details class="glossary">
+            <summary>Ký hiệu cần nhớ <span class="glossary-hint">(bấm để xem)</span></summary>
+            <dl>
+              <div><dt>Q<sub>y</sub></dt><dd>lực cắt (kN)</dd></div>
+              <div><dt>M<sub>x</sub></dt><dd>mômen uốn (kN·m)</dd></div>
+              <div><dt>q</dt><dd>lực phân bố đều (kN/m)</dd></div>
+              <div><dt>W<sub>x</sub></dt><dd>mômen chống uốn (cm³)</dd></div>
+              <div><dt>[σ]</dt><dd>ứng suất cho phép (kN/cm²)</dd></div>
+              <div><dt>KĐH</dt><dd>kim đồng hồ (cùng KĐH, ngược KĐH)</dd></div>
+            </dl>
+          </details>
         </nav>
       </div>
     </div>
@@ -404,6 +415,17 @@
         <h2 id="tu-tao-uon">Tự tạo bài toán uốn: phản lực, Q<sub>y</sub>, M<sub>x</sub>, ứng suất và điều kiện bền</h2>
         <p class="note-scope"><strong>Phạm vi hỗ trợ của phiên bản hiện tại:</strong> dầm nằm ngang; <strong>hai gối</strong> (gối cố định + gối di động, đặt ở vị trí bất kỳ, có thể có đầu thừa)
           hoặc <strong>ngàm</strong> ở đầu trái/phải; lực tập trung thẳng đứng, mômen tập trung, lực phân bố đều q. Tối đa 6 tải (giới hạn giao diện).</p>
+
+        <div class="tool-howto">
+          <p class="tool-howto-title">Cách dùng (lần đầu làm theo thứ tự)</p>
+          <ol class="tool-howto-steps">
+            <li>Bấm <strong>Ví dụ mẫu</strong> để có sẵn một đề (hoặc tự nhập dầm, liên kết, tải trọng).</li>
+            <li>Bấm <strong>Vẽ sơ đồ dầm</strong>.</li>
+            <li>Kéo xuống ngay dưới hình, chọn <strong>Hướng dẫn tôi vẽ</strong> (làm từng bước), <strong>Vẽ biểu đồ Q<sub>y</sub>, M<sub>x</sub></strong> (xem đáp án) hoặc <strong>Tôi tự làm</strong> (tự kiểm tra).</li>
+            <li>Bấm <strong>Ứng suất · Bền</strong> để kiểm tra điều kiện bền.</li>
+          </ol>
+          <p class="tool-howto-tip">Lần đầu nên chọn <strong>Hướng dẫn tôi vẽ</strong>.</p>
+        </div>
 
         <div class="builder nz-builder">
           <form id="uon-form" class="builder-form" novalidate>

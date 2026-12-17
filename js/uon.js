@@ -618,13 +618,34 @@
         else el("line", { x1: px, y1: BY - 6, x2: px, y2: BY - 66, "class": "uon-force", "marker-end": "url(#uon-head-red)" }, g);
         txt(g, px + (px > W - 70 ? -6 : 6), BY - 70, loadName(model, i) + " = " + fmt(ld.val) + " kN", "uon-lab uon-lab-f", px > W - 70 ? "end" : "start");
       } else if (ld.kind === "m") {
-        var cy = BY - 22, R = 15;
+        var R = 16, h = R * 0.7071;
         var cw = ld.dir === "cw";
-        // Cung phía trên dầm; đầu mũi tên chỉ chiều quay
-        var d = cw ? "M" + (px - R) + " " + cy + " A" + R + " " + R + " 0 0 1 " + (px + R) + " " + cy
-          : "M" + (px + R) + " " + cy + " A" + R + " " + R + " 0 0 0 " + (px - R) + " " + cy;
+        var same = function (a, b) { return Math.abs(a - b) < 1e-9; };
+        var hasP = model.loads.some(function (o) { return o.kind === "P" && same(o.x, ld.x); });
+        var inQ = model.loads.some(function (o) { return o.kind === "q" && ld.x > o.x - 1e-9 && ld.x < o.x2 + 1e-9; });
+        var atSup = s.type === "goi" ? (same(s.pin, ld.x) || same(s.roller, ld.x))
+          : same(ld.x, s.type === "ngam-trai" ? 0 : L);
+        // Chỉ để minh họa: cung 3/4 vòng, đầu mũi tên chỉ chiều quay. Nằm trong vùng q thì vẽ dưới dầm cho khỏi rối.
+        var below = inQ && !atSup;
+        var cy = below ? BY + 32 : BY - 22, d;
+        if (!below) {
+          d = cw ? "M" + (px - h) + " " + (cy + h) + " A" + R + " " + R + " 0 1 1 " + (px + h) + " " + (cy + h)
+            : "M" + (px + h) + " " + (cy + h) + " A" + R + " " + R + " 0 1 0 " + (px - h) + " " + (cy + h);
+        } else {
+          d = cw ? "M" + (px + h) + " " + (cy - h) + " A" + R + " " + R + " 0 1 1 " + (px - h) + " " + (cy - h)
+            : "M" + (px - h) + " " + (cy - h) + " A" + R + " " + R + " 0 1 0 " + (px + h) + " " + (cy - h);
+        }
         el("path", { d: d, "class": "uon-mom", "marker-end": "url(#uon-head-purple)" }, g);
-        safeTxt(g, px, cy - R - 6, loadName(model, i) + " = " + fmt(ld.val) + " kN·m", "uon-lab uon-lab-m", W);
+        var mLab = loadName(model, i) + " = " + fmt(ld.val) + " kN·m";
+        if (below) safeTxt(g, px, cy + R + 14, mLab, "uon-lab uon-lab-m", W);
+        else if (hasP || inQ) {
+          // Có lực P (hoặc q) cùng vị trí: ghi tên mômen bên cạnh cung để không đè lên mũi tên lực
+          // đặt chữ phía không có đầu mũi tên (cùng KĐH: đầu bên phải; ngược KĐH: đầu bên trái)
+          var lw = mLab.length * 6.4;
+          var leftOk = px - R - 6 - lw >= 4, rightOk = px + R + 6 + lw <= W - 4;
+          if (cw ? (leftOk || !rightOk) : !rightOk) txt(g, px - R - 6, cy + 4, mLab, "uon-lab uon-lab-m", "end");
+          else txt(g, px + R + 6, cy + 4, mLab, "uon-lab uon-lab-m", "start");
+        } else safeTxt(g, px, cy - R - 6, mLab, "uon-lab uon-lab-m", W);
       }
     });
     // Phản lực (sau bước tính phản lực)
@@ -638,10 +659,12 @@
           else el("line", { x1: px, y1: BY + 34, x2: px, y2: BY + 62, "class": "uon-react", "marker-end": "url(#uon-head-green)" }, g);
           safeTxt(g, px, BY + 76, rc.plain + " = " + fmt(Math.abs(rc.value)) + " kN", "uon-lab uon-lab-r", W);
         } else {
-          var cy2 = BY + 46, R2 = 13, ccw = rc.value > 0;
-          // Cung phía dưới dầm: trái → đáy → phải là ngược chiều KĐH; phải → đáy → trái là cùng chiều KĐH
-          var d2 = ccw ? "M" + (px - R2) + " " + cy2 + " A" + R2 + " " + R2 + " 0 0 0 " + (px + R2) + " " + cy2
-            : "M" + (px + R2) + " " + cy2 + " A" + R2 + " " + R2 + " 0 0 1 " + (px - R2) + " " + cy2;
+          var cy2 = BY + 48, R2 = 14, h2 = R2 * 0.7071, ccw = rc.value > 0;
+          // Lệch cung vào phía trong dầm để không chồng lên mũi tên phản lực đứng (chỉ để minh họa)
+          var ax2 = px + (s.type === "ngam-phai" ? -34 : 34);
+          // Cung 3/4 vòng phía dưới dầm: trái → đáy → phải là ngược chiều KĐH; phải → đáy → trái là cùng chiều KĐH
+          var d2 = ccw ? "M" + (ax2 - h2) + " " + (cy2 - h2) + " A" + R2 + " " + R2 + " 0 1 0 " + (ax2 + h2) + " " + (cy2 - h2)
+            : "M" + (ax2 + h2) + " " + (cy2 - h2) + " A" + R2 + " " + R2 + " 0 1 1 " + (ax2 - h2) + " " + (cy2 - h2);
           el("path", { d: d2, "class": "uon-react", "marker-end": "url(#uon-head-green)" }, g);
           safeTxt(g, px, BY + 90, rc.plain + " = " + fmt(Math.abs(rc.value)) + " kN·m", "uon-lab uon-lab-r", W);
         }

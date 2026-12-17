@@ -797,6 +797,113 @@ html:has(.subnav-bar) {
   font-size: 0.95rem;
 }
 
+/* ===== Ký hiệu cần nhớ (bấm để mở) ===== */
+.glossary {
+  margin: 14px 0 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fbfcff;
+}
+
+.glossary summary {
+  padding: 10px 14px;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.glossary summary:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.glossary dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 6px 20px;
+  margin: 0;
+  padding: 2px 14px 14px;
+}
+
+.glossary dl div {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.glossary dt {
+  flex: none;
+  min-width: 3.2em;
+  color: var(--accent, var(--primary));
+  font-weight: 750;
+}
+
+.glossary dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* ===== Cách dùng công cụ (đầu mỗi phần Tự tạo bài toán) ===== */
+.tool-howto {
+  margin: 0 0 18px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent, var(--primary));
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.tool-howto-title {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.tool-howto-steps {
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+.tool-howto-steps li {
+  margin: 4px 0;
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.tool-howto-steps li::marker {
+  color: var(--accent, var(--primary));
+  font-weight: 750;
+}
+
+.tool-howto-tip {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+@media (max-width: 600px) {
+  .tool-howto {
+    padding: 14px 14px 12px;
+  }
+
+  .glossary dl {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Chỉ số dưới trong nút (Q<sub>y</sub>, M<sub>x</sub>): nút là flex nên cần hạ chữ thủ công */
+.btn sub {
+  position: relative;
+  top: 0.32em;
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
 /* ===== Dễ đọc hơn cho người mới học ===== */
 .rule-card p,
 .rule-card li,

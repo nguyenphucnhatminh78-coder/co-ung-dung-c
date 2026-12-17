@@ -89,3 +89,27 @@
   measure();
   update();
 })();
+
+/* Trên điện thoại: sau khi bấm nút vẽ (Vẽ sơ đồ…), tự cuộn tới hình để thấy ngay hình và các nút bước tiếp theo.
+   Chỉ là giao diện, không ảnh hưởng tính toán. */
+(function () {
+  "use strict";
+  document.addEventListener("submit", function (e) {
+    var form = e.target;
+    if (!form || !form.classList || !form.classList.contains("builder-form")) return;
+    window.setTimeout(function () {
+      if (window.innerWidth > 860) return;
+      var errs = form.querySelectorAll(".field-error, .form-message.is-error");
+      for (var i = 0; i < errs.length; i++) {
+        if (errs[i].textContent.trim() && !errs[i].hidden) return; // còn lỗi nhập: để sinh viên sửa
+      }
+      var builder = form.closest(".builder");
+      var fig = builder && builder.querySelector(".builder-figure");
+      if (!fig) return;
+      var top = fig.getBoundingClientRect().top;
+      if (top >= 0 && top < window.innerHeight * 0.5) return;
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      fig.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }, 80);
+  }, true);
+})();

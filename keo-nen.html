@@ -17,10 +17,10 @@
   <svg class="svg-defs" aria-hidden="true" focusable="false">
     <defs>
       <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 Z" fill="#dc2626"/>
+        <path d="M0 1 L10 5 L0 9 L2.6 5 Z" fill="#dc2626"/>
       </marker>
       <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 Z" fill="#2563eb"/>
+        <path d="M0 1 L10 5 L0 9 L2.6 5 Z" fill="#2563eb"/>
       </marker>
       <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <rect width="8" height="8" fill="#e2e8f0"/>
@@ -89,6 +89,18 @@
             <li><a class="path-step" href="#bien-dang"><span class="path-num">5</span><span class="path-body"><strong>Tính biến dạng</strong><span>ΔL<sub>i</sub> = N<sub>zi</sub> · L<sub>i</sub> / (E · F<sub>i</sub>), rồi cộng các đoạn.</span></span></a></li>
           </ol>
           <p class="path-more">Làm xong 5 bước, luyện tập ở <a href="#tu-tao-nz">Tự tạo bài toán</a> và <a href="#bai-tap">Bài tập tự luyện</a>.</p>
+          <details class="glossary">
+            <summary>Ký hiệu cần nhớ <span class="glossary-hint">(bấm để xem)</span></summary>
+            <dl>
+              <div><dt>N<sub>z</sub></dt><dd>lực dọc (nội lực dọc trên đoạn): kéo (+), nén (−)</dd></div>
+              <div><dt>F</dt><dd>diện tích mặt cắt ngang (cm²)</dd></div>
+              <div><dt>σ<sub>z</sub></dt><dd>ứng suất pháp, σ<sub>z</sub> = N<sub>z</sub> / F (kN/cm²)</dd></div>
+              <div><dt>[σ]</dt><dd>ứng suất cho phép (kN/cm²)</dd></div>
+              <div><dt>E</dt><dd>môđun đàn hồi (kN/cm²)</dd></div>
+              <div><dt>ΔL</dt><dd>biến dạng dọc tuyệt đối (cm)</dd></div>
+              <div><dt>ε</dt><dd>biến dạng dọc tương đối, ε = ΔL / L</dd></div>
+            </dl>
+          </details>
         </nav>
       </div>
     </div>
@@ -494,6 +506,17 @@
         <p class="note-scope"><strong>Phạm vi hỗ trợ của phiên bản hiện tại:</strong> thanh thẳng nằm ngang, <strong>đầu trái tự do</strong>,
           <strong>đầu phải là ngàm</strong>, chỉ có lực tập trung dọc trục, vị trí 0 ≤ x &lt; L (x đo từ đầu tự do).
           Tối đa 6 lực (giới hạn giao diện). Có thể đặt nhiều lực tại cùng một vị trí.</p>
+
+        <div class="tool-howto">
+          <p class="tool-howto-title">Cách dùng (lần đầu làm theo thứ tự)</p>
+          <ol class="tool-howto-steps">
+            <li>Bấm <strong>Ví dụ mẫu</strong> để có sẵn một đề (hoặc tự nhập, hoặc bấm <strong>Đề ngẫu nhiên</strong>).</li>
+            <li>Bấm <strong>Vẽ sơ đồ thanh</strong>.</li>
+            <li>Kéo xuống ngay dưới hình, chọn <strong>Hướng dẫn tôi vẽ</strong> (làm từng bước), <strong>Vẽ biểu đồ N<sub>z</sub></strong> (xem đáp án) hoặc <strong>Tôi tự vẽ</strong> (tự kiểm tra).</li>
+            <li>Bấm <strong>Ứng suất · Bền · Biến dạng</strong> để tính tiếp.</li>
+          </ol>
+          <p class="tool-howto-tip">Lần đầu nên chọn <strong>Hướng dẫn tôi vẽ</strong>.</p>
+        </div>
 
         <div class="builder nz-builder">
           <form id="nz-form" class="builder-form" novalidate>

@@ -214,14 +214,14 @@
     if (d.m0 > 0) {
       var gm = el("g", { "class": "load" }, svg);
       var r = 24;
-      var y0 = BEAM_Y - 2;
+      var y0 = top - 3;
       var path = d.m0ccw
         ? "M " + (xm + r) + " " + y0 + " A " + r + " " + r + " 0 0 0 " + (xm - r) + " " + y0
         : "M " + (xm - r) + " " + y0 + " A " + r + " " + r + " 0 0 1 " + (xm + r) + " " + y0;
       el("path", { d: path, "class": "force-blue moment-arc" }, gm);
       // Nhãn đặt phía trên cung, giữ trong khung hình
       var mx = Math.min(Math.max(xm, X0 + 20), X1 - 15);
-      label(gm, mx, BEAM_Y - r - 10, [["m"], ["0", true], [" = " + fmt(d.m0) + " kN·m"]], "lbl-blue", "middle");
+      label(gm, mx, y0 - r - 8, [["m"], ["0", true], [" = " + fmt(d.m0) + " kN·m"]], "lbl-blue", "middle");
     }
 
     // Phản lực (hiện khi giải phóng liên kết)

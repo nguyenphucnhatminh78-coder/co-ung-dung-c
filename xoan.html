@@ -17,13 +17,13 @@
   <svg class="svg-defs" aria-hidden="true" focusable="false">
     <defs>
       <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 Z" fill="#dc2626"/>
+        <path d="M0 1 L10 5 L0 9 L2.6 5 Z" fill="#dc2626"/>
       </marker>
       <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 Z" fill="#2563eb"/>
+        <path d="M0 1 L10 5 L0 9 L2.6 5 Z" fill="#2563eb"/>
       </marker>
       <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 Z" fill="#0f172a"/>
+        <path d="M0 1 L10 5 L0 9 L2.6 5 Z" fill="#0f172a"/>
       </marker>
       <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <rect width="8" height="8" fill="#e2e8f0"/>
@@ -93,6 +93,19 @@
             <li><a class="path-step" href="#bien-dang"><span class="path-num">5</span><span class="path-body"><strong>Kiểm tra cứng</strong><span>θ<sub>max</sub> = |M<sub>z</sub>| / (G · J<sub>ρ</sub>) ≤ [θ].</span></span></a></li>
           </ol>
           <p class="path-more">Làm xong 5 bước, luyện tập ở <a href="#tu-tao-mz">Tự tạo bài toán</a> và <a href="#bai-tap">Bài tập tự luyện</a>.</p>
+          <details class="glossary">
+            <summary>Ký hiệu cần nhớ <span class="glossary-hint">(bấm để xem)</span></summary>
+            <dl>
+              <div><dt>M<sub>z</sub></dt><dd>mômen xoắn (nội lực) trên đoạn</dd></div>
+              <div><dt>J<sub>ρ</sub></dt><dd>mômen quán tính độc cực (cm⁴)</dd></div>
+              <div><dt>W<sub>o</sub></dt><dd>môđun chống xoắn (cm³)</dd></div>
+              <div><dt>τ, [τ]</dt><dd>ứng suất tiếp, ứng suất tiếp cho phép</dd></div>
+              <div><dt>G</dt><dd>môđun đàn hồi khi trượt</dd></div>
+              <div><dt>φ</dt><dd>góc xoắn</dd></div>
+              <div><dt>θ, [θ]</dt><dd>góc xoắn tỷ đối, góc xoắn tỷ đối cho phép</dd></div>
+              <div><dt>KĐH</dt><dd>kim đồng hồ</dd></div>
+            </dl>
+          </details>
         </nav>
       </div>
     </div>
@@ -645,6 +658,17 @@
         <p class="note-scope"><strong>Phạm vi hỗ trợ của phiên bản hiện tại:</strong> trục nằm ngang, <strong>đầu trái tự do</strong>,
           <strong>đầu phải là ngàm</strong>, chỉ có mômen xoắn tập trung, vị trí 0 ≤ x &lt; L (x đo từ đầu trái).
           Tối đa 6 mômen (giới hạn giao diện). Có thể đặt nhiều mômen tại cùng một vị trí.</p>
+
+        <div class="tool-howto">
+          <p class="tool-howto-title">Cách dùng (lần đầu làm theo thứ tự)</p>
+          <ol class="tool-howto-steps">
+            <li>Bấm <strong>Ví dụ mẫu</strong> để có sẵn một đề (hoặc tự nhập, hoặc bấm <strong>Đề ngẫu nhiên</strong>).</li>
+            <li>Bấm <strong>Vẽ sơ đồ trục</strong>.</li>
+            <li>Kéo xuống ngay dưới hình, chọn <strong>Hướng dẫn tôi vẽ</strong> (làm từng bước), <strong>Vẽ biểu đồ M<sub>z</sub></strong> (xem đáp án) hoặc <strong>Tôi tự vẽ</strong> (tự kiểm tra).</li>
+            <li>Bấm <strong>Tính τ · Bền · Góc xoắn · Cứng</strong> để tính tiếp.</li>
+          </ol>
+          <p class="tool-howto-tip">Lần đầu nên chọn <strong>Hướng dẫn tôi vẽ</strong>.</p>
+        </div>
 
         <div class="builder nz-builder">
           <form id="mz-form" class="builder-form" novalidate>
