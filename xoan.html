@@ -6,9 +6,13 @@
   <meta name="description" content="Module Xoắn thuần túy: mômen xoắn nội lực Mz, vẽ nhanh biểu đồ Mz, Jρ, Wo, ứng suất tiếp τ, kiểm tra bền, góc xoắn, kiểm tra cứng và bài tập tự luyện – Cơ ứng dụng C.">
   <title>Xoắn thuần túy – Cơ ứng dụng C</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#112054">
   <script>document.documentElement.classList.add("js");</script>
 </head>
-<body>
+<body data-module="xoan">
   <!-- Định nghĩa dùng chung cho mọi hình SVG: mũi tên và nền gạch chéo -->
   <svg class="svg-defs" aria-hidden="true" focusable="false">
     <defs>
@@ -32,7 +36,7 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="index.html">Cơ ứng dụng C</a>
+      <a class="brand" href="index.html"><img class="brand-mark" src="favicon.svg" alt="" width="30" height="30">Cơ ứng dụng C</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
         <span class="nav-toggle-bar"></span>
         <span class="visually-hidden">Mở menu</span>
@@ -56,6 +60,11 @@
         <p class="module-num">Module 3</p>
         <h1>Xoắn thuần túy</h1>
         <p class="hero-lead">Mômen xoắn, ứng suất tiếp, biến dạng, điều kiện bền và điều kiện cứng của thanh chịu xoắn thuần túy.</p>
+      </div>
+    </section>
+
+    <div class="subnav-bar">
+      <div class="container">
         <nav class="subnav" aria-label="Các phần của module Xoắn thuần túy">
           <ul>
             <li><a class="subnav-link" href="#ly-thuyet">Lý thuyết cơ bản</a></li>
@@ -69,7 +78,7 @@
           </ul>
         </nav>
       </div>
-    </section>
+    </div>
 
     <!-- ===== LÝ THUYẾT CƠ BẢN (docs/03_XOAN.md, mục 2–4.2) ===== -->
     <section id="ly-thuyet" class="section">
@@ -689,15 +698,31 @@
         <p class="back-home"><a class="btn btn-outline" href="index.html">← Về trang chủ</a></p>
       </div>
     </section>
+    <nav class="chapter-nav" aria-label="Chuyển module">
+      <div class="container chapter-nav-grid">
+        <a class="chapter-link" href="keo-nen.html"><small>← Module trước</small><strong>Kéo – nén đúng tâm</strong></a>
+        <a class="chapter-link is-next" href="uon.html"><small>Module tiếp theo →</small><strong>Uốn ngang phẳng</strong></a>
+      </div>
+    </nav>
   </main>
 
   <footer class="site-footer">
     <div class="container">
+      <nav class="footer-nav" aria-label="Các module">
+        <ul>
+          <li><a href="index.html">Trang chủ</a></li>
+          <li><a href="tinh-hoc.html">Tĩnh học</a></li>
+          <li><a href="keo-nen.html">Kéo – nén</a></li>
+          <li><a href="xoan.html">Xoắn</a></li>
+          <li><a href="uon.html">Uốn</a></li>
+        </ul>
+      </nav>
       <p>Cơ ứng dụng C – Học từ căn bản · Tài liệu học tập dành cho sinh viên.</p>
     </div>
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/giao-dien.js"></script>
   <script src="js/luyen-tap.js"></script>
   <script src="js/xoan.js"></script>
 </body>

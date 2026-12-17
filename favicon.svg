@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
+  <!-- Dầm và hai gối -->
+  <rect x="10" y="33" width="44" height="6" rx="2" fill="#fff"/>
+  <path d="M16 39 L11 47 H21 Z" fill="#bfdbfe"/>
+  <path d="M48 39 L43 47 H53 Z" fill="#bfdbfe"/>
+  <!-- Lực tập trung -->
+  <path d="M32 11 V27" stroke="#fde68a" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M26 23 L32 30 L38 23 Z" fill="#fde68a"/>
+</svg>

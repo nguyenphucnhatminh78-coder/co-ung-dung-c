@@ -6,6 +6,10 @@
   <meta name="description" content="Website học tập tương tác môn Cơ ứng dụng C dành cho sinh viên học từ căn bản.">
   <title>Cơ ứng dụng C – Học từ căn bản</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#112054">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -13,7 +17,7 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="index.html">Cơ ứng dụng C</a>
+      <a class="brand" href="index.html"><img class="brand-mark" src="favicon.svg" alt="" width="30" height="30">Cơ ứng dụng C</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
         <span class="nav-toggle-bar"></span>
         <span class="visually-hidden">Mở menu</span>
@@ -128,10 +132,20 @@
 
   <footer class="site-footer">
     <div class="container">
+      <nav class="footer-nav" aria-label="Các module">
+        <ul>
+          <li><a href="index.html">Trang chủ</a></li>
+          <li><a href="tinh-hoc.html">Tĩnh học</a></li>
+          <li><a href="keo-nen.html">Kéo – nén</a></li>
+          <li><a href="xoan.html">Xoắn</a></li>
+          <li><a href="uon.html">Uốn</a></li>
+        </ul>
+      </nav>
       <p>Cơ ứng dụng C – Học từ căn bản · Tài liệu học tập dành cho sinh viên.</p>
     </div>
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/giao-dien.js"></script>
 </body>
 </html>

@@ -6,9 +6,13 @@
   <meta name="description" content="Module Tĩnh học: giải phóng liên kết, phản lực liên kết, bài tập tương tác và tự tạo bài toán.">
   <title>Tĩnh học – Cơ ứng dụng C</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#112054">
   <script>document.documentElement.classList.add("js");</script>
 </head>
-<body>
+<body data-module="tinh-hoc">
   <!-- Định nghĩa dùng chung cho mọi hình SVG: mũi tên và nền gạch chéo -->
   <svg class="svg-defs" aria-hidden="true" focusable="false">
     <defs>
@@ -29,7 +33,7 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="index.html">Cơ ứng dụng C</a>
+      <a class="brand" href="index.html"><img class="brand-mark" src="favicon.svg" alt="" width="30" height="30">Cơ ứng dụng C</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
         <span class="nav-toggle-bar"></span>
         <span class="visually-hidden">Mở menu</span>
@@ -53,6 +57,11 @@
         <p class="module-num">Module 1</p>
         <h1>Tĩnh học</h1>
         <p class="hero-lead">Liên kết, phản lực liên kết và cân bằng của vật rắn.</p>
+      </div>
+    </section>
+
+    <div class="subnav-bar">
+      <div class="container">
         <nav class="subnav" aria-label="Các phần của module Tĩnh học">
           <ul>
             <li><a class="subnav-link" href="#lien-ket">Liên kết và phản lực</a></li>
@@ -62,7 +71,7 @@
           </ul>
         </nav>
       </div>
-    </section>
+    </div>
 
     <!-- ===== LIÊN KẾT VÀ PHẢN LỰC LIÊN KẾT ===== -->
     <section id="lien-ket" class="section">
@@ -472,15 +481,31 @@
         </div>
       </div>
     </section>
+    <nav class="chapter-nav" aria-label="Chuyển module">
+      <div class="container chapter-nav-grid">
+        <a class="chapter-link is-home" href="index.html"><small>← Quay lại</small><strong>Trang chủ</strong></a>
+        <a class="chapter-link is-next" href="keo-nen.html"><small>Module tiếp theo →</small><strong>Kéo – nén đúng tâm</strong></a>
+      </div>
+    </nav>
   </main>
 
   <footer class="site-footer">
     <div class="container">
+      <nav class="footer-nav" aria-label="Các module">
+        <ul>
+          <li><a href="index.html">Trang chủ</a></li>
+          <li><a href="tinh-hoc.html">Tĩnh học</a></li>
+          <li><a href="keo-nen.html">Kéo – nén</a></li>
+          <li><a href="xoan.html">Xoắn</a></li>
+          <li><a href="uon.html">Uốn</a></li>
+        </ul>
+      </nav>
       <p>Cơ ứng dụng C – Học từ căn bản · Tài liệu học tập dành cho sinh viên.</p>
     </div>
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/giao-dien.js"></script>
   <script src="js/bai-toan.js"></script>
 </body>
 </html>
