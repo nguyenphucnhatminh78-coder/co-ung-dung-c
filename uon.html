@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Module Uốn ngang phẳng: phản lực liên kết, lực cắt Qy, mômen uốn Mx, vẽ nhanh biểu đồ Qy, Mx, ứng suất uốn, điều kiện bền và bài tập – Cơ ứng dụng C.">
   <title>Uốn ngang phẳng – Cơ ứng dụng C</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/theme.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -133,11 +134,11 @@
             <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Trên mặt cắt có lực cắt Q y và mômen uốn M x">
               <rect x="30" y="40" width="110" height="24" class="ub-body"/>
               <line x1="140" y1="30" x2="140" y2="74" class="ub-cut"/>
-              <line x1="152" y1="36" x2="152" y2="72" class="ub-force" marker-end="url(#uon-head-red)"/>
-              <text x="160" y="62" class="lbl lbl-red">Q<tspan dy="4" class="sub">y</tspan></text>
-              <path d="M128 26 A22 22 0 0 1 162 44" class="ub-mom" marker-end="url(#uon-head-purple)"/>
-              <text x="172" y="30" class="lbl">M<tspan dy="4" class="sub">x</tspan></text>
-              <text x="84" y="96" class="cap" text-anchor="middle">phần dầm bên trái mặt cắt</text>
+              <path d="M117.4 43.8 A24 24 0 0 1 162.6 43.8" class="ub-mom" marker-end="url(#uon-head-purple)"/>
+              <text x="168" y="30" class="lbl">M<tspan dy="4" class="sub">x</tspan></text>
+              <line x1="150" y1="50" x2="150" y2="88" class="ub-force" marker-end="url(#uon-head-red)"/>
+              <text x="158" y="82" class="lbl lbl-red">Q<tspan dy="4" class="sub">y</tspan></text>
+              <text x="84" y="100" class="cap" text-anchor="middle">phần dầm bên trái mặt cắt</text>
             </svg>
             <h3>2. Nội lực: Q<sub>y</sub> và M<sub>x</sub></h3>
             <p>Dùng phương pháp mặt cắt. Trên mặt cắt ngang có <strong>hai</strong> thành phần nội lực:</p>
@@ -190,12 +191,14 @@
           </article>
           <article class="rule-card">
             <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Lực tập trung hướng lên: Q y nhảy lên; hướng xuống: nhảy xuống">
-              <line x1="70" y1="40" x2="70" y2="12" class="ub-force" marker-end="url(#uon-head-red)"/>
-              <line x1="170" y1="12" x2="170" y2="40" class="ub-force" marker-end="url(#uon-head-red)"/>
-              <line x1="20" y1="70" x2="220" y2="70" class="ub-axis"/>
-              <path d="M20 70 H70 V50 H170 V70 H220" class="ub-line"/>
-              <text x="78" y="62" class="cap">nhảy lên P</text>
-              <text x="160" y="96" class="cap" text-anchor="end">nhảy xuống P</text>
+              <line x1="70" y1="46" x2="70" y2="16" class="ub-force" marker-end="url(#uon-head-red)"/>
+              <text x="78" y="28" class="lbl lbl-red">P</text>
+              <line x1="170" y1="16" x2="170" y2="46" class="ub-force" marker-end="url(#uon-head-red)"/>
+              <text x="178" y="28" class="lbl lbl-red">P</text>
+              <line x1="20" y1="76" x2="220" y2="76" class="ub-axis"/>
+              <path d="M20 76 H70 V56 H170 V76 H220" class="ub-line"/>
+              <text x="70" y="96" class="cap" text-anchor="middle">nhảy lên P</text>
+              <text x="170" y="96" class="cap" text-anchor="middle">nhảy xuống P</text>
             </svg>
             <h3>2. Lực tập trung → bước nhảy</h3>
             <p>Tại vị trí có <strong>ngoại lực tập trung</strong> (kể cả phản lực), Q<sub>y</sub> có <strong>bước nhảy</strong>:</p>
@@ -210,11 +213,11 @@
               <line x1="60" y1="12" x2="60" y2="30" class="ub-qarr" marker-end="url(#uon-head)"/>
               <line x1="90" y1="12" x2="90" y2="30" class="ub-qarr" marker-end="url(#uon-head)"/>
               <line x1="120" y1="12" x2="120" y2="30" class="ub-qarr" marker-end="url(#uon-head)"/>
-              <text x="152" y="26" class="cap">q</text>
-              <line x1="20" y1="76" x2="220" y2="76" class="ub-axis"/>
-              <path d="M40 76 V48 L140 90 H200 V76" class="ub-line"/>
-              <text x="90" y="104" class="cap" text-anchor="middle">có q: xiên</text>
-              <text x="170" y="104" class="cap" text-anchor="middle">q = 0: song song</text>
+              <text x="148" y="26" class="cap">q</text>
+              <line x1="20" y1="72" x2="220" y2="72" class="ub-axis"/>
+              <path d="M40 72 V48 L140 88 H200 V72" class="ub-line"/>
+              <text x="64" y="104" class="cap" text-anchor="middle">có q: đường xiên</text>
+              <text x="178" y="104" class="cap" text-anchor="middle">q = 0: song song</text>
             </svg>
             <h3>3. Lực phân bố → đường xiên</h3>
             <p>Độ biến thiên của Q<sub>y</sub> trên một đoạn = <strong>diện tích đại số biểu đồ lực phân bố q</strong> trên đoạn đó.</p>
@@ -252,10 +255,10 @@
               <rect x="40" y="18" width="80" height="22" class="ub-pos"/>
               <line x1="20" y1="40" x2="220" y2="40" class="ub-axis"/>
               <text x="80" y="34" class="cap" text-anchor="middle">S = Q·l</text>
-              <line x1="20" y1="96" x2="220" y2="96" class="ub-axis"/>
-              <path d="M40 96 L120 64 H200" class="ub-line"/>
-              <line x1="120" y1="64" x2="120" y2="96" class="ub-dash"/>
-              <text x="160" y="58" class="cap" text-anchor="middle">M tăng thêm S</text>
+              <line x1="20" y1="98" x2="220" y2="98" class="ub-axis"/>
+              <path d="M40 98 L120 64 H200" class="ub-line"/>
+              <line x1="120" y1="64" x2="120" y2="98" class="ub-dash"/>
+              <text x="164" y="86" class="cap" text-anchor="middle">M tăng thêm S</text>
             </svg>
             <h3>2. Biến thiên M<sub>x</sub> = diện tích Q<sub>y</sub></h3>
             <p>Độ biến thiên của M<sub>x</sub> trên một đoạn = <strong>diện tích đại số của biểu đồ Q<sub>y</sub></strong> trên đoạn đó.</p>
@@ -266,10 +269,11 @@
               <line x1="20" y1="40" x2="220" y2="40" class="ub-axis"/>
               <path d="M40 40 V20 L200 60 V40" class="ub-line"/>
               <circle cx="120" cy="40" r="4" class="ub-dot"/>
-              <text x="128" y="34" class="cap">Q = 0</text>
-              <line x1="20" y1="96" x2="220" y2="96" class="ub-axis"/>
-              <path d="M40 96 Q120 36 200 96" class="ub-line"/>
-              <line x1="120" y1="40" x2="120" y2="66" class="ub-dash"/>
+              <text x="112" y="56" class="cap" text-anchor="end">Q = 0</text>
+              <line x1="20" y1="98" x2="220" y2="98" class="ub-axis"/>
+              <path d="M40 98 Q120 38 200 98" class="ub-line"/>
+              <line x1="120" y1="44" x2="120" y2="64" class="ub-dash"/>
+              <circle cx="120" cy="68" r="3.5" class="ub-dot"/>
               <text x="128" y="62" class="cap">cực trị</text>
             </svg>
             <h3>3. Dạng đường của M<sub>x</sub></h3>
@@ -292,12 +296,12 @@
         <div class="rule-grid rule-grid-3">
           <article class="rule-card">
             <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Dầm võng xuống: thớ trên bị nén, thớ dưới bị kéo, lớp giữa là lớp trung hòa">
-              <path d="M30 30 Q120 56 210 30" class="ub-line"/>
-              <path d="M30 70 Q120 96 210 70" class="ub-line"/>
-              <path d="M30 50 Q120 76 210 50" class="ub-dash"/>
-              <text x="120" y="34" class="cap" text-anchor="middle">thớ trên: bị nén</text>
-              <text x="120" y="77" class="cap" text-anchor="middle">lớp trung hòa</text>
-              <text x="120" y="106" class="cap" text-anchor="middle">thớ dưới: bị kéo</text>
+              <path d="M16 28 Q83 52 150 28" class="ub-line"/>
+              <path d="M16 54 Q83 78 150 54" class="ub-dash"/>
+              <path d="M16 80 Q83 104 150 80" class="ub-line"/>
+              <text x="158" y="32" class="cap">thớ trên: nén</text>
+              <text x="158" y="58" class="cap">lớp trung hòa</text>
+              <text x="158" y="84" class="cap">thớ dưới: kéo</text>
             </svg>
             <h3>1. Biến dạng và lớp trung hòa</h3>
             <p>Dưới tác dụng của ngoại lực, trục dầm bị uốn cong (đường đàn hồi). Khi dầm võng xuống: <strong>phần trên bị nén</strong>, <strong>phần dưới bị kéo</strong>.</p>
@@ -314,7 +318,7 @@
               <text x="150" y="80" class="cap">σ = M·y/J</text>
             </svg>
             <h3>2. Công thức Bernoulli</h3>
-            <p class="formula">σ<sub>z</sub> = M<sub>x</sub> · y / J<sub>x</sub></p>
+            <p class="formula" data-tex="\sigma_z = \dfrac{M_x \cdot y}{J_x}">σ<sub>z</sub> = M<sub>x</sub> · y / J<sub>x</sub></p>
             <ul class="sign-list">
               <li>M<sub>x</sub>: mômen uốn tại mặt cắt; J<sub>x</sub>: mômen quán tính của mặt cắt đối với trục trung hòa x (cm⁴);</li>
               <li>y: khoảng cách từ điểm đang xét đến trục trung hòa. Lớn nhất ở thớ ngoài cùng (y<sub>max</sub>).</li>
@@ -333,9 +337,9 @@
             </svg>
             <h3>3. Mômen chống uốn W<sub>x</sub></h3>
             <ul class="sign-list">
-              <li>Chữ nhật: J<sub>x</sub> = b·h³/12, <strong>W<sub>x</sub> = b·h²/6</strong>;</li>
-              <li>Tròn: J<sub>x</sub> = πD⁴/64, <strong>W<sub>x</sub> = πD³/32 ≈ 0,1D³</strong>;</li>
-              <li>Vành khăn (η = d/D): <strong>W<sub>x</sub> = πD³/32 · (1 − η⁴)</strong> ≈ 0,1D³(1 − η⁴);</li>
+              <li>Chữ nhật: <span class="tex-inline" data-tex="J_x = \dfrac{b \cdot h^{3}}{12}">J<sub>x</sub> = b·h³/12</span>, <span class="tex-inline" data-tex="\boldsymbol{W_x = \dfrac{b \cdot h^{2}}{6}}"><strong>W<sub>x</sub> = b·h²/6</strong></span>;</li>
+              <li>Tròn: <span class="tex-inline" data-tex="J_x = \dfrac{\pi D^{4}}{64}">J<sub>x</sub> = πD⁴/64</span>, <span class="tex-inline" data-tex="\boldsymbol{W_x = \dfrac{\pi D^{3}}{32} \approx 0{,}1D^{3}}"><strong>W<sub>x</sub> = πD³/32 ≈ 0,1D³</strong></span>;</li>
+              <li>Vành khăn (η = d/D): <span class="tex-inline" data-tex="\boldsymbol{W_x = \dfrac{\pi D^{3}}{32} \cdot (1 - \eta^{4})}"><strong>W<sub>x</sub> = πD³/32 · (1 − η⁴)</strong></span> <span class="tex-inline" data-tex="\approx 0{,}1D^{3}(1 - \eta^{4})">≈ 0,1D³(1 − η⁴)</span>;</li>
               <li>Thép định hình chữ I, U…: W<sub>x</sub> tra bảng.</li>
             </ul>
             <p class="card-note">W<sub>x</sub> = J<sub>x</sub> / y<sub>max</sub> (cm³). Website tính theo giáo trình W<sub>x</sub> ≈ 0,1D³ (giống cách làm bài); giá trị có π (πD³/32) ghi thêm để tham khảo.</p>
@@ -360,7 +364,7 @@
             </svg>
             <h3>1. Mặt cắt nguy hiểm</h3>
             <p>Là mặt cắt có trị số ứng suất tuyệt đối lớn nhất trên toàn dầm (nơi |M<sub>x</sub>| lớn nhất):</p>
-            <p class="formula">σ<sub>max</sub> = |M<sub>x</sub>|<sub>max</sub> / W<sub>x</sub></p>
+            <p class="formula" data-tex="\sigma_{\max} = \dfrac{\left|M_x\right|_{\max}}{W_x}">σ<sub>max</sub> = |M<sub>x</sub>|<sub>max</sub> / W<sub>x</sub></p>
             <p class="card-note">Vật liệu dẻo: [σ]<sub>k</sub> = [σ]<sub>n</sub> = [σ]. Vật liệu giòn: [σ]<sub>k</sub> ≤ [σ]<sub>n</sub>.</p>
           </article>
           <article class="rule-card">
@@ -371,9 +375,9 @@
               <text x="120" y="31" class="cap" text-anchor="middle">Chọn</text><text x="120" y="45" class="cap" text-anchor="middle">mặt cắt</text>
               <rect x="162" y="14" width="64" height="40" rx="8" class="kb-box"/>
               <text x="194" y="31" class="cap" text-anchor="middle">Tải trọng</text><text x="194" y="45" class="cap" text-anchor="middle">cho phép</text>
-              <text x="46" y="76" class="cap" text-anchor="middle">σmax ≤ [σ]</text>
-              <text x="120" y="76" class="cap" text-anchor="middle">Wx ≥ M/[σ]</text>
-              <text x="194" y="76" class="cap" text-anchor="middle">M ≤ Wx·[σ]</text>
+              <text x="46" y="76" class="cap" text-anchor="middle">σ<tspan dy="3" class="sub">max</tspan><tspan dy="-3"> ≤ [σ]</tspan></text>
+              <text x="120" y="76" class="cap" text-anchor="middle">W<tspan dy="3" class="sub">x</tspan><tspan dy="-3"> ≥ M/[σ]</tspan></text>
+              <text x="194" y="76" class="cap" text-anchor="middle">M ≤ W<tspan dy="3" class="sub">x</tspan><tspan dy="-3">·[σ]</tspan></text>
             </svg>
             <h3>2. Ba bài toán cơ bản</h3>
             <ul class="sign-list">
@@ -390,9 +394,9 @@
               <circle cx="148" cy="40" r="16" class="kb-step"/><text x="148" y="45" class="lbl kb-step-num" text-anchor="middle">3</text>
               <circle cx="206" cy="40" r="16" class="kb-step kb-step-end"/><text x="206" y="45" class="lbl kb-step-num" text-anchor="middle">✔</text>
               <line x1="50" y1="40" x2="72" y2="40" class="kb-link"/><line x1="108" y1="40" x2="130" y2="40" class="kb-link"/><line x1="166" y1="40" x2="188" y2="40" class="kb-link"/>
-              <text x="32" y="76" class="cap" text-anchor="middle">|M|max</text>
-              <text x="90" y="76" class="cap" text-anchor="middle">Wx</text>
-              <text x="148" y="76" class="cap" text-anchor="middle">σmax</text>
+              <text x="32" y="76" class="cap" text-anchor="middle">|M|<tspan dy="3" class="sub">max</tspan></text>
+              <text x="90" y="76" class="cap" text-anchor="middle">W<tspan dy="3" class="sub">x</tspan></text>
+              <text x="148" y="76" class="cap" text-anchor="middle">σ<tspan dy="3" class="sub">max</tspan></text>
               <text x="206" y="76" class="cap" text-anchor="middle">kết luận</text>
             </svg>
             <h3>3. Các bước kiểm tra bền</h3>
@@ -529,6 +533,8 @@
     </div>
   </footer>
 
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="js/cong-thuc.js"></script>
   <script src="js/main.js"></script>
   <script src="js/giao-dien.js"></script>
   <script src="js/luyen-tap.js"></script>

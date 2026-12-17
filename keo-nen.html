@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Module Kéo – nén đúng tâm: nội lực Nz, vẽ nhanh biểu đồ Nz, ứng suất pháp σz, kiểm tra bền, biến dạng, định luật Hooke và bài tập tự luyện – Cơ ứng dụng C.">
   <title>Kéo – nén đúng tâm – Cơ ứng dụng C</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/theme.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -307,7 +308,7 @@
             </svg>
             <h3>1. Công thức</h3>
             <p>Ứng suất trên mặt cắt ngang là ứng suất pháp σ<sub>z</sub>:</p>
-            <p class="formula">σ<sub>z</sub> = N<sub>z</sub> / F</p>
+            <p class="formula" data-tex="\sigma_z = \dfrac{N_z}{F}">σ<sub>z</sub> = N<sub>z</sub> / F</p>
             <ul class="sign-list">
               <li><strong>N<sub>z</sub></strong>: lực dọc (nội lực dọc trên đoạn).</li>
               <li><strong>F</strong>: diện tích mặt cắt ngang.</li>
@@ -383,7 +384,7 @@
             </svg>
             <h3>1. Công thức</h3>
             <p>Với vật liệu dẻo, giáo trình dùng điều kiện bền:</p>
-            <p class="formula">|σ<sub>z</sub>|<sub>max</sub> = |N<sub>z</sub> / F|<sub>max</sub> ≤ [σ]</p>
+            <p class="formula" data-tex="\left|\sigma_z\right|_{\max} = \left|\dfrac{N_z}{F}\right|_{\max} \le [\sigma]">|σ<sub>z</sub>|<sub>max</sub> = |N<sub>z</sub> / F|<sub>max</sub> ≤ [σ]</p>
             <ul class="sign-list">
               <li><strong>[σ]</strong>: ứng suất cho phép (kN/cm²).</li>
               <li><strong>|σ<sub>z</sub>|<sub>max</sub></strong>: giá trị lớn nhất của |σ<sub>z</sub>| trên các đoạn (kN/cm²).</li>
@@ -392,14 +393,14 @@
 
           <article class="rule-card">
             <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="Đoạn kéo cộng 6 và đoạn nén trừ 8: trị số tuyệt đối lớn nhất là 8">
-              <rect x="20" y="24" width="95" height="26" class="nz-pos"/>
-              <rect x="115" y="50" width="105" height="30" class="nz-neg"/>
-              <line x1="14" y1="50" x2="226" y2="50" class="axis-line"/>
-              <text x="67" y="42" class="lbl" text-anchor="middle">+6 (kéo)</text>
-              <text x="167" y="70" class="lbl" text-anchor="middle">−8 (nén)</text>
-              <rect x="111" y="46" width="113" height="38" rx="4" class="danger-ring"/>
-              <text x="167" y="40" class="lbl lbl-red" text-anchor="middle">|−8| = 8</text>
-              <text x="120" y="96" class="cap" text-anchor="middle">|σ<tspan dy="3" class="sub">z</tspan><tspan dy="-3">|</tspan><tspan dy="3" class="sub">max</tspan><tspan dy="-3"> = 8 kN/cm²</tspan></text>
+              <rect x="20" y="18" width="95" height="26" class="nz-pos"/>
+              <rect x="115" y="44" width="105" height="28" class="nz-neg"/>
+              <line x1="14" y1="44" x2="226" y2="44" class="axis-line"/>
+              <text x="67" y="36" class="lbl" text-anchor="middle">+6 (kéo)</text>
+              <text x="167" y="63" class="lbl" text-anchor="middle">−8 (nén)</text>
+              <rect x="111" y="40" width="113" height="36" rx="4" class="danger-ring"/>
+              <text x="167" y="34" class="lbl lbl-red" text-anchor="middle">|−8| = 8</text>
+              <text x="120" y="95" class="cap" text-anchor="middle">|σ<tspan dy="3" class="sub">z</tspan><tspan dy="-3">|</tspan><tspan dy="3" class="sub">max</tspan><tspan dy="-3"> = 8 kN/cm²</tspan></text>
             </svg>
             <h3>2. Vì sao dùng |σ<sub>z</sub>|</h3>
             <ul class="sign-list">
@@ -455,13 +456,13 @@
             <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Công thức biến dạng dọc tuyệt đối">
               <text x="120" y="38" class="lbl" text-anchor="middle">ΔL = Σ S<tspan dy="4" class="sub">Nz</tspan><tspan dy="-4"> / (E·F)</tspan></text>
               <text x="120" y="70" class="lbl lbl-red" text-anchor="middle">ΔL<tspan dy="4" class="sub">i</tspan><tspan dy="-4"> = N</tspan><tspan dy="4" class="sub">zi</tspan><tspan dy="-4">·L</tspan><tspan dy="4" class="sub">i</tspan><tspan dy="-4"> / (E·F</tspan><tspan dy="4" class="sub">i</tspan><tspan dy="-4">)</tspan></text>
-              <text x="120" y="98" class="cap" text-anchor="middle">khi biểu đồ Nz trên đoạn là hình chữ nhật</text>
+              <text x="120" y="98" class="cap" text-anchor="middle">khi biểu đồ N<tspan dy="3" class="sub">z</tspan><tspan dy="-3"> trên đoạn là hình chữ nhật</tspan></text>
             </svg>
             <h3>2. Công thức tính ΔL</h3>
-            <p class="formula">ΔL = Σ S<sub>Nzi</sub> / (E · F<sub>i</sub>)</p>
+            <p class="formula" data-tex="\Delta L = \sum \dfrac{S_{N_{zi}}}{E \cdot F_i}">ΔL = Σ S<sub>Nzi</sub> / (E · F<sub>i</sub>)</p>
             <ul class="sign-list">
               <li>S<sub>Nzi</sub>: diện tích biểu đồ N<sub>z</sub> trên từng đoạn; E: môđun đàn hồi; F<sub>i</sub>: diện tích mặt cắt.</li>
-              <li>Đoạn có N<sub>z</sub> không đổi: <strong>ΔL<sub>i</sub> = N<sub>zi</sub> · L<sub>i</sub> / (E · F<sub>i</sub>)</strong>. Giữ dấu N<sub>z</sub>, rồi cộng các đoạn.</li>
+              <li>Đoạn có N<sub>z</sub> không đổi: <span class="tex-inline" data-tex="\boldsymbol{\Delta L_i = \dfrac{N_{zi} \cdot L_i}{E \cdot F_i}}"><strong>ΔL<sub>i</sub> = N<sub>zi</sub> · L<sub>i</sub> / (E · F<sub>i</sub>)</strong></span>. Giữ dấu N<sub>z</sub>, rồi cộng các đoạn.</li>
             </ul>
             <p class="card-note">Đơn vị trên website: N<sub>z</sub> (kN), L (cm), E (kN/cm²), F (cm²) → ΔL (cm). Nhớ đổi chiều dài từ m sang cm.</p>
           </article>
@@ -476,7 +477,7 @@
             </svg>
             <h3>3. Biến dạng dọc tương đối ε</h3>
             <p>Là biến dạng dọc tuyệt đối trên <strong>một đơn vị chiều dài</strong> của trục thanh:</p>
-            <p class="formula">ε = ΔL / L</p>
+            <p class="formula" data-tex="\varepsilon = \dfrac{\Delta L}{L}">ε = ΔL / L</p>
             <p class="card-note">ε không có đơn vị (ΔL và L cùng đơn vị cm).</p>
           </article>
 
@@ -491,7 +492,7 @@
             </svg>
             <h3>4. Định luật Hooke</h3>
             <p>Thanh chịu kéo (nén) đúng tâm thì ứng suất pháp σ <strong>tỷ lệ thuận</strong> với biến dạng dọc tương đối ε (Hình 7.10):</p>
-            <p class="formula">σ<sub>z</sub> = E · ε<sub>z</sub></p>
+            <p class="formula" data-tex="\sigma_z = E \cdot \varepsilon_z">σ<sub>z</sub> = E · ε<sub>z</sub></p>
             <p class="card-note">Các ví dụ thép của giáo trình dùng E = 2·10⁴ kN/cm². Thực hành ở phần <a href="#tu-tao-nz">Tự tạo bài toán</a> (sau khi tính ứng suất).</p>
           </article>
         </div>
@@ -601,6 +602,8 @@
     </div>
   </footer>
 
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="js/cong-thuc.js"></script>
   <script src="js/main.js"></script>
   <script src="js/giao-dien.js"></script>
   <script src="js/luyen-tap.js"></script>

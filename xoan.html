@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Module Xoắn thuần túy: mômen xoắn nội lực Mz, vẽ nhanh biểu đồ Mz, Jρ, Wo, ứng suất tiếp τ, kiểm tra bền, góc xoắn, kiểm tra cứng và bài tập tự luyện – Cơ ứng dụng C.">
   <title>Xoắn thuần túy – Cơ ứng dụng C</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/theme.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -364,16 +365,16 @@
               <circle cx="176" cy="52" r="34" class="mz-face-r"/>
               <circle cx="176" cy="52" r="18" class="mz-hole-r"/>
               <line x1="142" y1="52" x2="210" y2="52" class="dim-arrow"/>
-              <line x1="158" y1="66" x2="194" y2="66" class="dim-arrow"/>
-              <text x="200" y="45" class="lbl" text-anchor="middle">D</text>
-              <text x="176" y="80" class="cap" text-anchor="middle">d</text>
+              <line x1="161" y1="60" x2="191" y2="60" class="dim-arrow"/>
+              <text x="176" y="32" class="lbl" text-anchor="middle">D</text>
+              <text x="176" y="84" class="lbl" text-anchor="middle">d</text>
               <text x="176" y="104" class="cap" text-anchor="middle">tròn rỗng</text>
             </svg>
             <h3>1. Mômen quán tính độc cực J<sub>ρ</sub></h3>
-            <p class="formula">J<sub>ρ</sub> = ∫ ρ² dF</p>
+            <p class="formula" data-tex="J_\rho = \int \rho^{2}\, dF">J<sub>ρ</sub> = ∫ ρ² dF</p>
             <ul class="sign-list">
-              <li>Tròn đặc: <strong>J<sub>ρ</sub> = πD⁴/32</strong> ≈ 0,1D⁴</li>
-              <li>Tròn rỗng: đặt η = d/D, <strong>J<sub>ρ</sub> = πD⁴/32 × (1 − η⁴)</strong> ≈ 0,1D⁴(1 − η⁴)</li>
+              <li>Tròn đặc: <span class="tex-inline" data-tex="\boldsymbol{J_\rho = \dfrac{\pi D^{4}}{32}}"><strong>J<sub>ρ</sub> = πD⁴/32</strong></span> <span class="tex-inline" data-tex="\approx 0{,}1D^{4}">≈ 0,1D⁴</span></li>
+              <li>Tròn rỗng: đặt η = d/D, <span class="tex-inline" data-tex="\boldsymbol{J_\rho = \dfrac{\pi D^{4}}{32} \times (1 - \eta^{4})}"><strong>J<sub>ρ</sub> = πD⁴/32 × (1 − η⁴)</strong></span> <span class="tex-inline" data-tex="\approx 0{,}1D^{4}(1 - \eta^{4})">≈ 0,1D⁴(1 − η⁴)</span></li>
             </ul>
             <p class="card-note">Website tính theo giáo trình: J<sub>ρ</sub> ≈ 0,1D⁴, giống cách làm bài. Giá trị chính xác có π (πD⁴/32) ghi thêm trong bước giải để tham khảo.</p>
           </article>
@@ -383,7 +384,7 @@
               <circle cx="80" cy="54" r="40" class="mz-face-r"/>
               <circle cx="80" cy="54" r="2.5" class="mz-dot-r"/>
               <line x1="80" y1="54" x2="104" y2="38" class="dim-arrow"/>
-              <text x="86" y="40" class="lbl">ρ</text>
+              <text x="80" y="37" class="lbl">ρ</text>
               <line x1="80" y1="54" x2="120" y2="54" class="dim-arrow"/>
               <text x="104" y="68" class="lbl">R</text>
               <text x="170" y="40" class="cap" text-anchor="middle">tâm: ρ = 0</text>
@@ -392,8 +393,8 @@
             </svg>
             <h3>2. Ứng suất tiếp τ<sub>ρ</sub></h3>
             <p>Tại bán kính ρ:</p>
-            <p class="formula">τ<sub>ρ</sub> = M<sub>z</sub> · ρ / J<sub>ρ</sub></p>
-            <p>Ứng suất lớn nhất ở <strong>chu vi</strong>, khi ρ = R: τ<sub>max</sub> = |M<sub>z</sub>| · R / J<sub>ρ</sub>.</p>
+            <p class="formula" data-tex="\tau_\rho = \dfrac{M_z \cdot \rho}{J_\rho}">τ<sub>ρ</sub> = M<sub>z</sub> · ρ / J<sub>ρ</sub></p>
+            <p>Ứng suất lớn nhất ở <strong>chu vi</strong>, khi ρ = R: <span class="tex-inline" data-tex="\tau_{\max} = \dfrac{|M_z| \cdot R}{J_\rho}">τ<sub>max</sub> = |M<sub>z</sub>| · R / J<sub>ρ</sub></span>.</p>
             <p>Với tròn rỗng, chỉ xét ứng suất trên phần vật liệu của vành khăn.</p>
             <p class="card-note">Công thức τ<sub>ρ</sub> dùng để giải thích phân bố ứng suất. Công cụ bên dưới tính τ<sub>max</sub>.</p>
           </article>
@@ -407,10 +408,10 @@
             <h3>3. Môđun chống xoắn W<sub>o</sub> và τ<sub>max</sub></h3>
             <p>W<sub>o</sub> = J<sub>ρ</sub>/R là <strong>môđun chống xoắn</strong> của mặt cắt ngang (đơn vị m³, cm³, mm³, …).</p>
             <ul class="sign-list">
-              <li>Tròn đặc (R = D/2): <strong>W<sub>o</sub> = πD³/16</strong> ≈ 0,2D³</li>
-              <li>Tròn rỗng: <strong>W<sub>o</sub> = πD³/16 × (1 − η⁴)</strong> ≈ 0,2D³(1 − η⁴)</li>
+              <li>Tròn đặc (R = D/2): <span class="tex-inline" data-tex="\boldsymbol{W_o = \dfrac{\pi D^{3}}{16}}"><strong>W<sub>o</sub> = πD³/16</strong></span> <span class="tex-inline" data-tex="\approx 0{,}2D^{3}">≈ 0,2D³</span></li>
+              <li>Tròn rỗng: <span class="tex-inline" data-tex="\boldsymbol{W_o = \dfrac{\pi D^{3}}{16} \times (1 - \eta^{4})}"><strong>W<sub>o</sub> = πD³/16 × (1 − η⁴)</strong></span> <span class="tex-inline" data-tex="\approx 0{,}2D^{3}(1 - \eta^{4})">≈ 0,2D³(1 − η⁴)</span></li>
             </ul>
-            <p class="formula">τ<sub>max</sub> = |M<sub>z</sub>| / W<sub>o</sub></p>
+            <p class="formula" data-tex="\tau_{\max} = \dfrac{|M_z|}{W_o}">τ<sub>max</sub> = |M<sub>z</sub>| / W<sub>o</sub></p>
             <p class="card-note">W<sub>o</sub> tính bằng cm³ nên đổi M<sub>z</sub> sang kN·cm (1 kN·m = 100 kN·cm) rồi mới chia; τ<sub>max</sub> có đơn vị kN/cm².</p>
           </article>
 
@@ -456,7 +457,7 @@
             </svg>
             <h3>1. Điều kiện bền</h3>
             <p>Muốn trục chịu xoắn đủ bền thì <strong>ứng suất tiếp lớn nhất</strong> trên các mặt cắt ngang không vượt quá <strong>ứng suất tiếp cho phép [τ]</strong>:</p>
-            <p class="formula">τ<sub>max</sub> = |M<sub>z</sub>| / W<sub>o</sub> ≤ [τ]</p>
+            <p class="formula" data-tex="\tau_{\max} = \dfrac{|M_z|}{W_o} \le [\tau]">τ<sub>max</sub> = |M<sub>z</sub>| / W<sub>o</sub> ≤ [τ]</p>
             <p class="card-note">Đơn vị trên website: τ<sub>max</sub> và [τ] tính bằng kN/cm².</p>
           </article>
 
@@ -471,9 +472,9 @@
               <rect x="162" y="14" width="64" height="40" rx="8" class="kb-box"/>
               <text x="194" y="31" class="cap" text-anchor="middle">Chọn kích</text>
               <text x="194" y="45" class="cap" text-anchor="middle">thước D</text>
-              <text x="46" y="76" class="cap" text-anchor="middle">τmax ≤ [τ] ?</text>
-              <text x="120" y="76" class="cap" text-anchor="middle">Mz ≤ [τ]·Wo</text>
-              <text x="194" y="76" class="cap" text-anchor="middle">Wo ≥ Mz/[τ]</text>
+              <text x="46" y="76" class="cap" text-anchor="middle">τ<tspan dy="3" class="sub">max</tspan><tspan dy="-3"> ≤ [τ] ?</tspan></text>
+              <text x="120" y="76" class="cap" text-anchor="middle">M<tspan dy="3" class="sub">z</tspan><tspan dy="-3"> ≤ [τ]·W</tspan><tspan dy="3" class="sub">o</tspan></text>
+              <text x="194" y="76" class="cap" text-anchor="middle">W<tspan dy="3" class="sub">o</tspan><tspan dy="-3"> ≥ M</tspan><tspan dy="3" class="sub">z</tspan><tspan dy="-3">/[τ]</tspan></text>
             </svg>
             <h3>2. Ba dạng bài toán</h3>
             <ul class="sign-list">
@@ -549,27 +550,27 @@
             </svg>
             <h3>1. Góc xoắn φ</h3>
             <p>Khi trục tròn chịu xoắn, mặt cắt ngang <strong>xoay</strong> quanh trục. Góc xoay giữa hai mặt cắt gọi là <strong>góc xoắn</strong> của đoạn trục đó.</p>
-            <p class="formula">φ = M<sub>z</sub> · l / (G · J<sub>ρ</sub>)  (rad)</p>
+            <p class="formula" data-tex="\varphi = \dfrac{M_z \cdot l}{G \cdot J_\rho}\quad (\text{rad})">φ = M<sub>z</sub> · l / (G · J<sub>ρ</sub>)  (rad)</p>
             <p>Đổi sang độ: nhân 180°/π (1 rad ≈ 57,3°).</p>
             <p class="card-note">Đơn vị trên website: M<sub>z</sub> (kN·cm), l (cm), G (kN/cm²), J<sub>ρ</sub> (cm⁴) → φ (rad).</p>
           </article>
 
           <article class="rule-card">
             <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Phi dương: theo chiều kim đồng hồ; phi âm: ngược chiều kim đồng hồ">
-              <circle cx="62" cy="48" r="16" class="mz-face-r"/>
-              <path d="M62 22 A26 26 0 1 1 36 48" class="kb-cw"/>
-              <path d="M36 38 L30 49 L42 49 Z" class="kb-cw-head"/>
-              <text x="62" y="88" class="cap" text-anchor="middle">φ &gt; 0:</text>
-              <text x="62" y="102" class="cap" text-anchor="middle">theo chiều KĐH</text>
-              <circle cx="178" cy="48" r="16" class="mz-face-r"/>
-              <path d="M178 22 A26 26 0 1 0 204 48" class="kb-ccw"/>
-              <path d="M204 38 L198 49 L210 49 Z" class="kb-ccw-head"/>
-              <text x="178" y="88" class="cap" text-anchor="middle">φ &lt; 0:</text>
-              <text x="178" y="102" class="cap" text-anchor="middle">ngược chiều KĐH</text>
+              <circle cx="62" cy="42" r="16" class="mz-face-r"/>
+              <path d="M62 16 A26 26 0 1 1 36 42" class="kb-cw"/>
+              <path d="M36 32 L30 43 L42 43 Z" class="kb-cw-head"/>
+              <text x="62" y="90" class="cap" text-anchor="middle">φ &gt; 0:</text>
+              <text x="62" y="104" class="cap" text-anchor="middle">theo chiều KĐH</text>
+              <circle cx="178" cy="42" r="16" class="mz-face-r"/>
+              <path d="M178 16 A26 26 0 1 0 204 42" class="kb-ccw"/>
+              <path d="M204 32 L198 43 L210 43 Z" class="kb-ccw-head"/>
+              <text x="178" y="90" class="cap" text-anchor="middle">φ &lt; 0:</text>
+              <text x="178" y="104" class="cap" text-anchor="middle">ngược chiều KĐH</text>
             </svg>
             <h3>2. Trục nhiều đoạn</h3>
             <p>Tính φ cho <strong>từng đoạn</strong> rồi <strong>cộng lại</strong>:</p>
-            <p class="formula">φ<sub>A</sub> = Σ M<sub>z</sub> · l / (G · J<sub>ρ</sub>)</p>
+            <p class="formula" data-tex="\varphi_A = \sum \dfrac{M_z \cdot l}{G \cdot J_\rho}">φ<sub>A</sub> = Σ M<sub>z</sub> · l / (G · J<sub>ρ</sub>)</p>
             <ul class="sign-list">
               <li><strong>Giữ nguyên dấu của M<sub>z</sub></strong>; mỗi đoạn dùng J<sub>ρ</sub> của chính đoạn đó.</li>
               <li>Cách ghi của giáo trình: φ dương → xoắn <strong>theo chiều kim đồng hồ</strong>; φ âm → <strong>ngược chiều kim đồng hồ</strong>.</li>
@@ -585,7 +586,7 @@
             </svg>
             <h3>3. Góc xoắn tỷ đối θ</h3>
             <p>θ là góc xoắn trên <strong>một đơn vị chiều dài</strong>:</p>
-            <p class="formula">θ = M<sub>z</sub> / (G · J<sub>ρ</sub>)</p>
+            <p class="formula" data-tex="\theta = \dfrac{M_z}{G \cdot J_\rho}">θ = M<sub>z</sub> / (G · J<sub>ρ</sub>)</p>
             <ul class="sign-list">
               <li>G: môđun đàn hồi khi trượt. Tích <strong>G·J<sub>ρ</sub></strong> gọi là <strong>độ cứng xoắn</strong>.</li>
               <li>Đơn vị: rad/cm hay rad/m; đổi ra độ/m thì nhân 180°/π.</li>
@@ -604,7 +605,7 @@
             </svg>
             <h3>4. Điều kiện cứng</h3>
             <p>Góc xoắn tỷ đối lớn nhất không được vượt quá góc xoắn tỷ đối cho phép:</p>
-            <p class="formula">θ<sub>max</sub> = |M<sub>z</sub>| / (G · J<sub>ρ</sub>) ≤ [θ]</p>
+            <p class="formula" data-tex="\theta_{\max} = \dfrac{|M_z|}{G \cdot J_\rho} \le [\theta]">θ<sub>max</sub> = |M<sub>z</sub>| / (G · J<sub>ρ</sub>) ≤ [θ]</p>
             <ul class="sign-list">
               <li>[θ] cho trong sổ tay kỹ thuật; thường [θ] = 0,15 độ/m.</li>
               <li>Ba dạng: kiểm tra cứng; tải trọng cho phép M<sub>z</sub> ≤ [θ]·G·J<sub>ρ</sub>; chọn kích thước D ≥ ∜(M<sub>z</sub> / (0,1·G·[θ])).</li>
@@ -623,10 +624,10 @@
         <div class="power-card">
           <div class="power-text">
             <p>Trục truyền động nhận công suất N ở tốc độ quay n. Mômen xoắn ngoại lực tại bánh đai/bánh răng tính theo giáo trình:</p>
-            <p class="formula">m = 9,55 · N / n</p>
+            <p class="formula" data-tex="m = 9{,}55 \cdot \dfrac{N}{n}">m = 9,55 · N / n</p>
             <ul class="sign-list">
               <li>N: công suất (<strong>kW</strong>); n: tốc độ quay (<strong>vòng/phút</strong>) → m (<strong>kN·m</strong>).</li>
-              <li>Tương đương: m = 9550 · N / n (N·m).</li>
+              <li>Tương đương: <span class="tex-inline" data-tex="m = 9550 \cdot \dfrac{N}{n}\ (\text{N·m})">m = 9550 · N / n (N·m)</span>.</li>
             </ul>
             <p class="card-note">Đơn vị do giảng viên xác nhận. Công suất lớn ở tốc độ quay chậm → mômen xoắn lớn.</p>
           </div>
@@ -762,6 +763,8 @@
     </div>
   </footer>
 
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="js/cong-thuc.js"></script>
   <script src="js/main.js"></script>
   <script src="js/giao-dien.js"></script>
   <script src="js/luyen-tap.js"></script>

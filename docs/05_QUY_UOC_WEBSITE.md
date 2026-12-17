@@ -369,3 +369,9 @@ Không được rút ngắn phần giải chi tiết. Thuật toán tính phản
   - Nhãn: "Vị trí hiển thị m₀ trên dầm (không ảnh hưởng kết quả tính)".
   - `b` tuyệt đối không được đưa vào công thức tính phản lực.
 - Phạm vi hiện tại của "Tự tạo bài toán": dầm nằm ngang, A là gối cố định, B là gối di động, tải trọng thẳng đứng.
+- Giao diện: chỉnh màu, khoảng cách, hiệu ứng trong `css/theme.css` (nạp sau `css/style.css`); không sửa luật cũ trong `style.css`.
+- Công thức hiển thị kiểu LaTeX bằng KaTeX đặt sẵn trong `vendor/katex/` (link tương đối, không dùng CDN).
+  - Thêm `data-tex="..."` vào `<p class="formula">` (công thức một dòng) hoặc `<span class="tex-inline">` (công thức trong câu);
+    `js/cong-thuc.js` vẽ lại khi trang mở. Chữ HTML gốc bên trong giữ làm bản dự phòng, phải ghi đúng cùng công thức.
+  - Số thập phân dùng dấu phẩy viết `0{,}1` trong TeX. Không đổi hệ số, số liệu khi chuyển sang TeX.
+  - Bước giải và kết quả của công cụ (sinh bằng JS) vẫn dùng chữ HTML thường.

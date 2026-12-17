@@ -1179,3 +1179,33 @@ html:has(.subnav-bar) {
     break-inside: avoid;
   }
 }
+
+/* ===== Công thức kiểu LaTeX (KaTeX) ===== */
+.formula.tex-ready {
+  padding: 10px 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-weight: 400;
+}
+
+.formula.tex-ready .katex-display {
+  margin: 0;
+}
+
+.formula.tex-ready .katex {
+  font-size: 1.32em;
+  color: var(--primary-dark);
+}
+
+.tex-inline .katex {
+  font-size: 1.08em;
+}
+
+.tex-inline.tex-ready {
+  white-space: nowrap;
+}
+
+.sign-list li:has(.tex-inline),
+p:has(> .tex-inline) {
+  line-height: 2.5;
+}
