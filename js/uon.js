@@ -571,6 +571,20 @@
     var BY = 92;
     var TOP0 = BY + 136;
     var H = TOP0 + (showQ ? 140 : 0) + (showM ? 140 : 0);
+    // Hình đề (bài tập): không có phản lực, biểu đồ nên kéo đường kích thước lên sát dầm
+    // (chừa chỗ khi có mômen vẽ dưới dầm, tức mômen nằm trong vùng q mà không ở gối)
+    var compactDY = 0;
+    if (view.compact) {
+      var sp = r.model.support;
+      var below0 = r.model.loads.some(function (ld) {
+        if (ld.kind !== "m") return false;
+        var inQ0 = r.model.loads.some(function (o) { return o.kind === "q" && ld.x > o.x - 1e-9 && ld.x < o.x2 + 1e-9; });
+        var atSup0 = sp.type === "goi" ? (near(sp.pin, ld.x) || near(sp.roller, ld.x)) : near(ld.x, sp.type === "ngam-trai" ? 0 : r.L);
+        return inQ0 && !atSup0;
+      });
+      compactDY = BY + (below0 ? 92 : 62);
+      H = compactDY + 24;
+    }
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     var g = el("g", {}, svg);
     var model = r.model, pts = r.points;
@@ -671,7 +685,7 @@
       });
     }
     // Tên điểm, kích thước
-    var DY = BY + 108;
+    var DY = view.compact ? compactDY : BY + 108;
     pts.forEach(function (p) {
       var onSup = s.type === "goi" && (near(p.x, s.pin) || near(p.x, s.roller));
       // Tên điểm tại gối đặt lệch sang phải để không bị mũi tên phản lực che
@@ -1213,12 +1227,14 @@
     if (ltBox && window.LuyenTap) {
       window.LuyenTap.render(ltBox, EXERCISES_UON.map(function (ex) {
         var b = buildExerciseUon(ex);
+        // Hình đề: chỉ sơ đồ dầm, gối, tải trọng và kích thước (chưa có phản lực, chưa có biểu đồ)
+        b.figure = function (fsvg, w) { draw(fsvg, b.result.r, { stage: 0, reactions: false, compact: true, W: w }); };
         b.open = function () {
           if (ex.check) loadBen(ex.data, JSON.parse(JSON.stringify(ex.check.sec)), ex.allow);
           else loadProblem(ex.data, "full");
         };
         return b;
-      }), { prefix: "uonlt" });
+      }), { prefix: "uonlt", figureClass: "uon-svg" });
     }
 
     var lastW = 0, timer = null;

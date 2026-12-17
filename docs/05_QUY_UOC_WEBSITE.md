@@ -378,3 +378,9 @@ Không được rút ngắn phần giải chi tiết. Thuật toán tính phản
   - Công thức trong hình minh họa (`.rule-svg`) là SVG vẽ sẵn từ TeX (MathJax, không cần thư viện khi chạy):
     thẻ `<svg class="mj" data-mj="TeX">` lồng trong hình, màu theo `mj-red`, `mj-green`, `mj-cap`. Muốn sửa thì dựng lại từ TeX trong `data-mj`,
     không gõ tay đường vẽ.
+- Font chữ: Be Vietnam Pro (chữ thường, có dấu tiếng Việt) và một phần Inter ("Inter Ky Hieu": chữ Hy Lạp, chỉ số ₁₂, ≤, →…),
+  cả hai giấy phép SIL OFL 1.1, đặt trong `vendor/fonts/` và khai báo `@font-face` ở đầu `css/theme.css` (link tương đối).
+  Biến `--font-sans` dùng cho cả trang và chữ trên hình SVG; `FONT_FAMILY` trong `js/keo-nen.js`, `js/xoan.js` (đo bề rộng nhãn) phải ghi cùng font.
+- Hình đề bài tập tự luyện: `js/luyen-tap.js` vẽ một hình trong thẻ bài khi bài có hàm `figure(svg, W)`.
+  Mỗi module dùng lại hàm `draw` của công cụ để vẽ sơ đồ đề (chưa có phản lực, chưa có biểu đồ), lấy đúng số liệu trong danh sách bài tập,
+  nên hình luôn khớp với đề. Uốn dùng `compact: true` để đường kích thước nằm sát dầm.

@@ -831,7 +831,7 @@
 
   /* ===================== Đo chữ và xếp nhãn ===================== */
 
-  var FONT_FAMILY = "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif";
+  var FONT_FAMILY = "\"Be Vietnam Pro\", \"Inter Ky Hieu\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"; // cùng font với css/theme.css
   var F_MAIN = "600 13px " + FONT_FAMILY;
   var F_SMALL = "500 12px " + FONT_FAMILY;
   var measureCtx = null;
@@ -2696,6 +2696,12 @@
     if (ltBox && window.LuyenTap) {
       var list = EXERCISES_XO.map(function (ex) {
         var b = buildExerciseXO(ex);
+        // Hình đề: trục, ngàm, mômen xoắn và kích thước (trục bậc vẽ to nhỏ theo D); chưa có biểu đồ
+        b.figure = function (fsvg, w) {
+          var r = b.result.r;
+          draw(fsvg, splitMzAtSections(buildMz(validate({ L: ex.L, moments: ex.moments }).model), r.points),
+            { diagram: false, points: r.points, barSec: ex.changes.length ? r.rows : null, W: w });
+        };
         b.open = function () { loadTextbook(ex); };
         return b;
       });

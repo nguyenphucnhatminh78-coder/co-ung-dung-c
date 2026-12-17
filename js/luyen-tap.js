@@ -52,6 +52,8 @@
       return "<article class=\"lt-card\" data-k=\"" + k + "\">" +
         "<header class=\"lt-head\"><span class=\"lt-num\">" + (k + 1) + "</span><div><h3>" + ex.title + "</h3>" +
         (ex.tag ? "<p class=\"lt-tag\">" + ex.tag + "</p>" : "") + "</div></header>" +
+        (ex.figure ? "<figure class=\"lt-figure\"><svg class=\"nz-svg lt-fig-svg" + (opts.figureClass ? " " + opts.figureClass : "") + "\" role=\"img\" aria-label=\"Hình đề " + ex.title.replace(/<[^>]*>/g, "") + "\"></svg>" +
+          "<figcaption>" + (ex.figureCaption || "Sơ đồ đề bài (vẽ theo số liệu của đề)") + "</figcaption></figure>" : "") +
         "<div class=\"lt-text\">" + ex.text + "</div>" +
         "<div class=\"lt-qs\">" + qs + "</div>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn lt-check\">Kiểm tra đáp án</button>" +
@@ -99,7 +101,41 @@
       });
       var open = card.querySelector(".lt-open");
       if (open) open.addEventListener("click", function () { ex.open(); });
+      var fig = card.querySelector(".lt-fig-svg");
+      if (fig) drawFigure(fig, ex, prefix + "-" + card.getAttribute("data-k"));
     });
+  }
+
+  // Bề rộng vẽ ≈ bề rộng hiển thị, để chữ trên hình không bị thu nhỏ trên điện thoại
+  function figWidth(svg) {
+    var w = svg.getBoundingClientRect().width;
+    return Math.max(320, Math.min(640, Math.round(w || 640)));
+  }
+
+  // Mỗi hình có bản sao định nghĩa mũi tên riêng: đổi id cho khỏi trùng giữa các hình
+  function uniqueIds(svg, suffix) {
+    svg.querySelectorAll("[id]").forEach(function (node) {
+      var oldId = node.getAttribute("id"), newId = oldId + "-" + suffix;
+      node.setAttribute("id", newId);
+      ["marker-end", "marker-start", "fill", "stroke", "clip-path"].forEach(function (a) {
+        svg.querySelectorAll("[" + a + "=\"url(#" + oldId + ")\"]").forEach(function (u) { u.setAttribute(a, "url(#" + newId + ")"); });
+      });
+    });
+  }
+
+  function drawFigure(svg, ex, suffix) {
+    var lastW = 0;
+    function redraw() {
+      var w = figWidth(svg);
+      if (Math.abs(w - lastW) < 8) return;
+      lastW = w;
+      try { ex.figure(svg, w); uniqueIds(svg, suffix); }
+      catch (e) { var f = svg.closest(".lt-figure"); if (f) f.hidden = true; }
+    }
+    redraw();
+    // Font chữ tải xong thì vẽ lại (bề rộng nhãn đo theo font thật)
+    if (typeof document !== "undefined" && document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lastW = 0; redraw(); });
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(redraw).observe(svg);
   }
 
   var api = { render: render, checkOne: checkOne, parseNum: parseNum };
