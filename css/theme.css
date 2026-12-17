@@ -698,6 +698,228 @@ html:has(.subnav-bar) {
   text-underline-offset: 3px;
 }
 
+/* ===== Lộ trình học theo bước (đầu mỗi module) ===== */
+.path-wrap {
+  padding: 36px 0 0;
+}
+
+.path-wrap + .section {
+  padding-top: 44px;
+}
+
+.path {
+  padding: 22px 24px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.path-title {
+  margin: 0 0 14px;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.path-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.path-steps li {
+  display: flex;
+  min-width: 0;
+}
+
+.path-step {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fbfcff;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.path-step:hover,
+.path-step:focus-visible {
+  border-color: var(--accent, var(--primary));
+  box-shadow: 0 6px 18px rgba(15, 27, 51, 0.08);
+  transform: translateY(-1px);
+}
+
+.path-num {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent, var(--primary));
+  color: #fff;
+  font-weight: 750;
+  font-size: 0.95rem;
+}
+
+.path-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.path-body strong {
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.path-body span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.path-more {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ===== Dễ đọc hơn cho người mới học ===== */
+.rule-card p,
+.rule-card li,
+.concept p,
+.concept li {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.rule-card .card-note {
+  font-size: 0.92rem;
+}
+
+.formula {
+  overflow-x: auto;
+}
+
+.summary-table th {
+  text-align: left;
+}
+
+/* ===== Thẻ quy tắc: 3 cột đều, hình to rõ hơn ===== */
+@media (min-width: 861px) {
+  .rule-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 860px) {
+  .rule-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.rule-card h3 {
+  text-wrap: pretty;
+}
+
+/* Lưới 4 thẻ nhiều chữ: 2 × 2 cho dễ đọc; lưới 9 thẻ: 3 × 3, không thẻ lẻ */
+@media (min-width: 861px) {
+  .rule-grid:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .rule-grid:has(> :nth-child(4):last-child) .rule-svg {
+    max-height: 150px;
+  }
+
+  .rule-grid:has(> :nth-child(9):last-child),
+  .support-grid:has(> :nth-child(6):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 860px) {
+  .rule-grid,
+  .support-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ===== Uốn: hàng tải trọng gọn hơn ===== */
+@media (min-width: 861px) {
+  .builder:has(#uon-form) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.uon-load-row {
+  position: relative;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+.uon-load-row .field {
+  grid-column: span 3;
+}
+
+.uon-load-row .field:first-of-type {
+  grid-column: 1 / -1;
+}
+
+.uon-load-row .field:nth-of-type(3) {
+  grid-column: span 2;
+}
+
+.uon-load-row .field:last-of-type {
+  grid-column: span 5;
+}
+
+.uon-load-row:has([data-k="x2"]) .field:not(:first-of-type) {
+  grid-column: span 5;
+}
+
+.uon-load-row .load-del {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  grid-column: auto;
+  margin: 0;
+  padding: 3px 12px;
+  min-height: 0;
+  font-size: 0.85rem;
+  box-shadow: none;
+}
+
+.uon-load-row .load-name {
+  padding-right: 64px;
+}
+
+/* Màn hình vừa: cột nhập hẹp, cho ô "Chiều" xuống hàng riêng để đọc trọn chữ */
+@media (min-width: 861px) and (max-width: 1199px) {
+  .uon-load-row .field:not(:first-of-type) {
+    grid-column: span 5;
+  }
+
+  .uon-load-row .field:last-of-type:not(:nth-of-type(odd)) {
+    grid-column: 1 / -1;
+  }
+}
+
 /* ===== Điện thoại & máy tính bảng ===== */
 @media (max-width: 720px) {
   .main-nav {
@@ -744,6 +966,40 @@ html:has(.subnav-bar) {
   .rule-card,
   .lt-card {
     padding: 16px;
+  }
+
+  .uon-load-row.load-row .field:nth-of-type(n) {
+    grid-column: span 5;
+  }
+
+  .uon-load-row.load-row .field:last-of-type:not(:nth-of-type(odd)) {
+    grid-column: 1 / -1;
+  }
+
+  .lt-qs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .lt-q {
+    padding: 8px 10px;
+  }
+
+  .path {
+    padding: 18px 16px 16px;
+  }
+
+  .path-steps {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .path-step {
+    padding: 11px 12px;
+  }
+
+  .uon-load-row.load-row .field:first-of-type {
+    grid-column: 1 / -1;
   }
 
   .builder-actions .btn {
