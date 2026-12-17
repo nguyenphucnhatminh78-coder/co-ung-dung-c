@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Module Tĩnh học: giải phóng liên kết, phản lực liên kết, bài tập tương tác và tự tạo bài toán.">
   <title>Tĩnh học – Cơ ứng dụng C</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/theme.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -366,7 +367,7 @@
                 <p>Hệ lực gồm: lực chủ động <strong class="txt-blue">P</strong> và các phản lực <strong class="txt-red">X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub></strong>.
                   Đây là sơ đồ vật tự do của dầm.</p>
                 <p>Kết thúc giai đoạn <strong>nhận dạng bài toán</strong>. Giai đoạn tiếp theo là <strong>lập và giải phương trình</strong>
-                  (đếm số ẩn, viết ΣF<sub>x</sub> = 0, ΣF<sub>y</sub> = 0, phương trình mômen, tính phản lực, kiểm tra, kết luận) –
+                  (đếm số ẩn, viết <span class="tex-inline" data-tex="\Sigma F_x = 0">ΣF<sub>x</sub> = 0</span>, <span class="tex-inline" data-tex="\Sigma F_y = 0">ΣF<sub>y</sub> = 0</span>, phương trình mômen, tính phản lực, kiểm tra, kết luận) –
                   xem ở mục <a href="#tu-tao">Tự tạo bài toán</a>.</p>
               </li>
             </ol>
@@ -539,6 +540,8 @@
     </div>
   </footer>
 
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="js/cong-thuc.js"></script>
   <script src="js/main.js"></script>
   <script src="js/giao-dien.js"></script>
   <script src="js/bai-toan.js"></script>

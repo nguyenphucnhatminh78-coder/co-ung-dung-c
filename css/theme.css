@@ -785,7 +785,7 @@ html:has(.subnav-bar) {
   line-height: 1.3;
 }
 
-.path-body span {
+.path-body > span {
   color: var(--muted);
   font-size: 0.9rem;
   line-height: 1.45;
@@ -1205,7 +1205,19 @@ html:has(.subnav-bar) {
   white-space: nowrap;
 }
 
-.sign-list li:has(.tex-inline),
-p:has(> .tex-inline) {
-  line-height: 2.5;
+/* Chỉ dòng có phân số/căn mới cần giãn dòng */
+li:has(> .tex-inline .mfrac, > .tex-inline .sqrt),
+p:has(> .tex-inline .mfrac, > .tex-inline .sqrt),
+.path-body > span:has(.mfrac) {
+  line-height: 2.05;
 }
+
+/* Công thức KaTeX trong thẻ lộ trình và ghi chú */
+.path-body .tex-inline .katex { font-size: 1.05em; color: var(--ink); }
+.glossary .tex-inline .katex { font-size: 1.2em; }
+
+/* Công thức LaTeX trong hình minh họa (MathJax dựng sẵn thành SVG) */
+.rule-svg .mj { color: var(--text); overflow: visible; }
+.rule-svg .mj-red { color: var(--red); }
+.rule-svg .mj-green { color: var(--green); }
+.rule-svg .mj-cap { color: var(--muted); }

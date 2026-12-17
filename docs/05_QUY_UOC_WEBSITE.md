@@ -375,3 +375,6 @@ Không được rút ngắn phần giải chi tiết. Thuật toán tính phản
     `js/cong-thuc.js` vẽ lại khi trang mở. Chữ HTML gốc bên trong giữ làm bản dự phòng, phải ghi đúng cùng công thức.
   - Số thập phân dùng dấu phẩy viết `0{,}1` trong TeX. Không đổi hệ số, số liệu khi chuyển sang TeX.
   - Bước giải và kết quả của công cụ (sinh bằng JS) vẫn dùng chữ HTML thường.
+  - Công thức trong hình minh họa (`.rule-svg`) là SVG vẽ sẵn từ TeX (MathJax, không cần thư viện khi chạy):
+    thẻ `<svg class="mj" data-mj="TeX">` lồng trong hình, màu theo `mj-red`, `mj-green`, `mj-cap`. Muốn sửa thì dựng lại từ TeX trong `data-mj`,
+    không gõ tay đường vẽ.
