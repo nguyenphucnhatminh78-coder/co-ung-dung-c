@@ -652,6 +652,21 @@
   // Hình vẽ theo kiểu TikZ của tập bài giảng (js/tikz-ve.js): tải trọng xanh, phản lực đỏ, biểu đồ posfill/negfill
   function draw(svg, r, view) {
     drawFigure(svg, r, view);
+    // Ghi chú dưới hình: hình vẽ chiều thật, phương trình dùng chiều giả định (chỉ khi có phản lực âm đang hiện)
+    var dirNote = typeof document !== "undefined" ? document.getElementById("uon-dir-note") : null;
+    if (dirNote && svg.id === "uon-svg") {
+      var st = view.stage === undefined ? 4 : view.stage;
+      var negs = st >= 1 && view.reactions !== false ? r.reactions.filter(function (rc) { return rc.kind !== "X" && rc.value < 0; }) : [];
+      dirNote.hidden = negs.length === 0;
+      if (negs.length) {
+        dirNote.innerHTML = "Hình vẽ phản lực theo <strong>chiều thật</strong>. Phương trình cân bằng dùng <strong>chiều giả định</strong> (" +
+          (r.model.support.type === "goi" ? "hướng lên" : "lực hướng lên, mômen ngàm ngược chiều kim đồng hồ") + "). " +
+          negs.map(function (rc) {
+            var u = rc.kind === "C" ? " kN·m" : " kN", d = rc.kind === "C" ? " cùng chiều kim đồng hồ" : " hướng xuống";
+            return "Ở hình: " + rc.name + " = " + fmt(-rc.value) + u.replace(" ", "\u00a0") + d + "; trong phương trình: " + rc.name + " = −" + fmt(-rc.value) + u.replace(" ", "\u00a0") + ".";
+          }).join(" ");
+      }
+    }
     if (typeof window !== "undefined" && window.TikzVe) window.TikzVe.typeset(svg);
   }
 

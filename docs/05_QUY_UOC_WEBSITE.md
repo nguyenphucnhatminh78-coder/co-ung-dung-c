@@ -437,6 +437,14 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - 6 cỡ chữ giao diện: `--fs-xs` 0,85rem, `--fs-sm` 0,95rem, `--fs-md` 1rem, `--fs-lg` 1,2rem, `--fs-xl` (tiêu đề mục), `--fs-2xl` (tiêu đề trang). Chữ trong hình vẽ tính theo đơn vị của hình (px trong viewBox, ≥ 12 px khi hiện ở 390 px, xem B1); chỉ số dưới tính theo em so với chữ chính.
   - 2 bo góc: `--radius` 14px (thẻ lớn), `--radius-sm` 8px (nút, ô nhập, khung nhỏ). 999px (viên thuốc) và 50% (hình tròn) là hình dạng, không tính là bo góc.
   - 2 kiểu khung ghi chú, cùng viền trái 4px: Ghi chú (xanh `--c-primary`: `.note-scope`, `.section-note`, `.approx-warn` "Tham khảo", `.term-note`, `.tool-howto`, `.sign-box`, `.example-continue`) và Lưu ý (cam `--c-warn`: `.card-note`, `.tip`, `.dev-notice`, `.danger-note`). Khối đề bài, lời giải (`.problem`, `.solve-step`, `.lt-solution`) là khối nội dung, không phải ghi chú.
+- Hình và thẻ đồng đều (B3, 18/12/2026):
+  - Thẻ liên kết (Tĩnh học): câu điều kiện phụ đặt trong khung Ghi chú `.card-note`, các thẻ cùng cỡ chữ và khoảng cách.
+  - Quy ước dấu M_z (Xoắn) tách 2 hình: `hinh/x-01a.svg` (M_z > 0, quay ngược chiều kim đồng hồ) và `hinh/x-01b.svg` (M_z < 0).
+  - Vòng mômen xoắn `\torque` to hơn (bán trục 0,32 × 0,78 cm), nhãn đặt ngay trên cung; công cụ Xoắn (`js/xoan.js`) vẽ cùng tỉ lệ.
+  - Uốn: khi có phản lực âm, dưới hình hiện `#uon-dir-note` "Hình vẽ phản lực theo chiều thật. Phương trình cân bằng dùng chiều giả định",
+    kèm ví dụ của bài (ví dụ Y_A = 30 kN hướng xuống; trong phương trình Y_A = −30 kN). Không đổi cách tính.
+  - Chữ trong hình ≥ 12 px ở mọi khung từ 360 px: hình trong thẻ quy tắc tràn sát mép thẻ; lưới thẻ quy tắc 3 cột từ 1100 px,
+    2 cột từ 700 đến 1099 px, 1 cột dưới 700 px.
 - Công thức hiển thị kiểu LaTeX bằng KaTeX đặt sẵn trong `vendor/katex/` (link tương đối, không dùng CDN).
   - Thêm `data-tex="..."` vào `<p class="formula">` (công thức một dòng) hoặc `<span class="tex-inline">` (công thức trong câu);
     `js/cong-thuc.js` vẽ lại khi trang mở. Chữ HTML gốc bên trong giữ làm bản dự phòng, phải ghi đúng cùng công thức.
