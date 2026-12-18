@@ -1271,6 +1271,15 @@
   function signName(sign) { return sign === "keo" ? "kéo" : "nén"; }
 
   // Dựng câu hỏi, đáp án và lời giải cho một bài (hàm thuần, kiểm thử được bằng Node)
+
+  // d chọn phải ≥ d_min: số làm tròn xuống (ví dụ 1,95 khi d_min = 1,9544) làm σ vượt [σ].
+  function dminNote(Nmax, allow, dmin) {
+    var down = Math.floor(dmin * 100 + 1e-9) / 100, up = Math.ceil(dmin * 100 - 1e-9) / 100;
+    if (Math.abs(down - dmin) < 1e-9) return "";
+    function sig(d) { return 4 * Nmax / (Math.PI * d * d); }
+    return "<p class=\"field-note\">Nếu chọn d theo bước 0,01 cm thì lấy d = " + fmt(up) + " cm (σ = " + fmtSig(sig(up)) + " ≤ [σ] = " + fmt(allow) + " kN/cm²). " +
+      "Không lấy " + fmt(down) + " cm vì đó là số làm tròn xuống: σ = " + fmtSig(sig(down)) + " > [σ].</p>";
+  }
   function buildExerciseKN(ex) {
     var v = validate({ L: ex.L, loads: ex.loads });
     var res = buildNz(v.model);
@@ -1295,9 +1304,10 @@
     var Nmax = r.rows.reduce(function (m, q) { return Math.max(m, Math.abs(q.N)); }, 0);
     var dmin = Math.sqrt(4 * Nmax / (Math.PI * allow));
     if (ex.ask === "dmin") {
-      qs.push({ label: "Đường kính nhỏ nhất d<sub>min</sub> = √(4·|" + NZ + "|<sub>max</sub> / (π·[σ]))", unit: "cm", answer: dmin, tol: 0.02 });
+      qs.push({ label: "Đường kính nhỏ nhất d<sub>min</sub> = √(4·|" + NZ + "|<sub>max</sub> / (π·[σ]))", unit: "cm", answer: dmin, tol: 0.005,
+        hint: "Chưa đúng. Ghi d<sub>min</sub> với 3 chữ số thập phân, dùng |" + NZ + "|<sub>max</sub> theo trị tuyệt đối." });
       qs.push({ label: "ΔL<sub>" + t.name + "</sub> khi chọn d = " + ex.dChosen + " cm", unit: "cm", answer: t.dL, tol: 0.04, signCheck: true });
-      text += "<p><strong>Yêu cầu:</strong> a. Tính " + NZ + " từng đoạn. b. Tìm d nhỏ nhất theo điều kiện bền. c. Chọn d = " + ex.dChosen + " cm, tính ΔL<sub>" + t.name + "</sub>.</p>";
+      text += "<p><strong>Yêu cầu:</strong> a. Tính " + NZ + " từng đoạn. b. Tìm d nhỏ nhất theo điều kiện bền (ghi 3 chữ số thập phân). c. Chọn d = " + ex.dChosen + " cm, tính ΔL<sub>" + t.name + "</sub>.</p>";
     } else {
       qs.push({ label: "Kết luận kiểm tra bền", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }],
         answer: c.ok ? "ok" : "fail", hint: "Chưa đúng. So sánh |σz|max = " + c.maxText + " kN/cm² với [σ] = " + c.allowText + " kN/cm²." });
@@ -1306,7 +1316,7 @@
     }
     var solution = "<p><strong>Website:</strong> " + r.rows.map(function (q) { return NZ + "(" + q.name + ") = " + fmtS(q.N) + " kN"; }).join("; ") + ".</p>" +
       "<p>|σ<sub>z</sub>|<sub>max</sub> = " + c.maxText + " kN/cm² " + c.sign + " [σ] = " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + " điều kiện bền.</p>" +
-      (ex.ask === "dmin" ? "<p>d<sub>min</sub> = √(4 · " + fmt(Nmax) + " / (π · " + fmt(allow) + ")) = " + fmtSig(dmin) + " cm.</p>" : "") +
+      (ex.ask === "dmin" ? "<p>d<sub>min</sub> = √(4 · " + fmt(Nmax) + " / (π · " + fmt(allow) + ")) = " + fmtSig(dmin) + " cm.</p>" + dminNote(Nmax, allow, dmin) : "") +
       "<p>ΔL<sub>" + t.name + "</sub> = " + t.rows.map(function (q) { return "(" + fmtSig(q.dL) + ")"; }).join(" + ") + " = <strong>" + fmtSig(t.dL) + " cm</strong> (" + elongWord(t.dL) + ").</p>" +
       "<p><strong>Đáp số giáo trình:</strong> " + ex.book + "</p>";
     return { title: ex.title, tag: ex.ask === "dmin" ? "Nội lực · Chọn kích thước · Biến dạng" : "Nội lực · Kiểm tra bền · Biến dạng",
