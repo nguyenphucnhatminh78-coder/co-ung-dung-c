@@ -565,6 +565,7 @@
   }
 
   var TZ_S = 44;   // số px cho 1 cm của hình TikZ khi vẽ gối, ngàm
+  var MOM_R = 18;  // bán kính nửa vòng mômen (0,38 cm trong tập bài giảng)
 
   function drawFigure(svg, r, view) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
@@ -622,34 +623,50 @@
       safeTxt(g, (a + b) / 2, qTop - 6, loadName(model, i) + " = " + fmt(ld.val) + " kN/m", "uon-lab uon-lab-q", W);
     });
     // Lực P, mômen m
+    var momBelow = [];
+    var wallMom = false;
     model.loads.forEach(function (ld, i) {
       var px = X(ld.x);
       if (ld.kind === "P") {
         if (ld.dir === "down") el("line", { x1: px, y1: BY - 66, x2: px, y2: BY - 5, "class": "uon-force", "marker-end": "url(#tz-load)" }, g);
         else el("line", { x1: px, y1: BY - 5, x2: px, y2: BY - 66, "class": "uon-force", "marker-end": "url(#tz-load)" }, g);
-        txt(g, px + (px > W - 70 ? -6 : 6), BY - 70, loadName(model, i) + " = " + fmt(ld.val) + " kN", "uon-lab uon-lab-f", px > W - 70 ? "end" : "start");
+        // Ghi tên lực bên phải mũi tên; nếu lực kế bên quá gần thì ghi sang trái, vẫn chật thì nâng chữ lên
+        var pLab = loadName(model, i) + " = " + fmt(ld.val) + " kN";
+        var plw = pLab.length * 6.4 + 12;
+        var dR = Infinity, dL = Infinity;
+        model.loads.forEach(function (o, j) {
+          if (j === i || o.kind !== "P") return;
+          var d = X(o.x) - px;
+          if (d > 0.5) dR = Math.min(dR, d); else if (d < -0.5) dL = Math.min(dL, -d);
+        });
+        var rightFits = plw < dR && px + plw <= W - 4, leftFits = plw < dL && px - plw >= 4;
+        var pRight = rightFits || !leftFits && px <= W - 70;
+        var pY = (rightFits || leftFits) ? BY - 70 : BY - 70 - 16 * (i % 2);
+        txt(g, px + (pRight ? 6 : -6), pY, pLab, "uon-lab uon-lab-f", pRight ? "start" : "end");
       } else if (ld.kind === "m") {
-        var R = 16;
+        // Mômen tập trung như tập bài giảng: nửa vòng tròn màu xanh lá, tâm tại điểm đặt, hai đầu chạm dầm
+        var R = MOM_R;
         var cw = ld.dir === "cw";
         var same = function (a, b) { return Math.abs(a - b) < 1e-9; };
         var hasP = model.loads.some(function (o) { return o.kind === "P" && same(o.x, ld.x); });
         var inQ = model.loads.some(function (o) { return o.kind === "q" && ld.x > o.x - 1e-9 && ld.x < o.x2 + 1e-9; });
         var atSup = s.type === "goi" ? (same(s.pin, ld.x) || same(s.roller, ld.x))
           : same(ld.x, s.type === "ngam-trai" ? 0 : L);
-        // Chỉ để minh họa: cung tròn có đầu mũi tên chỉ chiều quay (\momcw / \momccw). Nằm trong vùng q thì vẽ dưới dầm cho khỏi rối.
+        // Nằm trong vùng q (không ở gối) thì vẽ nửa vòng dưới dầm cho khỏi rối với mũi tên q
         var below = inQ && !atSup;
-        var cy = below ? BY + 44 : BY - 22;
-        el("path", { d: window.TikzVe.momArcD(px, cy, R, cw), "class": "uon-mom", "marker-end": "url(#tz-load)" }, g);
+        if (below) momBelow.push(ld.x);
+        el("path", { d: window.TikzVe.momSemiD(px, BY, R, cw, below ? "down" : "up"), "class": "uon-mom", "marker-end": "url(#tz-mom)" }, g);
         var mLab = loadName(model, i) + " = " + fmt(ld.val) + " kN·m";
-        if (below) safeTxt(g, px, cy + R + 14, mLab, "uon-lab uon-lab-m", W);
+        if (below) safeTxt(g, px, BY + R + 28, mLab, "uon-lab uon-lab-m", W);
         else if (hasP || inQ) {
-          // Có lực P (hoặc q) cùng vị trí: ghi tên mômen bên cạnh cung để không đè lên mũi tên lực
-          // đặt chữ phía không có đầu mũi tên (cùng KĐH: đầu bên phải; ngược KĐH: đầu bên trái)
+          // Có lực P (hoặc q) cùng vị trí: ghi tên mômen bên cạnh nửa vòng để không đè lên mũi tên lực,
+          // đặt chữ phía không có đầu mũi tên (cùng chiều kim đồng hồ: đầu bên phải; ngược lại: đầu bên trái)
           var lw = mLab.length * 6.4;
           var leftOk = px - R - 6 - lw >= 4, rightOk = px + R + 6 + lw <= W - 4;
-          if (cw ? (leftOk || !rightOk) : !rightOk) txt(g, px - R - 6, cy + 4, mLab, "uon-lab uon-lab-m", "end");
-          else txt(g, px + R + 6, cy + 4, mLab, "uon-lab uon-lab-m", "start");
-        } else safeTxt(g, px, cy - R - 6, mLab, "uon-lab uon-lab-m", W);
+          var ly = BY - R + 6;
+          if (cw ? (leftOk || !rightOk) : !rightOk) txt(g, px - R - 6, ly, mLab, "uon-lab uon-lab-m", "end");
+          else txt(g, px + R + 6, ly, mLab, "uon-lab uon-lab-m", "start");
+        } else safeTxt(g, px, BY - R - 7, mLab, "uon-lab uon-lab-m", W);
       }
     });
     // Phản lực (sau bước tính phản lực)
@@ -663,14 +680,11 @@
           else el("line", { x1: px, y1: BY + 34, x2: px, y2: BY + 62, "class": "uon-react", "marker-end": "url(#tz-react)" }, g);
           safeTxt(g, px, BY + 76, rc.plain + " = " + fmt(Math.abs(rc.value)) + " kN", "uon-lab uon-lab-r", W);
         } else {
-          var cy2 = BY + 48, R2 = 14, ccw = rc.value > 0;
-          // Lệch cung vào phía trong dầm để không chồng lên mũi tên phản lực đứng (chỉ để minh họa)
-          var ax2 = px + (s.type === "ngam-phai" ? -34 : 34);
-          // Cung tròn dưới dầm (\momcw / \momccw): giá trị dương là ngược chiều KĐH
-          el("path", { d: window.TikzVe.momArcD(ax2, cy2, R2, !ccw), "class": "uon-react", "marker-end": "url(#tz-react)" }, g);
-          // Tên mômen phản lực ghi cạnh cung, phía trong dầm (không chồng lên tên phản lực đứng và đường kích thước)
-          var rgt = s.type === "ngam-phai";
-          txt(g, rgt ? ax2 - R2 - 6 : ax2 + R2 + 6, cy2 + 5, rc.plain + " = " + fmt(Math.abs(rc.value)) + " kN·m", "uon-lab uon-lab-r", rgt ? "end" : "start");
+          // Mômen phản lực tại ngàm: nửa vòng màu đỏ, tâm tại ngàm, nằm phía trong dầm; giá trị dương là ngược chiều kim đồng hồ
+          var R2 = MOM_R, ccw = rc.value > 0, rgt = s.type === "ngam-phai";
+          wallMom = true;
+          el("path", { d: window.TikzVe.momSemiD(px, BY, R2, !ccw, rgt ? "left" : "right"), "class": "uon-react", "marker-end": "url(#tz-react)" }, g);
+          txt(g, rgt ? px - R2 - 6 : px + R2 + 6, BY + 44, rc.plain + " = " + fmt(Math.abs(rc.value)) + " kN·m", "uon-lab uon-lab-r", rgt ? "end" : "start");
         }
       });
     }
@@ -681,7 +695,22 @@
       // Tên điểm tại gối đặt lệch sang phải để không bị mũi tên phản lực che
       var atWall = (s.type === "ngam-trai" && near(p.x, 0)) || (s.type === "ngam-phai" && near(p.x, L));
       if (onSup) txt(g, X(p.x) + (X(p.x) > X1 - 26 ? -26 : 26), BY + 24, p.name, "uon-pt");
-      else if (atWall) txt(g, X(p.x) + (s.type === "ngam-phai" ? -12 : 12), BY + 22, p.name, "uon-pt");
+      else if (atWall) txt(g, X(p.x) + (s.type === "ngam-phai" ? -1 : 1) * (wallMom ? MOM_R + 12 : 12), BY + 22, p.name, "uon-pt");
+      else if (momBelow.some(function (mx) { return near(mx, p.x); })) {
+        // Mômen vẽ dưới dầm: đặt tên điểm sang bên còn trống (xa tên các điểm bên cạnh hơn)
+        var nameX = function (q) {
+          if (s.type === "goi" && (near(q.x, s.pin) || near(q.x, s.roller))) return X(q.x) + (X(q.x) > X1 - 26 ? -26 : 26);
+          return X(q.x);
+        };
+        var gapL = Infinity, gapR = Infinity, xl = X(p.x) - MOM_R - 10, xr = X(p.x) + MOM_R + 10;
+        pts.forEach(function (q) {
+          if (q === p) return;
+          var qx = nameX(q);
+          if (qx < X(p.x)) gapL = Math.min(gapL, xl - qx); else gapR = Math.min(gapR, qx - xr);
+        });
+        var goLeft = gapL >= 16 || gapL >= gapR;
+        txt(g, goLeft ? xl : xr, BY + 22, p.name, "uon-pt");
+      }
       else txt(g, X(p.x), BY + 22, p.name, "uon-pt");
       el("line", { x1: X(p.x), y1: DY - 8, x2: X(p.x), y2: DY + 4, "class": "uon-ext" }, g);
     });

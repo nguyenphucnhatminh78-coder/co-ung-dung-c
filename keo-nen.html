@@ -62,6 +62,11 @@
         <stop offset="0.5" stop-color="#fff"/>
         <stop offset="1" stop-color="#d3d3d3"/>
       </linearGradient>
+      <linearGradient id="tz-bar-grad-v" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#d3d3d3"/>
+        <stop offset="0.5" stop-color="#fff"/>
+        <stop offset="1" stop-color="#d3d3d3"/>
+      </linearGradient>
       <linearGradient id="tz-shaft-grad" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#ccc"/>
         <stop offset="0.5" stop-color="#fff"/>
@@ -134,7 +139,7 @@
             <p class="sign-box-title">Dấu cần nhớ ở bài này</p>
             <ul>
               <li>N<sub>z</sub> &gt; 0: kéo (thanh dãn ra). N<sub>z</sub> &lt; 0: nén (thanh co lại).</li>
-              <li>Vẽ từ đầu tự do đến ngàm: lực kéo (+) nhảy lên, lực nén (−) nhảy xuống.</li>
+              <li>Vẽ từ đầu tự do đến ngàm: lực kéo (+) nhảy sang phải, lực nén (−) nhảy sang trái.</li>
               <li>Trên hình: mũi tên hướng ra xa ngàm là kéo, hướng về phía ngàm là nén.</li>
             </ul>
           </div>
@@ -161,20 +166,20 @@
         <h2>Kéo – nén đúng tâm và nội lực N<sub>z</sub></h2>
         <div class="rule-grid rule-grid-3">
           <article class="rule-card" id="ly-thuyet">
-            <img class="rule-svg tikz-fig" src="hinh/kn-00.svg" width="253" height="58" alt="Thanh chịu hai lực P có phương trùng với trục thanh" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig" src="hinh/kn-00.svg" width="253" height="133" alt="Thanh đặt đứng chịu hai lực P có phương trùng với trục thanh" loading="lazy" decoding="async">
             <h3>1. Kéo – nén đúng tâm là gì?</h3>
             <p>Thanh chịu kéo (nén) đúng tâm là thanh chịu tác dụng của lực có <strong>phương trùng với phương trục thanh</strong>.</p>
           </article>
 
           <article class="rule-card" id="noi-luc-nz">
-            <img class="rule-svg tikz-fig" src="hinh/kn-01.svg" width="253" height="64" alt="Mặt cắt ngang chỉ có lực dọc N z, phần thanh bên trái chịu lực P" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig" src="hinh/kn-01.svg" width="253" height="132" alt="Mặt cắt ngang chỉ có lực dọc N z, phần thanh phía dưới chịu lực P" loading="lazy" decoding="async">
             <h3>2. Nội lực N<sub>z</sub> là gì?</h3>
             <p>Thanh chịu kéo (nén) đúng tâm khi trên mặt cắt ngang <strong>chỉ có duy nhất một thành phần nội lực</strong> là <strong>lực dọc N<sub>z</sub></strong>.</p>
             <p>N<sub>z</sub> là lực bên trong thanh, nằm dọc theo trục thanh. Cách tìm: cắt thanh, giữ một phần, cộng các lực trên phần đó.</p>
           </article>
 
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-02.svg" width="253" height="93" alt="Quy ước dấu của lực dọc N z: hướng ra khỏi mặt cắt là kéo, dương; hướng vào mặt cắt là nén, âm" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig" src="hinh/kn-02.svg" width="253" height="138" alt="Quy ước dấu của lực dọc N z: hướng ra khỏi mặt cắt là kéo, dương; hướng vào mặt cắt là nén, âm" loading="lazy" decoding="async">
             <h3>3. Quy ước dấu</h3>
             <p>Tại mặt cắt, nội lực hướng <strong>ra khỏi mặt cắt</strong> là dương; ngược lại là âm.</p>
             <ul class="sign-list">
@@ -195,58 +200,58 @@
 
         <div class="rule-grid">
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-03.svg" width="253" height="96" alt="Chiều vẽ từ đầu tự do bên trái đến ngàm bên phải" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig" src="hinh/kn-03.svg" width="174" height="151" alt="Chiều vẽ từ đầu tự do ở dưới lên ngàm ở trên" loading="lazy" decoding="async">
             <h3>1. Vẽ từ đầu tự do đến ngàm</h3>
-            <p>Bắt đầu ở <strong>đầu tự do</strong>, đi dần về phía <strong>đầu cố định (ngàm)</strong>.</p>
+            <p>Bắt đầu ở <strong>đầu tự do</strong> (ở dưới), đi dần lên phía <strong>đầu cố định (ngàm)</strong> ở trên.</p>
           </article>
 
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-04.svg" width="253" height="65" alt="Biểu đồ khởi đầu tại trục và kết thúc tại trục" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig" src="hinh/kn-04.svg" width="174" height="151" alt="Biểu đồ khởi đầu tại trục ở đầu tự do và kết thúc tại trục ở ngàm" loading="lazy" decoding="async">
             <h3>2. Khởi đầu tại trục thì kết thúc tại trục</h3>
-            <p>Biểu đồ bắt đầu từ trục (<span class="tex-inline" data-tex="N_z = 0">N<sub>z</sub> = 0</span>) và phải trở về trục ở cuối.</p>
+            <p>Biểu đồ bắt đầu từ trục <span class="no-wrap">(<span class="tex-inline" data-tex="N_z = 0">N<sub>z</sub> = 0</span>)</span> và phải trở về trục ở cuối.</p>
           </article>
 
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-05.svg" width="253" height="123" alt="Thanh có ngàm bên phải chịu lực P; biểu đồ N z có bước nhảy tại vị trí đặt lực P" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig" src="hinh/kn-05.svg" width="174" height="151" alt="Thanh đứng có ngàm ở trên chịu lực P; biểu đồ N z vẽ bên phải thanh, có bước nhảy tại vị trí đặt lực P" loading="lazy" decoding="async">
             <h3>3. Lực tập trung tạo bước nhảy</h3>
             <p>Tại vị trí có <strong>ngoại lực tập trung</strong>, biểu đồ N<sub>z</sub> có <strong>bước nhảy</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-06.svg" width="253" height="123" alt="Độ lớn bước nhảy của biểu đồ N z bằng trị số lực P" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig" src="hinh/kn-06.svg" width="174" height="151" alt="Độ lớn bước nhảy của biểu đồ N z bằng trị số lực P" loading="lazy" decoding="async">
             <h3>4. Bước nhảy bằng trị số lực</h3>
             <p>Trị số bước nhảy <strong>bằng trị số ngoại lực tập trung</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-07.svg" width="253" height="123" alt="Lực P kéo, hướng ra xa ngàm, cho bước nhảy dương, vẽ lên trên" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig" src="hinh/kn-07.svg" width="174" height="151" alt="Lực P kéo, hướng xuống, ra xa ngàm, cho bước nhảy dương, vẽ sang phải" loading="lazy" decoding="async">
             <h3>5. Lực kéo: dấu (+)</h3>
             <p>Gặp lực <strong>kéo</strong>, bước nhảy mang <strong>dấu dương</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-08.svg" width="253" height="124" alt="Lực P nén, hướng vào ngàm, cho bước nhảy âm, vẽ xuống dưới" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig" src="hinh/kn-08.svg" width="174" height="151" alt="Lực P nén, hướng lên, về phía ngàm, cho bước nhảy âm, vẽ sang trái" loading="lazy" decoding="async">
             <h3>6. Lực nén: dấu (−)</h3>
             <p>Gặp lực <strong>nén</strong>, bước nhảy mang <strong>dấu âm</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-09.svg" width="253" height="86" alt="Đoạn không có q: biểu đồ N z không đổi, song song với trục" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig" src="hinh/kn-09.svg" width="174" height="151" alt="Đoạn không có q: biểu đồ N z không đổi, song song với trục" loading="lazy" decoding="async">
             <h3>7. Đoạn không có q: N<sub>z</sub> không đổi</h3>
             <p>Trên đoạn <strong>không có lực phân bố q</strong>, N<sub>z</sub> là đoạn thẳng <strong>song song với trục thanh</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-10.svg" width="253" height="75" alt="Đoạn có q: biểu đồ là đường thẳng xiên, hàm bậc nhất" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig" src="hinh/kn-10.svg" width="174" height="151" alt="Đoạn có q: biểu đồ là đường thẳng xiên, hàm bậc nhất" loading="lazy" decoding="async">
             <h3>8. Đoạn có q: N<sub>z</sub> biến thiên tuyến tính</h3>
             <p>Trên đoạn <strong>có lực phân bố q</strong>, N<sub>z</sub> là <strong>đường thẳng xiên</strong> (hàm bậc nhất).</p>
             <p class="card-note">Công cụ bên dưới chưa hỗ trợ q.</p>
           </article>
 
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-11.svg" width="253" height="106" alt="Vùng N z dương vẽ trên trục, vùng N z âm vẽ dưới trục" loading="lazy" decoding="async">
-            <h3>9. Dương ở trên – âm ở dưới</h3>
-            <p>Vùng <strong>N<sub>z</sub> &gt; 0</strong> vẽ <strong>phía trên</strong> trục; vùng <strong>N<sub>z</sub> &lt; 0</strong> vẽ <strong>phía dưới</strong> trục.</p>
+            <img class="rule-svg tikz-fig" src="hinh/kn-11.svg" width="174" height="151" alt="Vùng N z dương vẽ bên phải trục, vùng N z âm vẽ bên trái trục" loading="lazy" decoding="async">
+            <h3>9. Dương bên phải – âm bên trái</h3>
+            <p>Vùng <strong class="no-wrap">N<sub>z</sub> &gt; 0</strong> vẽ <strong>bên phải</strong> trục; vùng <strong class="no-wrap">N<sub>z</sub> &lt; 0</strong> vẽ <strong>bên trái</strong> trục.</p>
           </article>
           <article class="rule-card rule-card-text">
             <h3>10. Đến ngàm, biểu đồ trở về trục</h3>
@@ -264,7 +269,7 @@
         <h2>Ứng suất pháp σ<sub>z</sub></h2>
         <div class="rule-grid rule-grid-3">
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-12.svg" width="253" height="90" alt="Lực dọc N z trên mặt cắt ngang có diện tích F" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig" src="hinh/kn-12.svg" width="253" height="121" alt="Lực dọc N z trên mặt cắt ngang có diện tích F" loading="lazy" decoding="async">
             <h3>1. Công thức</h3>
             <p>Ứng suất trên mặt cắt ngang là ứng suất pháp σ<sub>z</sub>:</p>
             <p class="formula" data-tex="\sigma_z = \dfrac{N_z}{F}">σ<sub>z</sub> = N<sub>z</sub> / F</p>
@@ -285,16 +290,16 @@
           </article>
 
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-14.svg" width="253" height="71" alt="So sánh trị số tuyệt đối của ứng suất giữa ba đoạn: 2, 5 và 1,25; đoạn giữa có trị số lớn nhất" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig" src="hinh/kn-14.svg" width="253" height="100" alt="So sánh trị số tuyệt đối của ứng suất giữa ba đoạn: 2, 5 và 1,25; đoạn giữa có trị số lớn nhất" loading="lazy" decoding="async">
             <h3>3. Đoạn có |σ<sub>z</sub>| lớn nhất</h3>
             <p>Tính σ<sub>z</sub> cho từng đoạn, rồi so sánh <strong>trị số tuyệt đối |σ<sub>z</sub>|</strong> giữa các đoạn để tìm đoạn có |σ<sub>z</sub>| lớn nhất.</p>
             <p>Để kết luận thanh có thỏa điều kiện bền hay không, so sánh |σ<sub>z</sub>|<sub>max</sub> với [σ] ở phần <a href="#dieu-kien-ben">Điều kiện bền</a>.</p>
           </article>
 
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-15.svg" width="253" height="152" alt="Điểm đổi tiết diện từ F lớn sang F nhỏ: N z không có bước nhảy, sigma z thay đổi" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig kn-tall" src="hinh/kn-15.svg" width="253" height="138" alt="Điểm đổi tiết diện từ F lớn ở dưới sang F nhỏ ở trên: N z không có bước nhảy, sigma z thay đổi" loading="lazy" decoding="async">
             <h3>4. Điểm đổi tiết diện</h3>
-            <p>Tại điểm đổi tiết diện <strong>không có ngoại lực</strong>, N<sub>z</sub> <strong>không có bước nhảy</strong> (đường N<sub>z</sub> đi ngang qua).</p>
+            <p>Tại điểm đổi tiết diện <strong>không có ngoại lực</strong>, N<sub>z</sub> <strong>không có bước nhảy</strong> (đường N<sub>z</sub> đi thẳng qua).</p>
             <p>Nhưng F thay đổi, nên <span class="tex-inline" data-tex="\sigma_z = \dfrac{N_z}{F}">σ<sub>z</sub> = N<sub>z</sub> / F</span> ở hai bên điểm đó <strong>có thể khác nhau</strong>. Vì vậy điểm đổi tiết diện vẫn chia thanh thành đoạn mới để tính ứng suất.</p>
           </article>
         </div>
@@ -319,7 +324,7 @@
           </article>
 
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-17.svg" width="253" height="75" alt="Đoạn kéo cộng 6 và đoạn nén trừ 8: trị số tuyệt đối lớn nhất là 8 kN/cm²" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig" src="hinh/kn-17.svg" width="253" height="123" alt="Đoạn kéo cộng 6 vẽ bên phải trục, đoạn nén trừ 8 vẽ bên trái trục: trị số tuyệt đối lớn nhất là 8 kN/cm²" loading="lazy" decoding="async">
             <h3>2. Vì sao dùng |σ<sub>z</sub>|</h3>
             <ul class="sign-list">
               <li><strong>σ<sub>z</sub> &gt; 0</strong>: kéo.</li>
@@ -349,7 +354,7 @@
         <h2>Biến dạng dọc và định luật Hooke</h2>
         <div class="rule-grid">
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-19.svg" width="253" height="131" alt="Thanh có ngàm bên phải: chịu kéo thì dãn ra, chịu nén thì co ngắn lại một đoạn delta L" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig kn-tall" src="hinh/kn-19.svg" width="253" height="140" alt="Thanh có ngàm ở trên: chịu kéo thì dãn ra, chịu nén thì co ngắn lại một đoạn delta L" loading="lazy" decoding="async">
             <h3>1. Biến dạng dọc tuyệt đối ΔL</h3>
             <p>Độ <strong>dãn dài thêm ra</strong> (hoặc độ <strong>co ngắn lại</strong>) của thanh gọi là biến dạng dọc tuyệt đối của thanh.</p>
             <p class="card-note">Thanh chịu kéo thì dài ra, chịu nén thì ngắn lại (Hình 7.7a, 7.7b trong giáo trình).</p>
@@ -369,7 +374,7 @@
           </article>
 
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-21.svg" width="253" height="96" alt="Thanh dài L dãn thêm delta L; biến dạng dọc tương đối epsilon bằng delta L chia L" loading="lazy" decoding="async">
+            <img class="rule-svg tikz-fig kn-tall" src="hinh/kn-21.svg" width="253" height="134" alt="Thanh dài L, ngàm ở trên, dãn thêm delta L; biến dạng dọc tương đối epsilon bằng delta L chia L" loading="lazy" decoding="async">
             <h3>3. Biến dạng dọc tương đối ε</h3>
             <p>Là biến dạng dọc tuyệt đối trên <strong>một đơn vị chiều dài</strong> của trục thanh:</p>
             <p class="formula" data-tex="\varepsilon = \dfrac{\Delta L}{L}">ε = ΔL / L</p>
@@ -392,8 +397,8 @@
       <div class="container">
         <p class="section-tag">Thực hành</p>
         <h2 id="tu-tao-nz">Tự tạo bài toán N<sub>z</sub>, ứng suất σ<sub>z</sub>, kiểm tra bền và biến dạng</h2>
-        <p class="note-scope"><strong>Công cụ này làm được:</strong> thanh thẳng nằm ngang, <strong>đầu trái tự do</strong>,
-          <strong>đầu phải là ngàm</strong>, chỉ có lực tập trung dọc trục, đặt tại <span class="tex-inline" data-tex="0 \le x &lt; L">0 ≤ x &lt; L</span> (x đo từ đầu tự do).
+        <p class="note-scope"><strong>Công cụ này làm được:</strong> thanh thẳng đặt đứng, <strong>đầu dưới tự do</strong>,
+          <strong>đầu trên là ngàm</strong>, chỉ có lực tập trung dọc trục, đặt tại <span class="tex-inline" data-tex="0 \le x &lt; L">0 ≤ x &lt; L</span> (x đo từ đầu tự do, hướng lên).
           Nhập tối đa 6 lực. Có thể đặt nhiều lực tại cùng một vị trí.</p>
 
         <div class="tool-howto">

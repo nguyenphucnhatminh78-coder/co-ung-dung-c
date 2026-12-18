@@ -2147,3 +2147,91 @@ svg tspan.tz-d {
   font-style: normal;
   font-weight: 400;
 }
+
+/* ===== Mômen màu xanh lá như tập bài giảng (xanh dương: lực, đỏ: phản lực, xanh lá: mômen) ===== */
+.uon-svg .uon-mom {
+  stroke: #008246;
+  stroke-width: 1.3;
+}
+
+.uon-svg .uon-lab-m {
+  fill: #008246;
+}
+
+.fbd .moment-arc,
+.beam-svg .moment-arc {
+  stroke: #008246;
+  stroke-width: 1.3;
+  marker-end: url("#tz-mom");
+}
+
+.fbd .lbl-green,
+.beam-svg .lbl-green {
+  fill: #008246;
+}
+
+.nz-svg .mz-arc,
+.nz-svg .mz-arc-back {
+  stroke: #008246;
+}
+
+.nz-svg .mz-label .nz-t.lbl-blue {
+  fill: #008246;
+}
+
+/* ===== Kéo – nén: thanh dựng đứng như tập bài giảng (ngàm là trần ở trên, đầu tự do ở dưới) ===== */
+.nz-svg .body.is-vert {
+  fill: url("#tz-bar-grad-v");
+}
+
+.nz-svg .nz-tick {
+  stroke: #000;
+  stroke-width: 0.6;
+}
+
+.nz-svg .nz-collar {
+  fill: #999;
+  stroke: #000;
+  stroke-width: 0.8;
+}
+
+/* Viền trắng quanh chữ để đường gióng chấm đi qua không làm khó đọc */
+.nz-svg text.kn-halo {
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.lt-figure .lt-fig-svg.kn-fig-vert {
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.elong-fig.kn-elong-v {
+  width: 150px;
+}
+
+/* Kéo – nén: hình lý thuyết vẽ thanh dựng đứng (cao hơn hình nằm ngang).
+   Trong lưới 2 × 2, hình cao (kn-15, kn-19, kn-21) được thêm chiều cao để chữ trong hình không bị thu nhỏ. */
+@media (min-width: 861px) {
+  .rule-grid:has(> :nth-child(4):last-child) .rule-svg.kn-tall {
+    max-height: 200px;
+  }
+}
+
+/* ===== Kéo nén – Vẽ nhanh: 3 cột, hình đứng to hơn; thẻ 10 (không hình) trải ngang ===== */
+.no-wrap {
+  white-space: nowrap;
+}
+
+@media (min-width: 861px) {
+  #bieu-do-nz .rule-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  #bieu-do-nz .rule-grid > .rule-card:nth-child(10):last-child {
+    grid-column: 1 / -1;
+  }
+}

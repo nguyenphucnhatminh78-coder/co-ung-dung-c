@@ -1,6 +1,6 @@
 /* Cơ ứng dụng C – Kéo – nén đúng tâm: nội lực Nz và vẽ nhanh biểu đồ Nz
  * Nguồn chuyên môn: docs/02_KEO_NEN.md (mục 3, 4, 8) và docs/05_QUY_UOC_WEBSITE.md (mục B).
- * Phạm vi hỗ trợ của phiên bản hiện tại: thanh thẳng nằm ngang, đầu trái tự do, đầu phải là ngàm,
+ * Phạm vi hỗ trợ của phiên bản hiện tại: thanh thẳng đặt đứng, đầu dưới tự do, đầu trên là ngàm,
  * chỉ có lực tập trung dọc trục, 0 ≤ x < L; tối đa 6 lực (giới hạn giao diện).
  * Dấu tính toán chỉ lấy từ lựa chọn Kéo (+) / Nén (−) của người dùng.
  * Hướng mũi tên trên hình chỉ để minh họa, không dùng để suy ra dấu Nz.
@@ -347,22 +347,22 @@
     return dL > 1e-15 ? "giãn ra" : dL < -1e-15 ? "co ngắn lại" : "không đổi chiều dài";
   }
 
-  // Hình minh họa (phóng đại): ngàm bên phải, đầu tự do bên trái dịch chuyển theo ΔL
+  // Hình minh họa (phóng đại): ngàm là trần ở trên, đầu tự do ở dưới dịch chuyển theo ΔL
   function elongFigure(dL) {
     var s = dL > 1e-15 ? 1 : dL < -1e-15 ? -1 : 0;
-    var x0 = 60;
-    var xd = x0 - s * 34;
+    var y0 = 110;                 // đầu tự do lúc chưa biến dạng
+    var yd = y0 + s * 22;         // đầu tự do sau biến dạng (kéo: dài ra, nén: ngắn lại)
     var tone = s > 0 ? "el-keo" : s < 0 ? "el-nen" : "el-zero";
-    return "<svg class=\"elong-fig\" viewBox=\"0 0 300 96\" aria-hidden=\"true\">" +
-      "<rect x=\"262\" y=\"14\" width=\"12\" height=\"58\" class=\"el-wall\"/>" +
-      "<rect x=\"" + x0 + "\" y=\"22\" width=\"" + (262 - x0) + "\" height=\"14\" class=\"el-before\"/>" +
-      "<text x=\"" + (x0 - 6) + "\" y=\"33\" class=\"el-cap\" text-anchor=\"end\">trước</text>" +
-      "<rect x=\"" + xd + "\" y=\"48\" width=\"" + (262 - xd) + "\" height=\"14\" class=\"el-after " + tone + "\"/>" +
-      "<text x=\"" + (Math.min(x0, xd) - 6) + "\" y=\"59\" class=\"el-cap\" text-anchor=\"end\">sau</text>" +
-      (s ? "<line x1=\"" + x0 + "\" y1=\"74\" x2=\"" + xd + "\" y2=\"74\" class=\"el-dim\"/>" +
-        "<line x1=\"" + x0 + "\" y1=\"40\" x2=\"" + x0 + "\" y2=\"80\" class=\"el-guide\"/>" +
-        "<text x=\"" + ((x0 + xd) / 2) + "\" y=\"90\" class=\"el-cap el-dl\" text-anchor=\"middle\">ΔL</text>" : "") +
-      "<text x=\"160\" y=\"12\" class=\"el-cap\" text-anchor=\"middle\">(phóng đại để dễ nhìn)</text></svg>";
+    return "<svg class=\"elong-fig kn-elong-v\" viewBox=\"0 0 160 152\" aria-hidden=\"true\">" +
+      "<rect x=\"26\" y=\"20\" width=\"108\" height=\"10\" class=\"el-wall\"/>" +
+      (s ? "<line x1=\"60\" y1=\"" + y0 + "\" x2=\"126\" y2=\"" + y0 + "\" class=\"el-guide\"/>" : "") +
+      "<rect x=\"46\" y=\"30\" width=\"14\" height=\"" + (y0 - 30) + "\" class=\"el-before\"/>" +
+      "<text x=\"53\" y=\"" + (y0 + 15) + "\" class=\"el-cap\" text-anchor=\"middle\">trước</text>" +
+      "<rect x=\"92\" y=\"30\" width=\"14\" height=\"" + (yd - 30) + "\" class=\"el-after " + tone + "\"/>" +
+      "<text x=\"99\" y=\"" + (Math.max(y0, yd) + 15) + "\" class=\"el-cap\" text-anchor=\"middle\">sau</text>" +
+      (s ? "<line x1=\"122\" y1=\"" + y0 + "\" x2=\"122\" y2=\"" + yd + "\" class=\"el-dim\"/>" +
+        "<text x=\"127\" y=\"" + ((y0 + yd) / 2 + 4) + "\" class=\"el-cap el-dl\" text-anchor=\"start\">ΔL</text>" : "") +
+      "<text x=\"80\" y=\"11\" class=\"el-cap\" text-anchor=\"middle\">(phóng đại để dễ nhìn)</text></svg>";
   }
 
   function elongResult(t) {
@@ -515,16 +515,50 @@
     return t;
   }
 
-  // Đường kích thước giữa a và b (đoạn quá ngắn thì bỏ đầu mũi tên cho khỏi chồng nhau)
-  function dimLine(parent, a, b, y) {
-    var attrs = { x1: a, y1: y, x2: b, y2: y, "class": "dim-line" };
-    if (b - a >= 16) { attrs["marker-start"] = "url(#tz-dim)"; attrs["marker-end"] = "url(#tz-dim)"; }
+  // Đường kích thước đứng tại x, từ ya đến yb (đoạn quá ngắn thì bỏ đầu mũi tên cho khỏi chồng nhau)
+  function dimLineV(parent, x, ya, yb) {
+    var attrs = { x1: x, y1: ya, x2: x, y2: yb, "class": "dim-line" };
+    if (Math.abs(yb - ya) >= 16) { attrs["marker-start"] = "url(#tz-dim)"; attrs["marker-end"] = "url(#tz-dim)"; }
     return el("line", attrs, parent);
+  }
+
+  /* Dàn nhãn theo chiều đứng cho khỏi chồng nhau.
+   * item: { c (tâm mong muốn), h (chiều cao) } → gán item.y (tâm sau khi dàn).
+   * Nhãn chạm nhau được gom thành cụm, cụm đặt sao cho tâm các nhãn gần vị trí mong muốn nhất, nằm trong [lo, hi].
+   */
+  function spreadV(items, lo, hi, gap) {
+    var clusters = [];
+    function place(cl) {
+      var off = 0;
+      var s = 0;
+      cl.items.forEach(function (it) { s += it.c - (off + it.h / 2); off += it.h + gap; });
+      cl.h = off - gap;
+      var t = s / cl.items.length;
+      cl.top = Math.max(lo, Math.min(t, hi - cl.h));
+    }
+    items.slice().sort(function (a, b) { return a.c - b.c; }).forEach(function (it) {
+      var cl = { items: [it] };
+      place(cl);
+      clusters.push(cl);
+      while (clusters.length > 1) {
+        var p = clusters[clusters.length - 2];
+        var q = clusters[clusters.length - 1];
+        if (p.top + p.h + gap <= q.top + 1e-6) break;
+        p.items = p.items.concat(q.items);
+        clusters.pop();
+        place(p);
+      }
+    });
+    clusters.forEach(function (cl) {
+      var yy = cl.top;
+      cl.items.forEach(function (it) { it.y = yy + it.h / 2; yy += it.h + gap; });
+    });
   }
 
   /* view = {
    *   W            – bề rộng viewBox
    *   diagram      – có vẽ khu vực biểu đồ hay không
+   *   compact      – hình đề bài tập (chỉ thanh, lực, kích thước; gọn hơn)
    *   upto         – số mảnh (pieces) đã vẽ
    *   labels       – ghi giá trị Nz cho các đoạn đã vẽ
    *   keoNen       – ghi "Kéo"/"Nén" và kí hiệu ⊕/⊖
@@ -533,10 +567,12 @@
    *   student      – mảng Nz sinh viên nhập (chế độ tự vẽ), có thể chứa null
    *   wrong        – mảng boolean đoạn sai sau khi kiểm tra
    *   points       – các điểm A, B, C… (specialPoints)
-   *   badgeSegs    – [{ x0, x1, name, wrong, danger }] ghi tên đoạn dưới biểu đồ
+   *   badgeSegs    – [{ x0, x1, name, wrong, danger }] ghi tên đoạn bên phải biểu đồ
    *   barF         – [{ x0, x1, F }] vẽ bề dày thanh theo F (chế độ ứng suất)
    *   danger       – [{ x0, x1, N }] các đoạn có |σz| lớn nhất (tô đậm trên thanh và biểu đồ)
    * }
+   * Hình dựng ĐỨNG như tập bài giảng: ngàm là trần gạch chéo ở TRÊN, đầu tự do A ở DƯỚI, x đo từ đầu tự do hướng lên.
+   * Biểu đồ Nz đặt bên phải thanh, trục đứng; Nz dương vẽ bên phải trục, âm bên trái trục; đường gióng chấm nối ngang.
    */
   function draw(svg, res, view) {
     var out = drawFigure(svg, res, view);
@@ -547,408 +583,421 @@
   function drawFigure(svg, res, view) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var W = view.W;
-    var X0 = 64;
-    var X1 = W - 54;
     var L = res.L;
-    var sc = (X1 - X0) / L;
-    function X(x) { return X0 + x * sc; }
     var hl = view.hl || {};
+    var compact = !!view.compact;
+    var M = 6;
+    var pts = view.points || specialPoints(res, []);
+    var TZ = typeof window !== "undefined" && window.TikzVe;
 
-    /* ----- Mũi tên lực: các lực quá gần nhau (kể cả cùng vị trí) được xếp lệch theo chiều đứng ----- */
-    var STACK_GAP = 26;     // px: hai lực gần hơn khoảng này thì xếp lệch
-    var STACK_STEP = 12;    // px: khoảng cách giữa các mũi tên xếp lệch
-    var arrowGroups = [];
-    res.points.forEach(function (f) {
-      var px = X(f.x);
-      var g = arrowGroups[arrowGroups.length - 1];
-      if (g && px - g.lastPx < STACK_GAP) { g.members.push(f); g.lastPx = px; }
-      else arrowGroups.push({ members: [f], firstPx: px, lastPx: px });
-    });
-    var maxStack = arrowGroups.reduce(function (m, g) { return Math.max(m, g.members.length); }, 1);
+    /* ----- Chiều đứng: ngàm (trần) ở y = YL, đầu tự do ở y = Y0 ----- */
+    var BH = compact ? 210 : W >= 480 ? 340 : 300;
+    var top = M + (compact ? 0 : 20);          // hàng trên cùng dành cho chữ "Chiều vẽ"
+    var YL = top + 26;
+    var Y0 = YL + BH;
+    var sc = BH / L;
+    function Y(x) { return Y0 - x * sc; }
 
-    // Bề dày thanh thay đổi theo F khi đã có dữ liệu tiết diện (chỉ để minh họa)
+    // Bề rộng thanh thay đổi theo F khi đã có dữ liệu tiết diện (chỉ để minh họa)
     var barSegs = view.barF && view.barF.length ? view.barF : null;
     var Fmax = barSegs ? barSegs.reduce(function (m, r) { return Math.max(m, r.F); }, 0) : 0;
-    function barH(F) { return barSegs ? 8 + 16 * F / Fmax : 18; }
-    var maxBarH = barSegs ? 24 : 18;
-    var halfZone = Math.max(9, maxBarH / 2 + 1, (maxStack - 1) / 2 * STACK_STEP + 7);
-
-    /* ----- Nhãn lực: nhãn chạm nhau được gộp thành một khối nhiều dòng ----- */
-    function measureBlock(b) {
-      if (b.members.length === 1) {
-        var f = b.members[0];
-        b.lines = [
-          { t: f.name + " = " + fmt(f.P) + " kN", font: F_MAIN, cls: "nz-t lbl-blue" },
-          { t: f.sign > 0 ? "Kéo (+)" : "Nén (−)", font: F_SMALL, cls: "nz-t2" }
-        ];
-      } else {
-        b.lines = b.members.map(function (m) {
-          return { t: m.name + " = " + fmt(m.P) + " kN · " + (m.sign > 0 ? "Kéo (+)" : "Nén (−)"), font: F_MAIN, cls: "nz-t lbl-blue" };
-        });
-      }
-      b.w = b.lines.reduce(function (m, l) { return Math.max(m, textWidth(l.t, l.font)); }, 0) + 8;
-      var pxs = b.members.map(function (m) { return X(m.x); });
-      var mid = (Math.min.apply(null, pxs) + Math.max.apply(null, pxs)) / 2;
-      b.cx = Math.min(Math.max(mid, b.w / 2 + 2), W - b.w / 2 - 2);
-      b.left = b.cx - b.w / 2;
-      b.right = b.cx + b.w / 2;
-      b.h = b.lines.length * 19;
+    function barW(F) { return barSegs ? 8 + 16 * F / Fmax : 18; }
+    var maxBarW = barSegs ? 24 : 18;
+    function barWAt(x0) {
+      if (!barSegs) return 18;
+      var r = barSegs.filter(function (q) { return near(q.x0, x0); })[0];
+      return r ? barW(r.F) : 18;
     }
-    var blocks = res.points.map(function (f) { return { members: [f] }; });
-    blocks.forEach(measureBlock);
-    for (var merged = true; merged;) {
-      merged = false;
-      for (var bi = 1; bi < blocks.length; bi++) {
-        if (blocks[bi].left < blocks[bi - 1].right + 10) {
-          blocks[bi - 1].members = blocks[bi - 1].members.concat(blocks[bi].members);
-          blocks.splice(bi, 1);
-          measureBlock(blocks[bi - 1]);
-          merged = true;
-          break;
-        }
-      }
-    }
-    var labH = blocks.reduce(function (m, b) { return Math.max(m, b.h); }, 30);
 
-    var y = 8;
-    var dirY = y + 14;
-    y += 26;
-    var labBottom = y + labH;      // đáy các khối nhãn lực
-    var BY = labBottom + 14 + halfZone;   // trục thanh
-    var barTop = BY - maxBarH / 2;
-    var barBot = BY + maxBarH / 2;
-    var zoneTop = BY - halfZone;
-    var zoneBot = BY + halfZone;
-    var wallH = Math.max(20, halfZone + 6);
-
-    /* ----- Tên điểm A, B, C… dưới thanh ----- */
-    var pts = view.points || specialPoints(res, []);
-    var letters = pts.map(function (pt) {
-      var w = textWidth(pt.name, F_MAIN) + 4;
-      var cx = X(pt.x);
-      return { p: pt, cx: cx, left: cx - w / 2, right: cx + w / 2 };
+    /* ----- Mũi tên lực: lực ở đầu tự do vẽ trên trục thanh, lực giữa thanh vẽ hai mũi tên song song hai bên (có tấm đỡ).
+     * Mũi tên nằm phía đầu tự do (phía dưới) của điểm đặt: Kéo chỉ xuống (ra xa ngàm), Nén chỉ lên (về phía ngàm).
+     * Các lực quá gần nhau (kể cả cùng vị trí) được xếp lệch theo chiều ngang. ----- */
+    var STACK_GAP = 26;
+    var STACK_STEP = 8;
+    var LEN_END = compact ? 34 : 40;
+    var groups = [];
+    res.points.forEach(function (f) {
+      var py = Y(f.x);
+      var g = groups[groups.length - 1];
+      if (g && g.lastPy - py < STACK_GAP) { g.members.push(f); g.lastPy = py; }
+      else groups.push({ members: [f], firstPy: py, lastPy: py });
     });
-    var letterRows = Math.max(1, assignRows(letters, 3));
-    var letterBase = BY + wallH + 14;
-    var LETTER_ROW = 18;
-    var lettersBottom = letterBase + (letterRows - 1) * LETTER_ROW + 4;
+    var arrows = [];
+    groups.forEach(function (g, gi) {
+      var prev = gi === 0 ? Y0 + 50 : groups[gi - 1].lastPy;
+      var len = Math.max(14, Math.min(40, prev - g.firstPy - 8));
+      var ends = g.members.filter(function (f) { return f.x < EPS; });
+      var cols = g.members.filter(function (f) { return f.x >= EPS; });
+      ends.forEach(function (f, i) { arrows.push({ f: f, end: true, i: i, n: ends.length, len: LEN_END, py: Y0 }); });
+      cols.forEach(function (f, i) { arrows.push({ f: f, end: false, i: i, n: cols.length, len: len, py: Y(f.x) }); });
+    });
+    var maxCol = arrows.reduce(function (m, a) { return a.end ? m : Math.max(m, a.n); }, 0);
+    var maxEnd = arrows.reduce(function (m, a) { return a.end ? Math.max(m, a.n) : m; }, 0);
+    function arrowDx(a) { return a.end ? (a.i - (a.n - 1) / 2) * 10 : maxBarW / 2 + 8 + a.i * STACK_STEP; }
+    var halfZone = Math.max(maxBarW / 2 + 6, maxCol ? maxBarW / 2 + 10 + (maxCol - 1) * STACK_STEP : 0, (maxEnd - 1) * 5 + 6);
+    var hatchHalf = Math.max(halfZone + 2, 22);
+    var bottomExt = arrows.reduce(function (m, a) { return Math.max(m, a.py + a.len - Y0); }, 0);
 
-    /* ----- Kích thước dưới thanh: chia theo mọi vị trí đặc biệt ----- */
+    /* ----- Nhãn lực (bên phải thanh), tên điểm (bên trái), kích thước (ngoài cùng bên trái) ----- */
+    var loadLabs = arrows.map(function (a) {
+      var t1 = a.f.name + " = " + fmt(a.f.P) + " kN";
+      var t2 = a.f.sign > 0 ? "Kéo (+)" : "Nén (−)";
+      return { a: a, t1: t1, t2: t2, w: Math.max(textWidth(t1, F_MAIN), textWidth(t2, F_SMALL)), h: 35, c: a.py + a.len / 2 };
+    });
+    spreadV(loadLabs, top + 2, Y0 + Math.max(bottomExt, 0) + 6, 4);
+    var letters = pts.map(function (pt) { return { p: pt, w: textWidth(pt.name, F_MAIN), h: 14, c: Y(pt.x) }; });
+    spreadV(letters, YL - 12, Y0 + 12, 2);
     var bounds = pts.map(function (pt) { return pt.x; });
     var dims = [];
     for (var i = 1; i < bounds.length; i++) {
-      var a = X(bounds[i - 1]);
-      var b = X(bounds[i]);
       var t = fmt(bounds[i] - bounds[i - 1]) + " m";
-      var w = textWidth(t, F_SMALL) + 4;
-      var cx = (a + b) / 2;
-      dims.push({ a: a, b: b, t: t, cx: cx, left: cx - w / 2, right: cx + w / 2, minRow: w + 6 <= b - a ? 0 : 1 });
+      dims.push({ ya: Y(bounds[i - 1]), yb: Y(bounds[i]), t: t, w: textWidth(t, F_SMALL), h: 14, c: (Y(bounds[i - 1]) + Y(bounds[i])) / 2 });
     }
-    var dimRows = assignRows(dims, 6);
-    var chainY = lettersBottom + 20;
-    var extraRows = Math.max(0, dimRows - 1);
-    // Nhãn không vừa đoạn: xếp các hàng phía dưới đường kích thước, tránh vạch
-    function dimRowBase(r) { return chainY + 19 + (r - 1) * 16; }
-    var lastBottom = extraRows ? dimRowBase(extraRows) + 4 : chainY + 6;
-    var totalY = lastBottom + 24;
-    var endTextY = totalY + 20;
-    y = endTextY + 6;
+    spreadV(dims, YL - 10, Y0 + 10, 3);
 
-    /* ----- Khu vực biểu đồ ----- */
-    var dg = null;
+    /* ----- Dữ liệu biểu đồ ----- */
+    var drawnSegs = [];
+    var drawnJumps = [];
+    var closeDrawn = false;
     if (view.diagram) {
-      var drawnSegs = [];
-      var drawnJumps = [];
-      var closeDrawn = false;
       for (var p = 0; p < Math.min(view.upto || 0, res.pieces.length); p++) {
         var piece = res.pieces[p];
         if (piece.type === "seg") drawnSegs.push(piece);
         else if (piece.type === "jump") drawnJumps.push(piece);
         else closeDrawn = true;
       }
-      var values = [];
-      res.segments.forEach(function (s) { values.push(s.n0); });
-      res.jumps.forEach(function (j) { values.push(j.from, j.to); });
-      (view.student || []).forEach(function (v) { if (v !== null && v !== undefined) values.push(v); });
-      var maxAbs = values.reduce(function (m, v) { return Math.max(m, Math.abs(v)); }, 0);
-      var AMP = 64;
-      var k = maxAbs > EPS ? AMP / maxAbs : 0;
-
-      // Nhãn giá trị: N ≥ 0 ở dải phía trên, N < 0 ở dải phía dưới
-      var segLabels = [];
-      if (view.labels) {
-        drawnSegs.forEach(function (s) {
-          var t1 = fmtS(s.n0) + " kN";
-          var t2 = view.keoNen ? (s.n0 > EPS ? "Kéo" : s.n0 < -EPS ? "Nén" : "") : "";
-          var w = Math.max(textWidth(t1, F_MAIN), t2 ? textWidth(t2, F_SMALL) : 0) + 6;
-          var px = (X(s.x0) + X(s.x1)) / 2;
-          var cx = Math.min(Math.max(px, w / 2 + 2), W - w / 2 - 2);
-          segLabels.push({ s: s, t1: t1, t2: t2, w: w, px: px, cx: cx, left: cx - w / 2, right: cx + w / 2, up: s.n0 >= -EPS });
-        });
-      }
-      var upL = segLabels.filter(function (l) { return l.up; });
-      var dnL = segLabels.filter(function (l) { return !l.up; });
-      var upRows = assignRows(upL, 8);
-      var dnRows = assignRows(dnL, 8);
-      var ROW_D = view.keoNen ? 32 : 18;
-
-      var maxPos = 0;
-      var maxNeg = 0;
-      values.forEach(function (v) { maxPos = Math.max(maxPos, v * k); maxNeg = Math.max(maxNeg, -v * k); });
-
-      var titleY = y + 18;
-      y = titleY + 32;
-      var AY = y + upRows * ROW_D + (upRows ? 8 : 0) + maxPos + 6;
-      var badgeItems = (view.badgeSegs || []).map(function (bs) {
-        var cxb = (X(bs.x0) + X(bs.x1)) / 2;
-        var bw = textWidth(bs.name, F_MAIN) + 14;
-        return { b: bs, cx: cxb, w: bw, left: cxb - bw / 2, right: cxb + bw / 2 };
-      });
-      var badgeRows = assignRows(badgeItems, 3);
-      var bottom = AY + maxNeg + (dnRows ? 8 + dnRows * ROW_D : 0) + (badgeRows ? 10 + badgeRows * 24 : 0) + 10;
-      dg = {
-        AY: AY, k: k, maxPos: maxPos, maxNeg: maxNeg, titleY: titleY, drawnSegs: drawnSegs, drawnJumps: drawnJumps,
-        closeDrawn: closeDrawn, upL: upL, dnL: dnL, ROW_D: ROW_D, badgeItems: badgeItems, upRows: upRows, dnRows: dnRows
-      };
-      y = bottom;
     }
+    var values = [];
+    res.segments.forEach(function (s) { values.push(s.n0); });
+    res.jumps.forEach(function (j) { values.push(j.from, j.to); });
+    (view.student || []).forEach(function (v) { if (v !== null && v !== undefined) values.push(v); });
+    var maxPosV = 0;
+    var maxNegV = 0;
+    values.forEach(function (v) { maxPosV = Math.max(maxPosV, v); maxNegV = Math.max(maxNegV, -v); });
+    // Chỗ dành cho nhãn giá trị: luôn giữ (kể cả khi chưa ghi nhãn) để hình không nhảy giữa các bước
+    function segLabelTexts(s) {
+      return { t1: fmtS(s.n0) + " kN", t2: s.n0 > EPS ? "Kéo" : s.n0 < -EPS ? "Nén" : "" };
+    }
+    var wP = 0;
+    var wN = 0;
+    if (!compact) {
+      res.segments.forEach(function (s) {
+        var tt = segLabelTexts(s);
+        var w = Math.max(textWidth(tt.t1, F_MAIN), tt.t2 ? textWidth(tt.t2, F_SMALL) : 0) + 8;
+        if (s.n0 >= -EPS) wP = Math.max(wP, w + 2); else wN = Math.max(wN, w + 2);
+      });
+    }
+    wP = Math.max(wP, 12);                       // chỗ cho chữ "x" cạnh đầu mũi tên trục
+    var badgeItems = (view.badgeSegs || []).map(function (bs) {
+      return { b: bs, w: textWidth(bs.name, F_MAIN) + 14, h: 20, c: (Y(bs.x0) + Y(bs.x1)) / 2 };
+    });
+    var badgeW = badgeItems.reduce(function (m, b) { return Math.max(m, b.w); }, 0);
+    spreadV(badgeItems, YL, Y0, 4);
 
-    var H = Math.ceil(y + 4);
-    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    /* ----- Bố trí theo chiều ngang (tọa độ tương đối, dời cả hình vào giữa ở cuối) ----- */
+    var dimW = dims.reduce(function (m, d) { return Math.max(m, d.w); }, 0);
+    var letW = letters.reduce(function (m, l) { return Math.max(m, l.w); }, 0);
+    var labW = loadLabs.reduce(function (m, l) { return Math.max(m, l.w); }, 0);
+    var capFree = "Đầu tự do";
+    var capFreeW = textWidth(capFree, F_SMALL);
+    var capFix = "Ngàm";
+    var capFixW = textWidth(capFix, F_SMALL);
+    var totX = 15;                              // đường kích thước tổng L
+    var chainX = totX + 6 + dimW + 5;           // chuỗi kích thước từng đoạn (chữ bên trái đường)
+    var letR = chainX + 7 + letW;               // tên điểm (căn phải)
+    var xb = letR + 4 + halfZone;               // trục thanh
+    var xLab = xb + halfZone + 6;               // nhãn lực (căn trái)
+    var partR = Math.max(loadLabs.length ? xLab + labW : xb + halfZone, xb + hatchHalf, xb + capFixW / 2);
+    var minX = Math.min(0, xb - halfZone - 2 - capFreeW);
+    var dirX = partR + 11;
+    var diagL = partR + 22;
+    var AX = 0;
+    var k = 0;
+    var contentR = partR;
+    var titleLines = [];
+    if (!compact) {
+      var sumV = maxPosV + maxNegV;
+      var amp = Math.min(180, W - 2 * M - (diagL - minX) - wN - wP - (badgeW ? badgeW + 6 : 0) - 10);
+      if (amp < 70) { W += 70 - amp; amp = 70; }       // quá hẹp: nới viewBox (cả hình thu nhỏ đều)
+      k = sumV > EPS ? amp / sumV : 0;
+      AX = diagL + wN + 5 + maxNegV * k;
+      var diagR = AX + maxPosV * k + 5 + wP;
+      contentR = diagR + (badgeW ? badgeW + 6 : 0);
+    }
+    if (contentR - minX > W - 2 * M) W = Math.ceil(contentR - minX + 2 * M);
+    var ox = M - minX + (W - 2 * M - (contentR - minX)) / 2;
+    totX += ox; chainX += ox; letR += ox; xb += ox; xLab += ox; partR += ox; dirX += ox; diagL += ox; AX += ox; contentR += ox;
+    if (!compact) {
+      var capOne = "dương bên phải trục · âm bên trái trục";
+      titleLines = textWidth(capOne, F_SMALL) <= W - M - diagL ? [capOne] : ["dương bên phải trục", "âm bên trái trục"];
+    }
+    function XN(n) { return AX + n * k; }
+    var posColX = AX + maxPosV * k + 8;
+    var negColX = AX - maxNegV * k - 8;
+    var badgeCX = AX + maxPosV * k + 5 + wP + 6 + badgeW / 2;
+
+    /* ----- Chiều cao ----- */
+    // Chữ "Đầu tự do" dưới tên điểm A (tên điểm có thể bị dời xuống khi các điểm quá gần nhau)
+    var capFreeY = Math.max(Y0 + 20, letters.reduce(function (m, l) { return Math.max(m, l.y); }, 0) + 22);
+    var bottom = Math.max(Y0 + bottomExt + 4, capFreeY + 4, loadLabs.reduce(function (m, l) { return Math.max(m, l.y + l.h / 2); }, 0));
+    var titleY = Y0 + 30;
+    if (view.diagram) bottom = Math.max(bottom, titleY + 4 + titleLines.length * 17);
+    var H = Math.ceil(bottom + M);
+    svg.setAttribute("viewBox", "0 0 " + Math.ceil(W) + " " + H);
 
     /* ======== Vẽ thanh ======== */
     var gBar = el("g", { "class": "nz-bar" }, svg);
 
-    // Chiều vẽ
+    // Chiều vẽ: mũi tên đứt nét chỉ lên, từ đầu tự do (dưới) lên ngàm (trên)
     if (view.dir) {
       var gDir = el("g", { "class": "nz-dir" + (hl.free ? " is-hl" : "") }, gBar);
-      el("line", { x1: X0, y1: dirY, x2: X1 - 6, y2: dirY, "class": "dir-line" }, gDir);
-      text(gDir, (X0 + X1) / 2, dirY - 5, "Chiều vẽ: từ đầu tự do → ngàm", "nz-cap", "middle");
+      el("line", { x1: dirX, y1: Y0 - 2, x2: dirX, y2: YL + 8, "class": "dir-line" }, gDir);
+      var dirT = "Chiều vẽ: từ đầu tự do (dưới) lên ngàm (trên)";
+      var dw = textWidth(dirT, F_SMALL);
+      var dcx = Math.max(M + dw / 2, Math.min(dirX, W - M - dw / 2));
+      text(gDir, dcx, M + 12, dirT, "nz-cap", "middle");
     }
 
-    // Ngàm (fixright của tập bài giảng: đường đứng, gạch chéo phía sau)
-    if (typeof window !== "undefined" && window.TikzVe) window.TikzVe.wall(gBar, X1, BY - wallH, BY + wallH, "right", 44);
-    else el("line", { x1: X1, y1: BY - wallH, x2: X1, y2: BY + wallH, "class": "ground-line" }, gBar);
-    // Thanh (bậc thang theo F nếu có dữ liệu tiết diện)
-    function barHAt(x0) {
-      if (!barSegs) return 18;
-      var r = barSegs.filter(function (q) { return near(q.x0, x0); })[0];
-      return r ? barH(r.F) : 18;
-    }
+    // Ngàm: trần gạch chéo ở trên (\ceiling của tập bài giảng)
+    if (TZ && TZ.ceiling) TZ.ceiling(gBar, xb - hatchHalf, YL, xb + hatchHalf, 44);
+    else el("line", { x1: xb - hatchHalf, y1: YL, x2: xb + hatchHalf, y2: YL, "class": "ground-line" }, gBar);
+
+    // Thanh đứng (bậc thang theo F nếu có dữ liệu tiết diện)
     if (barSegs) {
       barSegs.forEach(function (r) {
-        var h = barH(r.F);
-        el("rect", { x: X(r.x0), y: BY - h / 2, width: X(r.x1) - X(r.x0), height: h, "class": "body" }, gBar);
+        var w = barW(r.F);
+        el("rect", { x: xb - w / 2, y: Y(r.x1), width: w, height: Y(r.x0) - Y(r.x1), "class": "body is-vert" }, gBar);
       });
     } else {
-      el("rect", { x: X0, y: barTop, width: X1 - X0, height: barBot - barTop, "class": "body" }, gBar);
+      el("rect", { x: xb - 9, y: YL, width: 18, height: BH, "class": "body is-vert" }, gBar);
     }
     // Đoạn có |σz| lớn nhất
     (view.danger || []).forEach(function (r) {
-      var h = barHAt(r.x0);
-      el("rect", { x: X(r.x0), y: BY - h / 2, width: X(r.x1) - X(r.x0), height: h, "class": "nz-danger-bar" }, gBar);
+      var w = barWAt(r.x0);
+      el("rect", { x: xb - w / 2, y: Y(r.x1), width: w, height: Y(r.x0) - Y(r.x1), "class": "nz-danger-bar" }, gBar);
     });
-    // Điểm đổi tiết diện: vạch tím đứt nét (không phải ngoại lực)
+    // Vạch ngắn ngang thanh tại mỗi điểm; điểm đổi tiết diện: vạch tím đứt nét (không phải ngoại lực)
     pts.forEach(function (pt) {
-      if (!pt.change) return;
-      el("line", { x1: X(pt.x), y1: BY - maxBarH / 2 - 7, x2: X(pt.x), y2: BY + maxBarH / 2 + 7, "class": "section-mark" }, gBar);
+      var py = Y(pt.x);
+      if (pt.change && !pt.force) {
+        el("line", { x1: xb - maxBarW / 2 - 7, y1: py, x2: xb + maxBarW / 2 + 7, y2: py, "class": "section-mark" }, gBar);
+      } else if (!near(pt.x, L)) {
+        el("line", { x1: xb - maxBarW / 2 - 4, y1: py, x2: xb + maxBarW / 2 + 4, y2: py, "class": "nz-tick" }, gBar);
+      }
     });
-    // Tên điểm
+    // Tên điểm (bên trái thanh)
     letters.forEach(function (lt) {
-      text(gBar, lt.cx, letterBase + lt.row * LETTER_ROW, lt.p.name, "nz-t nz-pt" + (lt.p.change && !lt.p.force ? " is-section" : ""), "middle");
+      text(gBar, letR, lt.y + 5, lt.p.name, "nz-t nz-pt" + (lt.p.change && !lt.p.force ? " is-section" : ""), "end");
     });
 
-    if (hl.free) el("circle", { cx: X0, cy: BY, r: 17, "class": "nz-ring" }, gBar);
-    if (hl.close) el("rect", { x: X1 - 6, y: BY - wallH - 5, width: 26, height: 2 * wallH + 10, rx: 6, "class": "nz-ring" }, gBar);
+    if (hl.free) el("circle", { cx: xb, cy: Y0, r: 15, "class": "nz-ring" }, gBar);
+    if (hl.close) el("rect", { x: xb - hatchHalf - 5, y: YL - 13, width: 2 * hatchHalf + 10, height: 19, rx: 6, "class": "nz-ring" }, gBar);
 
     var hlLoads = hl.jump !== undefined && hl.jump !== null && res.jumps[hl.jump] ? res.jumps[hl.jump].loads : [];
     function isHlLoad(f) { return hl.forces || hlLoads.indexOf(f) >= 0; }
 
-    // Đầu mũi tên: marker "tz-load" (kiểu Stealth, kích thước cố định) định nghĩa trong <svg class="svg-defs"> của trang
+    // Tấm đỡ tại điểm đặt lực giữa thanh
+    var plates = {};
+    arrows.forEach(function (a) {
+      if (a.end) return;
+      var key = String(Math.round(a.py * 100));
+      plates[key] = { py: a.py, i: Math.max(plates[key] ? plates[key].i : 0, a.i) };
+    });
+    Object.keys(plates).forEach(function (key) {
+      var pl = plates[key];
+      var hw = maxBarW / 2 + 5 + pl.i * STACK_STEP;
+      el("rect", { x: xb - hw, y: pl.py - 2, width: 2 * hw, height: 4, "class": "nz-collar" }, gBar);
+    });
 
-    // Mũi tên lực (chỉ để minh họa): chiếm khoảng [x − len, x] bên trái điểm đặt
-    arrowGroups.forEach(function (g, gi) {
-      var prev = gi === 0 ? X0 - 50 : arrowGroups[gi - 1].lastPx;
-      var len = Math.max(14, Math.min(40, g.firstPx - prev - 8));
-      var k = g.members.length;
-      g.members.forEach(function (f, i) {
-        var px = X(f.x);
-        var fy = BY + (i - (k - 1) / 2) * STACK_STEP;
-        var gg = el("g", { "class": "nz-force" + (isHlLoad(f) ? " is-hl" : "") }, gBar);
-        if (isHlLoad(f)) el("circle", { cx: px, cy: fy, r: 8, "class": "nz-ring" }, gg);
-        if (f.sign > 0) el("line", { x1: px, y1: fy, x2: px - len, y2: fy, "class": "nz-arrow", "marker-end": "url(#tz-load)" }, gg);
-        else el("line", { x1: px - len, y1: fy, x2: px - 3, y2: fy, "class": "nz-arrow", "marker-end": "url(#tz-load)" }, gg);
-        el("circle", { cx: px, cy: fy, r: 2.2, "class": "pin nz-apt" }, gg);
+    // Mũi tên lực (chỉ để minh họa). Đầu mũi tên: marker "tz-load" trong <svg class="svg-defs"> của trang
+    arrows.forEach(function (a) {
+      var f = a.f;
+      var gg = el("g", { "class": "nz-force" + (isHlLoad(f) ? " is-hl" : "") }, gBar);
+      var dx = arrowDx(a);
+      var xs = a.end ? [xb + dx] : [xb - dx, xb + dx];
+      if (isHlLoad(f)) {
+        var rw = a.end ? 8 : dx + 6;
+        var rc = a.end ? xb + dx : xb;
+        el("rect", { x: rc - rw, y: a.py - 6, width: 2 * rw, height: a.len + 10, rx: 6, "class": "nz-ring" }, gg);
+      }
+      xs.forEach(function (ax) {
+        if (f.sign > 0) el("line", { x1: ax, y1: a.py, x2: ax, y2: a.py + a.len, "class": "nz-arrow", "marker-end": "url(#tz-load)" }, gg);
+        else el("line", { x1: ax, y1: a.py + a.len, x2: ax, y2: a.py + (a.end ? 1 : 3), "class": "nz-arrow", "marker-end": "url(#tz-load)" }, gg);
       });
     });
 
-    // Khối nhãn lực + đường dẫn tới từng điểm đặt
-    blocks.forEach(function (b) {
-      var anyHl = b.members.some(isHlLoad);
-      var g = el("g", { "class": "nz-flabel" + (anyHl ? " is-hl" : "") }, gBar);
-      b.members.forEach(function (f) {
-        var px = X(f.x);
-        var sx = Math.min(Math.max(px, b.left + 3), b.right - 3);
-        el("line", { x1: sx, y1: labBottom + 3, x2: px, y2: zoneTop - 3, "class": "leader" }, g);
-      });
-      var top = labBottom - b.h;
-      b.lines.forEach(function (l, i) {
-        text(g, b.cx, top + 12 + i * 19, l.t, l.cls, "middle");
-      });
+    // Nhãn lực (bên phải thanh) + đường dẫn khi nhãn bị dời khỏi mũi tên
+    loadLabs.forEach(function (lb) {
+      var g = el("g", { "class": "nz-flabel" + (isHlLoad(lb.a.f) ? " is-hl" : "") }, gBar);
+      if (Math.abs(lb.y - lb.c) > 6) {
+        var ex = lb.a.end ? xb + arrowDx(lb.a) + 3 : xb + arrowDx(lb.a) + 3;
+        el("line", { x1: ex, y1: lb.c, x2: xLab - 3, y2: lb.y, "class": "leader" }, g);
+      }
+      var ty = lb.y - lb.h / 2;
+      text(g, xLab, ty + 13, lb.t1, "nz-t lbl-blue kn-halo", "start");
+      text(g, xLab, ty + 31, lb.t2, "nz-t2 kn-halo", "start");
     });
 
-    // Kích thước (kiểu dim của tập bài giảng: đường gióng mảnh, hai đầu mũi tên Latex)
+    // Kích thước (kiểu dim của tập bài giảng): chuỗi từng đoạn và tổng L, đặt đứng ở bên trái
     var gDim = el("g", { "class": "nz-dims" + (hl.forces ? " is-hl" : "") }, gBar);
     bounds.forEach(function (bx, bi) {
       var end = bi === 0 || bi === bounds.length - 1;
-      el("line", { x1: X(bx), y1: lettersBottom + 2, x2: X(bx), y2: (end ? totalY : chainY) + 4, "class": "ext-line" }, gDim);
+      el("line", { x1: (end ? totX : chainX) - 4, y1: Y(bx), x2: chainX + 6, y2: Y(bx), "class": "ext-line" }, gDim);
     });
     dims.forEach(function (d) {
-      dimLine(gDim, d.a, d.b, chainY);
-      var ty = d.row === 0 ? chainY - 5 : dimRowBase(d.row);
-      text(gDim, d.cx, ty, d.t, "nz-dim", "middle");
+      dimLineV(gDim, chainX, d.ya, d.yb);
+      text(gDim, chainX - 4, d.y + 4.5, d.t, "nz-dim kn-halo", "end");
     });
-    dimLine(gDim, X0, X1, totalY);
-    text(gDim, (X0 + X1) / 2, totalY - 5, "L = " + fmt(L) + " m", "nz-dim", "middle");
-    text(gBar, X0, endTextY, "Đầu tự do", "nz-cap" + (hl.free ? " is-hl-text" : ""), "start");
-    text(gBar, X1 + 14, endTextY, "Ngàm", "nz-cap" + (hl.close ? " is-hl-text" : ""), "end");
+    dimLineV(gDim, totX, Y0, YL);
+    var tcy = (Y0 + YL) / 2;
+    var tt = text(gDim, totX - 4, tcy, "L = " + fmt(L) + " m", "nz-dim", "middle");
+    tt.setAttribute("transform", "rotate(-90 " + (totX - 4) + " " + tcy + ")");
+    text(gBar, xb, top + 12, capFix, "nz-cap" + (hl.close ? " is-hl-text" : ""), "middle");
+    text(gBar, xb - halfZone - 2, capFreeY, capFree, "nz-cap" + (hl.free ? " is-hl-text" : ""), "end");
 
-    if (!dg) return { H: H };
+    if (!view.diagram) return { H: H };
 
-    /* ======== Vẽ biểu đồ Nz ======== */
+    /* ======== Vẽ biểu đồ Nz (bên phải thanh, trục đứng) ======== */
     var gD = el("g", { "class": "nz-diagram" }, svg);
-    var AY = dg.AY;
-    function Y(n) { return AY - n * dg.k; }
 
-    textNz(gD, X0 - 52, dg.titleY, "Biểu đồ ", " (kN)", "nz-t", "start");
-    text(gD, X0 - 52, dg.titleY + 21, "dương ở trên trục · âm ở dưới trục", "nz-cap", "start");
+    // Tên biểu đồ dưới trục
+    var tW = Math.max(textWidth("Biểu đồ Nz (kN)", F_MAIN), titleLines.reduce(function (m, s) { return Math.max(m, textWidth(s, F_SMALL)); }, 0));
+    var tcx = Math.max(diagL + tW / 2, Math.min(AX, W - M - tW / 2));
+    textNz(gD, tcx, titleY, "Biểu đồ ", " (kN)", "nz-t", "middle");
+    titleLines.forEach(function (s, li) { text(gD, tcx, titleY + 18 + li * 16, s, "nz-cap", "middle"); });
 
-    // Đường gióng tại các điểm chia đoạn (vạch đổi tiết diện vẽ sau, nằm trên biểu đồ)
-    if (dg.maxPos + dg.maxNeg > 0) {
-      pts.forEach(function (pt) {
-        if (pt.change && !pt.force) return;
-        el("line", { x1: X(pt.x), y1: AY - dg.maxPos - 4, x2: X(pt.x), y2: AY + dg.maxNeg + 4, "class": "grid-line" }, gD);
-      });
-    }
+    // Đường gióng chấm từ thanh sang biểu đồ tại các điểm chia đoạn (vạch đổi tiết diện vẽ riêng)
+    var gridR = AX + maxPosV * k + 4;
+    pts.forEach(function (pt) {
+      if (pt.change && !pt.force) return;
+      el("line", { x1: xb + maxBarW / 2 + 6, y1: Y(pt.x), x2: gridR, y2: Y(pt.x), "class": "grid-line" }, gD);
+    });
 
     // Biểu đồ của sinh viên (chế độ tự vẽ)
     if (view.student) {
-      res.segments.forEach(function (s, i) {
-        var v = view.student[i];
+      res.segments.forEach(function (s, si) {
+        var v = view.student[si];
         if (v === null || v === undefined) return;
-        var cls = "nz-student" + (view.wrong && view.wrong[i] ? " is-wrong" : "");
-        if (Math.abs(v) < EPS) el("line", { x1: X(s.x0), y1: AY, x2: X(s.x1), y2: AY, "class": cls + " is-zero" }, gD);
-        else el("rect", { x: X(s.x0), y: Math.min(Y(v), AY), width: X(s.x1) - X(s.x0), height: Math.abs(Y(v) - AY), "class": cls }, gD);
+        var cls = "nz-student" + (view.wrong && view.wrong[si] ? " is-wrong" : "");
+        if (Math.abs(v) < EPS) el("line", { x1: AX, y1: Y(s.x0), x2: AX, y2: Y(s.x1), "class": cls + " is-zero" }, gD);
+        else el("rect", { x: Math.min(XN(v), AX), y: Y(s.x1), width: Math.abs(XN(v) - AX), height: Y(s.x0) - Y(s.x1), "class": cls }, gD);
       });
     }
 
     // Các đoạn đã vẽ
-    dg.drawnSegs.forEach(function (s) {
-      var x0 = X(s.x0);
-      var x1 = X(s.x1);
+    drawnSegs.forEach(function (s) {
+      var y0 = Y(s.x0);
+      var y1 = Y(s.x1);
       if (Math.abs(s.n0) < EPS) {
-        el("line", { x1: x0, y1: AY, x2: x1, y2: AY, "class": "nz-zero" }, gD);
+        el("line", { x1: AX, y1: y0, x2: AX, y2: y1, "class": "nz-zero" }, gD);
       } else {
-        // Tô nền; viền vẽ riêng để tại điểm chỉ đổi tiết diện không có cạnh đứng (không có bước nhảy)
+        // Tô nền; viền vẽ riêng để tại điểm chỉ đổi tiết diện không có cạnh ngang (không có bước nhảy)
         var cls = s.n0 > 0 ? "nz-pos" : "nz-neg";
-        var yv = Y(s.n0);
-        el("rect", { x: x0, y: Math.min(yv, AY), width: x1 - x0, height: Math.abs(yv - AY), "class": cls + " nz-fill" }, gD);
+        var xv = XN(s.n0);
+        el("rect", { x: Math.min(xv, AX), y: y1, width: Math.abs(xv - AX), height: y0 - y1, "class": cls + " nz-fill" }, gD);
         var edge = "nz-edge " + (s.n0 > 0 ? "is-pos" : "is-neg");
         var nextSeg = res.segments[s.index + 1];
-        el("line", { x1: x0, y1: yv, x2: x1, y2: yv, "class": edge }, gD);
-        if (!s.viaSection) el("line", { x1: x0, y1: yv, x2: x0, y2: AY, "class": edge }, gD);
-        if (!(nextSeg && nextSeg.viaSection && near(nextSeg.x0, s.x1))) el("line", { x1: x1, y1: yv, x2: x1, y2: AY, "class": edge }, gD);
-        var hgt = Math.abs(yv - AY);
-        if (view.keoNen && x1 - x0 >= 22 && hgt >= 20) {
-          text(gD, (x0 + x1) / 2, (Y(s.n0) + AY) / 2 + 5, s.n0 > 0 ? "⊕" : "⊖", "nz-sym", "middle");
+        el("line", { x1: xv, y1: y0, x2: xv, y2: y1, "class": edge }, gD);
+        if (!s.viaSection) el("line", { x1: xv, y1: y0, x2: AX, y2: y0, "class": edge }, gD);
+        if (!(nextSeg && nextSeg.viaSection && near(nextSeg.x0, s.x1))) el("line", { x1: xv, y1: y1, x2: AX, y2: y1, "class": edge }, gD);
+        if (view.keoNen && Math.abs(xv - AX) >= 20 && y0 - y1 >= 22) {
+          text(gD, (xv + AX) / 2, (y0 + y1) / 2 + 5, s.n0 > 0 ? "⊕" : "⊖", "nz-sym", "middle");
         }
       }
     });
 
     // Bước nhảy đã vẽ (thể hiện rõ cả khi đoạn kế tiếp chưa vẽ)
-    dg.drawnJumps.forEach(function (j) {
-      if (Math.abs(j.delta) > EPS) el("line", { x1: X(j.x), y1: Y(j.from), x2: X(j.x), y2: Y(j.to), "class": "nz-step" }, gD);
+    drawnJumps.forEach(function (j) {
+      if (Math.abs(j.delta) > EPS) el("line", { x1: XN(j.from), y1: Y(j.x), x2: XN(j.to), y2: Y(j.x), "class": "nz-step" }, gD);
     });
-    if (dg.closeDrawn && Math.abs(res.close.from) > EPS) {
-      el("line", { x1: X(L), y1: Y(res.close.from), x2: X(L), y2: AY, "class": "nz-step" }, gD);
+    if (closeDrawn && Math.abs(res.close.from) > EPS) {
+      el("line", { x1: XN(res.close.from), y1: YL, x2: AX, y2: YL, "class": "nz-step" }, gD);
     }
 
-    // Trục
-    el("line", { x1: X0 - 10, y1: AY, x2: X1 + 10, y2: AY, "class": "nz-axis" }, gD);
+    // Trục x (đứng, hướng lên từ đầu tự do)
+    el("line", { x1: AX, y1: Y0 + 10, x2: AX, y2: YL - 16, "class": "nz-axis", "marker-end": "url(#tz-ink)" }, gD);
+    text(gD, AX + 7, YL - 9, "x", "nz-t", "start");
     // Điểm chỉ đổi tiết diện: vạch tím đứt nét (không phải bước nhảy)
     pts.forEach(function (pt) {
       if (!(pt.change && !pt.force)) return;
-      el("line", { x1: X(pt.x), y1: AY - Math.max(dg.maxPos, 14) - 4, x2: X(pt.x), y2: AY + Math.max(dg.maxNeg, 14) + 4, "class": "section-mark" }, gD);
+      el("line", { x1: AX - Math.max(maxNegV * k, 14) - 4, y1: Y(pt.x), x2: AX + Math.max(maxPosV * k, 14) + 4, y2: Y(pt.x), "class": "section-mark" }, gD);
     });
 
     // Làm nổi bật
-    if (hl.start) el("circle", { cx: X0, cy: AY, r: 8, "class": "nz-ring" }, gD);
+    if (hl.start) el("circle", { cx: AX, cy: Y0, r: 8, "class": "nz-ring" }, gD);
+    function segBox(s, n, pad) {
+      var xa = Math.min(XN(n), AX);
+      return { x: xa - pad, y: Y(s.x1) - pad, width: Math.abs(XN(n) - AX) + 2 * pad, height: Y(s.x0) - Y(s.x1) + 2 * pad };
+    }
     var hlSegs = (hl.segs || []).concat(hl.seg !== undefined && hl.seg !== null ? [hl.seg] : []);
     hlSegs.forEach(function (si) {
       var hs = res.segments[si];
       if (!hs) return;
-      var top = Math.min(Y(hs.n0), AY);
-      el("rect", { x: X(hs.x0) - 3, y: top - 4, width: X(hs.x1) - X(hs.x0) + 6, height: Math.abs(Y(hs.n0) - AY) + 8, rx: 4, "class": "nz-ring" }, gD);
+      var bx = segBox(hs, hs.n0, 4);
+      bx.rx = 4;
+      bx["class"] = "nz-ring";
+      el("rect", bx, gD);
     });
     if (hl.jump !== undefined && hl.jump !== null && res.jumps[hl.jump]) {
       var hj = res.jumps[hl.jump];
-      el("line", { x1: X(hj.x), y1: Y(hj.from), x2: X(hj.x), y2: Y(hj.to), "class": "nz-hl" }, gD);
-      el("circle", { cx: X(hj.x), cy: Y(hj.from), r: 4, "class": "nz-hl-dot" }, gD);
-      el("circle", { cx: X(hj.x), cy: Y(hj.to), r: 4, "class": "nz-hl-dot" }, gD);
+      el("line", { x1: XN(hj.from), y1: Y(hj.x), x2: XN(hj.to), y2: Y(hj.x), "class": "nz-hl" }, gD);
+      el("circle", { cx: XN(hj.from), cy: Y(hj.x), r: 4, "class": "nz-hl-dot" }, gD);
+      el("circle", { cx: XN(hj.to), cy: Y(hj.x), r: 4, "class": "nz-hl-dot" }, gD);
     }
     if (hl.close) {
-      if (Math.abs(res.close.from) > EPS) el("line", { x1: X(L), y1: Y(res.close.from), x2: X(L), y2: AY, "class": "nz-hl" }, gD);
-      el("circle", { cx: X(L), cy: AY, r: 8, "class": "nz-ring" }, gD);
+      if (Math.abs(res.close.from) > EPS) el("line", { x1: XN(res.close.from), y1: YL, x2: AX, y2: YL, "class": "nz-hl" }, gD);
+      el("circle", { cx: AX, cy: YL, r: 8, "class": "nz-ring" }, gD);
     }
     (view.danger || []).forEach(function (r) {
-      var dtop = Math.min(Y(r.N), AY);
-      el("rect", { x: X(r.x0) - 3, y: dtop - 4, width: X(r.x1) - X(r.x0) + 6, height: Math.abs(Y(r.N) - AY) + 8, rx: 4, "class": "nz-danger" }, gD);
+      var db = segBox(r, r.N, 4);
+      db.rx = 4;
+      db["class"] = "nz-danger";
+      el("rect", db, gD);
     });
     if (hl.keoNen) {
       res.segments.forEach(function (s) {
         if (Math.abs(s.n0) < EPS) return;
-        el("rect", { x: X(s.x0), y: Math.min(Y(s.n0), AY), width: X(s.x1) - X(s.x0), height: Math.abs(Y(s.n0) - AY), "class": "nz-ring-soft" }, gD);
+        var kb = segBox(s, s.n0, 0);
+        kb["class"] = "nz-ring-soft";
+        el("rect", kb, gD);
       });
     }
 
-    // Nhãn giá trị
-    function drawSegLabel(lb, up) {
-      var g = el("g", { "class": "nz-vlabel" }, gD);
-      var segEdge = up ? Math.min(Y(lb.s.n0), AY) : Math.max(Y(lb.s.n0), AY);
-      var base1;
-      var base2;
-      var leaderEnd;
-      if (up) {
-        var bottomRow = AY - dg.maxPos - 8 - lb.row * dg.ROW_D;
-        base2 = bottomRow - 2;
-        base1 = lb.t2 ? base2 - 15 : base2;
-        leaderEnd = bottomRow + 1;
-        if (leaderEnd < segEdge - 2) el("line", { x1: lb.px, y1: leaderEnd, x2: lb.px, y2: segEdge - 2, "class": "leader" }, g);
-      } else {
-        var topRow = AY + dg.maxNeg + 8 + lb.row * dg.ROW_D;
-        base1 = topRow + 12;
-        base2 = base1 + 15;
-        leaderEnd = topRow - 1;
-        if (leaderEnd > segEdge + 2) el("line", { x1: lb.px, y1: segEdge + 2, x2: lb.px, y2: leaderEnd, "class": "leader" }, g);
-      }
-      var cls = lb.s.n0 > EPS ? "nz-t lbl-pos" : lb.s.n0 < -EPS ? "nz-t lbl-neg" : "nz-t";
-      text(g, lb.cx, base1, lb.t1, cls, "middle");
-      if (lb.t2) text(g, lb.cx, base2, lb.t2, "nz-t2", "middle");
-    }
-    dg.upL.forEach(function (lb) { drawSegLabel(lb, true); });
-    dg.dnL.forEach(function (lb) { drawSegLabel(lb, false); });
-
-    // Tên đoạn (AB, BC, …) dưới biểu đồ
-    if (dg.badgeItems.length) {
-      // Đặt dưới dải nhãn giá trị âm (nếu có) để không đè lên nhãn
-      var by0 = AY + dg.maxNeg + (dg.dnRows ? 8 + dg.dnRows * dg.ROW_D : 0) + 22;
-      dg.badgeItems.forEach(function (bi) {
-        var cy = by0 + bi.row * 24;
-        var g = el("g", { "class": "nz-badge" + (bi.b.wrong ? " is-wrong" : "") + (bi.b.danger ? " is-danger" : "") }, gD);
-        el("rect", { x: bi.cx - bi.w / 2, y: cy - 10, width: bi.w, height: 20, rx: 10 }, g);
-        text(g, bi.cx, cy + 4, bi.b.name, "nz-badge-t", "middle");
+    // Nhãn giá trị: Nz ≥ 0 ở cột bên phải biểu đồ, Nz < 0 ở cột bên trái; đường dẫn khi nhãn xa đoạn của nó
+    if (view.labels) {
+      var segLabels = drawnSegs.map(function (s) {
+        var tx = segLabelTexts(s);
+        var t2 = view.keoNen ? tx.t2 : "";
+        return { s: s, t1: tx.t1, t2: t2, h: t2 ? 34 : 17, c: (Y(s.x0) + Y(s.x1)) / 2, up: s.n0 >= -EPS };
+      });
+      var upL = segLabels.filter(function (l) { return l.up; });
+      var dnL = segLabels.filter(function (l) { return !l.up; });
+      spreadV(upL, YL - 2, Y0 + 8, 3);
+      spreadV(dnL, YL - 2, Y0 + 8, 3);
+      segLabels.forEach(function (lb) {
+        var g = el("g", { "class": "nz-vlabel" }, gD);
+        var edgeX = XN(lb.s.n0) + (lb.up ? 2 : -2);
+        var colX = lb.up ? posColX : negColX;
+        var sTop = Y(lb.s.x1);
+        var sBot = Y(lb.s.x0);
+        var inside = lb.y > sTop + 3 && lb.y < sBot - 3;
+        var fromY = inside ? lb.y : lb.c;
+        var toX = colX + (lb.up ? -3 : 3);
+        if (Math.abs(toX - edgeX) > 6 || !inside) el("line", { x1: edgeX, y1: fromY, x2: toX, y2: lb.y, "class": "leader" }, g);
+        var cls = lb.s.n0 > EPS ? "nz-t lbl-pos" : lb.s.n0 < -EPS ? "nz-t lbl-neg" : "nz-t";
+        var anchor = lb.up ? "start" : "end";
+        var ty = lb.y - lb.h / 2;
+        text(g, colX, ty + 13, lb.t1, cls + " kn-halo", anchor);
+        if (lb.t2) text(g, colX, ty + 30, lb.t2, "nz-t2 kn-halo", anchor);
       });
     }
+
+    // Tên đoạn (AB, BC, …) bên phải biểu đồ
+    badgeItems.forEach(function (bi) {
+      var g = el("g", { "class": "nz-badge" + (bi.b.wrong ? " is-wrong" : "") + (bi.b.danger ? " is-danger" : "") }, gD);
+      el("rect", { x: badgeCX - bi.w / 2, y: bi.y - 10, width: bi.w, height: 20, rx: 10 }, g);
+      text(g, badgeCX, bi.y + 4.5, bi.b.name, "nz-badge-t", "middle");
+    });
     return { H: H };
   }
 
@@ -972,7 +1021,7 @@
       where: multi ? "x = " + fmt(j.x) + " m (" + names + ")" : f.name + " (x = " + fmt(j.x) + " m)",
       need: multi
         ? "tổng đại số các bước nhảy = " + terms + " = " + fmtS(j.delta) + " kN"
-        : (f.sign > 0 ? "Kéo (+) → nhảy lên " : "Nén (−) → nhảy xuống ") + fmt(f.P) + " kN",
+        : (f.sign > 0 ? "Kéo (+) → nhảy sang phải " : "Nén (−) → nhảy sang trái ") + fmt(f.P) + " kN",
       size: multi ? "tổng đại số các bước nhảy " + fmtS(j.delta) + " kN" : "trị số lực P = " + fmt(f.P) + " kN",
       calc: function (prev) {
         return NZ + " = " + fmt(prev) + (j.delta >= 0 ? " + " : " − ") + fmt(Math.abs(j.delta)) + " = " + fmt(prev + j.delta) + " kN";
@@ -984,7 +1033,7 @@
     var info = jumpInfo(j);
     if (!info.multi) {
       var f = j.loads[0];
-      return "Gặp " + loadText(f) + " → bước nhảy " + (f.sign > 0 ? "<strong>lên</strong> (dấu +)" : "<strong>xuống</strong> (dấu −)") +
+      return "Gặp " + loadText(f) + " → bước nhảy " + (f.sign > 0 ? "<strong>sang phải</strong> (dấu +)" : "<strong>sang trái</strong> (dấu −)") +
         ", trị số bằng P = " + fmt(f.P) + " kN: " + NZ + " = " + fmt(j.from) + (f.sign > 0 ? " + " : " − ") + fmt(f.P) +
         " = <strong>" + fmt(j.to) + " kN</strong>.";
     }
@@ -997,7 +1046,7 @@
   function segText(s, pts) {
     var nm = "<strong>" + segName(pts, s.x0, s.x1) + "</strong> (x = " + fmt(s.x0) + " → " + fmt(s.x1) + " m)";
     if (s.viaSection) {
-      return "Qua " + s.viaSection + " (điểm đổi tiết diện, không phải ngoại lực): " + NZ + " <strong>không có bước nhảy</strong>, đường biểu đồ đi ngang qua " +
+      return "Qua " + s.viaSection + " (điểm đổi tiết diện, không phải ngoại lực): " + NZ + " <strong>không có bước nhảy</strong>, đường biểu đồ đi thẳng qua " +
         s.viaSection + ". Đoạn " + nm + ": " + NZ + " vẫn = " + fmt(s.n0) + " kN. " + s.viaSection + " vẫn là ranh giới đoạn vì F có thể khác.";
     }
     return "Đoạn " + nm + " không có tải → " + NZ + " <strong>giữ không đổi</strong> = " + fmt(s.n0) + " kN (đoạn thẳng song song với trục).";
@@ -1028,8 +1077,8 @@
 
     steps.push({
       no: 1, title: "Xác định đầu tự do và chiều vẽ",
-      html: "<p>Đầu <strong>bên trái</strong> là đầu tự do, đầu <strong>bên phải</strong> là ngàm.</p>" +
-        "<p>Theo quy tắc: vẽ biểu đồ " + NZ + " <strong>từ đầu tự do đến ngàm</strong>, tức là từ trái sang phải.</p>",
+      html: "<p>Đầu <strong>ở dưới</strong> là đầu tự do, đầu <strong>ở trên</strong> là ngàm.</p>" +
+        "<p>Theo quy tắc: vẽ biểu đồ " + NZ + " <strong>từ đầu tự do đến ngàm</strong>, tức là từ dưới lên trên.</p>",
       view: { diagram: false, dir: true, hl: { free: true } }
     });
 
@@ -1155,7 +1204,7 @@
       }
       if (Math.abs(j.delta) > EPS && near(studentJump, -j.delta)) {
         return { ok: false, msg: "Sai chiều bước nhảy tại " + info.where + ": " + info.need +
-          ", bạn lại cho nhảy " + (j.delta > 0 ? "xuống" : "lên") + ". Đúng: " + calc + "." };
+          ", bạn lại cho nhảy " + (j.delta > 0 ? "sang trái" : "sang phải") + ". Đúng: " + calc + "." };
       }
       if (Math.abs(c) > EPS && near(Math.abs(v), Math.abs(c))) {
         return { ok: false, msg: "Sai dấu: trị số " + fmt(Math.abs(c)) + " kN đúng nhưng dấu phải là " +
@@ -1170,7 +1219,7 @@
 
   var EXAMPLE = { L: "6", loads: [{ x: "1", P: "20", sign: "keo" }, { x: "3", P: "30", sign: "nen" }, { x: "5", P: "15", sign: "keo" }] };
 
-  /* Đề lấy từ giáo trình (mục 7.1.3.2), đổi về mô hình của website: đầu trái tự do (điểm A của giáo trình), đầu phải ngàm;
+  /* Đề lấy từ giáo trình (mục 7.1.3.2), đổi về mô hình của website: đầu dưới tự do (điểm A của giáo trình), đầu trên ngàm;
    * lực tại ngàm là phản lực, website tự suy ra. F nhập bằng diện tích: tròn đặc F = πd²/4.
    * Ví dụ 3 và 5 (Hình 7.6): d = 5 cm → F = 19,635 cm²; AB = 50, BC = 60, CD = 40 cm; P₁ = 30 kéo, P₂ = 50 nén, P₃ = 60 kéo.
    * Ví dụ 4 (Hình 7.8): d = 20 mm → F = 3,1416 cm²; dài 600 mm; P = 50 kN kéo.
@@ -1185,7 +1234,7 @@
 
   /* ===================== Bài tập tự luyện (giáo trình mục 7.3, Bài 1–6) =====================
    * Chiều lực đọc từ Hình 7.15–7.21 và đã đối chiếu với đáp số của giáo trình. Hình gốc vẽ thanh thẳng đứng;
-   * website đặt nằm ngang: đầu tự do A bên trái, ngàm D bên phải. Đáp án do bộ tính của website tính ra.
+   * website cũng dựng đứng: đầu tự do A ở dưới, ngàm D ở trên. Đáp án do bộ tính của website tính ra.
    * Bài 2, 4 (tìm d): giáo trình chọn d = 2 cm để tính ΔL.
    */
   var EXERCISES_KN = [
@@ -1236,8 +1285,8 @@
       return "tại " + pts[r.points.findIndex(function (pt) { return near(pt.x, parseNum(ld.x)); })] + ": P" + "₁₂₃₄₅₆"[i] + " = " + ld.P + " kN (" + signName(ld.sign) + ")";
     }).join("; ");
     var segText = r.rows.map(function (q, i) { return q.name + " = " + ex.lens[i] + " cm"; }).join(", ");
-    var text = "<p>Thanh thép " + pts[0] + pts[pts.length - 1] + " nằm ngang: đầu tự do <strong>" + pts[0] + "</strong> (bên trái), ngàm <strong>" + pts[pts.length - 1] +
-      "</strong> (bên phải). " + segText + ". Lực: " + loadsText + ". Mặt cắt: " + ex.sec + ". [σ] = " + ex.allow + " kN/cm², E = 2·10⁴ kN/cm².</p>" +
+    var text = "<p>Thanh thép " + pts[0] + pts[pts.length - 1] + " đặt đứng: đầu tự do <strong>" + pts[0] + "</strong> (ở dưới), ngàm <strong>" + pts[pts.length - 1] +
+      "</strong> (ở trên). " + segText + ". Lực: " + loadsText + ". Mặt cắt: " + ex.sec + ". [σ] = " + ex.allow + " kN/cm², E = 2·10⁴ kN/cm².</p>" +
       "<p class=\"field-note\">Chiều lực đọc từ " + ex.title.replace(/^.*\(/, "").replace(")", "") + " của giáo trình (hình gốc vẽ thanh thẳng đứng).</p>";
     var qs = r.rows.map(function (q) {
       return { label: NZ + " đoạn " + q.name, unit: "kN", answer: q.N, abs: 0.01, tol: 0, signCheck: true,
@@ -1648,7 +1697,7 @@
           html: "<p>Đọc giá trị " + NZ + " (giữ nguyên dấu) của từng đoạn trên biểu đồ:</p>" +
             list(function (row) { return "Đoạn <strong>" + row.name + "</strong>: " + NZ + " = " + fmtS(row.N) + " kN"; }) +
             (pureCh.length ? "<p class=\"section-note\">" + pureCh.map(function (p) { return p.name; }).join(", ") +
-              " là điểm đổi tiết diện, không phải ngoại lực: " + NZ + " đi ngang qua, <strong>không có bước nhảy</strong>.</p>" : ""),
+              " là điểm đổi tiết diện, không phải ngoại lực: " + NZ + " đi thẳng qua, <strong>không có bước nhảy</strong>.</p>" : ""),
           hl: { keoNen: true } },
         { title: "Xác định F của đoạn",
           html: "<p>Diện tích mặt cắt ngang của từng đoạn (cm²):</p>" +
@@ -2080,7 +2129,7 @@
         b.figure = function (fsvg, w) {
           var r = b.result.r;
           draw(fsvg, splitAtSections(buildNz(validate({ L: ex.L, loads: ex.loads }).model), r.points),
-            { diagram: false, points: r.points, barF: ex.changes.length ? r.rows : null, W: w });
+            { diagram: false, compact: true, points: r.points, barF: ex.changes.length ? r.rows : null, W: w });
         };
         b.open = function () {
           loadTextbook({ L: ex.L, loads: ex.loads, F0: ex.F0, changes: ex.changes, E: "20000" });
@@ -2089,7 +2138,7 @@
           if (ai) { ai.value = ex.allow; document.getElementById("nz-check-go").click(); }
         };
         return b;
-      }), { prefix: "nzlt" });
+      }), { prefix: "nzlt", figureClass: "kn-fig-vert" });
     }
 
     btnFull.addEventListener("click", function () { if (current) { setMode("full"); showFull(); } });

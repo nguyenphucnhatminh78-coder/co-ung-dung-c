@@ -230,7 +230,7 @@
       el("path", { d: path, "class": "force-blue moment-arc" }, gm);
       // Nhãn đặt phía trên cung, giữ trong khung hình
       var mx = Math.min(Math.max(xm, X0 + 20), X1 - 15);
-      label(gm, mx, y0 - r - 8, [["m"], ["0", true], [" = " + fmt(d.m0) + " kN·m"]], "lbl-blue", "middle");
+      label(gm, mx, y0 - r - 8, [["m"], ["0", true], [" = " + fmt(d.m0) + " kN·m"]], "lbl-green", "middle");
     }
 
     // Phản lực (hiện khi giải phóng liên kết)

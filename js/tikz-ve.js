@@ -3,8 +3,8 @@
  *   KaTeX_Main đứng cho số, đơn vị, dấu; chữ tiếng Việt giữ font của trang). Chỉ đổi cách hiển thị,
  *   nội dung chữ (textContent) giữ nguyên.
  * - measure(str, px): đo bề rộng chữ theo đúng cách typeset hiển thị (dùng cho thuật toán xếp nhãn).
- * - pin / roller / wall / floor / momArc / torque: vẽ liên kết, mômen theo các macro \pinsup, \rollsup,
- *   \wallleft, \wallright, \floorhatch, \momcw, \momccw, \torque của tập bài giảng.
+ * - pin / roller / wall / floor / ceiling / momArc / torque: vẽ liên kết, mômen theo các macro \pinsup, \rollsup,
+ *   \wallleft, \wallright, \floorhatch, \ceiling, \momcw, \momccw, \torque của tập bài giảng.
  * Các mũi tên (marker), nền gạch chéo và màu tô bóng thanh/trục được định nghĩa trong <svg class="svg-defs"> của từng trang.
  */
 (function () {
@@ -28,7 +28,7 @@
   function isAscii(s) { return /^[A-Za-z]+$/.test(s); }
 
   function tokens(str) {
-    return String(str).match(/\p{L}+|\d+(?:[.,]\d+)*|\s+|[\s\S]/gu) || [];
+    return String(str).match(/\p{L}+|\d+(?:[.,]\d+)*|[\u2080-\u2089]+|\s+|[\s\S]/gu) || [];
   }
 
   // Trả về [{ t: chuỗi, k: "m" | "n" | "v", sub: bool }]
@@ -48,6 +48,12 @@
     }
     tk.forEach(function (s, i) {
       if (/^\s+$/.test(s)) { kinds[i] = "sp"; return; }
+      // Chữ số chỉ số dưới viết sẵn (₁₂₃): vẽ thành chỉ số dưới thật bằng chữ số thường
+      if (/^[\u2080-\u2089]+$/.test(s)) {
+        tk[i] = s.replace(/[\u2080-\u2089]/g, function (c) { return String(c.charCodeAt(0) - 0x2080); });
+        kinds[i] = "n"; subs[i] = true;
+        return;
+      }
       if (isNum(s)) {
         // Chữ số dính liền ngay sau một tên biến một chữ cái: chỉ số dưới (P1 → P₁)
         if (i > 0 && kinds[i - 1] === "m" && tk[i - 1].length === 1 && isAscii(tk[i - 1])) { kinds[i] = "n"; subs[i] = true; }
@@ -206,6 +212,13 @@
     el("line", { x1: f(x1), y1: f(y), x2: f(x2), y2: f(y), "class": "tz-ground" }, g);
     return g;
   }
+  // Trần (ngàm của thanh treo đứng, \ceiling): gạch chéo phía trên đường y (x1 → x2)
+  function ceiling(parent, x1, y, x2, s) {
+    var g = el("g", { "class": "tz-support" }, parent);
+    el("rect", { x: f(x1), y: f(y - 0.18 * s), width: f(x2 - x1), height: f(0.18 * s), fill: "url(#hatch)", "class": "tz-hatch" }, g);
+    el("line", { x1: f(x1), y1: f(y), x2: f(x2), y2: f(y), "class": "tz-ground" }, g);
+    return g;
+  }
   // Gối cố định, đỉnh tam giác tại (x, y)
   function pin(parent, x, y, s) {
     var g = el("g", { "class": "tz-support" }, parent);
@@ -241,6 +254,16 @@
     return cw ? "M" + P(150) + " A" + f(R) + " " + f(R) + " 0 1 1 " + P(-60)
       : "M" + P(30) + " A" + f(R) + " " + f(R) + " 0 1 0 " + P(240);
   }
+  /* Mômen tập trung kiểu tập bài giảng: nửa vòng tròn tâm tại điểm đặt, hai đầu chạm dầm
+   * (\draw[mom] (x-0.38,0.05) arc[start angle=170,end angle=10,radius=0.38]).
+   * side: "up" (trên dầm), "down" (dưới dầm), "right"/"left" (nửa vòng bên phải/trái, dùng ở ngàm).
+   * cw = cùng chiều kim đồng hồ. Đầu mũi tên đặt bằng marker-end. */
+  function momSemiD(cx, cy, R, cw, side) {
+    function P(a) { var r = a * Math.PI / 180; return f(cx + R * Math.cos(r)) + " " + f(cy - R * Math.sin(r)); }
+    var ends = { up: [170, 10], down: [-10, -170], right: [80, -80], left: [260, 100] }[side || "up"];
+    var a0 = cw ? ends[0] : ends[1], a1 = cw ? ends[1] : ends[0];
+    return "M" + P(a0) + " A" + f(R) + " " + f(R) + " 0 0 " + (cw ? 1 : 0) + " " + P(a1);
+  }
   /* Vòng mômen xoắn quanh trục nằm ngang (\torque): elip bán trục a (ngang), b (đứng), tâm (x, y).
    * dir = 1: mặt trước đi LÊN (đầu mũi tên phía trên); -1: mặt trước đi XUỐNG (đầu mũi tên phía dưới).
    * Trả về { back: d (nét đứt phía sau), front: d (cung có mũi tên) }. */
@@ -264,8 +287,8 @@
     });
   }
 
-  var api = { typeset: typeset, measure: measure, pxOf: pxOf, runs: runs, pin: pin, roller: roller, wall: wall, floor: floor,
-    momArcD: momArcD, torqueD: torqueD };
+  var api = { typeset: typeset, measure: measure, pxOf: pxOf, runs: runs, pin: pin, roller: roller, wall: wall, floor: floor, ceiling: ceiling,
+    momArcD: momArcD, momSemiD: momSemiD, torqueD: torqueD };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof window !== "undefined") window.TikzVe = api;
 })();
