@@ -2675,3 +2675,135 @@ section[data-fold].is-folded h2 {
 .ext-box-body > div {
   flex: 1 1 220px;
 }
+
+/* ===== A8: Bảng dấu toàn môn (trang chủ) và dòng nhắc lại trong từng module ===== */
+.sign-table-wrap {
+  margin-top: 14px;
+}
+
+.sign-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.sign-table th,
+.sign-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.sign-table thead th {
+  background: var(--bg-alt);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.sign-table tbody th {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.sign-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.sign-mod {
+  display: block;
+  color: var(--muted);
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+.sign-na {
+  color: var(--muted);
+}
+
+.sign-flip > * {
+  background: var(--bg-alt);
+}
+
+.sign-flip td:last-child strong {
+  color: var(--primary-dark);
+}
+
+.sign-row-title {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.sign-table-mini {
+  font-size: 0.94rem;
+}
+
+@media (max-width: 700px) {
+  .sign-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sign-table,
+  .sign-table tbody,
+  .sign-table tr,
+  .sign-table th,
+  .sign-table td {
+    display: block;
+  }
+
+  .sign-table tr {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sign-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .sign-table th,
+  .sign-table td {
+    padding: 4px 12px;
+    border-bottom: 0;
+  }
+
+  .sign-table tbody th {
+    padding-top: 10px;
+  }
+
+  .sign-table td:last-child {
+    padding-bottom: 10px;
+  }
+
+  .sign-table td::before {
+    content: attr(data-label) ": ";
+    color: var(--muted);
+    font-size: 0.88em;
+    font-weight: 600;
+  }
+}
+
+/* Trong module: tên bài đã rõ; trên điện thoại quy tắc đã có ở các gạch đầu dòng ngay trên, chỉ nhắc cột chiều kim đồng hồ */
+.sign-table-mini .sign-mod {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .sign-table-mini td[data-label="Quy tắc dấu"] {
+    display: none;
+  }
+
+  .sign-table-mini tbody th {
+    padding-top: 8px;
+  }
+
+  .sign-table-mini td:last-child {
+    padding-bottom: 8px;
+  }
+}

@@ -455,3 +455,9 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Kéo – nén: quy tắc "đoạn có q" chuyển xuống mục Mở rộng dưới các thẻ quy tắc; các quy tắc còn lại đánh số 1–9.
   - Uốn: phần lực phân bố q trong quy tắc Q<sub>y</sub> số 3 và M<sub>x</sub> số 3 nằm trong mục Mở rộng của thẻ; công cụ vẫn nhập được q
     (ghi "phần Mở rộng" ở lựa chọn loại tải).
+- Bảng dấu toàn môn (A8, 18/12/2026): trang chủ có mục `#bang-dau`, bảng 7 dòng (Tĩnh học phương trình cân bằng; Kéo – nén N<sub>z</sub>;
+  Xoắn M<sub>z</sub>, góc xoắn φ; Uốn phương trình phản lực, Q<sub>y</sub>, M<sub>x</sub>), ba cột: bài · đại lượng, quy tắc dấu,
+  "Quay ↺ ngược chiều kim đồng hồ thì". Hai dòng tô màu là chỗ ngược với Tĩnh học: φ (↺ là âm) và bước nhảy M<sub>x</sub> (↺ nhảy xuống).
+  Mỗi module nhắc lại đúng dòng của mình dưới hộp "Dấu cần nhớ ở bài này" (`table.sign-table-mini`, cùng câu chữ với trang chủ);
+  trên điện thoại bảng nhỏ chỉ hiện tên đại lượng và cột chiều kim đồng hồ, vì quy tắc đã có ở các gạch đầu dòng ngay trên.
+  Câu chữ chỉ gom lại các quy ước đã có ở mục C, D và các trang; không thêm quy ước mới. Sửa một dòng thì sửa cả trang chủ và module.
