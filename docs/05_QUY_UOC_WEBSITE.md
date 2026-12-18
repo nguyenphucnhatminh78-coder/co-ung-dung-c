@@ -439,3 +439,10 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
     (`initFold` trong `js/main.js`). Bấm liên kết tới một chỗ trong phần đang thu gọn (lộ trình, mục lục, địa chỉ có `#`) thì phần đó tự mở.
     Không có JS thì mọi phần vẫn hiện đầy đủ.
   - Bài tập tự luyện thu gọn: `LuyenTap.render(..., { fold: true })` chỉ hiện tên bài và nút "Làm bài"; bấm thì mở đề, hình và ô trả lời.
+- Từ mới và ví dụ nghề (A6, 18/12/2026):
+  - Thuật ngữ khó giải thích bằng một câu đời thường ngay chỗ xuất hiện lần đầu: `<p class="term-note"><span class="term-word">…</span> …</p>`
+    (Tĩnh học: "giá của lực", "hệ lực phẳng bất kỳ"; "ngẫu lực" giải thích trong lời giải của công cụ; Xoắn: "tổng đại số", "độc cực";
+    η trong Xoắn và Uốn: "đọc là êta, đường kính trong chia đường kính ngoài, luôn nhỏ hơn 1"). Chỉ thêm lời giải thích, không đổi công thức.
+  - Đầu lộ trình mỗi module có thẻ `.trade-ex` "Gặp ở nghề Nhiệt lạnh": Tĩnh học giá treo dàn nóng, Kéo – nén ty treo dàn lạnh,
+    Xoắn trục quạt, Uốn dầm đỡ máy nén. Hình `hinh/nl-*.svg` là hình minh họa vẽ bằng TikZ, không có số liệu, không dùng để tính.
+    Chữ trên hình ≥ 12 px: hiện hình đúng cỡ gốc (`width`/`height` = pt × 4/3), không thu nhỏ.

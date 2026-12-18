@@ -2602,3 +2602,51 @@ section[data-fold].is-folded h2 {
 .sign-pick-wide .sign-pick-opt img {
   width: 104px;
 }
+
+/* A6: ví dụ nghề Nhiệt lạnh đầu mỗi module; giải thích từ mới ngay tại chỗ */
+.trade-ex {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.trade-ex img {
+  flex: none;
+  max-width: 100%;
+  height: auto;
+}
+
+.trade-ex-body p {
+  margin: 0;
+}
+
+.trade-ex-body .trade-ex-title {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.term-note {
+  margin: 6px 0 10px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--border-strong);
+  color: var(--muted);
+  font-size: 0.92em;
+}
+
+.term-word {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .trade-ex {
+    flex-direction: column;
+    align-items: center;
+  }
+}

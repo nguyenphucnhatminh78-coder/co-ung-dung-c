@@ -123,6 +123,13 @@
     <div class="path-wrap">
       <div class="container">
         <nav class="path" aria-label="Lộ trình học Xoắn">
+          <div class="trade-ex">
+            <img src="hinh/nl-xoan.svg" width="247" height="146" alt="Động cơ nối với cánh quạt qua một trục; hai mômen m ngược chiều ở hai đầu làm trục bị xoắn" decoding="async">
+            <div class="trade-ex-body">
+              <p class="trade-ex-title">Gặp ở nghề Nhiệt lạnh: trục quạt</p>
+              <p>Động cơ quay trục, trục truyền mômen sang cánh quạt nên trục bị xoắn. Module này giúp em tính mômen xoắn M<sub>z</sub>, kiểm tra bền, kiểm tra cứng và chọn đường kính trục.</p>
+            </div>
+          </div>
           <p class="path-title">Học theo 5 bước</p>
           <ol class="path-steps">
             <li><a class="path-step" href="#momen-xoan"><span class="path-num">1</span><span class="path-body"><strong>Tìm mômen xoắn M<sub>z</sub></strong><span>Dùng mặt cắt: M<sub>z</sub> = tổng đại số các mômen xoắn ở phần đang xét.</span></span></a></li>
@@ -176,7 +183,7 @@
             <summary>Ký hiệu cần nhớ <span class="glossary-hint">(bấm để xem)</span></summary>
             <dl>
               <div><dt>M<sub>z</sub></dt><dd>mômen xoắn (nội lực) trên đoạn</dd></div>
-              <div><dt>J<sub>ρ</sub></dt><dd>mômen quán tính độc cực (cm⁴)</dd></div>
+              <div><dt>J<sub>ρ</sub></dt><dd>mômen quán tính độc cực (cm⁴); "độc cực" nghĩa là tính quanh tâm của mặt cắt</dd></div>
               <div><dt>W<sub>o</sub></dt><dd>môđun chống xoắn (cm³)</dd></div>
               <div><dt>τ, [τ]</dt><dd>ứng suất tiếp, ứng suất tiếp cho phép</dd></div>
               <div><dt>G</dt><dd>môđun đàn hồi khi trượt</dd></div>
@@ -199,6 +206,7 @@
             <h3>1. Nội lực trong xoắn</h3>
             <p>Trong phần đang xét, nội lực đặc trưng là <strong>mômen xoắn M<sub>z</sub></strong>.</p>
             <p>Mômen xoắn nội lực tại một mặt cắt bằng <strong>tổng đại số các mômen xoắn</strong> tác dụng lên phần thanh đang xét.</p>
+            <p class="term-note"><span class="term-word">Tổng đại số</span> là cộng có kể dấu: mômen (+) thì cộng vào, mômen (−) thì trừ đi.</p>
           </article>
 
           <article class="rule-card" id="momen-xoan">
@@ -302,9 +310,10 @@
             <img class="rule-svg tikz-fig" src="hinh/x-12.svg" width="242" height="120" alt="Mặt cắt tròn đặc đường kính D và mặt cắt tròn rỗng đường kính ngoài D, đường kính trong d" loading="lazy" decoding="async">
             <h3>1. Mômen quán tính độc cực J<sub>ρ</sub></h3>
             <p>J<sub>ρ</sub> và W<sub>o</sub> cho biết trục chống xoắn giỏi cỡ nào: D càng lớn thì J<sub>ρ</sub>, W<sub>o</sub> càng lớn.</p>
+            <p class="term-note"><span class="term-word">Độc cực</span> nghĩa là tính quanh một điểm: tâm của mặt cắt tròn, nơi trục quay quanh nó.</p>
             <ul class="sign-list">
               <li>Tròn đặc: <span class="tex-inline" data-tex="\boldsymbol{J_\rho = \dfrac{\pi D^{4}}{32}}"><strong>J<sub>ρ</sub> = πD⁴/32</strong></span> <span class="tex-inline" data-tex="\approx 0{,}1D^{4}">≈ 0,1D⁴</span></li>
-              <li>Tròn rỗng: đặt η = d/D, <span class="tex-inline" data-tex="\boldsymbol{J_\rho = \dfrac{\pi D^{4}}{32} \times (1 - \eta^{4})}"><strong>J<sub>ρ</sub> = πD⁴/32 × (1 − η⁴)</strong></span> <span class="tex-inline" data-tex="\approx 0{,}1D^{4}(1 - \eta^{4})">≈ 0,1D⁴(1 − η⁴)</span></li>
+              <li>Tròn rỗng: đặt η = d/D (η đọc là "êta", là tỉ số đường kính trong d trên đường kính ngoài D, luôn nhỏ hơn 1), <span class="tex-inline" data-tex="\boldsymbol{J_\rho = \dfrac{\pi D^{4}}{32} \times (1 - \eta^{4})}"><strong>J<sub>ρ</sub> = πD⁴/32 × (1 − η⁴)</strong></span> <span class="tex-inline" data-tex="\approx 0{,}1D^{4}(1 - \eta^{4})">≈ 0,1D⁴(1 − η⁴)</span></li>
             </ul>
             <p class="card-note">Làm bài dùng <span class="tex-inline" data-tex="J_\rho \approx 0{,}1D^{4}">J<sub>ρ</sub> ≈ 0,1D⁴</span> như giáo trình. Website cũng tính theo cách này.</p>
             <details class="more-box"><summary>Xem thêm (không bắt buộc)</summary>
