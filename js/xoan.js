@@ -956,9 +956,9 @@
      */
     var barSec = view.barSec && view.barSec.length ? view.barSec : null;   // tiết diện từng đoạn (chế độ ứng suất tiếp)
     var SH = barSec ? 10 : 7;            // nửa bề dày trục (hai nét song song); trục bậc: lớn nhất 10
-    var R_BASE = W < 500 ? 22 : 25;      // bán trục đứng của vòng mômen (\torque) khi đủ chỗ
+    var R_BASE = W < 500 ? 28 : 32;      // bán trục đứng của vòng mômen (\torque) khi đủ chỗ (B3: to hơn để dễ thấy chiều)
     var R_STEP = 7;                      // chênh lệch bán trục giữa các vòng lồng nhau
-    var TQ_A = 0.42;                     // bán trục ngang = TQ_A · bán trục đứng (tỉ lệ 0,26 / 0,62 của \torque)
+    var TQ_A = 0.41;                     // bán trục ngang = TQ_A · bán trục đứng (tỉ lệ 0,32 / 0,78 của \torque)
     var KX = 0.9;                        // khoảng ngang dành cho một vòng mômen: KX·R (gồm cả hai bên đường gióng)
     var NEST = 10;                       // hai vị trí gần hơn khoảng này (px) thì vẽ cung lồng nhau
     var TIER_H = 17;
