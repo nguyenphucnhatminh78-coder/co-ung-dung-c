@@ -647,8 +647,9 @@
     /* ----- Nhãn lực (bên phải thanh), tên điểm (bên trái), kích thước (ngoài cùng bên trái) ----- */
     var loadLabs = arrows.map(function (a) {
       var t1 = a.f.name + " = " + fmt(a.f.P) + " kN";
-      var t2 = a.f.sign > 0 ? "Kéo (+)" : "Nén (−)";
-      return { a: a, t1: t1, t2: t2, w: Math.max(textWidth(t1, F_MAIN), textWidth(t2, F_SMALL)), h: 35, c: a.py + a.len / 2 };
+      // Hình đề bài tập (view.noSign) không ghi kéo/nén: sinh viên tự đọc dấu theo chiều mũi tên
+      var t2 = view.noSign ? "" : a.f.sign > 0 ? "Kéo (+)" : "Nén (−)";
+      return { a: a, t1: t1, t2: t2, w: Math.max(textWidth(t1, F_MAIN), t2 ? textWidth(t2, F_SMALL) : 0), h: t2 ? 35 : 18, c: a.py + a.len / 2 };
     });
     spreadV(loadLabs, top + 2, Y0 + Math.max(bottomExt, 0) + 6, 4);
     var letters = pts.map(function (pt) { return { p: pt, w: textWidth(pt.name, F_MAIN), h: 14, c: Y(pt.x) }; });
@@ -841,7 +842,7 @@
       }
       var ty = lb.y - lb.h / 2;
       text(g, xLab, ty + 13, lb.t1, "nz-t lbl-blue kn-halo", "start");
-      text(g, xLab, ty + 31, lb.t2, "nz-t2 kn-halo", "start");
+      if (lb.t2) text(g, xLab, ty + 31, lb.t2, "nz-t2 kn-halo", "start");
     });
 
     // Kích thước (kiểu dim của tập bài giảng): chuỗi từng đoạn và tổng L, đặt đứng ở bên trái
@@ -1296,31 +1297,46 @@
     var c = checkStrength(r, allow);
     var t = computeElong(r, E);
     var pts = r.points.map(function (pt) { return pt.name; });
+    var loadAt = ex.loads.map(function (ld) {
+      return pts[r.points.findIndex(function (pt) { return near(pt.x, parseNum(ld.x)); })];
+    });
     var loadsText = ex.loads.map(function (ld, i) {
-      return "tại " + pts[r.points.findIndex(function (pt) { return near(pt.x, parseNum(ld.x)); })] + ": P" + "₁₂₃₄₅₆"[i] + " = " + ld.P + " kN (" + signName(ld.sign) + ")";
+      return "tại " + loadAt[i] + ": P" + "₁₂₃₄₅₆"[i] + " = " + ld.P + " kN";
     }).join("; ");
     var segText = r.rows.map(function (q, i) { return q.name + " = " + ex.lens[i] + " cm"; }).join(", ");
     var text = "<p>Thanh thép " + pts[0] + pts[pts.length - 1] + " đặt đứng: đầu tự do <strong>" + pts[0] + "</strong> (ở dưới), ngàm <strong>" + pts[pts.length - 1] +
       "</strong> (ở trên). " + segText + ". Lực: " + loadsText + ". Mặt cắt: " + ex.sec + ". [σ] = " + ex.allow + " kN/cm², E = 2·10⁴ kN/cm².</p>" +
-      "<p class=\"field-note\">Chiều lực đọc từ " + ex.title.replace(/^.*\(/, "").replace(")", "") + " của giáo trình (hình gốc vẽ thanh thẳng đứng).</p>";
-    var qs = r.rows.map(function (q) {
+      "<p class=\"field-note\">Đề không ghi lực nào kéo, lực nào nén: em nhìn hình để chọn dấu. Mũi tên hướng ra xa ngàm là kéo (+), hướng về phía ngàm là nén (−). Chiều lực lấy từ " +
+      ex.title.replace(/^.*\(/, "").replace(")", "") + " của giáo trình.</p>";
+    // Bước đầu: nhìn hình, chọn dấu từng lực (trước khi tính N_z)
+    var qs = ex.loads.map(function (ld, i) {
+      var name = "P" + "₁₂₃₄₅₆"[i];
+      var keo = ld.sign === "keo";
+      return { label: "Nhìn hình: lực " + name + " tại " + loadAt[i] + " là", type: "choice",
+        choices: [{ v: "keo", t: "Kéo (+)" }, { v: "nen", t: "Nén (−)" }], answer: ld.sign,
+        hint: "Chưa đúng. Trên hình, mũi tên " + name + " hướng " + (keo ? "ra xa ngàm" : "về phía ngàm") + " (ngàm " + pts[pts.length - 1] +
+          " ở trên), nên " + name + " là lực " + (keo ? "kéo (+)" : "nén (−)") + "." };
+    }).concat(r.rows.map(function (q) {
       return { label: NZ + " đoạn " + q.name, unit: "kN", answer: q.N, abs: 0.01, tol: 0, signCheck: true,
         hint: "Chưa đúng. Đi từ đầu tự do " + pts[0] + ", cộng dồn: kéo (+), nén (−)." };
-    });
+    }));
     var Nmax = r.rows.reduce(function (m, q) { return Math.max(m, Math.abs(q.N)); }, 0);
     var dmin = Math.sqrt(4 * Nmax / (Math.PI * allow));
     if (ex.ask === "dmin") {
       qs.push({ label: "Đường kính nhỏ nhất d<sub>min</sub> = √(4·|" + NZ + "|<sub>max</sub> / (π·[σ]))", unit: "cm", answer: dmin, tol: 0.005,
         hint: "Chưa đúng. Ghi d<sub>min</sub> với 3 chữ số thập phân, dùng |" + NZ + "|<sub>max</sub> theo trị tuyệt đối." });
       qs.push({ label: "ΔL<sub>" + t.name + "</sub> khi chọn d = " + ex.dChosen + " cm", unit: "cm", answer: t.dL, tol: 0.04, signCheck: true });
-      text += "<p><strong>Yêu cầu:</strong> a. Tính " + NZ + " từng đoạn. b. Tìm d nhỏ nhất theo điều kiện bền (ghi 3 chữ số thập phân). c. Chọn d = " + ex.dChosen + " cm, tính ΔL<sub>" + t.name + "</sub>.</p>";
+      text += "<p><strong>Yêu cầu:</strong> a. Nhìn hình, chọn dấu từng lực, rồi tính " + NZ + " từng đoạn. b. Tìm d nhỏ nhất theo điều kiện bền (ghi 3 chữ số thập phân). c. Chọn d = " + ex.dChosen + " cm, tính ΔL<sub>" + t.name + "</sub>.</p>";
     } else {
       qs.push({ label: "Kết luận kiểm tra bền", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }],
         answer: c.ok ? "ok" : "fail", hint: "Chưa đúng. So sánh |σz|max = " + c.maxText + " kN/cm² với [σ] = " + c.allowText + " kN/cm²." });
       qs.push({ label: "ΔL<sub>" + t.name + "</sub>", unit: "cm", answer: t.dL, tol: 0.04, signCheck: true });
-      text += "<p><strong>Yêu cầu:</strong> a. Tính " + NZ + " từng đoạn. b. Kiểm tra bền. c. Tính biến dạng dọc tuyệt đối ΔL<sub>" + t.name + "</sub>.</p>";
+      text += "<p><strong>Yêu cầu:</strong> a. Nhìn hình, chọn dấu từng lực, rồi tính " + NZ + " từng đoạn. b. Kiểm tra bền. c. Tính biến dạng dọc tuyệt đối ΔL<sub>" + t.name + "</sub>.</p>";
     }
-    var solution = "<p><strong>Website:</strong> " + r.rows.map(function (q) { return NZ + "(" + q.name + ") = " + fmtS(q.N) + " kN"; }).join("; ") + ".</p>" +
+    var solution = "<p><strong>Dấu các lực (đọc trên hình):</strong> " + ex.loads.map(function (ld, i) {
+        return "P" + "₁₂₃₄₅₆"[i] + " " + (ld.sign === "keo" ? "kéo (+)" : "nén (−)");
+      }).join("; ") + ".</p>" +
+      "<p><strong>Website:</strong> " + r.rows.map(function (q) { return NZ + "(" + q.name + ") = " + fmtS(q.N) + " kN"; }).join("; ") + ".</p>" +
       "<p>|σ<sub>z</sub>|<sub>max</sub> = " + c.maxText + " kN/cm² " + c.sign + " [σ] = " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + " điều kiện bền.</p>" +
       (ex.ask === "dmin" ? "<p>d<sub>min</sub> = √(4 · " + fmt(Nmax) + " / (π · " + fmt(allow) + ")) = " + fmtSig(dmin) + " cm.</p>" + dminNote(Nmax, allow, dmin) : "") +
       "<p>ΔL<sub>" + t.name + "</sub> = " + t.rows.map(function (q) { return "(" + fmtSig(q.dL) + ")"; }).join(" + ") + " = <strong>" + fmtSig(t.dL) + " cm</strong> (" + elongWord(t.dL) + ").</p>" +
@@ -2170,7 +2186,7 @@
         b.figure = function (fsvg, w) {
           var r = b.result.r;
           draw(fsvg, splitAtSections(buildNz(validate({ L: ex.L, loads: ex.loads }).model), r.points),
-            { diagram: false, compact: true, points: r.points, barF: ex.changes.length ? r.rows : null, W: w });
+            { diagram: false, compact: true, noSign: true, points: r.points, barF: ex.changes.length ? r.rows : null, W: w });
         };
         b.open = function () {
           loadTextbook({ L: ex.L, loads: ex.loads, F0: ex.F0, changes: ex.changes, E: "20000" });

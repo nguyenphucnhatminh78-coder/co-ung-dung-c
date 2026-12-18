@@ -2357,3 +2357,96 @@ svg tspan.tz-d {
 .f-from-d .field-note.is-error {
   color: #b42318;
 }
+
+/* A3 – "Nhìn hình, chọn dấu" (Kéo–nén) */
+.sign-pick {
+  margin: 14px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.sign-pick-title {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.sign-pick-q + .sign-pick-q {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.sign-pick-ask {
+  margin: 0 0 8px;
+}
+
+.sign-pick-hint {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.sign-pick-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.sign-pick-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 112px;
+  padding: 8px 14px 10px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sign-pick-opt:hover {
+  border-color: var(--primary);
+}
+
+.sign-pick-opt:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.sign-pick-opt img {
+  width: 96px;
+  height: auto;
+}
+
+.sign-pick-opt.is-ok {
+  border-color: var(--green);
+  background: var(--green-bg);
+}
+
+.sign-pick-opt.is-bad {
+  border-color: var(--red);
+  background: var(--wrong-bg);
+}
+
+.sign-pick-msg {
+  margin: 8px 0 0;
+  line-height: 1.55;
+}
+
+.sign-pick-msg:empty {
+  display: none;
+}
+
+.sign-pick-msg.is-ok {
+  color: var(--green);
+}
+
+.sign-pick-msg.is-bad {
+  color: #7f1d1d;
+}

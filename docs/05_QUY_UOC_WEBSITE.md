@@ -35,6 +35,8 @@ Nguồn chuyên môn vẫn là các file `01_TINH_HOC.md`, `02_KEO_NEN.md`, `03_
 - Người dùng chọn rõ tải tập trung: Kéo (+) hoặc Nén (−).
 - Với tải phân bố `q`, người dùng cũng chọn dấu (+)/(−).
 - Không tự suy luận dấu tải ngoài các dữ liệu người dùng nhập.
+- Ô "Nhìn hình, chọn dấu" (dưới hộp "Dấu cần nhớ"): hai câu, mỗi câu hai hình thanh đứng (`hinh/kn-23.svg` kéo, `hinh/kn-24.svg` nén, ngàm ở trên).
+  Bấm sai thì giải thích theo chiều mũi tên so với ngàm; bấm đúng câu 1 thì mở câu 2. Mã dùng chung: `initSignPick` trong `js/main.js`.
 - Chưa hỗ trợ cấu hình khác cho đến khi được xác nhận.
 
 ### B.1. Công cụ "Tự tạo bài toán N_z" — phiên bản hiện tại
@@ -114,7 +116,10 @@ Quy ước triển khai website; giảng viên giao Claude tự hoàn thiện ng
 
 - Đề lấy từ phần **Bài tập** của giáo trình: Kéo – nén mục 7.3 Bài 1–6 (Hình 7.15–7.21); Xoắn mục 8.3 Bài 2–9, 11.
   Chưa đưa vào: bài cần tĩnh học hệ thanh (Kéo – nén Bài 7–12), bài chỉ vẽ Mz không có đáp số (Xoắn Bài 1), Xoắn Bài 10 (đáp số giáo trình không đối chiếu được).
-- Chiều lực/mômen đọc từ hình của giáo trình và **đã đối chiếu với đáp số** của giáo trình; đề ghi rõ "(+)/(−)" hoặc "kéo/nén" theo quy ước website.
+- Chiều lực/mômen đọc từ hình của giáo trình và **đã đối chiếu với đáp số** của giáo trình.
+  Kéo – nén (từ A3, 18/12/2026): đề và hình đề **không ghi** "kéo/nén" hay "(+)/(−)" cạnh lực; sinh viên đọc dấu theo chiều mũi tên
+  (ra xa ngàm là kéo (+), về phía ngàm là nén (−)). Mỗi bài có thêm câu chọn dấu từng lực ("Nhìn hình: lực P₁ tại A là") đặt trước câu N_z;
+  chọn sai thì báo mũi tên hướng về đâu và vì sao. "Xem đáp số" ghi dấu từng lực. Xoắn vẫn ghi "(+)/(−)" trong đề cho đến khi giảng viên chọn cách đọc dấu mômen trên hình.
   Hình gốc vẽ thanh thẳng đứng hoặc ngàm bên trái được đặt lại theo mô hình website (đầu tự do bên trái, ngàm bên phải).
 - Đáp án do bộ tính của website tính (π chính xác). Câu số chấp nhận sai số tương đối nhỏ và chấp nhận cả đáp số tính tay theo dạng gần đúng
   của giáo trình (0,1D⁴, 0,2D³) hoặc làm tròn như giáo trình. Nhập sai dấu thì báo "Sai dấu".

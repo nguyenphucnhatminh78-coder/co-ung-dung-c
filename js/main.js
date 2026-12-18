@@ -253,10 +253,33 @@
     show(1);
   }
 
+  // "Nhìn hình, chọn dấu": bấm sai thì giải thích vì sao, bấm đúng thì mở câu tiếp theo
+  function initSignPick() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-sign-pick]"), function (box) {
+      var qs = box.querySelectorAll(".sign-pick-q");
+      Array.prototype.forEach.call(qs, function (q, i) {
+        var msg = q.querySelector(".sign-pick-msg");
+        var opts = q.querySelectorAll(".sign-pick-opt");
+        Array.prototype.forEach.call(opts, function (btn) {
+          btn.addEventListener("click", function () {
+            var ok = btn.hasAttribute("data-ok");
+            Array.prototype.forEach.call(opts, function (o) { o.classList.remove("is-ok", "is-bad"); o.setAttribute("aria-pressed", "false"); });
+            btn.classList.add(ok ? "is-ok" : "is-bad");
+            btn.setAttribute("aria-pressed", "true");
+            msg.textContent = btn.getAttribute("data-msg");
+            msg.className = "sign-pick-msg " + (ok ? "is-ok" : "is-bad");
+            if (ok && qs[i + 1]) qs[i + 1].hidden = false;
+          });
+        });
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initNav();
     initSupportCards();
     initQuiz();
     initStepper();
+    initSignPick();
   });
 })();
