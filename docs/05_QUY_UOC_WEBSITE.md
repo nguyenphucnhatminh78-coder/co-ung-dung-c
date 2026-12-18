@@ -16,6 +16,13 @@ Nguồn chuyên môn vẫn là các file `01_TINH_HOC.md`, `02_KEO_NEN.md`, `03_
   Phản lực gối di động ghi `Y` (giảng viên chọn, thay cho `N` của giáo trình) ở cả Tĩnh học và Uốn.
 - Không dùng `Ax`, `Ay`, `By`.
 - Ký hiệu hiển thị bằng chỉ số dưới (X_A → X<sub>A</sub>); không hiển thị dấu gạch dưới cho sinh viên.
+- Ký hiệu đại lượng trong chữ thường của trang hiện bằng KaTeX, chữ nghiêng, không in đậm (mục B1, 18/12/2026).
+  Trong HTML vẫn viết `N<sub>z</sub>`, `σ`, `ΣX`, `ΔL`, `|M<sub>x</sub>|<sub>max</sub>`, `[σ]<sub>k</sub>`, `G·J<sub>ρ</sub>`;
+  `js/ky-hieu.js` (nạp cuối mỗi trang) đổi thành `<span class="sym" data-sym="...">` khi trang mở và khi công cụ ghi kết quả mới.
+  - Được đổi: chữ cái có chỉ số dưới, chữ Hy Lạp đứng riêng, `ΣX`/`ΔL`, `[σ]`, giá trị tuyệt đối `|…|<sub>max</sub>`.
+    Chữ cái Latinh đứng riêng (G, E, F, q, D, …) chỉ đổi trong ô "Ký hiệu cần nhớ", vì ngoài đó trùng với đơn vị (m, N, g).
+  - Không đổi: công thức đã có `data-tex`, chữ trong hình SVG, ô nhập, mã, phần tử có class `no-tex`.
+  - Số, đơn vị, dấu và cách làm tròn không đổi; chỉ đổi cách hiện ký hiệu.
 - Mômen phản lực tại ngàm A ký hiệu `m_A` (chữ m thường, như giáo trình: `m_B`, `m_D`).
   - Khi giải thích bằng lời, gọi là: "mômen phản lực tại ngàm A".
   - Nếu ngàm ở vị trí khác thì ký hiệu phải đổi theo vị trí tương ứng.
