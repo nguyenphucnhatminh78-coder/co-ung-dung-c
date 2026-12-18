@@ -32,6 +32,10 @@
     return String(r).replace(".", ",").replace("-", "−");
   }
 
+  // Diện tích thanh tròn đặc từ đường kính: F = π·d²/4 (giữ 4 chữ số thập phân như giáo trình: d = 2 cm → 3,1416)
+  function fromD(d) { return Math.PI * d * d / 4; }
+  function fmtF(F) { return String(Math.round(F * 1e4) / 1e4).replace(".", ","); }
+
   // Có dấu: "+15", "−10", "0"
   function fmtS(x) {
     var c = clean(x);
@@ -297,6 +301,8 @@
    * Đơn vị website: Nz (kN), Li (m → cm), E (kN/cm²), F (cm²) → ΔL (cm). Giữ dấu Nz: kéo làm giãn, nén làm co.
    */
   var E_DEFAULT = "20000";
+  var F_DEFAULT = "2";      // cm², số điền sẵn để thử ngay
+  var ALLOW_DEFAULT = "16"; // kN/cm², [σ] trong phần lớn bài tập giáo trình mục 7.3
 
   function validateE(raw) {
     var error = "";
@@ -1520,7 +1526,8 @@
       legend.hidden = false;
       svg.classList.remove("is-stale");
       modeButtons.forEach(function (b) { b.disabled = false; });
-      stress = { F0: "", changes: [], nextId: 1, result: null, step: 0, allow: "", check: null, cmode: null, cstep: 0,
+      // Điền sẵn F, [σ] (E đã có E_DEFAULT) để sinh viên bấm tính được ngay; đề khác thì sửa ô
+      stress = { F0: F_DEFAULT, changes: [], nextId: 1, result: null, step: 0, allow: ALLOW_DEFAULT, check: null, cmode: null, cstep: 0,
         E: E_DEFAULT, elong: null, emode: null, estep: 0 };
       setMessage("Đã vẽ sơ đồ thanh. Chọn <strong>Vẽ biểu đồ N<sub>z</sub></strong>, <strong>Hướng dẫn tôi vẽ</strong> hoặc <strong>Tôi tự vẽ</strong>.", "ok");
       setMode(null);
@@ -1824,7 +1831,13 @@
         "<div class=\"field f0-field\"><label for=\"nz-F0\">F ban đầu của thanh (cm²)</label>" +
         "<input id=\"nz-F0\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-F0-err\">" +
         "<p class=\"field-error\" id=\"nz-F0-err\"></p>" +
-        "<p class=\"field-note\">F ban đầu dùng cho đoạn đầu tiên (từ đầu tự do A). Nếu toàn thanh cùng tiết diện, chỉ cần nhập ô này.</p></div>" +
+        "<p class=\"field-note\">Lúc đầu ô này có sẵn F = 2 cm² để em bấm thử ngay. Đề cho số khác thì sửa lại. " +
+        "F ban đầu dùng cho đoạn đầu tiên (từ đầu tự do A). Nếu toàn thanh cùng tiết diện, chỉ cần nhập ô này.</p>" +
+        "<div class=\"f-from-d\"><p class=\"f-from-d-title\">Đề cho đường kính d? Tính F tại đây</p>" +
+        "<div class=\"f-from-d-row\"><label for=\"nz-d\">d (cm)</label>" +
+        "<input id=\"nz-d\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-d-out\">" +
+        "<button type=\"button\" class=\"btn btn-outline btn-small\" id=\"nz-d-go\">Tính F và điền vào ô trên</button></div>" +
+        "<p class=\"field-note\" id=\"nz-d-out\" aria-live=\"polite\">Thanh tròn đặc: F = π·d²/4. Ví dụ d = 2 cm → F = 3,1416 cm².</p></div></div>" +
         "<h4>Điểm đổi tiết diện</h4>" +
         "<p class=\"field-note\">Mỗi điểm có vị trí x (0 &lt; x &lt; L) và F mới của đoạn phía sau điểm đó. Trên hình: thanh đổi bề dày và có " +
         "<span class=\"section-key\">vạch tím đứt nét</span>. Đây <strong>không phải ngoại lực</strong>: " + NZ + " không có bước nhảy tại đó.</p>" +
@@ -1838,7 +1851,8 @@
         "<p class=\"unit-line\">Điều kiện bền: |" + SIG + "|<sub>max</sub> ≤ [σ] · Đơn vị: kN/cm²</p>" +
         "<div class=\"field f0-field\"><label for=\"nz-allow\">Ứng suất cho phép [σ] (kN/cm²)</label>" +
         "<input id=\"nz-allow\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-allow-err\">" +
-        "<p class=\"field-error\" id=\"nz-allow-err\"></p></div>" +
+        "<p class=\"field-error\" id=\"nz-allow-err\"></p>" +
+        "<p class=\"field-note\">Ô này điền sẵn [σ] = 16 kN/cm² (số dùng trong phần lớn bài tập của giáo trình). Đề cho số khác thì sửa lại.</p></div>" +
         "<p class=\"form-message\" id=\"nz-check-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"nz-check-go\">Kiểm tra bền</button>" +
         "<button type=\"button\" class=\"btn btn-outline\" id=\"nz-check-guide\">Hướng dẫn tôi kiểm tra bền</button></div>" +
@@ -1937,6 +1951,23 @@
       }
 
       F0in.addEventListener("input", function () { stress.F0 = F0in.value; invalidate(); });
+      // Ô phụ: tính F = π·d²/4 từ đường kính d rồi điền vào ô F ban đầu
+      var dIn = document.getElementById("nz-d");
+      var dOut = document.getElementById("nz-d-out");
+      document.getElementById("nz-d-go").addEventListener("click", function () {
+        var d = parseNum(dIn.value);
+        if (!(d > 0) || d > 1000) {
+          dOut.textContent = "Hãy nhập đường kính d là một số dương, đơn vị cm (ví dụ 2 hoặc 1,5).";
+          dOut.classList.add("is-error");
+          return;
+        }
+        var F = fromD(d);
+        dOut.classList.remove("is-error");
+        dOut.innerHTML = "F = π·d²/4 = π·" + fmt(d) + "²/4 = <strong>" + fmtF(F) + " cm²</strong>. Đã điền vào ô F ban đầu.";
+        F0in.value = fmtF(F);
+        stress.F0 = F0in.value;
+        invalidate();
+      });
       addBtnS.addEventListener("click", function () {
         if (stress.changes.length >= MAX_SECTIONS) return;
         stress.changes.push({ id: stress.nextId++, x: "", F: "" });

@@ -1020,11 +1020,17 @@
   }
 
   /* ===================== Ví dụ của giáo trình (mục 6.1.2, 6.2.4) ===================== */
-  var EXAMPLE = { L: "3", support: { type: "goi", pin: "0", roller: "2" },
+  // Bài mở đầu (không có trong giáo trình): dầm đơn giản, một lực ở giữa nhịp.
+  // YA = YB = 10 kN, Mx max = 20 kN·m tại giữa nhịp. Dùng cho nút "Ví dụ mẫu" và lần mở trang đầu tiên.
+  var EXAMPLE = { L: "4", support: { type: "goi", pin: "0", roller: "4" },
+    loads: [{ kind: "P", x: "2", x2: "", val: "20", dir: "down" }] };
+
+  var TEXTBOOK_VD1 = { L: "3", support: { type: "goi", pin: "0", roller: "2" },
     loads: [{ kind: "m", x: "0", x2: "", val: "22", dir: "cw" }, { kind: "P", x: "1", x2: "", val: "18", dir: "up" }, { kind: "P", x: "3", x2: "", val: "12", dir: "down" }] };
 
   var TEXTBOOK = [
-    { label: "Ví dụ 1", note: "Hình 6.3 · m, P₁ lên, P₂ xuống", data: EXAMPLE },
+    { label: "Bài mở đầu", note: "Dầm đơn giản · 1 lực giữa nhịp", data: EXAMPLE, intro: true },
+    { label: "Ví dụ 1", note: "Hình 6.3 · m, P₁ lên, P₂ xuống", data: TEXTBOOK_VD1 },
     { label: "Ví dụ 2", note: "Hình 6.4 · m tại gối C", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" },
       loads: [{ kind: "P", x: "1", x2: "", val: "10", dir: "down" }, { kind: "m", x: "2", x2: "", val: "20", dir: "cw" }, { kind: "P", x: "3", x2: "", val: "30", dir: "up" }] } },
     { label: "Ví dụ 3", note: "Hình 6.13 · P, m", data: { L: "3", support: { type: "goi", pin: "0", roller: "3" },
@@ -1334,7 +1340,7 @@
     }
 
     function textbookChips() {
-      return "<div class=\"tb-examples\"><p class=\"tb-examples-title\">📘 Thử nhanh với ví dụ của giáo trình</p><div class=\"tb-examples-list\">" +
+      return "<div class=\"tb-examples\"><p class=\"tb-examples-title\">📘 Thử nhanh: bắt đầu từ bài mở đầu, rồi đến Ví dụ 1–7 của giáo trình</p><div class=\"tb-examples-list\">" +
         TEXTBOOK.map(function (ex, i) { return "<button type=\"button\" class=\"tb-chip\" data-ex=\"" + i + "\"><strong>" + ex.label + "</strong><span>" + ex.note + "</span></button>"; }).join("") +
         "</div></div>";
     }
