@@ -446,3 +446,12 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Đầu lộ trình mỗi module có thẻ `.trade-ex` "Gặp ở nghề Nhiệt lạnh": Tĩnh học giá treo dàn nóng, Kéo – nén ty treo dàn lạnh,
     Xoắn trục quạt, Uốn dầm đỡ máy nén. Hình `hinh/nl-*.svg` là hình minh họa vẽ bằng TikZ, không có số liệu, không dùng để tính.
     Chữ trên hình ≥ 12 px: hiện hình đúng cỡ gốc (`width`/`height` = pt × 4/3), không thu nhỏ.
+- Cơ bản và Mở rộng (A7, 18/12/2026): phần Cơ bản (các bước trong lộ trình) đủ để thi; phần Mở rộng gập sẵn trong `details.more-box`,
+  tiêu đề bắt đầu bằng "Mở rộng (không bắt buộc để thi)". Nội dung, công thức, công cụ giữ nguyên, chỉ gập lại.
+  - Xoắn: đổi đơn vị (N·m, mm, MPa, N/m²), công suất `m = 9,55·N/n`, chọn kích thước, tải trọng cho phép là Mở rộng.
+    Công cụ có mục `#mz-ext`; khi gập, các ô chọn đơn vị và khối "Chọn kích thước · Tải trọng cho phép" (lớp `.ext-only`) bị ẩn,
+    công cụ tính theo kN·m, cm, kN/cm² (nhãn ô [τ], G ghi đơn vị đang dùng). Ví dụ giáo trình dùng đơn vị khác hoặc chọn kích thước
+    (Ví dụ 4, 5, 7) thì tự mở mục Mở rộng. Không có JS thì mọi ô vẫn hiện.
+  - Kéo – nén: quy tắc "đoạn có q" chuyển xuống mục Mở rộng dưới các thẻ quy tắc; các quy tắc còn lại đánh số 1–9.
+  - Uốn: phần lực phân bố q trong quy tắc Q<sub>y</sub> số 3 và M<sub>x</sub> số 3 nằm trong mục Mở rộng của thẻ; công cụ vẫn nhập được q
+    (ghi "phần Mở rộng" ở lựa chọn loại tải).

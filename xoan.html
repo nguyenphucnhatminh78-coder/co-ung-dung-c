@@ -138,7 +138,7 @@
             <li><a class="path-step" href="#dieu-kien-ben"><span class="path-num">4</span><span class="path-body"><strong>Kiểm tra bền</strong><span><span class="tex-inline" data-tex="\tau_{\max} \le [\tau]">τ<sub>max</sub> ≤ [τ]</span>.</span></span></a></li>
             <li><a class="path-step" href="#bien-dang"><span class="path-num">5</span><span class="path-body"><strong>Kiểm tra cứng</strong><span><span class="tex-inline" data-tex="\theta_{\max} = \dfrac{|M_z|}{G \cdot J_\rho} \le [\theta]">θ<sub>max</sub> = |M<sub>z</sub>| / (G · J<sub>ρ</sub>) ≤ [θ]</span>.</span></span></a></li>
           </ol>
-          <p class="path-more">Làm xong 5 bước, luyện tập ở <a href="#tu-tao-mz">Tự tạo bài toán</a> và <a href="#bai-tap">Bài tập tự luyện</a>.</p>
+          <p class="path-more">5 bước này là phần <strong>Cơ bản, đủ để thi</strong>; phần <strong>Mở rộng</strong> được gập sẵn. Luyện tập ở <a href="#tu-tao-mz">Tự tạo bài toán</a> và <a href="#bai-tap">Bài tập tự luyện</a>.</p>
           <div class="sign-box">
             <p class="sign-box-title">Dấu cần nhớ ở bài này</p>
             <ul>
@@ -377,10 +377,14 @@
             <h3>2. Ba dạng bài toán</h3>
             <ul class="sign-list">
               <li><strong>Kiểm tra bền:</strong> <span class="tex-inline" data-tex="\tau_{\max} = \dfrac{|M_z|}{W_o} \le [\tau]">τ<sub>max</sub> = |M<sub>z</sub>| / W<sub>o</sub> ≤ [τ]</span>.</li>
+            </ul>
+            <details class="more-box"><summary>Mở rộng (không bắt buộc để thi): tải trọng cho phép, chọn kích thước</summary>
+            <ul class="sign-list">
               <li><strong>Xác định tải trọng cho phép:</strong> <span class="tex-inline" data-tex="M_z \le [\tau] \cdot W_o">M<sub>z</sub> ≤ [τ] · W<sub>o</sub></span>.</li>
               <li><strong>Chọn kích thước mặt cắt:</strong> <span class="tex-inline" data-tex="W_o \ge \dfrac{M_z}{[\tau]}">W<sub>o</sub> ≥ M<sub>z</sub> / [τ]</span> ⇒ tròn đặc <span class="tex-inline" data-tex="D \ge \sqrt[3]{\dfrac{M_z}{0{,}2[\tau]}}">D ≥ ∛(M<sub>z</sub> / (0,2[τ]))</span>; tròn rỗng <span class="tex-inline" data-tex="D \ge \sqrt[3]{\dfrac{M_z}{0{,}2(1 - \eta^{4})[\tau]}}">D ≥ ∛(M<sub>z</sub> / (0,2(1 − η⁴)[τ]))</span>.</li>
             </ul>
-            <p class="card-note">Công cụ bên dưới làm được cả 3 dạng: <strong>kiểm tra bền</strong>, <strong>chọn kích thước</strong> (đường kính D), <strong>tìm tải trọng cho phép</strong> (từng đoạn).</p>
+            </details>
+            <p class="card-note">Công cụ bên dưới làm được cả 3 dạng. <strong>Chọn kích thước</strong> và <strong>tải trọng cho phép</strong> hiện khi em mở mục Mở rộng của công cụ.</p>
           </article>
 
           <article class="rule-card">
@@ -475,9 +479,9 @@
     </section>
 
     <!-- ===== CÔNG SUẤT – TỐC ĐỘ QUAY – MÔMEN XOẮN (giáo trình mục 8.3.1.1) ===== -->
-    <section data-fold data-fold-btn="Mở công cụ" data-fold-lead="Tính mômen xoắn m từ công suất N (kW) và tốc độ quay n (vòng/phút)." id="cong-suat" class="section section-alt">
+    <section data-fold data-fold-btn="Mở công cụ" data-fold-lead="Mở rộng, không bắt buộc để thi: tính mômen xoắn m từ công suất N (kW) và tốc độ quay n (vòng/phút)." id="cong-suat" class="section section-alt">
       <div class="container">
-        <p class="section-tag">Công suất</p>
+        <p class="section-tag">Mở rộng · Công suất</p>
         <h2>Từ công suất ra mômen xoắn</h2>
         <div class="power-card">
           <div class="power-text">
@@ -529,6 +533,11 @@
           <p class="tool-howto-tip">Lần đầu nên chọn <strong>Hướng dẫn tôi vẽ</strong>.</p>
         </div>
 
+        <details class="more-box ext-toggle" id="mz-ext">
+          <summary>Mở rộng (không bắt buộc để thi): đề cho đơn vị N·m, mm, MPa; chọn kích thước; tải trọng cho phép</summary>
+          <p>Phần Cơ bản dùng mômen kN·m, đường kính cm, ứng suất kN/cm². Mở mục này thì công cụ hiện thêm ô chọn đơn vị và khối "Chọn kích thước · Tải trọng cho phép".</p>
+        </details>
+
         <div class="builder nz-builder xo-builder">
           <form id="mz-form" class="builder-form" novalidate>
             <fieldset class="field-group">
@@ -538,7 +547,7 @@
                 <input id="mz-L" name="L" type="text" inputmode="decimal" autocomplete="off" value="6" aria-describedby="mz-err-L">
                 <p class="field-error" id="mz-err-L"></p>
               </div>
-              <div class="field">
+              <div class="field ext-only">
                 <label for="mz-unit-m">Đơn vị mômen</label>
                 <select id="mz-unit-m">
                   <option value="kNm">kN·m</option>

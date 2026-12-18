@@ -2650,3 +2650,28 @@ section[data-fold].is-folded h2 {
     align-items: center;
   }
 }
+
+/* A7: phần "Mở rộng" gập sẵn; công cụ Xoắn ẩn ô đổi đơn vị, chọn kích thước, tải trọng cho phép khi chưa mở */
+.ext-toggle {
+  margin: 0 0 14px;
+}
+
+.ext-scope:not(.ext-on) .ext-only {
+  display: none;
+}
+
+.ext-box {
+  margin-top: 16px;
+}
+
+.ext-box-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.ext-box-body > div {
+  flex: 1 1 220px;
+}
