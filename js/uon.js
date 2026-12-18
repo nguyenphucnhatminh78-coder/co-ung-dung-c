@@ -295,6 +295,93 @@
     return rc.name + " = " + fmt(rc.value) + (rc.kind === "C" ? " kN·m" : " kN") + (rc.kind === "X" ? " (không có tải nằm ngang)" : " – " + reactionWord(rc));
   }
 
+  /* Giải thích dấu từng số hạng của phương trình mômen tại điểm p (như phần Tĩnh học):
+   * cánh tay đòn, chiều lực, nằm bên nào của p → làm dầm quay chiều nào → dấu (+) hay (−). */
+  function turnWord(sg) { return sg > 0 ? "quay ngược chiều kim đồng hồ → dấu (+)" : "quay cùng chiều kim đồng hồ → dấu (−)"; }
+
+  function signNotes(r, p, unknowns) {
+    var model = r.model, pts = r.points, pn = nameAt(pts, p);
+    var items = [], atP = [];
+    function forceNote(label, up, x, termText, extra) {
+      var arm = x - p;
+      if (near(arm, 0)) { atP.push(label); return; }
+      var sg = (up ? 1 : -1) * arm > 0 ? 1 : -1;
+      items.push("<li>" + label + ": " + (extra || "") + "cánh tay đòn " + fmt(Math.abs(arm)) + " m; hướng " + (up ? "lên" : "xuống") + ", nằm bên " +
+        (arm > 0 ? "phải" : "trái") + " " + pn + " → làm dầm " + turnWord(sg) + ": <strong>" + (sg > 0 ? "+ " : "− ") + termText + "</strong>.</li>");
+    }
+    model.loads.forEach(function (ld, i) {
+      var nm = loadName(model, i);
+      if (ld.kind === "P") forceNote(nm, ld.dir === "up", ld.x, nm + "·" + fmt(Math.abs(ld.x - p)));
+      else if (ld.kind === "m") {
+        var sg = ld.dir === "ccw" ? 1 : -1;
+        items.push("<li>" + nm + ": mômen tập trung " + (sg > 0 ? "ngược" : "cùng") + " chiều kim đồng hồ → dấu " + (sg > 0 ? "(+)" : "(−)") +
+          ", cộng thẳng vào, không nhân cánh tay đòn: <strong>" + (sg > 0 ? "+ " : "− ") + nm + "</strong>.</li>");
+      } else {
+        var len = ld.x2 - ld.x, xc = (ld.x + ld.x2) / 2;
+        forceNote(nm, ld.dir === "up", xc, nm + "·" + fmt(len) + "·" + fmt(Math.abs(xc - p)),
+          "thay bằng hợp lực " + nm + "·" + fmt(len) + " = " + fmt(ld.val * len) + " kN đặt ở giữa đoạn " + nameAt(pts, ld.x) + nameAt(pts, ld.x2) + "; ");
+      }
+    });
+    (unknowns || []).forEach(function (u) {
+      if (u.kind === "C") items.push("<li>" + u.name + " (ẩn, giả định ngược chiều kim đồng hồ) → dấu (+): <strong>+ " + u.name + "</strong>.</li>");
+      else forceNote(u.name + " (ẩn, giả định hướng lên)", true, u.x, u.name + "·" + fmt(Math.abs(u.x - p)));
+    });
+    if (atP.length) items.push("<li>" + atP.join(", ") + " đặt tại " + pn + " → cánh tay đòn bằng 0, không có trong phương trình.</li>");
+    return "<ul class=\"guide-list sign-notes\">" + items.join("") + "</ul>";
+  }
+
+  function whyBox(html, open) {
+    return "<details class=\"sign-why\"" + (open ? " open" : "") + "><summary>Vì sao mỗi số hạng mang dấu này?</summary>" + html + "</details>";
+  }
+
+  // Bước kiểm tra: thay số phản lực vào một phương trình chưa dùng để giải.
+  // items: { sym, num, sg, val } với sg = ±1, val = trị số của số hạng (chưa làm tròn).
+  function numTerm(v) { return v < 0 ? "(" + fmt(v) + ")" : fmt(v); }
+  function checkEq(title, items) {
+    var sym = items.map(function (t, k) { return (k === 0 ? (t.sg > 0 ? "" : "− ") : (t.sg > 0 ? " + " : " − ")) + t.sym; }).join("");
+    var num = items.map(function (t, k) { return (k === 0 ? (t.sg > 0 ? "" : "− ") : (t.sg > 0 ? " + " : " − ")) + t.num; }).join("");
+    var exact = items.reduce(function (a, t) { return a + t.sg * t.val; }, 0);
+    var shown = items.reduce(function (a, t) { return a + t.sg * t.shownVal; }, 0);
+    var ok = Math.abs(exact) < 1e-6;
+    var tail = !ok ? " = " + fmt(exact) + " ✘" : Math.abs(shown) < 1e-9 ? " = 0 ✔" : " ≈ 0 ✔ (khác 0 một chút do làm tròn các phản lực)";
+    return "<p class=\"" + (ok ? "check-ok" : "check-bad") + "\">Kiểm tra " + title + ": " + sym + " = " + num + tail + "</p>";
+  }
+  function rnd(v) { return Math.round(clean(v) * 1000) / 1000; }
+
+  function checkStep(r) {
+    var model = r.model, s = model.support, rc = r.reactions, items = [];
+    function load(fn) {
+      model.loads.forEach(function (ld, i) { fn(ld, loadName(model, i)); });
+    }
+    if (s.type === "goi") {
+      // ΣY = 0 (chưa dùng khi giải)
+      load(function (ld, nm) {
+        var up = ld.dir === "up" ? 1 : -1;
+        if (ld.kind === "P") items.push({ sym: nm, num: fmt(ld.val), sg: up, val: ld.val, shownVal: rnd(ld.val) });
+        if (ld.kind === "q") { var len = ld.x2 - ld.x; items.push({ sym: nm + "·" + fmt(len), num: fmt(ld.val) + "·" + fmt(len), sg: up, val: ld.val * len, shownVal: rnd(ld.val) * rnd(len) }); }
+      });
+      [rc[1], rc[2]].forEach(function (c) { items.push({ sym: c.name, num: numTerm(c.value), sg: 1, val: c.value, shownVal: rnd(c.value) }); });
+      return checkEq("ΣY = 0", items);
+    }
+    // Ngàm: Σm tại đầu kia của dầm = 0 (chưa dùng khi giải)
+    var xf = s.type === "ngam-trai" ? 0 : r.L, po = s.type === "ngam-trai" ? r.L : 0, pn = nameAt(r.points, po);
+    function forceAt(sym, symF, valF, up, x) {
+      var arm = x - po;
+      if (near(arm, 0)) return;
+      var sg = up * arm > 0 ? 1 : -1, a = Math.abs(arm);
+      items.push({ sym: sym + "·" + fmt(a), num: symF + "·" + fmt(a), sg: sg, val: valF * a, shownVal: rnd(valF) * rnd(a) });
+    }
+    load(function (ld, nm) {
+      var up = ld.dir === "up" ? 1 : -1;
+      if (ld.kind === "P") forceAt(nm, fmt(ld.val), ld.val, up, ld.x);
+      else if (ld.kind === "m") items.push({ sym: nm, num: fmt(ld.val), sg: ld.dir === "ccw" ? 1 : -1, val: ld.val, shownVal: rnd(ld.val) });
+      else { var len = ld.x2 - ld.x; forceAt(nm + "·" + fmt(len), fmt(ld.val) + "·" + fmt(len), ld.val * len, up, (ld.x + ld.x2) / 2); }
+    });
+    forceAt(rc[1].name, numTerm(rc[1].value), rc[1].value, 1, xf);
+    items.push({ sym: rc[2].name, num: numTerm(rc[2].value), sg: 1, val: rc[2].value, shownVal: rnd(rc[2].value) });
+    return checkEq("Σm<sub>" + pn + "</sub> = 0 (mômen lấy tại đầu " + pn + ")", items);
+  }
+
   function reactionSteps(r) {
     var s = r.model.support, pts = r.points, rc = r.reactions;
     if (s.type === "goi") {
@@ -302,8 +389,10 @@
       var eqA = eqTerms(r, s.pin, { sign: s.roller > s.pin ? "+" : "−", text: rc[2].name + "·" + fmt(Math.abs(s.roller - s.pin)) });
       var eqC = eqTerms(r, s.roller, { sign: s.pin > s.roller ? "+" : "−", text: rc[1].name + "·" + fmt(Math.abs(s.pin - s.roller)) });
       return "<ul class=\"guide-list\"><li>ΣX = 0 ⇒ " + rc[0].name + " = 0.</li>" +
-        "<li>Σm<sub>" + pin + "</sub> = 0: " + eqA + " = 0 ⇒ <strong>" + rc[2].name + " = " + fmt(rc[2].value) + " kN</strong></li>" +
-        "<li>Σm<sub>" + rol + "</sub> = 0: " + eqC + " = 0 ⇒ <strong>" + rc[1].name + " = " + fmt(rc[1].value) + " kN</strong></li></ul>";
+        "<li>Σm<sub>" + pin + "</sub> = 0: " + eqA + " = 0 ⇒ <strong>" + rc[2].name + " = " + fmt(rc[2].value) + " kN</strong>" +
+        whyBox(signNotes(r, s.pin, [{ name: rc[2].name, x: s.roller }]), true) + "</li>" +
+        "<li>Σm<sub>" + rol + "</sub> = 0: " + eqC + " = 0 ⇒ <strong>" + rc[1].name + " = " + fmt(rc[1].value) + " kN</strong>" +
+        whyBox(signNotes(r, s.roller, [{ name: rc[1].name, x: s.pin }]), false) + "</li></ul>";
     }
     var xf = s.type === "ngam-trai" ? 0 : r.L;
     var fx = nameAt(pts, xf);
@@ -316,8 +405,10 @@
     var eqY = (termsY ? termsY + " + " : "") + rc[1].name;
     var eqM = eqTerms(r, xf, { sign: "+", text: rc[2].name });
     return "<ul class=\"guide-list\"><li>ΣX = 0 ⇒ " + rc[0].name + " = 0.</li>" +
-      "<li>ΣY = 0: " + eqY + " = 0 ⇒ <strong>" + rc[1].name + " = " + fmt(rc[1].value) + " kN</strong></li>" +
-      "<li>Σm<sub>" + fx + "</sub> = 0: " + eqM + " = 0 ⇒ <strong>" + rc[2].name + " = " + fmt(rc[2].value) + " kN·m</strong></li></ul>";
+      "<li>ΣY = 0: " + eqY + " = 0 ⇒ <strong>" + rc[1].name + " = " + fmt(rc[1].value) + " kN</strong>" +
+      "<p class=\"field-note\">Lực hướng lên mang dấu (+), hướng xuống mang dấu (−).</p></li>" +
+      "<li>Σm<sub>" + fx + "</sub> = 0: " + eqM + " = 0 ⇒ <strong>" + rc[2].name + " = " + fmt(rc[2].value) + " kN·m</strong>" +
+      whyBox(signNotes(r, xf, [{ name: rc[1].name, x: xf }, { name: rc[2].name, kind: "C" }]), true) + "</li></ul>";
   }
 
   function shapeQ(sg) {
@@ -339,7 +430,7 @@
     steps.push({ title: "Tính phản lực liên kết",
       html: "<p>Giả định các phản lực Y hướng lên" + (model.support.type === "goi" ? "" : ", mômen ngàm ngược chiều kim đồng hồ") + "; mômen ngược chiều kim đồng hồ mang dấu (+) trong phương trình cân bằng.</p>" +
         reactionSteps(r) + "<ul class=\"guide-list\">" + r.reactions.map(function (rc) { return "<li>" + reactionLine(rc) + "</li>"; }).join("") + "</ul>" +
-        "<p class=\"check-ok\">✔ Kiểm tra ΣY = 0: tổng lực theo phương đứng bằng " + fmt(r.checkY) + ".</p>", view: { stage: 1 } });
+        checkStep(r), view: { stage: 1 } });
     var qList = [];
     pts.forEach(function (p, i) {
       var jumps = p.forces.filter(function (f) { return f.F !== 0; });
@@ -1180,7 +1271,7 @@
       stale.hidden = true;
       svg.classList.remove("is-stale");
       modeButtons.forEach(function (b) { b.disabled = false; });
-      setMsg("Đã vẽ sơ đồ dầm. Chọn <strong>Vẽ biểu đồ</strong>, <strong>Hướng dẫn tôi vẽ</strong> hoặc <strong>Tôi tự làm</strong>.", "ok");
+      setMsg("Đã vẽ sơ đồ tĩnh. Chọn <strong>Vẽ biểu đồ</strong>, <strong>Hướng dẫn tôi vẽ</strong> hoặc <strong>Tôi tự làm</strong>.", "ok");
       setMode(null);
       return true;
     }
@@ -1194,7 +1285,7 @@
         p[0].setAttribute("aria-pressed", String(m === p[1]));
         p[0].classList.toggle("btn-outline", m !== p[1]);
       });
-      title.innerHTML = m === "full" ? "Sơ đồ dầm, biểu đồ " + QY + " và " + MX : m === "guide" ? "Hướng dẫn vẽ biểu đồ " + QY + ", " + MX : m === "self" ? "Tự làm: phản lực, " + QY + ", " + MX : m === "ben" ? "Biểu đồ " + MX + " và mặt cắt nguy hiểm" : "Sơ đồ dầm";
+      title.innerHTML = m === "full" ? "Sơ đồ tĩnh, biểu đồ " + QY + " và " + MX : m === "guide" ? "Hướng dẫn vẽ biểu đồ " + QY + ", " + MX : m === "self" ? "Tự làm: phản lực, " + QY + ", " + MX : m === "ben" ? "Biểu đồ " + MX + " và mặt cắt nguy hiểm" : "Sơ đồ tĩnh";
       if (!m) { panel.hidden = true; panel.innerHTML = ""; }
       render();
     }
@@ -1209,6 +1300,7 @@
       panel.innerHTML = "<div class=\"solution-block\"><h3>Kết quả</h3>" +
         textbookChips() +
         "<h4>Phản lực liên kết</h4>" + reactionSteps(r) + "<ul class=\"guide-list\">" + r.reactions.map(function (rc) { return "<li>" + reactionLine(rc) + "</li>"; }).join("") + "</ul>" +
+        checkStep(r) +
         "<h4>" + QY + " và " + MX + " từng đoạn</h4><div class=\"table-wrap\"><table class=\"summary-table nz-table uon-table\"><thead><tr><th scope=\"col\">Đoạn</th><th scope=\"col\">q</th>" +
         "<th scope=\"col\">" + QY + " (kN)</th><th scope=\"col\">Dạng " + QY + "</th><th scope=\"col\">" + MX + " (kN·m)</th><th scope=\"col\">Dạng " + MX + "</th></tr></thead><tbody>" + segRows + "</tbody></table></div>" +
         "<p class=\"danger-note\">|" + MX + "|<sub>max</sub> = " + fmt(r.Mmax) + " kN·m" + (r.MmaxAt.length ? " tại " + r.MmaxAt.map(function (w) { return w.at; }).join(", ") : "") + " (mặt cắt nguy hiểm, chấm đỏ trên biểu đồ).</p>" +
@@ -1379,7 +1471,7 @@
     if (ltBox && window.LuyenTap) {
       window.LuyenTap.render(ltBox, EXERCISES_UON.map(function (ex) {
         var b = buildExerciseUon(ex);
-        // Hình đề: chỉ sơ đồ dầm, gối, tải trọng và kích thước (chưa có phản lực, chưa có biểu đồ)
+        // Hình đề: chỉ sơ đồ tĩnh, gối, tải trọng và kích thước (chưa có phản lực, chưa có biểu đồ)
         b.figure = function (fsvg, w) { draw(fsvg, b.result.r, { stage: 0, reactions: false, compact: true, W: w }); };
         b.open = function () {
           if (ex.check) loadBen(ex.data, JSON.parse(JSON.stringify(ex.check.sec)), ex.allow);
@@ -1433,7 +1525,7 @@
     module.exports = { parseNum: parseNum, fmt: fmt, validate: validate, solve: solve, buildGuide: buildGuide, selfExercise: selfExercise,
       validateSection: validateSection, sectionWx: sectionWx, checkBend: checkBend, bendSteps: bendSteps, bendResult: bendResult,
       chooseSize: chooseSize, chooseText: chooseText, EXERCISES_UON: EXERCISES_UON, buildExerciseUon: buildExerciseUon,
-      reactionSteps: reactionSteps, TEXTBOOK: TEXTBOOK, EXAMPLE: EXAMPLE };
+      reactionSteps: reactionSteps, checkStep: checkStep, signNotes: signNotes, TEXTBOOK: TEXTBOOK, EXAMPLE: EXAMPLE };
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

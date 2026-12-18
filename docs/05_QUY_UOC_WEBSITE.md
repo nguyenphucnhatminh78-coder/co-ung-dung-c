@@ -10,18 +10,23 @@ Nguồn chuyên môn vẫn là các file `01_TINH_HOC.md`, `02_KEO_NEN.md`, `03_
 
 ## A. Ký hiệu giao diện
 
-- Giữ cách trình bày phương trình cân bằng:
-  - ΣF_x = 0
-  - ΣF_y = 0
-  - ΣM_A = 0
+- Phương trình cân bằng viết theo giáo trình (Chương 1, 4): `ΣX = 0`, `ΣY = 0`, `Σm_A = 0` (mômen lấy tại điểm A; hiển thị Σm<sub>A</sub>).
+  Không dùng `ΣF_x`, `ΣF_y`, `ΣM_A`. (Giảng viên yêu cầu ngày 18/12/2026, mục A2.)
 - Phản lực của dầm có A là gối cố định, B là gối di động: `X_A`, `Y_A`, `Y_B`.
+  Phản lực gối di động ghi `Y` (giảng viên chọn, thay cho `N` của giáo trình) ở cả Tĩnh học và Uốn.
 - Không dùng `Ax`, `Ay`, `By`.
 - Ký hiệu hiển thị bằng chỉ số dưới (X_A → X<sub>A</sub>); không hiển thị dấu gạch dưới cho sinh viên.
-- Mômen phản lực tại ngàm A hiển thị `M_A`.
-  - Đây là quy ước hiển thị của website để sinh viên dễ phân biệt vị trí A.
-  - Không được ghi hoặc ngụ ý rằng giáo trình bắt buộc dùng ký hiệu `M_A`.
+- Mômen phản lực tại ngàm A ký hiệu `m_A` (chữ m thường, như giáo trình: `m_B`, `m_D`).
   - Khi giải thích bằng lời, gọi là: "mômen phản lực tại ngàm A".
   - Nếu ngàm ở vị trí khác thì ký hiệu phải đổi theo vị trí tương ứng.
+- Tên hình: hình dầm với gối/ngàm và tải gọi là **sơ đồ tĩnh** (giáo trình Ch.6: "vẽ sơ đồ tĩnh").
+  Hình sau khi bỏ liên kết, thay bằng phản lực gọi là **sơ đồ tĩnh sau khi giải phóng liên kết**
+  (giáo trình Ch.1: vật khảo sát khi đó "xem như là vật tự do"; câu này giữ ở phần lý thuyết). Không dùng "sơ đồ dầm", "sơ đồ vật tự do".
+  Kéo – nén và Xoắn giữ "sơ đồ thanh", "sơ đồ trục".
+- Lời giải phản lực ở Tĩnh học và Uốn: mỗi số hạng của phương trình mômen có giải thích dấu
+  (cánh tay đòn, chiều lực, nằm bên nào → làm dầm quay chiều nào → dấu), mômen tập trung cộng thẳng, q thay bằng hợp lực ở giữa đoạn.
+  Có bước kiểm tra bằng một phương trình chưa dùng để giải (gối: ΣY = 0; ngàm: Σm tại đầu kia), thay số đầy đủ.
+  Nếu tổng các số đã làm tròn khác 0 một chút thì ghi "≈ 0" và nói rõ do làm tròn.
 
 ## B. Kéo – nén
 
@@ -298,10 +303,11 @@ Nguồn: Giáo trình 2025 Chương 6 mục 6.1.2 (Ví dụ 1–7, Hình 6.3–6
   Tải: lực tập trung thẳng đứng (lên/xuống), mômen tập trung (cùng/ngược chiều KĐH), lực phân bố đều q (lên/xuống) trên một đoạn. Tối đa 6 tải.
   Chưa hỗ trợ: lực xiên, q thay đổi bậc nhất (chỉ nêu trong lý thuyết).
 - Tên điểm A, B, C, … từ trái sang phải tại: hai đầu dầm, gối, điểm đặt tải, hai đầu đoạn q. Đoạn AB, BC, ….
-- Phản lực theo cách viết của giáo trình: gối cố định `X`, `Y`; gối di động `N`; ngàm `X`, `Y`, `m` (ví dụ `X_A, Y_A, N_C`; `X_D, Y_D, m_D`),
-  hiển thị bằng chỉ số dưới. Giả định `Y`, `N` hướng lên, `m` ngàm ngược chiều KĐH; phương trình mômen lấy ngược chiều KĐH dương
+- Phản lực: gối cố định `X`, `Y`; gối di động `Y` (giảng viên chọn, giáo trình ghi `N`); ngàm `X`, `Y`, `m` (ví dụ `X_A, Y_A, Y_C`; `X_D, Y_D, m_D`),
+  hiển thị bằng chỉ số dưới. Giả định `Y` hướng lên, `m` ngàm ngược chiều KĐH; phương trình mômen lấy ngược chiều KĐH dương
   (như Ví dụ 1–7). Kết quả âm thì ghi "chiều thực hướng xuống, ngược chiều giả định" (như Tĩnh học).
-  Gối hai đầu: ΣX = 0, Σm tại gối cố định = 0 (tìm N), Σm tại gối di động = 0 (tìm Y), kiểm tra ΣY = 0. Ngàm: ΣX, ΣY, Σm tại ngàm.
+  Gối hai đầu: ΣX = 0, Σm tại gối cố định = 0 (tìm Y gối di động), Σm tại gối di động = 0 (tìm Y gối cố định), kiểm tra ΣY = 0 có thay số.
+  Ngàm: ΣX, ΣY, Σm tại ngàm; kiểm tra Σm tại đầu kia có thay số. Mỗi phương trình mômen có mục "Vì sao mỗi số hạng mang dấu này?" (xem mục A).
 - **Quy tắc vẽ nhanh (đối chiếu Ví dụ 1–7):** vẽ trái → phải; tung độ dương ở trên; khởi đầu tại trục thì kết thúc tại trục.
   Qy: bước nhảy tại lực tập trung (kể cả phản lực), **theo chiều lực** (lên → nhảy lên); biến thiên trên đoạn = diện tích q.
   Mx: bước nhảy tại mômen tập trung, **cùng chiều KĐH mang dấu (+)** (nhảy lên); biến thiên trên đoạn = diện tích Qy.
@@ -354,8 +360,8 @@ Giai đoạn 1 — Nhận dạng bài toán (theo `01_TINH_HOC.md`, mục 4):
 Giai đoạn 2 — Lập và giải phương trình:
 
 - đếm số ẩn;
-- viết ΣF_x = 0;
-- viết ΣF_y = 0;
+- viết ΣX = 0;
+- viết ΣY = 0;
 - viết phương trình mômen;
 - tính các phản lực;
 - kiểm tra;
