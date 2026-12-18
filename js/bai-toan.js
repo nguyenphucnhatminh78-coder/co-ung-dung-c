@@ -929,7 +929,8 @@
 
     steps.push({
       title: "Đếm số ẩn",
-      body: "<p>Có 3 ẩn: " + reactNames.join(", ") + ". Hệ lực phẳng có 3 phương trình cân bằng " +
+      body: "<p>Có 3 ẩn: " + reactNames.join(", ") + ". Các lực và mômen ở đây cùng nằm trên một mặt phẳng, mỗi lực một hướng " +
+        "(giáo trình gọi là hệ lực phẳng bất kỳ). Hệ này có 3 phương trình cân bằng " +
         "(ΣX = 0, ΣY = 0, Σm<sub>" + A + "</sub> = 0) → đủ để tìm cả 3 ẩn.</p>"
     });
 
@@ -939,10 +940,10 @@
       title: "Viết ΣX = 0",
       body: (noH
         ? "<p>Theo phương ngang chỉ có " + XA + ". Các lực chủ động đều thẳng đứng nên không có thành phần ngang" +
-          (r.moms.length ? "; ngẫu lực không xuất hiện trong phương trình hình chiếu vì tổng hình chiếu của ngẫu lực bằng 0" : "") + ".</p>" +
+          (r.moms.length ? "; ngẫu lực (cặp hai lực bằng nhau, ngược chiều, chỉ làm vật quay; trên hình là mômen m) không xuất hiện trong phương trình hình chiếu vì tổng hình chiếu của ngẫu lực bằng 0" : "") + ".</p>" +
           "<p class=\"eq-line\">ΣX = 0: " + XA + " = 0 → <strong>" + XA + " = 0</strong></p>"
         : "<p>Theo phương ngang có " + XA + " (sang phải: dấu +) và thành phần ngang của lực xiên (sang phải: +, sang trái: −). " +
-          "Lực thẳng đứng không có thành phần ngang" + (r.moms.length ? "; ngẫu lực không xuất hiện trong phương trình hình chiếu" : "") + ".</p>" +
+          "Lực thẳng đứng không có thành phần ngang" + (r.moms.length ? "; ngẫu lực (cặp hai lực bằng nhau, ngược chiều, chỉ làm vật quay; trên hình là mômen m) không xuất hiện trong phương trình hình chiếu" : "") + ".</p>" +
           "<p class=\"eq-line\">ΣX = 0: " + joinTerms(fxSym) + " = 0 ⇔ " + joinTerms(fxNum) + " = 0</p>" +
           "<p class=\"eq-line\">→ " + XA + " = " + (fxLoads.length > 1 ? joinTerms(flip(fxLoads)) + " = " : "") + "<strong>" + fmt(r.X) + " kN</strong></p>")
     });
