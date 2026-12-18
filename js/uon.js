@@ -1016,8 +1016,11 @@
     if (ex.check) {
       c = checkBend(r, validateSection(ex.check.sec).sec, allow);
       var both = ex.acceptBoth && c.differs;
-      qs.push({ label: "σ<sub>max</sub>", unit: "kN/cm²", answer: c.sigma, tol: 0.02, alt: c.sPi !== undefined ? [c.sPi] : [] });
-      qs.push({ label: "Kết luận kiểm tra bền", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }], answer: c.ok ? "ok" : "fail",
+      var jS = qs.length;
+      qs.push({ label: "σ<sub>max</sub>", unit: "kN/cm²", answer: c.sigma, tol: 0.02, alt: c.sPi !== undefined ? [c.sPi] : [], limit: allow, limitName: "[σ]",
+        altMsg: "Chấp nhận (cách tính chính xác có π). Theo giáo trình (0,1D³): σmax = " + c.sText + " kN/cm²." });
+      qs.push({ label: "Kết luận kiểm tra bền", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }], answer: c.ok ? "ok" : "fail", link: jS,
+        mixMsg: "Chưa đúng. Kết luận phải theo cùng cách tính với σmax em đã nhập. Theo giáo trình (0,1D³): σmax = " + c.sText + " " + c.sign + " " + c.aText + " → " + (c.ok ? "thỏa" : "không thỏa") + ".",
         alt: both ? [c.okPi ? "ok" : "fail"] : [], altMsg: "Chấp nhận theo cách tính chính xác có π (σmax = " + fmtD(c.sPi, 3) + "). Theo giáo trình (0,1D³): σmax = " + c.sText + " " + c.sign + " " + c.aText + ".",
         hint: "Chưa đúng. So sánh σmax với [σ] = " + ex.allow + " kN/cm²." });
       sol += "<p>W<sub>x</sub> = " + fmt(c.geo.W) + " cm³ → σ<sub>max</sub> = " + fmt(c.Mcm) + " / " + fmt(c.geo.W) + " = " + c.sText + " kN/cm² " + c.sign + " [σ] = " + c.aText + " → " +

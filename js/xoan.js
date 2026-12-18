@@ -1766,16 +1766,20 @@
     var solution = "<p><strong>Website:</strong> " + r.rows.map(function (q) { return MZ + "(" + q.name + ") = " + fmtS(q.Mz) + " kN·m"; }).join("; ") + ".</p>";
     if (ex.ask === "stiff") {
       var cs = checkStiff(t, parseNum(ex.allowTh), ex.thUnit);
-      qs.push({ label: THMAX + " = |" + MZ + "|<sub>max</sub> / (G·" + JR + ")", unit: "rad/m", answer: t.thetaMax, tol: 0.03, alt: [t.thetaMaxPi] });
+      var jT = qs.length;
+      qs.push({ label: THMAX + " = |" + MZ + "|<sub>max</sub> / (G·" + JR + ")", unit: "rad/m", answer: t.thetaMax, tol: 0.03, alt: [t.thetaMaxPi],
+        limit: ex.thUnit === "degm" ? null : parseNum(ex.allowTh), limitName: "[θ]" });
       qs.push({ label: "Kết luận kiểm tra cứng", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }],
-        answer: cs.ok ? "ok" : "fail", hint: "Chưa đúng. So sánh θmax với [θ] cùng đơn vị rad/m." });
+        answer: cs.ok ? "ok" : "fail", alt: cs.ok !== cs.okPi ? [cs.okPi ? "ok" : "fail"] : [], link: jT, hint: "Chưa đúng. So sánh θmax với [θ] cùng đơn vị rad/m." });
       solution += "<p>" + THMAX + " = " + fmtSig(t.thetaMax) + " rad/m " + cs.sign + " [θ] = " + ex.allowTh + " rad/m → " + (cs.ok ? "thỏa" : "không thỏa") +
         " điều kiện cứng (tham khảo – chính xác có π: " + fmtSig(t.thetaMaxPi) + " rad/m).</p>";
       text += "<p><strong>Yêu cầu:</strong> a. Tính " + MZ + " từng đoạn. b. Với D = 9,5 cm, tính " + THMAX + " và kiểm tra cứng.</p>";
     } else {
       var both = ex.acceptBoth && c.differs;
+      // Bài không hỏi τmax: cách tính em dùng được nhận ra từ ô góc xoắn φ (0,1D⁴ hay có π), kết luận phải theo cùng cách đó.
       qs.push({ label: "Kết luận kiểm tra bền", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }],
-        answer: c.ok ? "ok" : "fail", alt: both ? [c.okPi ? "ok" : "fail"] : [],
+        answer: c.ok ? "ok" : "fail", alt: both ? [c.okPi ? "ok" : "fail"] : [], link: qs.length + 1,
+        mixMsg: "Chưa đúng. Kết luận phải theo cùng cách tính với góc xoắn φ em đã nhập. Theo giáo trình (0,2D³, 0,1D⁴): τmax = " + c.maxText + " " + c.sign + " " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + ".",
         altMsg: "Chấp nhận theo cách tính chính xác có π (τmax = " + c.piText + " " + c.piSign + " " + c.piAllowText + "). Theo giáo trình (0,2D³): τmax = " + c.maxText + " " + c.sign + " " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + ".",
         hint: "Chưa đúng. So sánh τmax = " + c.maxText + " kN/cm² với [τ] = " + c.allowText + " kN/cm²." });
       qs.push({ label: "Góc xoắn φ<sub>" + t.freeName + "</sub> (đầu tự do so với ngàm)", unit: "rad", answer: t.phiTotal, tol: 0.03, alt: [t.phiTotalPi], signCheck: true });
