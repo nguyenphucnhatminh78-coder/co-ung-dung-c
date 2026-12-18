@@ -138,7 +138,39 @@
               <li>M<sub>z</sub> &gt; 0 khi nhìn vào mặt cắt thấy mômen quay ngược chiều kim đồng hồ.</li>
               <li>Vẽ từ trái sang phải: mômen (+) nhảy lên, (−) nhảy xuống; đến ngàm biểu đồ trở về trục.</li>
               <li>Góc xoắn φ dương: mặt cắt xoay theo chiều kim đồng hồ (cách ghi của giáo trình).</li>
+              <li>Mẹo đọc hình của website: mũi tên mômen ở mặt trước trục hướng lên ↑ là (+), hướng xuống ↓ là (−).</li>
             </ul>
+          </div>
+          <div class="sign-pick sign-pick-wide" data-sign-pick>
+            <p class="sign-pick-title">Nhìn hình, chọn dấu</p>
+            <div class="sign-pick-q" data-q="1">
+              <p class="sign-pick-ask">Câu 1. Hình nào là <strong>mômen dương (+)</strong>? <span class="sign-pick-hint">(nhìn mũi tên ở mặt trước trục)</span></p>
+              <div class="sign-pick-opts">
+                <button type="button" class="sign-pick-opt" data-ok="1" data-msg="Đúng. Mũi tên ở mặt trước trục hướng lên ↑, nên mômen m là dương (+).">
+                  <img src="hinh/x-24.svg" width="140" height="80" alt="Hình a: mũi tên mômen m ở mặt trước trục hướng lên">
+                  <span>Hình a</span>
+                </button>
+                <button type="button" class="sign-pick-opt" data-msg="Chưa đúng. Ở hình b mũi tên ở mặt trước trục hướng xuống ↓, đó là mômen âm (−). Mômen dương có mũi tên hướng lên ↑.">
+                  <img src="hinh/x-25.svg" width="140" height="80" alt="Hình b: mũi tên mômen m ở mặt trước trục hướng xuống">
+                  <span>Hình b</span>
+                </button>
+              </div>
+              <p class="sign-pick-msg" aria-live="polite"></p>
+            </div>
+            <div class="sign-pick-q" data-q="2" hidden>
+              <p class="sign-pick-ask">Câu 2. Hình nào là <strong>mômen âm (−)</strong>? <span class="sign-pick-hint">(nhìn mũi tên ở mặt trước trục)</span></p>
+              <div class="sign-pick-opts">
+                <button type="button" class="sign-pick-opt" data-msg="Chưa đúng. Ở hình c mũi tên ở mặt trước trục hướng lên ↑, đó là mômen dương (+). Mômen âm có mũi tên hướng xuống ↓.">
+                  <img src="hinh/x-24.svg" width="140" height="80" alt="Hình c: mũi tên mômen m ở mặt trước trục hướng lên">
+                  <span>Hình c</span>
+                </button>
+                <button type="button" class="sign-pick-opt" data-ok="1" data-msg="Đúng. Mũi tên ở mặt trước trục hướng xuống ↓, nên mômen m là âm (−). Bài tập bên dưới cũng đọc dấu theo cách này.">
+                  <img src="hinh/x-25.svg" width="140" height="80" alt="Hình d: mũi tên mômen m ở mặt trước trục hướng xuống">
+                  <span>Hình d</span>
+                </button>
+              </div>
+              <p class="sign-pick-msg" aria-live="polite"></p>
+            </div>
           </div>
           <details class="glossary">
             <summary>Ký hiệu cần nhớ <span class="glossary-hint">(bấm để xem)</span></summary>
@@ -509,8 +541,8 @@
 
             <fieldset class="field-group">
               <legend>Mômen xoắn ngoài (tập trung)</legend>
-              <p class="field-note">Với mỗi mômen ngoài, chọn rõ <strong>Mômen dương (+)</strong> hoặc <strong>Mômen âm (−)</strong>. Dấu của mômen dùng trong bài được xác định theo lựa chọn này.</p>
-              <p class="field-note">Chọn dấu theo giáo trình: vẽ từ trái sang phải, bước nhảy theo chiều mômen ngoại lực; mômen làm biểu đồ nhảy lên chọn (+), nhảy xuống chọn (−). Nếu đề đã ghi dấu thì chọn theo đề.</p>
+              <p class="field-note">Với mỗi mômen ngoài, chọn rõ <strong>(+) dương</strong> hoặc <strong>(−) âm</strong>. Website tính theo dấu em chọn.</p>
+              <p class="field-note">Nhìn hình đề: mũi tên mômen ở mặt trước trục hướng lên ↑ chọn (+), hướng xuống ↓ chọn (−). Nếu đề đã ghi dấu thì chọn theo đề.</p>
               <div id="mz-moments" class="load-list"></div>
               <button type="button" class="btn btn-outline btn-small" id="mz-add">+ Thêm mômen</button>
               <p class="field-error" id="mz-err-moments"></p>

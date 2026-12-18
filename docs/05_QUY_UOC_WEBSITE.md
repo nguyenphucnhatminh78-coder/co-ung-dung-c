@@ -119,7 +119,10 @@ Quy ước triển khai website; giảng viên giao Claude tự hoàn thiện ng
 - Chiều lực/mômen đọc từ hình của giáo trình và **đã đối chiếu với đáp số** của giáo trình.
   Kéo – nén (từ A3, 18/12/2026): đề và hình đề **không ghi** "kéo/nén" hay "(+)/(−)" cạnh lực; sinh viên đọc dấu theo chiều mũi tên
   (ra xa ngàm là kéo (+), về phía ngàm là nén (−)). Mỗi bài có thêm câu chọn dấu từng lực ("Nhìn hình: lực P₁ tại A là") đặt trước câu N_z;
-  chọn sai thì báo mũi tên hướng về đâu và vì sao. "Xem đáp số" ghi dấu từng lực. Xoắn vẫn ghi "(+)/(−)" trong đề cho đến khi giảng viên chọn cách đọc dấu mômen trên hình.
+  chọn sai thì báo mũi tên hướng về đâu và vì sao. "Xem đáp số" ghi dấu từng lực.
+  Xoắn (từ A3, 18/12/2026, giảng viên chọn "Mẹo mũi tên hướng lên"): đề và hình đề **không ghi** "(+)/(−)" cạnh mômen; sinh viên đọc dấu
+  theo mũi tên ở mặt trước trục (hướng lên ↑ là (+), hướng xuống ↓ là (−)). Mỗi bài có thêm câu chọn dấu từng mômen
+  ("Nhìn hình: mômen m₁ tại A là") đặt trước câu M_z; chọn sai thì báo mũi tên hướng về đâu. "Xem đáp số" ghi dấu từng mômen.
   Hình gốc vẽ thanh thẳng đứng hoặc ngàm bên trái được đặt lại theo mô hình website (đầu tự do bên trái, ngàm bên phải).
 - Đáp án do bộ tính của website tính (π chính xác). Câu số chấp nhận sai số tương đối nhỏ và chấp nhận cả đáp số tính tay theo dạng gần đúng
   của giáo trình (0,1D⁴, 0,2D³) hoặc làm tròn như giáo trình. Nhập sai dấu thì báo "Sai dấu".
@@ -150,12 +153,17 @@ Quy ước triển khai website; giảng viên giao Claude tự hoàn thiện ng
   - Sinh viên không cần nhập mômen phản lực tại ngàm; website tự suy ra để kiểm tra cân bằng.
   - Trên giao diện gọi bằng chữ "mômen phản lực tại ngàm", không dùng ký hiệu riêng như ký hiệu của giáo trình.
 - Không bắt buộc tổng các mômen người dùng nhập bằng 0.
-- Dấu tính toán chỉ lấy từ lựa chọn "Mômen dương (+)" / "Mômen âm (−)" trong ô nhập.
+- Dấu tính toán chỉ lấy từ lựa chọn "(+) dương, mũi tên ↑" / "(−) âm, mũi tên ↓" trong ô nhập.
   - Ô nhập không dùng cách gọi "ngược/cùng chiều kim đồng hồ" (thay cho cách gọi ở mục C), vì hình trục là hình phối cảnh
     và cách gọi theo chiều kim đồng hồ có thể phụ thuộc hướng nhìn.
   - Tiêu đề mỗi tải trong ô nhập: "Mômen ngoài m₁", "Mômen ngoài m₂", … để phân biệt mômen ngoại lực với nội lực `M_z`.
-  - Hình chỉ biểu diễn dấu đã chọn; không đọc ngược hình để tính dấu.
-  - Ghi chú trên trang: "Dấu của mômen dùng trong bài được xác định theo lựa chọn (+)/(−). Ký hiệu mũi tên trên hình chỉ để minh họa."
+  - **Mẹo đọc hình của website** (giảng viên chọn ngày 18/12/2026, A3): mũi tên mômen ở **mặt trước trục** hướng lên ↑ là (+),
+    hướng xuống ↓ là (−). Đây là mẹo riêng của website, khớp với cách vẽ ở dưới (mômen (+) có đầu mũi tên ở đầu trên của cung),
+    **không phải câu chữ của giáo trình**; quy ước dấu `M_z` của giáo trình (nhìn mặt cắt, mục C) giữ nguyên.
+  - Trên trang: thêm dòng mẹo vào khung "Dấu cần nhớ ở bài này"; khung "Nhìn hình, chọn dấu" hai câu (hình `x-24` mũi tên ↑, `x-25` mũi tên ↓),
+    cùng kiểu với Kéo – nén; ghi chú ô nhập: "Nhìn hình đề: mũi tên mômen ở mặt trước trục hướng lên ↑ chọn (+), hướng xuống ↓ chọn (−).
+    Nếu đề đã ghi dấu thì chọn theo đề." Bước hướng dẫn ghi "mũi tên ở mặt trước trục hướng lên ↑, chọn (+)".
+  - Hình đề bài tập tự luyện không ghi (+)/(−) cạnh nhãn mômen (mục B.5); hình của công cụ vẫn ghi để sinh viên đối chiếu.
   - Không thêm quy ước "nhìn từ đầu trái" hoặc "nhìn từ đầu phải".
 - Cách vẽ trên hình tham chiếu Hình 8.5, 8.6, 8.7b, 8.8b của *Giáo trình Cơ học ứng dụng* 2025 (Chương 8):
   - trục vẽ bằng hai nét song song, có đường tâm nét chấm gạch, chấm nhỏ tại các điểm A, B, C…; tên điểm ở phía dưới (8.7b, 8.8b);

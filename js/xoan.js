@@ -55,7 +55,7 @@
   }
 
   function dirText(sign) {
-    return sign > 0 ? "chọn Mômen dương (+)" : "chọn Mômen âm (−)";
+    return sign > 0 ? "mũi tên ở mặt trước trục hướng lên ↑, chọn (+)" : "mũi tên ở mặt trước trục hướng xuống ↓, chọn (−)";
   }
 
   var MZ = "M<sub>z</sub>";
@@ -966,7 +966,8 @@
     var F_LAB = SMALL ? "400 13px " + FONT_FAMILY : F_MAIN;
 
     function nameText(m) { return m.name + " = " + fmt(m.M) + " " + UNIT; }
-    function signText(m) { return m.sign > 0 ? " (+)" : " (−)"; }
+    // Hình đề bài tập (view.noSign) không ghi (+)/(−): sinh viên tự đọc dấu theo mũi tên ở mặt trước trục
+    function signText(m) { return view.noSign ? "" : m.sign > 0 ? " (+)" : " (−)"; }
     var LAB_MAX = X1 - 3;                // nhãn ngắn không vượt qua đường ngàm
 
     // Cụm: các mômen có vị trí gần nhau hơn NEST (cung lồng nhau)
@@ -1315,7 +1316,7 @@
         var g = el("g", { "class": "nz-flabel mz-label mz-leg" + (isHl(it.m) ? " is-hl" : "") }, gBar);
         var t = el("text", { x: lx, y: ly, "class": "nz-t lbl-blue" + (SMALL ? " mz-lab-sm" : "") }, g);
         el("tspan", {}, t).textContent = nameText(it.m);
-        el("tspan", { "class": "mz-sign" }, t).textContent = signText(it.m);
+        if (signText(it.m)) el("tspan", { "class": "mz-sign" }, t).textContent = signText(it.m);
         lx += it.w + LEG_GAP;
       });
     });
@@ -1753,17 +1754,31 @@
     var pts = r.points.map(function (pt) { return pt.name; });
     var mText = ex.moments.map(function (m, i) {
       var at = pts[r.points.findIndex(function (pt) { return near(pt.x, parseNum(m.x)); })];
-      return "tại " + at + ": " + mName(i + 1) + " = " + m.M + " kN·m " + mSign(m.sign);
+      return "tại " + at + ": " + mName(i + 1) + " = " + m.M + " kN·m";
     }).join("; ");
+    var mAt = ex.moments.map(function (m) {
+      return pts[r.points.findIndex(function (pt) { return near(pt.x, parseNum(m.x)); })];
+    });
     var text = "<p>Trục " + pts[0] + pts[pts.length - 1] + ": đầu tự do <strong>" + pts[0] + "</strong> (bên trái), đầu phải <strong>" + pts[pts.length - 1] +
       "</strong>. " + r.rows.map(function (q, i) { return q.name + " = " + ex.lens[i] + " cm"; }).join(", ") + ". Mômen ngoài: " + mText +
       ". Tiết diện: " + ex.sec + ". [τ] = " + ex.allow + " kN/cm², G = 8·10³ kN/cm²" + (ex.allowTh ? ", [θ] = " + ex.allowTh + " rad/m" : "") + ".</p>" +
-      "<p class=\"field-note\">Chiều mômen (+)/(−) đọc từ " + ex.title.replace(/^.*\(/, "").replace(")", "") + " của giáo trình theo quy ước dấu M<sub>z</sub>.</p>";
-    var qs = r.rows.map(function (q) {
+      "<p class=\"field-note\">Đề không ghi mômen nào dương, mômen nào âm: em nhìn hình để chọn dấu. Mũi tên ở mặt trước trục hướng lên ↑ là (+), hướng xuống ↓ là (−). Chiều mômen lấy từ " +
+      ex.title.replace(/^.*\(/, "").replace(")", "") + " của giáo trình.</p>";
+    // Bước đầu: nhìn hình, chọn dấu từng mômen (trước khi tính M_z)
+    var qs = ex.moments.map(function (m, i) {
+      var pos = m.sign === "pos";
+      return { label: "Nhìn hình: mômen " + mName(i + 1) + " tại " + mAt[i] + " là", type: "choice",
+        choices: [{ v: "pos", t: "Dương (+)" }, { v: "neg", t: "Âm (−)" }], answer: m.sign,
+        hint: "Chưa đúng. Trên hình, mũi tên " + mName(i + 1) + " ở mặt trước trục hướng " + (pos ? "lên ↑" : "xuống ↓") +
+          ", nên " + mName(i + 1) + " là mômen " + (pos ? "dương (+)" : "âm (−)") + "." };
+    }).concat(r.rows.map(function (q) {
       return { label: MZ + " đoạn " + q.name, unit: "kN·m", answer: q.Mz, abs: 0.01, tol: 0, signCheck: true,
         hint: "Chưa đúng. Đi từ đầu tự do " + pts[0] + ": mômen (+) nhảy lên, mômen (−) nhảy xuống." };
-    });
-    var solution = "<p><strong>Website:</strong> " + r.rows.map(function (q) { return MZ + "(" + q.name + ") = " + fmtS(q.Mz) + " kN·m"; }).join("; ") + ".</p>";
+    }));
+    var solution = "<p><strong>Dấu các mômen (đọc trên hình):</strong> " + ex.moments.map(function (m, i) {
+        return mName(i + 1) + " " + (m.sign === "pos" ? "dương (+)" : "âm (−)");
+      }).join("; ") + ".</p>" +
+      "<p><strong>Website:</strong> " + r.rows.map(function (q) { return MZ + "(" + q.name + ") = " + fmtS(q.Mz) + " kN·m"; }).join("; ") + ".</p>";
     if (ex.ask === "stiff") {
       var cs = checkStiff(t, parseNum(ex.allowTh), ex.thUnit);
       var jT = qs.length;
@@ -1773,7 +1788,7 @@
         answer: cs.ok ? "ok" : "fail", alt: cs.ok !== cs.okPi ? [cs.okPi ? "ok" : "fail"] : [], link: jT, hint: "Chưa đúng. So sánh θmax với [θ] cùng đơn vị rad/m." });
       solution += "<p>" + THMAX + " = " + fmtSig(t.thetaMax) + " rad/m " + cs.sign + " [θ] = " + ex.allowTh + " rad/m → " + (cs.ok ? "thỏa" : "không thỏa") +
         " điều kiện cứng (tham khảo – chính xác có π: " + fmtSig(t.thetaMaxPi) + " rad/m).</p>";
-      text += "<p><strong>Yêu cầu:</strong> a. Tính " + MZ + " từng đoạn. b. Với D = 9,5 cm, tính " + THMAX + " và kiểm tra cứng.</p>";
+      text += "<p><strong>Yêu cầu:</strong> a. Nhìn hình, chọn dấu từng mômen, rồi tính " + MZ + " từng đoạn. b. Với D = 9,5 cm, tính " + THMAX + " và kiểm tra cứng.</p>";
     } else {
       var both = ex.acceptBoth && c.differs;
       // Bài không hỏi τmax: cách tính em dùng được nhận ra từ ô góc xoắn φ (0,1D⁴ hay có π), kết luận phải theo cùng cách đó.
@@ -1787,7 +1802,7 @@
         (c.differs ? " (tham khảo – chính xác có π: " + c.piText + " " + c.piSign + " " + c.piAllowText + " → " + (c.okPi ? "thỏa" : "không thỏa") + "; hai cách khác kết luận vì τmax rất gần [τ])" : "") + ".</p>" +
         "<p>φ<sub>" + t.freeName + "</sub> = " + t.rows.map(function (q) { return "(" + fmtSig(q.phi) + ")"; }).join(" + ") + " = <strong>" + fmtSig(t.phiTotal) + " rad</strong>, " +
         dirWord(t.phiTotal) + " (tham khảo – chính xác có π: " + fmtSig(t.phiTotalPi) + " rad).</p>";
-      text += "<p><strong>Yêu cầu:</strong> a. Tính " + MZ + " từng đoạn. b. Kiểm tra bền. c. Tính góc xoắn φ<sub>" + t.freeName + "</sub>.</p>";
+      text += "<p><strong>Yêu cầu:</strong> a. Nhìn hình, chọn dấu từng mômen, rồi tính " + MZ + " từng đoạn. b. Kiểm tra bền. c. Tính góc xoắn φ<sub>" + t.freeName + "</sub>.</p>";
     }
     solution += "<p><strong>Đáp số giáo trình:</strong> " + ex.book + "</p>";
     return { title: ex.title, tag: ex.ask === "stiff" ? "Mômen xoắn · Kiểm tra cứng" : "Mômen xoắn · Kiểm tra bền · Góc xoắn",
@@ -1903,7 +1918,7 @@
           "<p class=\"field-error\"></p></div>" +
           "<div class=\"field\"><label for=\"mz-s-" + r.id + "\">Dấu mômen</label>" +
           "<select id=\"mz-s-" + r.id + "\" data-k=\"sign\"><option value=\"\">— Chọn —</option>" +
-          "<option value=\"pos\">Mômen dương (+)</option><option value=\"neg\">Mômen âm (−)</option></select>" +
+          "<option value=\"pos\">(+) dương, mũi tên ↑</option><option value=\"neg\">(−) âm, mũi tên ↓</option></select>" +
           "<p class=\"field-error\"></p></div>" +
           "<button type=\"button\" class=\"btn btn-outline btn-small load-del\" aria-label=\"Xóa mômen ngoài " + nmI + "\">Xóa</button>";
         var inputs = div.querySelectorAll("[data-k]");
@@ -2741,7 +2756,7 @@
         b.figure = function (fsvg, w) {
           var r = b.result.r;
           draw(fsvg, splitMzAtSections(buildMz(validate({ L: ex.L, moments: ex.moments }).model), r.points),
-            { diagram: false, points: r.points, barSec: ex.changes.length ? r.rows : null, W: w });
+            { diagram: false, noSign: true, points: r.points, barSec: ex.changes.length ? r.rows : null, W: w });
         };
         b.open = function () { loadTextbook(ex); };
         return b;
