@@ -238,65 +238,23 @@
     </section>
 
     <!-- ===== VẼ NHANH BIỂU ĐỒ Nz (docs/02_KEO_NEN.md, mục 4 và 8) ===== -->
-    <section data-fold data-fold-btn="Xem quy tắc" data-fold-lead="Các quy tắc vẽ nhanh biểu đồ N<sub>z</sub>, mỗi quy tắc một hình." id="bieu-do-nz" class="section section-alt">
+    <section data-fold data-fold-btn="Xem quy tắc" data-fold-lead="7 quy tắc vẽ nhanh biểu đồ N<sub>z</sub>, đánh số trên cùng một hình." id="bieu-do-nz" class="section section-alt">
       <div class="container">
         <p class="section-tag">Vẽ nhanh</p>
         <h2>Quy tắc vẽ nhanh biểu đồ N<sub>z</sub></h2>
         <p class="hint">Biểu đồ N<sub>z</sub> là đồ thị biểu diễn sự biến thiên lực dọc N<sub>z</sub> dọc theo trục thanh.</p>
 
-        <div class="rule-grid">
-          <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-03.svg" width="174" height="151" alt="Chiều vẽ từ đầu tự do ở dưới lên ngàm ở trên" loading="lazy" decoding="async">
-            <h3>1. Vẽ từ đầu tự do đến ngàm</h3>
-            <p>Bắt đầu ở <strong>đầu tự do</strong> (ở dưới), đi dần lên phía <strong>đầu cố định (ngàm)</strong> ở trên.</p>
-          </article>
-
-          <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-04.svg" width="174" height="151" alt="Biểu đồ khởi đầu tại trục ở đầu tự do và kết thúc tại trục ở ngàm" loading="lazy" decoding="async">
-            <h3>2. Khởi đầu tại trục thì kết thúc tại trục</h3>
-            <p>Biểu đồ bắt đầu từ trục <span class="no-wrap">(<span class="tex-inline" data-tex="N_z = 0">N<sub>z</sub> = 0</span>)</span> và phải trở về trục ở cuối.</p>
-          </article>
-
-          <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-05.svg" width="174" height="151" alt="Thanh đứng có ngàm ở trên chịu lực P; biểu đồ N z vẽ bên phải thanh, có bước nhảy tại vị trí đặt lực P" loading="lazy" decoding="async">
-            <h3>3. Lực tập trung tạo bước nhảy</h3>
-            <p>Tại vị trí có <strong>ngoại lực tập trung</strong>, biểu đồ N<sub>z</sub> có <strong>bước nhảy</strong>.</p>
-          </article>
-
-          <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-06.svg" width="174" height="151" alt="Độ lớn bước nhảy của biểu đồ N z bằng trị số lực P" loading="lazy" decoding="async">
-            <h3>4. Bước nhảy bằng trị số lực</h3>
-            <p>Trị số bước nhảy <strong>bằng trị số ngoại lực tập trung</strong>.</p>
-          </article>
-
-          <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-07.svg" width="174" height="151" alt="Lực P kéo, hướng xuống, ra xa ngàm, cho bước nhảy dương, vẽ sang phải" loading="lazy" decoding="async">
-            <h3>5. Lực kéo: dấu (+)</h3>
-            <p>Gặp lực <strong>kéo</strong>, bước nhảy mang <strong>dấu dương</strong>.</p>
-          </article>
-
-          <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-08.svg" width="174" height="151" alt="Lực P nén, hướng lên, về phía ngàm, cho bước nhảy âm, vẽ sang trái" loading="lazy" decoding="async">
-            <h3>6. Lực nén: dấu (−)</h3>
-            <p>Gặp lực <strong>nén</strong>, bước nhảy mang <strong>dấu âm</strong>.</p>
-          </article>
-
-          <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-09.svg" width="174" height="151" alt="Đoạn không có q: biểu đồ N z không đổi, song song với trục" loading="lazy" decoding="async">
-            <h3>7. Đoạn không có q: N<sub>z</sub> không đổi</h3>
-            <p>Trên đoạn <strong>không có lực phân bố q</strong>, N<sub>z</sub> là đoạn thẳng <strong>song song với trục thanh</strong>.</p>
-          </article>
-
-          <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-11.svg" width="174" height="151" alt="Vùng N z dương vẽ bên phải trục, vùng N z âm vẽ bên trái trục" loading="lazy" decoding="async">
-            <h3>8. Dương bên phải – âm bên trái</h3>
-            <p>Vùng <strong class="no-wrap">N<sub>z</sub> &gt; 0</strong> vẽ <strong>bên phải</strong> trục; vùng <strong class="no-wrap">N<sub>z</sub> &lt; 0</strong> vẽ <strong>bên trái</strong> trục.</p>
-          </article>
-          <article class="rule-card rule-card-text">
-            <h3>9. Đến ngàm, biểu đồ trở về trục</h3>
-            <p>Tại ngàm có <strong>phản lực</strong> cân bằng tổng các lực ngoài, nên biểu đồ N<sub>z</sub> <strong>trở về trục</strong>.</p>
-            <p class="card-note">Không cần nhập phản lực tại ngàm.</p>
-          </article>
+        <div class="nz-rules">
+          <img class="tikz-fig nz-rules-fig" src="hinh/kn-25.svg" width="257" height="259" alt="Thanh đứng, ngàm ở trên, đầu tự do ở dưới; lực P1 kéo hướng xuống, lực P2 nén hướng lên. Biểu đồ N z vẽ từ dưới lên: bắt đầu tại trục, nhảy sang phải một đoạn P1 (dương), nhảy sang trái một đoạn P2 (âm), không đổi giữa các lực, đến ngàm trở về trục. Các số 1 đến 7 đánh dấu 7 quy tắc." loading="lazy" decoding="async">
+          <ol class="nz-rules-list">
+            <li><strong>Vẽ từ đầu tự do đến ngàm:</strong> bắt đầu ở đầu tự do (ở dưới), đi dần lên ngàm (ở trên).</li>
+            <li><strong>Bắt đầu tại trục:</strong> ở đầu tự do <span class="no-wrap">(<span class="tex-inline" data-tex="N_z = 0">N<sub>z</sub> = 0</span>)</span>.</li>
+            <li><strong>Lực tập trung tạo bước nhảy:</strong> trị số bước nhảy bằng trị số lực.</li>
+            <li><strong>Lực kéo (hướng ra xa ngàm): dấu (+)</strong>, nhảy sang phải; vùng N<sub>z</sub> &gt; 0 vẽ bên phải trục.</li>
+            <li><strong>Lực nén (hướng về phía ngàm): dấu (−)</strong>, nhảy sang trái; vùng N<sub>z</sub> &lt; 0 vẽ bên trái trục.</li>
+            <li><strong>Đoạn không có q: N<sub>z</sub> không đổi</strong>, là đoạn thẳng song song với trục thanh.</li>
+            <li><strong>Đến ngàm, biểu đồ trở về trục:</strong> tại ngàm có phản lực cân bằng tổng các lực ngoài. Không cần nhập phản lực tại ngàm.</li>
+          </ol>
         </div>
         <details class="more-box ext-box">
           <summary>Mở rộng (không bắt buộc để thi): đoạn có lực phân bố q</summary>
@@ -410,7 +368,6 @@
           </article>
 
           <article class="rule-card">
-            <img class="rule-svg tikz-fig" src="hinh/kn-20.svg" width="253" height="104" alt="Công thức biến dạng dọc tuyệt đối từng đoạn delta L i bằng N z i nhân L i chia E nhân F i; dạng tổng quát theo diện tích biểu đồ N z" loading="lazy" decoding="async">
             <h3>2. Công thức tính ΔL</h3>
             <p><strong>Cách chính:</strong> tính từng đoạn có N<sub>z</sub> không đổi, giữ dấu N<sub>z</sub>, rồi cộng các đoạn lại.</p>
             <p class="formula" data-tex="\Delta L_i = \dfrac{N_{zi} \cdot L_i}{E \cdot F_i}">ΔL<sub>i</sub> = N<sub>zi</sub> · L<sub>i</sub> / (E · F<sub>i</sub>)</p>
