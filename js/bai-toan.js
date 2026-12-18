@@ -16,10 +16,14 @@
    * chọn L = 7 m, AC = 3 m (đúng tỉ lệ AC/AB trên hình minh họa), P = 10 kN, không có m0. */
   var GUIDED = { L: "7", supA: "pin", supB: "roller", P: "10", Pdir: "down", a: "3", m0: "0", m0dir: "ccw", b: "0" };
 
-  /* Kích thước hình vẽ (đơn vị của viewBox 480 × 270) */
+  /* Kích thước hình vẽ (đơn vị của viewBox 480 × 244) */
   var X0 = 60;
   var X1 = 420;
   var BEAM_Y = 105;
+  var REACT_Y = 164;   // đuôi mũi tên phản lực Y_A, Y_B
+  var DIM_Y0 = 186;    // đường kích thước đầu tiên
+  var DIM_STEP = 22;   // khoảng cách giữa các đường kích thước
+  var SUP_S = 54;      // cỡ gối đỡ (tham số s của TikzVe.pin, TikzVe.roller)
 
   /* ===== Tiện ích số và ký hiệu ===== */
 
@@ -173,16 +177,20 @@
     return t;
   }
 
-  // Đường kích thước kiểu tập bài giảng: đường gióng mảnh, hai đầu mũi tên Latex
+  // Đường kích thước kiểu tập bài giảng: hai đầu mũi tên Latex; đường gióng vẽ riêng (extLine)
   function dimension(parent, xs, xe, y, text) {
     var g = el("g", { "class": "dim" }, parent);
     var main = { x1: xs, y1: y, x2: xe, y2: y, "class": "dim-main" };
     if (xe - xs >= 16) { main["marker-start"] = "url(#tz-dim)"; main["marker-end"] = "url(#tz-dim)"; }
     el("line", main, g);
-    el("line", { x1: xs, y1: y - 8, x2: xs, y2: y + 3, "class": "dim-ext" }, g);
-    el("line", { x1: xe, y1: y - 8, x2: xe, y2: y + 3, "class": "dim-ext" }, g);
     var t = el("text", { x: (xs + xe) / 2, y: y - 4, "class": "dim-text", "text-anchor": "middle" }, g);
     t.textContent = text;
+  }
+
+  // Đường gióng (kiểu ext của tập bài giảng: nét mảnh, xám) từ điểm đặt trên dầm xuống quá đường kích thước một chút
+  function extLine(parent, x, y1, y2) {
+    var g = el("g", { "class": "dim" }, parent);
+    el("line", { x1: x, y1: y1, x2: x, y2: y2 + 4, "class": "dim-ext" }, g);
   }
 
   function draw(svg, d) {
@@ -200,15 +208,18 @@
 
     // Gối đỡ (ẩn khi giải phóng liên kết): gối cố định A, gối di động B như \pinsup, \rollsup của tập bài giảng
     var sup = el("g", { "class": "beam-supports" }, svg);
-    window.TikzVe.pin(sup, X0, bottom, 54);
-    window.TikzVe.roller(sup, X1, bottom, 54);
+    window.TikzVe.pin(sup, X0, bottom, SUP_S);
+    window.TikzVe.roller(sup, X1, bottom, SUP_S);
 
     // Dầm
     el("rect", { x: X0, y: top, width: X1 - X0, height: 16, "class": "body beam-body" }, svg);
     el("circle", { cx: X0, cy: BEAM_Y, r: 4, "class": "pin" }, svg);
     el("circle", { cx: X1, cy: BEAM_Y, r: 4, "class": "pin" }, svg);
-    label(svg, X0 - 18, 90, [["A"]]);
-    label(svg, X1 + 6, 90, [["B"]]);
+    // Tên điểm A, B: nếu m0 đặt ngay tại gối thì dời tên xuống cạnh gối cho khỏi đè lên cung mômen
+    var mAtA = d.m0 > 0 && Math.abs(xm - X0) < 4;
+    var mAtB = d.m0 > 0 && Math.abs(xm - X1) < 4;
+    label(svg, mAtA ? X0 - 34 : X0 - 18, mAtA ? 128 : 90, [["A"]]);
+    label(svg, mAtB ? X1 + 24 : X1 + 6, mAtB ? 128 : 90, [["B"]]);
 
     // Lực P (thẳng đứng)
     if (d.P > 0) {
@@ -219,33 +230,54 @@
       label(g, right ? xp + 8 : xp - 8, 42, [["P = " + fmt(d.P) + " kN"]], "lbl-blue", right ? "start" : "end");
     }
 
-    // Mômen tập trung m0: cung tròn phía trên dầm
+    // Mômen tập trung m0 kiểu tập bài giảng: nửa vòng tròn tâm tại điểm đặt (chấm trên trục dầm),
+    // hai đầu chạm mặt trên của dầm
     if (d.m0 > 0) {
       var gm = el("g", { "class": "load" }, svg);
-      var r = 24;
-      var y0 = top - 3;
+      var r = 26;
+      var dy = BEAM_Y - top + 0.5;              // hai đầu cung nằm đúng mặt trên dầm
+      var dx = Math.sqrt(r * r - dy * dy);
+      var y0 = BEAM_Y - dy;
       var path = d.m0ccw
-        ? "M " + (xm + r) + " " + y0 + " A " + r + " " + r + " 0 0 0 " + (xm - r) + " " + y0
-        : "M " + (xm - r) + " " + y0 + " A " + r + " " + r + " 0 0 1 " + (xm + r) + " " + y0;
+        ? "M " + (xm + dx) + " " + y0 + " A " + r + " " + r + " 0 0 0 " + (xm - dx) + " " + y0
+        : "M " + (xm - dx) + " " + y0 + " A " + r + " " + r + " 0 0 1 " + (xm + dx) + " " + y0;
       el("path", { d: path, "class": "force-blue moment-arc" }, gm);
+      // Điểm đặt m0 (trùng gối A hoặc B thì đã có chốt tròn ở đó)
+      if (!mAtA && !mAtB) el("circle", { cx: xm, cy: BEAM_Y, r: 2.6, fill: "#1a2230", "class": "mom-point" }, gm);
       // Nhãn đặt phía trên cung, giữ trong khung hình
       var mx = Math.min(Math.max(xm, X0 + 20), X1 - 15);
-      label(gm, mx, y0 - r - 8, [["m"], ["0", true], [" = " + fmt(d.m0) + " kN·m"]], "lbl-green", "middle");
+      label(gm, mx, BEAM_Y - r - 8, [["m"], ["0", true], [" = " + fmt(d.m0) + " kN·m"]], "lbl-green", "middle");
     }
 
     // Phản lực (hiện khi giải phóng liên kết)
     var re = el("g", { "class": "beam-reactions" }, svg);
     el("line", { x1: X0 - 50, y1: BEAM_Y, x2: X0 - 5, y2: BEAM_Y, "class": "force-red" }, re);
     label(re, X0 - 50, BEAM_Y - 8, [["X"], ["A", true]], "lbl-red");
-    el("line", { x1: X0, y1: 182, x2: X0, y2: bottom + 1, "class": "force-red" }, re);
-    label(re, X0 + 8, 178, [["Y"], ["A", true]], "lbl-red");
-    el("line", { x1: X1, y1: 182, x2: X1, y2: bottom + 1, "class": "force-red" }, re);
-    label(re, X1 + 8, 178, [["Y"], ["B", true]], "lbl-red");
+    el("line", { x1: X0, y1: REACT_Y, x2: X0, y2: bottom + 1, "class": "force-red" }, re);
+    label(re, X0 + 8, REACT_Y - 4, [["Y"], ["A", true]], "lbl-red");
+    el("line", { x1: X1, y1: REACT_Y, x2: X1, y2: bottom + 1, "class": "force-red" }, re);
+    label(re, X1 + 8, REACT_Y - 4, [["Y"], ["B", true]], "lbl-red");
 
-    // Kích thước
-    if (d.P > 0 && d.a > EPS) dimension(svg, X0, xp, 207, "a = " + fmt(d.a) + " m");
-    if (d.m0 > 0 && d.b > EPS) dimension(svg, X0, xm, 230, "b = " + fmt(d.b) + " m");
-    dimension(svg, X0, X1, 253, "L = " + fmt(d.L) + " m");
+    // Kích thước: các đường xếp sát nhau dưới dầm, theo thứ tự a, b, L
+    var dims = [];
+    if (d.P > 0 && d.a > EPS) dims.push({ x: xp, text: "a = " + fmt(d.a) + " m" });
+    if (d.m0 > 0 && d.b > EPS) dims.push({ x: xm, text: "b = " + fmt(d.b) + " m" });
+    dims.push({ x: X1, text: "L = " + fmt(d.L) + " m" });
+    var yL = DIM_Y0 + (dims.length - 1) * DIM_STEP;
+    // Đường gióng: tại A và B bắt đầu dưới gối đỡ (khi giải phóng liên kết thì nằm khuất dưới mũi tên Y_A, Y_B),
+    // tại P và m0 bắt đầu ngay dưới dầm. Vẽ trước gối đỡ và phản lực để không nét nào đè lên chúng.
+    var gx = el("g", { "class": "dim-exts" }, null);
+    svg.insertBefore(gx, svg.firstChild);
+    var supBottom = { A: bottom + 0.5 * SUP_S + 4, B: bottom + 0.6 * SUP_S + 4 };
+    extLine(gx, X0, supBottom.A, yL);
+    dims.forEach(function (dm, i) {
+      var y = DIM_Y0 + i * DIM_STEP;
+      var start = Math.abs(dm.x - X1) < 1 ? supBottom.B : Math.abs(dm.x - X0) < 1 ? supBottom.A : bottom + 4;
+      extLine(gx, dm.x, start, Math.abs(dm.x - X1) < 1 ? yL : y);
+    });
+    dims.forEach(function (dm, i) {
+      dimension(svg, X0, dm.x, DIM_Y0 + i * DIM_STEP, dm.text);
+    });
   }
 
   /* ===== Phương trình và lời giải ===== */

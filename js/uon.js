@@ -565,13 +565,35 @@
   }
 
   var TZ_S = 44;   // số px cho 1 cm của hình TikZ khi vẽ gối, ngàm
-  var MOM_R = 18;  // bán kính nửa vòng mômen (0,38 cm trong tập bài giảng)
+  var MOM_R = 24;  // bán kính nửa vòng mômen (vẽ to hơn tập bài giảng một chút cho dễ nhìn trên điện thoại)
+
+  // Mômen tập trung vẽ trên hay dưới dầm: dưới dầm khi cùng điểm có lực P hoặc nằm trong vùng q
+  // (để mũi tên lực không xuyên qua nửa vòng), trừ khi điểm đó là gối/ngàm (dưới dầm đã có gối)
+  function momLayout(model, L) {
+    var s = model.support;
+    var same = function (a, b) { return Math.abs(a - b) < 1e-9; };
+    return model.loads.map(function (ld) {
+      if (ld.kind !== "m") return null;
+      var hasP = model.loads.some(function (o) { return o.kind === "P" && same(o.x, ld.x); });
+      var inQ = model.loads.some(function (o) { return o.kind === "q" && ld.x > o.x - 1e-9 && ld.x < o.x2 + 1e-9; });
+      var atSup = s.type === "goi" ? (same(s.pin, ld.x) || same(s.roller, ld.x))
+        : same(ld.x, s.type === "ngam-trai" ? 0 : L);
+      // Mômen đặt ngay tại ngàm: lệch nửa vòng sang phía tự do (không vẽ vào tường), khác phía với mômen ngàm
+      var atWall = s.type !== "goi" && atSup;
+      if (atWall) {
+        var rgt = s.type === "ngam-phai";
+        var qWall = model.loads.some(function (o) { return o.kind === "q" && (rgt ? same(o.x2, L) : same(o.x, 0)); });
+        return { hasP: hasP, inQ: inQ, atSup: true, wall: rgt ? -1 : 1, below: !qWall };
+      }
+      return { hasP: hasP, inQ: inQ, atSup: atSup, below: (hasP || inQ) && !atSup };
+    });
+  }
 
   function drawFigure(svg, r, view) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var W = view.W || 640;
     var small = W < 480;
-    var X0 = small ? 30 : 50, X1 = W - (small ? 24 : 40);
+    var X0 = small ? 32 : 50, X1 = W - (small ? 34 : 40);
     var L = r.L;
     var sc = (X1 - X0) / L;
     function X(x) { return X0 + x * sc; }
@@ -580,23 +602,18 @@
     var BY = 92;
     var TOP0 = BY + 136;
     var H = TOP0 + (showQ ? 146 : 0) + (showM ? 146 : 0);
+    var model = r.model, pts = r.points;
+    var mLay = momLayout(model, L);
     // Hình đề (bài tập): không có phản lực, biểu đồ nên kéo đường kích thước lên sát dầm
-    // (chừa chỗ khi có mômen vẽ dưới dầm, tức mômen nằm trong vùng q mà không ở gối)
+    // (chừa chỗ khi có mômen vẽ dưới dầm)
     var compactDY = 0;
     if (view.compact) {
-      var sp = r.model.support;
-      var below0 = r.model.loads.some(function (ld) {
-        if (ld.kind !== "m") return false;
-        var inQ0 = r.model.loads.some(function (o) { return o.kind === "q" && ld.x > o.x - 1e-9 && ld.x < o.x2 + 1e-9; });
-        var atSup0 = sp.type === "goi" ? (near(sp.pin, ld.x) || near(sp.roller, ld.x)) : near(ld.x, sp.type === "ngam-trai" ? 0 : r.L);
-        return inQ0 && !atSup0;
-      });
+      var below0 = mLay.some(function (m) { return m && m.below; });
       compactDY = BY + (below0 ? 92 : 62);
       H = compactDY + 24;
     }
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     var g = el("g", {}, svg);
-    var model = r.model, pts = r.points;
     // Dầm
     el("rect", { x: X0, y: BY - 4, width: X1 - X0, height: 8, rx: 2, "class": "uon-beam" }, g);
     // Liên kết
@@ -607,6 +624,10 @@
     if (s.type === "goi") { pinAt(s.pin); rollerAt(s.roller); }
     else if (s.type === "ngam-trai") window.TikzVe.wall(g, X0, BY - 30, BY + 30, "left", TZ_S);
     else window.TikzVe.wall(g, X1, BY - 30, BY + 30, "right", TZ_S);
+    // Nửa vòng mômen vẽ trên dầm: mũi tên q, P tại đó phải dừng ngoài nửa vòng
+    var upArcs = [];
+    model.loads.forEach(function (ld, i) { if (mLay[i] && !mLay[i].below) upArcs.push(X(ld.x) + (mLay[i].wall || 0) * (MOM_R + 3)); });
+    var wallMomBelow = model.loads.some(function (ld, i) { return mLay[i] && mLay[i].wall && mLay[i].below; });
     // Tải q
     var qTop = BY - 40;
     model.loads.forEach(function (ld, i) {
@@ -617,19 +638,24 @@
       var nArr = Math.max(2, Math.round((b - a) / 22));
       for (var k = 0; k <= nArr; k++) {
         var xx = a + (b - a) * k / nArr;
-        if (ld.dir === "down") el("line", { x1: xx, y1: qTop, x2: xx, y2: BY - 5, "class": "uon-qarr", "marker-end": "url(#tz-load-s)" }, g);
-        else el("line", { x1: xx, y1: BY - 5, x2: xx, y2: qTop + 1, "class": "uon-qarr", "marker-end": "url(#tz-load-s)" }, g);
+        // mũi tên q rơi vào nửa vòng mômen (trên dầm) thì dừng trên đỉnh nửa vòng
+        var yEnd = upArcs.some(function (ax) { return Math.abs(xx - ax) < MOM_R + 4; }) ? BY - MOM_R - 6 : BY - 5;
+        if (yEnd - qTop < 10) continue;
+        if (ld.dir === "down") el("line", { x1: xx, y1: qTop, x2: xx, y2: yEnd, "class": "uon-qarr", "marker-end": "url(#tz-load-s)" }, g);
+        else el("line", { x1: xx, y1: yEnd, x2: xx, y2: qTop + 1, "class": "uon-qarr", "marker-end": "url(#tz-load-s)" }, g);
       }
       safeTxt(g, (a + b) / 2, qTop - 6, loadName(model, i) + " = " + fmt(ld.val) + " kN/m", "uon-lab uon-lab-q", W);
     });
     // Lực P, mômen m
     var momBelow = [];
-    var wallMom = false;
+    var wallMom = 0;   // 1: mômen ngàm vẽ trên dầm, -1: dưới dầm
     model.loads.forEach(function (ld, i) {
       var px = X(ld.x);
       if (ld.kind === "P") {
-        if (ld.dir === "down") el("line", { x1: px, y1: BY - 66, x2: px, y2: BY - 5, "class": "uon-force", "marker-end": "url(#tz-load)" }, g);
-        else el("line", { x1: px, y1: BY - 5, x2: px, y2: BY - 66, "class": "uon-force", "marker-end": "url(#tz-load)" }, g);
+        // Cùng điểm có nửa vòng mômen trên dầm (chỉ xảy ra ở gối): mũi tên dừng/bắt đầu trên đỉnh nửa vòng
+        var yB = upArcs.some(function (ax) { return Math.abs(ax - px) < 0.5; }) ? BY - MOM_R - 6 : BY - 5;
+        if (ld.dir === "down") el("line", { x1: px, y1: BY - 66, x2: px, y2: yB, "class": "uon-force", "marker-end": "url(#tz-load)" }, g);
+        else el("line", { x1: px, y1: yB, x2: px, y2: BY - 66, "class": "uon-force", "marker-end": "url(#tz-load)" }, g);
         // Ghi tên lực bên phải mũi tên; nếu lực kế bên quá gần thì ghi sang trái, vẫn chật thì nâng chữ lên
         var pLab = loadName(model, i) + " = " + fmt(ld.val) + " kN";
         var plw = pLab.length * 6.4 + 12;
@@ -647,26 +673,35 @@
         // Mômen tập trung như tập bài giảng: nửa vòng tròn màu xanh lá, tâm tại điểm đặt, hai đầu chạm dầm
         var R = MOM_R;
         var cw = ld.dir === "cw";
-        var same = function (a, b) { return Math.abs(a - b) < 1e-9; };
-        var hasP = model.loads.some(function (o) { return o.kind === "P" && same(o.x, ld.x); });
-        var inQ = model.loads.some(function (o) { return o.kind === "q" && ld.x > o.x - 1e-9 && ld.x < o.x2 + 1e-9; });
-        var atSup = s.type === "goi" ? (same(s.pin, ld.x) || same(s.roller, ld.x))
-          : same(ld.x, s.type === "ngam-trai" ? 0 : L);
-        // Nằm trong vùng q (không ở gối) thì vẽ nửa vòng dưới dầm cho khỏi rối với mũi tên q
-        var below = inQ && !atSup;
-        if (below) momBelow.push(ld.x);
+        var lay = mLay[i];
+        var below = lay.below;
+        if (lay.wall) px += lay.wall * (R + 3);
+        if (below && !lay.wall) momBelow.push(ld.x);
         el("path", { d: window.TikzVe.momSemiD(px, BY, R, cw, below ? "down" : "up"), "class": "uon-mom", "marker-end": "url(#tz-mom)" }, g);
         var mLab = loadName(model, i) + " = " + fmt(ld.val) + " kN·m";
-        if (below) safeTxt(g, px, BY + R + 28, mLab, "uon-lab uon-lab-m", W);
-        else if (hasP || inQ) {
-          // Có lực P (hoặc q) cùng vị trí: ghi tên mômen bên cạnh nửa vòng để không đè lên mũi tên lực,
-          // đặt chữ phía không có đầu mũi tên (cùng chiều kim đồng hồ: đầu bên phải; ngược lại: đầu bên trái)
+        if (lay.wall) {
+          if (below) txt(g, px - lay.wall * (R - 5), BY + R + 20, mLab, "uon-lab uon-lab-m", lay.wall > 0 ? "start" : "end");
+          else txt(g, px + lay.wall * (R + 8), BY - R + 8, mLab, "uon-lab uon-lab-m", lay.wall > 0 ? "start" : "end");
+        }
+        else if (below) safeTxt(g, px, BY + R + 24, mLab, "uon-lab uon-lab-m", W);
+        else if (lay.hasP || lay.inQ) {
+          // Có lực P (hoặc q) cùng vị trí (ở gối): ghi tên mômen bên cạnh nửa vòng, chọn bên không vướng mũi tên lực P;
+          // ưu tiên phía không có đầu mũi tên (cùng chiều kim đồng hồ: đầu bên phải; ngược lại: đầu bên trái).
+          // Trong vùng q thì ghi phía trên dải q cho khỏi đè lên mũi tên q
           var lw = mLab.length * 6.4;
-          var leftOk = px - R - 6 - lw >= 4, rightOk = px + R + 6 + lw <= W - 4;
-          var ly = BY - R + 6;
-          if (cw ? (leftOk || !rightOk) : !rightOk) txt(g, px - R - 6, ly, mLab, "uon-lab uon-lab-m", "end");
-          else txt(g, px + R + 6, ly, mLab, "uon-lab uon-lab-m", "start");
-        } else safeTxt(g, px, BY - R - 7, mLab, "uon-lab uon-lab-m", W);
+          var ly = lay.inQ ? qTop - 24 : BY - R + 8;
+          var clearOf = function (x0, x1) {
+            return x0 >= 4 && x1 <= W - 4 && !model.loads.some(function (o) {
+              return o.kind === "P" && !near(o.x, ld.x) && X(o.x) > x0 - 4 && X(o.x) < x1 + 4;
+            });
+          };
+          var leftOk = clearOf(px - R - 8 - lw, px - R - 8), rightOk = clearOf(px + R + 8, px + R + 8 + lw);
+          if (lay.inQ) { leftOk = clearOf(px - lw, px); rightOk = clearOf(px, px + lw); }
+          var goL = cw ? (leftOk || !rightOk) : (!rightOk && leftOk);
+          if (lay.inQ) txt(g, px, ly, mLab, "uon-lab uon-lab-m", goL ? "end" : "start");
+          else if (goL) txt(g, px - R - 8, ly, mLab, "uon-lab uon-lab-m", "end");
+          else txt(g, px + R + 8, ly, mLab, "uon-lab uon-lab-m", "start");
+        } else safeTxt(g, px, BY - R - 8, mLab, "uon-lab uon-lab-m", W);
       }
     });
     // Phản lực (sau bước tính phản lực)
@@ -680,11 +715,25 @@
           else el("line", { x1: px, y1: BY + 34, x2: px, y2: BY + 62, "class": "uon-react", "marker-end": "url(#tz-react)" }, g);
           safeTxt(g, px, BY + 76, rc.plain + " = " + fmt(Math.abs(rc.value)) + " kN", "uon-lab uon-lab-r", W);
         } else {
-          // Mômen phản lực tại ngàm: nửa vòng màu đỏ, tâm tại ngàm, nằm phía trong dầm; giá trị dương là ngược chiều kim đồng hồ
+          // Mômen phản lực tại ngàm: nửa vòng màu đỏ phía tự do của tường (lệch khỏi tường), hai đầu chạm dầm,
+          // vẽ trên dầm; nếu q phủ tới ngàm thì vẽ dưới dầm cho khỏi rối với mũi tên q.
+          // Giá trị dương là ngược chiều kim đồng hồ
           var R2 = MOM_R, ccw = rc.value > 0, rgt = s.type === "ngam-phai";
-          wallMom = true;
-          el("path", { d: window.TikzVe.momSemiD(px, BY, R2, !ccw, rgt ? "left" : "right"), "class": "uon-react", "marker-end": "url(#tz-react)" }, g);
-          txt(g, rgt ? px - R2 - 6 : px + R2 + 6, BY + 44, rc.plain + " = " + fmt(Math.abs(rc.value)) + " kN·m", "uon-lab uon-lab-r", rgt ? "end" : "start");
+          var qAtWall = model.loads.some(function (o) { return o.kind === "q" && (rgt ? near(o.x2, L) : near(o.x, 0)); });
+          wallMom = qAtWall ? -1 : 1;
+          var wcx = rgt ? px - R2 - 3 : px + R2 + 3;
+          el("path", { d: window.TikzVe.momSemiD(wcx, BY, R2, !ccw, qAtWall ? "down" : "up"), "class": "uon-react", "marker-end": "url(#tz-react)" }, g);
+          var wLab = rc.plain + " = " + fmt(Math.abs(rc.value)) + " kN·m";
+          var wx = rgt ? px - 2 : px + 2, wy = qAtWall ? BY + R2 + 20 : BY - R2 - 10;
+          // Chữ trên dầm mà vướng mũi tên lực P gần ngàm thì ghi dưới dầm
+          var wlw = wLab.length * 6.4 + 8;
+          var hitP = !qAtWall && model.loads.some(function (o) {
+            if (o.kind !== "P") return false;
+            var d = rgt ? px - X(o.x) : X(o.x) - px;
+            return d > 0.5 && d < wlw;
+          });
+          if (qAtWall || hitP) { wx = rgt ? px - 8 : px + 8; wy = BY + 44; }   // tránh mũi tên phản lực Y dưới ngàm
+          txt(g, wx, wy, wLab, "uon-lab uon-lab-r", rgt ? "end" : "start");
         }
       });
     }
@@ -692,17 +741,29 @@
     var DY = view.compact ? compactDY : BY + 108;
     pts.forEach(function (p) {
       var onSup = s.type === "goi" && (near(p.x, s.pin) || near(p.x, s.roller));
-      // Tên điểm tại gối đặt lệch sang phải để không bị mũi tên phản lực che
       var atWall = (s.type === "ngam-trai" && near(p.x, 0)) || (s.type === "ngam-phai" && near(p.x, L));
-      if (onSup) txt(g, X(p.x) + (X(p.x) > X1 - 26 ? -26 : 26), BY + 24, p.name, "uon-pt");
-      else if (atWall) txt(g, X(p.x) + (s.type === "ngam-phai" ? -1 : 1) * (wallMom ? MOM_R + 12 : 12), BY + 22, p.name, "uon-pt");
+      var atEnd = near(p.x, 0) || near(p.x, L);
+      if (onSup && atEnd) {
+        // Gối ở đầu dầm: tên điểm ra ngoài đầu dầm, ngang dầm; nếu có nửa vòng mômen ở đó thì xuống cạnh gối
+        var lft = near(p.x, 0);
+        var mHere = model.loads.some(function (o) { return o.kind === "m" && near(o.x, p.x); });
+        if (mHere) txt(g, lft ? X0 - 19 : X1 + 19, BY + 22, p.name, "uon-pt", lft ? "end" : "start");
+        else txt(g, lft ? X0 - 8 : X1 + 8, BY + 5, p.name, "uon-pt", lft ? "end" : "start");
+      }
+      // Tên điểm tại gối giữa dầm đặt lệch sang phải để không bị mũi tên phản lực che
+      else if (onSup) txt(g, X(p.x) + (X(p.x) > X1 - 26 ? -26 : 26), BY + 24, p.name, "uon-pt");
+      else if (atWall) txt(g, X(p.x) + (s.type === "ngam-phai" ? -1 : 1) * (wallMom < 0 || wallMomBelow ? 2 * MOM_R + 3 + 17 : 12), BY + 22, p.name, "uon-pt");
       else if (momBelow.some(function (mx) { return near(mx, p.x); })) {
         // Mômen vẽ dưới dầm: đặt tên điểm sang bên còn trống (xa tên các điểm bên cạnh hơn)
         var nameX = function (q) {
-          if (s.type === "goi" && (near(q.x, s.pin) || near(q.x, s.roller))) return X(q.x) + (X(q.x) > X1 - 26 ? -26 : 26);
+          if (s.type === "goi" && (near(q.x, s.pin) || near(q.x, s.roller))) {
+            if (near(q.x, 0)) return X0 - 12;
+            if (near(q.x, L)) return X1 + 12;
+            return X(q.x) + (X(q.x) > X1 - 26 ? -26 : 26);
+          }
           return X(q.x);
         };
-        var gapL = Infinity, gapR = Infinity, xl = X(p.x) - MOM_R - 10, xr = X(p.x) + MOM_R + 10;
+        var gapL = Infinity, gapR = Infinity, xl = X(p.x) - MOM_R - 12, xr = X(p.x) + MOM_R + 12;
         pts.forEach(function (q) {
           if (q === p) return;
           var qx = nameX(q);
@@ -745,6 +806,63 @@
       var gPos = el("g", { "clip-path": "url(#" + uid + "-u)" }, gd);
       var gNeg = el("g", { "clip-path": "url(#" + uid + "-d)" }, gd);
       txt(gd, 8, y0 - 6, kind === "Q" ? "Qy (kN)" : "Mx (kN·m)", "uon-dtitle", "start");
+      // Dấu ⊕/⊖ của một đoạn: đặt trong vùng cùng dấu, chỗ vùng đủ cao để vòng tròn cách đường biểu đồ, trục,
+      // nét đứng ở hai đầu đoạn và đường đứt tại cực trị; vùng quá mỏng thì không ghi (màu nền đã cho biết dấu)
+      // Vùng mỏng không đủ chỗ cho vòng tròn: ghi dấu +/− không có vòng (chữ nhỏ hơn vòng)
+      function signMark(sg, sgn) { return signTry(sg, sgn, 6) || signTry(sg, sgn, 0); }
+      function signTry(sg, sgn, RING) {
+        var a = X(sg.x0), b = X(sg.x1);
+        var BOX = RING || 4.5, NEED = 2 * BOX + (RING ? 6 : 4), EDGE = 14, HALF = BOX + 3;
+        var vAt = function (px) {
+          var x = sg.x0 + (px - a) / sc;
+          return kind === "Q" ? r.Qat(x, "L") : r.Mat(x, "L");
+        };
+        var avoid = kind === "M" && sg.zero ? X(sg.zero.x) : null;
+        var best = null;
+        for (var cx = a + EDGE; cx <= b - EDGE + 1e-6; cx += 2) {
+          if (avoid !== null && Math.abs(cx - avoid) < BOX + 8) continue;
+          var hmin = Infinity;
+          for (var t = -HALF; t <= HALF; t += 1.5) {
+            var h = sgn * (AY - Y(vAt(Math.min(b, Math.max(a, cx + t)))));
+            hmin = Math.min(hmin, h);
+          }
+          if (hmin < NEED) continue;
+          var cy0 = AY - sgn * Math.min(hmin, 60) / 2;
+          if (labBox.some(function (bx) { return cx + BOX + 3 > bx[0] && cx - BOX - 3 < bx[1] && cy0 + BOX + 3 > bx[2] && cy0 - BOX - 3 < bx[3]; })) continue;
+          var score = Math.min(hmin, NEED + 8) - Math.abs(cx - (a + b) / 2) * 0.05;
+          if (!best || score > best.score) best = { score: score, x: cx, h: Math.min(hmin, 60) };
+        }
+        if (!best) return false;
+        var scy = AY - sgn * best.h / 2;
+        // Hai đoạn liền nhau cùng dấu dồn dấu về sát nhau (đỉnh chung): chỉ ghi một dấu cho cả vùng
+        if (placed.some(function (q) { return q.s === sgn && Math.abs(q.x - best.x) < 40; })) return true;
+        placed.push({ s: sgn, x: best.x });
+        if (RING) el("circle", { cx: best.x, cy: scy, r: RING, "class": "uon-sign-ring" }, gd);
+        txt(gd, best.x, scy + 4, sgn > 0 ? "+" : "−", "uon-sign");
+        return true;
+      }
+      // Khung (ước lượng) của các nhãn giá trị, cùng cách đặt như phần ghi nhãn bên dưới: [trái, phải, trên, dưới]
+      var labBox = [], placed = [];
+      function addLab(x, yBase, str, anchor) {
+        var w = String(str).length * 7 + 2;
+        var l = anchor === "end" ? x - w : anchor === "start" ? x : x - w / 2;
+        labBox.push([l, l + w, yBase - 12, yBase + 2]);
+      }
+      r.points.forEach(function (p) {
+        var a = kind === "Q" ? p.QL : p.ML, b = kind === "Q" ? p.QR : p.MR;
+        var shown = [];
+        [[a, -1], [b, 1]].forEach(function (vv) {
+          var v = vv[0];
+          if (v === 0 || shown.some(function (s2) { return near(s2, v); })) return;
+          shown.push(v);
+          var dx = near(a, b) ? 0 : vv[1] * 4;
+          addLab(X(p.x) + dx, Y(v) + (v > 0 ? -5 : 13), fmt(v), dx < 0 ? "end" : dx > 0 ? "start" : "middle");
+        });
+      });
+      if (kind === "M") r.MmaxAt.forEach(function (w) { labBox.push([X(w.x) - 6, X(w.x) + 6, Y(w.M) - 6, Y(w.M) + 6]); });
+      if (kind === "M") r.segments.forEach(function (sg) {
+        if (sg.zero) addLab(X(sg.zero.x), Y(sg.zero.M) + (sg.zero.M > 0 ? -5 : 13), fmt(sg.zero.M), "middle");
+      });
       // Đường cong theo từng đoạn
       r.segments.forEach(function (sg) {
         var N = kind === "M" && sg.q !== 0 ? 16 : 1;
@@ -762,11 +880,7 @@
         el("path", { d: curve, "class": "uon-curve is-pos" }, gPos);
         el("path", { d: curve, "class": "uon-curve is-neg" }, gNeg);
         var midV = kind === "Q" ? (sg.Q0 + sg.Q1) / 2 : r.Mat((sg.x0 + sg.x1) / 2, "L");
-        if (Math.abs(midV) > mx * 0.12 && X(sg.x1) - X(sg.x0) > 26) {
-          var scx = (X(sg.x0) + X(sg.x1)) / 2, scy = (AY + Y(midV)) / 2;
-          el("circle", { cx: scx, cy: scy, r: 6, "class": "uon-sign-ring" }, gd);
-          txt(gd, scx, scy + 4, midV > 0 ? "+" : "−", "uon-sign");
-        }
+        if (Math.abs(midV) > mx * 0.12 && !signMark(sg, midV > 0 ? 1 : -1)) signMark(sg, midV > 0 ? -1 : 1);
       });
       // Nét đứng tại bước nhảy
       r.points.forEach(function (p) {
@@ -992,7 +1106,7 @@
         var d = document.createElement("div");
         d.className = "load-row uon-load-row";
         var dirOpts = r.kind === "m"
-          ? "<option value=\"cw\">Cùng chiều kim đồng hồ</option><option value=\"ccw\">Ngược chiều kim đồng hồ</option>"
+          ? "<option value=\"cw\">↻ Cùng chiều kim đồng hồ</option><option value=\"ccw\">↺ Ngược chiều kim đồng hồ</option>"
           : "<option value=\"down\">Hướng xuống ↓</option><option value=\"up\">Hướng lên ↑</option>";
         d.innerHTML = "<p class=\"load-name\">Tải " + (i + 1) + "</p>" +
           "<div class=\"field\"><label for=\"uon-k-" + r.id + "\">Loại</label><select id=\"uon-k-" + r.id + "\" data-k=\"kind\">" +

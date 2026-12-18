@@ -950,8 +950,9 @@
      *   (+): đầu mũi tên ở phía trên (mặt trước đi lên); (−): đầu mũi tên ở phía dưới (mặt trước đi xuống).
      * Hình chỉ biểu diễn dấu đã chọn (+)/(−); không đọc ngược hình để tính dấu.
      * Các mômen quá gần nhau (kể cả cùng vị trí) vẽ thành các vòng lồng nhau, bán trục tăng dần; khi chật,
-     * vòng thu nhỏ vừa phải. Nhãn "m₁ = 20 kN·m (+)" đặt phía trên, bên phải đường gióng,
+     * vòng thu nhỏ vừa phải. Nhãn ngắn "m₁" đặt phía trên, bên phải đường gióng (không vượt qua ngàm),
      * xếp nhiều tầng nếu cần sao cho không chồng chữ và không đường gióng nào cắt qua nhãn khác.
+     * Trị số và dấu ghi chung một dòng dưới trục: "m₁ = 20 kN·m (+) · m₂ = 30 kN·m (−) · …" (hẹp thì xuống dòng).
      */
     var barSec = view.barSec && view.barSec.length ? view.barSec : null;   // tiết diện từng đoạn (chế độ ứng suất tiếp)
     var SH = barSec ? 10 : 7;            // nửa bề dày trục (hai nét song song); trục bậc: lớn nhất 10
@@ -966,6 +967,7 @@
 
     function nameText(m) { return m.name + " = " + fmt(m.M) + " " + UNIT; }
     function signText(m) { return m.sign > 0 ? " (+)" : " (−)"; }
+    var LAB_MAX = X1 - 3;                // nhãn ngắn không vượt qua đường ngàm
 
     // Cụm: các mômen có vị trí gần nhau hơn NEST (cung lồng nhau)
     var clusters = [];
@@ -1030,12 +1032,12 @@
      * gạch chân nối vào đỉnh đường gióng. Nhãn phủ lên vị trí của mômen khác ở tầng cao hơn mômen đó.
      */
     var labels = arcs.map(function (a, i) {
-      return { a: a, i: i, px: a.px, w: textWidth(nameText(a.m) + signText(a.m), F_LAB) + 4, side: "R" };
+      return { a: a, i: i, px: a.px, w: textWidth(a.m.name, F_MAIN) + 4, side: "R" };
     });
     var byX = labels.slice().sort(function (p1, p2) { return p1.px - p2.px || p1.i - p2.i; });
     function place(lb) {
       if (lb.side === "L") lb.left = Math.max(2, lb.px - 4 - lb.w);
-      else lb.left = Math.min(lb.px + 4, W - 2 - lb.w);
+      else lb.left = Math.min(lb.px + 4, LAB_MAX - lb.w);
       lb.right = lb.left + lb.w;
     }
     function covers(p1, p2) { return p1 !== p2 && p2.px >= p1.left - 2 && p2.px <= p1.right + 2; }
@@ -1124,7 +1126,7 @@
     var SEC_ROW = 18;
     if (barSec) {
       barSec.forEach(function (q) {
-        var st = q.kind === "rong" ? "D = " + fmt(q.D) + ", d = " + fmt(q.d) : "D = " + fmt(q.D);
+        var st = q.kind === "rong" ? "D = " + fmt(q.D) + " cm, d = " + fmt(q.d) + " cm" : "D = " + fmt(q.D) + " cm";
         var sw = 16 + textWidth(st, F_SMALL) + 4;
         var scx = (X(q.x0) + X(q.x1)) / 2;
         scx = Math.min(Math.max(scx, sw / 2 + 2), W - sw / 2 - 2);
@@ -1137,6 +1139,21 @@
     var totalY = lastBottom + 24;
     var endTextY = totalY + 20;
     y = endTextY + 6;
+
+    /* ----- Dòng trị số mômen dưới trục: m₁ = 20 kN·m (+) · m₂ = … (không đủ chỗ thì xuống dòng) ----- */
+    var LEG_GAP = 22;
+    var LEG_ROW = 20;
+    var legItems = res.points.slice().sort(function (p1, p2) { return p1.order - p2.order; }).map(function (m) {
+      return { m: m, w: textWidth(nameText(m) + signText(m), F_LAB) };
+    });
+    var legRows = [];
+    legItems.forEach(function (it) {
+      var row = legRows[legRows.length - 1];
+      if (row && row.w + LEG_GAP + it.w <= W - 8) { row.items.push(it); row.w += LEG_GAP + it.w; }
+      else legRows.push({ items: [it], w: it.w });
+    });
+    var legBase = endTextY + 26;
+    if (legRows.length) y = legBase + (legRows.length - 1) * LEG_ROW + 8;
 
     /* ----- Khu vực biểu đồ ----- */
     var dg = null;
@@ -1283,9 +1300,24 @@
       } else {
         el("line", { x1: lb.px, y1: base - 12, x2: lb.px, y2: BY, "class": "mz-vline" }, g);
       }
-      var t = el("text", { x: lb.left, y: base, "class": "nz-t lbl-blue" + (SMALL ? " mz-lab-sm" : "") }, g);
-      el("tspan", {}, t).textContent = nameText(lb.a.m);
-      el("tspan", { "class": "mz-sign" }, t).textContent = signText(lb.a.m);
+      var t = el("text", { x: lb.left, y: base, "class": "nz-t lbl-blue" }, g);
+      t.textContent = lb.a.m.name;
+    });
+
+    // Dòng trị số và dấu của các mômen (dưới trục)
+    legRows.forEach(function (row, r) {
+      var lx = Math.max(4, (W - row.w) / 2);
+      var ly = legBase + r * LEG_ROW;
+      row.items.forEach(function (it, n) {
+        if (n > 0) {
+          text(gBar, lx - LEG_GAP / 2, ly, "·", "nz-cap mz-leg-sep", "middle");
+        }
+        var g = el("g", { "class": "nz-flabel mz-label mz-leg" + (isHl(it.m) ? " is-hl" : "") }, gBar);
+        var t = el("text", { x: lx, y: ly, "class": "nz-t lbl-blue" + (SMALL ? " mz-lab-sm" : "") }, g);
+        el("tspan", {}, t).textContent = nameText(it.m);
+        el("tspan", { "class": "mz-sign" }, t).textContent = signText(it.m);
+        lx += it.w + LEG_GAP;
+      });
     });
 
     // Kích thước
@@ -1925,7 +1957,7 @@
 
     function svgWidth() {
       var w = svg.getBoundingClientRect().width;
-      return Math.max(340, Math.min(640, Math.round(w || 640)));
+      return Math.max(340, Math.min(680, Math.round(w || 640)));
     }
 
     // Điểm A, B, C… hiện hành: gồm cả điểm đổi tiết diện khi đã tính ứng suất tiếp
