@@ -445,9 +445,12 @@
 
   // Chữ trên hình hiển thị theo kiểu TikZ (js/tikz-ve.js): chữ toán KaTeX, tiếng Việt font trang.
   // Cỡ chữ ở đây phải trùng cỡ chữ trong css/theme.css (.nz-t: 14px; .nz-t2, .nz-dim, .nz-cap: 13px).
+  // Hình hẹp (điện thoại, lớp .is-narrow): chữ nhỏ tăng lên 14px để khi thu vào màn hình vẫn ≥ 12px.
   var FONT_FAMILY = "KaTeX_Main, \"Be Vietnam Pro\", serif";
   var F_MAIN = "400 14px " + FONT_FAMILY;
-  var F_SMALL = "400 13px " + FONT_FAMILY;
+  var F_SMALL_WIDE = "400 13px " + FONT_FAMILY;
+  var F_SMALL_NARROW = "400 14px " + FONT_FAMILY;
+  var F_SMALL = F_SMALL_WIDE;
   var measureCtx = null;
 
   // Đo đúng như khi hiển thị (mỗi đoạn chữ một font) để thuật toán xếp nhãn không bị lệch
@@ -592,6 +595,9 @@
     var L = res.L;
     var hl = view.hl || {};
     var compact = !!view.compact;
+    var narrow = !compact && W < 480;
+    F_SMALL = narrow ? F_SMALL_NARROW : F_SMALL_WIDE;
+    svg.classList.toggle("is-narrow", narrow);
     var M = 6;
     var pts = view.points || specialPoints(res, []);
     var TZ = typeof window !== "undefined" && window.TikzVe;
@@ -687,7 +693,8 @@
     }
     var wP = 0;
     var wN = 0;
-    if (!compact) {
+    // Tự vẽ không ghi nhãn giá trị: trên điện thoại bỏ chỗ dành cho nhãn để hình không bị thu nhỏ
+    if (!compact && !(narrow && view.student)) {
       res.segments.forEach(function (s) {
         var tt = segLabelTexts(s);
         var w = Math.max(textWidth(tt.t1, F_MAIN), tt.t2 ? textWidth(tt.t2, F_SMALL) : 0) + 8;
@@ -1508,6 +1515,12 @@
       view.points = pts;
       view.W = svgWidth();
       draw(svg, res, view);
+      // Lần vẽ đầu, khung hình vừa hiện ra nên bề rộng đo trước đó chưa đúng: vẽ lại theo bề rộng thật
+      var w = svgWidth();
+      if (Math.abs(w - view.W) > 8) {
+        view.W = w;
+        draw(svg, res, view);
+      }
     }
 
     function setMode(m) {

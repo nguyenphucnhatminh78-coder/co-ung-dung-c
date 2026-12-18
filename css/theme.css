@@ -1517,6 +1517,30 @@ svg.tikz-fig {
   max-height: 190px;
 }
 
+/* Điện thoại: hình tràn sát mép thẻ để chữ trong hình không nhỏ hơn 12 px */
+@media (max-width: 600px) {
+  .rule-card > img.tikz-fig {
+    width: calc(100% + 32px);
+    max-width: none;
+    margin-right: -16px;
+    margin-left: -16px;
+    padding: 8px 4px;
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .builder-figure > svg.nz-svg {
+    width: calc(100% + 32px);
+    max-width: none;
+    margin-right: -16px;
+    margin-left: -16px;
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+}
+
 /* ===== Hình do công cụ vẽ (JavaScript): kiểu TikZ của tập bài giảng =====
    Màu: lực/tải trọng loadblue #005ac8, phản lực reactred #cd1e1e, mômen/nội lực momgreen #008246,
    nhấn amblue #14468c, biểu đồ dương posfill #d2e4fa, âm negfill #fcdad4, nguy hiểm warnorange #d75f00. */
@@ -1789,6 +1813,14 @@ svg tspan.tz-s {
   font-size: 13px;
   font-weight: 400;
   fill: #14468c;
+}
+
+/* Kéo – nén trên điện thoại (js/keo-nen.js thêm lớp is-narrow): chữ nhỏ 14px để hiển thị ≥ 12px */
+#nz-svg.is-narrow .nz-t2,
+#nz-svg.is-narrow .nz-dim,
+#nz-svg.is-narrow .nz-cap,
+#nz-svg.is-narrow .nz-badge-t {
+  font-size: 14px;
 }
 
 .nz-svg .nz-badge.is-wrong rect {

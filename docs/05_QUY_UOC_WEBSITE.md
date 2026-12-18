@@ -20,9 +20,15 @@ Nguồn chuyên môn vẫn là các file `01_TINH_HOC.md`, `02_KEO_NEN.md`, `03_
   Trong HTML vẫn viết `N<sub>z</sub>`, `σ`, `ΣX`, `ΔL`, `|M<sub>x</sub>|<sub>max</sub>`, `[σ]<sub>k</sub>`, `G·J<sub>ρ</sub>`;
   `js/ky-hieu.js` (nạp cuối mỗi trang) đổi thành `<span class="sym" data-sym="...">` khi trang mở và khi công cụ ghi kết quả mới.
   - Được đổi: chữ cái có chỉ số dưới, chữ Hy Lạp đứng riêng, `ΣX`/`ΔL`, `[σ]`, giá trị tuyệt đối `|…|<sub>max</sub>`.
-    Chữ cái Latinh đứng riêng (G, E, F, q, D, …) chỉ đổi trong ô "Ký hiệu cần nhớ", vì ngoài đó trùng với đơn vị (m, N, g).
+    Chữ cái Latinh đứng riêng (G, E, F, q, D, …) đổi trong ô "Ký hiệu cần nhớ" và khi đứng sát dấu phép tính
+    (`F = …`, `E·A`, `P/F`); ngoài các chỗ đó giữ nguyên vì trùng với đơn vị (m, N, g), tên điểm, đáp án A/B/C.
   - Không đổi: công thức đã có `data-tex`, chữ trong hình SVG, ô nhập, mã, phần tử có class `no-tex`.
   - Số, đơn vị, dấu và cách làm tròn không đổi; chỉ đổi cách hiện ký hiệu.
+- Chữ trong hình không nhỏ hơn 12 px khi xem trên điện thoại rộng 390 px (mục B1, 18/12/2026).
+  - Hình TikZ (`hinh/*.svg`, nguồn `web-figs-src`): mọi chữ dùng `\small` (9 pt, bằng 12 px ở cỡ gốc), không dùng `\footnotesize`, `\scriptsize`.
+  - Màn hình ≤ 600 px: hình trong thẻ quy tắc và hình của công cụ tràn sát mép thẻ để không bị thu nhỏ.
+  - Công cụ Kéo – nén: khi hình hẹp hơn 480 đơn vị, chữ nhỏ tăng 13 → 14 px; chế độ "Tôi tự vẽ" bỏ chỗ trống dành cho nhãn giá trị.
+  - Trên máy tính, lưới 3 cột làm hình rộng thu còn khoảng 10 px; sẽ xem lại khi làm thẻ đồng đều (B3).
 - Mômen phản lực tại ngàm A ký hiệu `m_A` (chữ m thường, như giáo trình: `m_B`, `m_D`).
   - Khi giải thích bằng lời, gọi là: "mômen phản lực tại ngàm A".
   - Nếu ngàm ở vị trí khác thì ký hiệu phải đổi theo vị trí tương ứng.
