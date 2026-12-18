@@ -110,6 +110,7 @@
             <li><a class="subnav-link" href="#bai-tap">Bài tập tương tác</a></li>
             <li><a class="subnav-link" href="#huong-dan">Hướng dẫn từng bước</a></li>
             <li><a class="subnav-link" href="#tu-tao">Tự tạo bài toán</a></li>
+            <li><a class="subnav-link" href="#tu-luyen">Bài tập tự luyện</a></li>
           </ul>
         </nav>
       </div>
@@ -545,7 +546,8 @@
 </g>
 </svg>
             <h4>Liên kết thanh</h4>
-            <p>Phản lực <strong>S</strong> đặt tại tâm bản lề gắn với vật, giá là đường nối hai tâm bản lề ở hai đầu thanh, chiều phụ thuộc thanh chịu kéo hay nén.</p>
+            <p>Phản lực <strong>S</strong> đặt tại tâm bản lề gắn với vật, giá là đường nối hai tâm bản lề ở hai đầu thanh, chiều phụ thuộc thanh chịu kéo hay nén.
+              Điều này chỉ đúng khi thanh chỉ chịu lực ở hai đầu: bỏ qua trọng lượng thanh và không có tải nào khác đặt lên thanh.</p>
             <p class="unknowns">Số ẩn: <strong>1</strong></p>
             <button type="button" class="btn btn-small toggle-release">Giải phóng liên kết</button>
           </article>
@@ -693,7 +695,7 @@
 
         <div class="example-continue">
           <p>Đã nhận dạng xong? Sang giai đoạn 2: lập và giải phương trình cho chính dầm này.
-            Ví dụ không cho số nên công cụ dùng số thử: <strong>L = 7 m</strong>, <strong>AC = 3 m</strong>, <strong>P = 14 kN</strong> hướng xuống, không có mômen m<sub>0</sub>.</p>
+            Ví dụ không cho số nên công cụ dùng số thử: <strong>L = 7 m</strong>, <strong>AC = 3 m</strong>, <strong>P = 14 kN</strong> hướng xuống, không có mômen tập trung.</p>
           <button type="button" class="btn" id="btn-continue-example">Giải tiếp ví dụ này →</button>
         </div>
       </div>
@@ -706,12 +708,13 @@
         <h2>Tự tạo bài toán phản lực liên kết</h2>
         <p class="hint">Nhập số liệu cho dầm, bấm <strong>“Vẽ sơ đồ”</strong>, sau đó bấm <strong>“Giải phóng liên kết”</strong>
           để xem sơ đồ tĩnh sau khi giải phóng liên kết, các phương trình cân bằng và lời giải từng bước.</p>
-        <p class="note-scope"><strong>Công cụ này làm được:</strong> dầm nằm ngang, <strong>A là gối cố định</strong>, <strong>B là gối di động</strong>, một lực P thẳng đứng và một mômen m<sub>0</sub>.</p>
+        <p class="note-scope"><strong>Công cụ này làm được:</strong> dầm nằm ngang, liên kết bằng <strong>hai gối</strong> (gối cố định A, gối di động B, đặt ở đâu trên dầm cũng được)
+          hoặc <strong>ngàm</strong> ở một đầu; tối đa 6 tải trọng: lực tập trung P (thẳng đứng hoặc xiên), mômen tập trung m, lực phân bố đều q.</p>
 
         <div class="tool-howto">
           <p class="tool-howto-title">Cách dùng (lần đầu làm theo thứ tự)</p>
           <ol class="tool-howto-steps">
-            <li>Xem số liệu ví dụ có sẵn (hoặc bấm <strong>Nhập lại ví dụ mẫu</strong>), sửa nếu muốn.</li>
+            <li>Xem số liệu ví dụ có sẵn (hoặc bấm <strong>Nhập lại ví dụ mẫu</strong>), sửa nếu muốn. Mọi vị trí x đo từ <strong>đầu trái</strong> của dầm.</li>
             <li>Bấm <strong>Vẽ sơ đồ</strong> để vẽ dầm.</li>
             <li>Kéo xuống ngay dưới hình, bấm <strong>Giải phóng liên kết</strong>.</li>
             <li>Bấm <strong>Xem bước tiếp theo</strong> để xem lời giải từng bước, hoặc <strong>Xem tất cả</strong>.</li>
@@ -727,72 +730,35 @@
                 <input id="in-L" name="L" type="text" inputmode="decimal" autocomplete="off" value="6" aria-describedby="err-L">
                 <p class="field-error" id="err-L"></p>
               </div>
-              <div class="field-row">
+              <div class="field">
+                <label for="in-sup">Kiểu liên kết</label>
+                <select id="in-sup" name="sup">
+                  <option value="goi" selected>Hai gối: gối cố định A và gối di động B</option>
+                  <option value="ngam-trai">Ngàm A ở đầu trái</option>
+                  <option value="ngam-phai">Ngàm A ở đầu phải</option>
+                </select>
+              </div>
+              <div class="field-row tt-sup-row" id="in-goi">
                 <div class="field">
-                  <label for="in-supA">Liên kết tại A</label>
-                  <select id="in-supA" name="supA" aria-describedby="err-supA">
-                    <option value="pin" selected>Gối cố định</option>
-                    <option value="roller" disabled>Gối di động (sắp có)</option>
-                    <option value="fixed" disabled>Ngàm (sắp có)</option>
-                  </select>
-                  <p class="field-error" id="err-supA"></p>
+                  <label for="in-pin">Gối cố định A: vị trí x (m)</label>
+                  <input id="in-pin" name="pin" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="err-pin">
+                  <p class="field-error" id="err-pin"></p>
                 </div>
                 <div class="field">
-                  <label for="in-supB">Liên kết tại B</label>
-                  <select id="in-supB" name="supB" aria-describedby="err-supB">
-                    <option value="roller" selected>Gối di động</option>
-                    <option value="pin" disabled>Gối cố định (sắp có)</option>
-                  </select>
-                  <p class="field-error" id="err-supB"></p>
+                  <label for="in-roller">Gối di động B: vị trí x (m)</label>
+                  <input id="in-roller" name="roller" type="text" inputmode="decimal" autocomplete="off" value="6" aria-describedby="err-roller">
+                  <p class="field-error" id="err-roller"></p>
                 </div>
               </div>
             </fieldset>
 
             <fieldset class="field-group">
-              <legend>Lực tập trung P</legend>
-              <div class="field-row">
-                <div class="field">
-                  <label for="in-P">Độ lớn P (kN)</label>
-                  <input id="in-P" name="P" type="text" inputmode="decimal" autocomplete="off" value="12" aria-describedby="err-P">
-                  <p class="field-error" id="err-P"></p>
-                </div>
-                <div class="field">
-                  <label for="in-Pdir">Chiều của P (thẳng đứng)</label>
-                  <select id="in-Pdir" name="Pdir">
-                    <option value="down" selected>Hướng xuống ↓</option>
-                    <option value="up">Hướng lên ↑</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field">
-                <label for="in-a">Vị trí đặt P: khoảng cách a từ A (m)</label>
-                <input id="in-a" name="a" type="text" inputmode="decimal" autocomplete="off" value="2" aria-describedby="err-a">
-                <p class="field-error" id="err-a"></p>
-              </div>
-            </fieldset>
-
-            <fieldset class="field-group">
-              <legend>Mômen tập trung m<sub>0</sub></legend>
-              <div class="field-row field-row-wide">
-                <div class="field">
-                  <label for="in-m0">Độ lớn m<sub>0</sub> (kN·m)</label>
-                  <input id="in-m0" name="m0" type="text" inputmode="decimal" autocomplete="off" value="6" aria-describedby="err-m0">
-                  <p class="field-error" id="err-m0"></p>
-                </div>
-                <div class="field">
-                  <label for="in-m0dir">Chiều quay của m<sub>0</sub></label>
-                  <select id="in-m0dir" name="m0dir">
-                    <option value="ccw" selected>Ngược chiều kim đồng hồ ↺</option>
-                    <option value="cw">Cùng chiều kim đồng hồ ↻</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field">
-                <label for="in-b">Vị trí vẽ m<sub>0</sub> (chỉ để hình dễ nhìn, không đổi kết quả)</label>
-                <input id="in-b" name="b" type="text" inputmode="decimal" autocomplete="off" value="4" aria-describedby="note-b err-b">
-                <p class="field-note" id="note-b">Nhập khoảng cách b từ A đến chỗ vẽ m<sub>0</sub> (m); trên hình ghi là b. Mômen m<sub>0</sub> đặt ở đâu trên dầm thì phản lực vẫn như nhau, nên ô này chỉ chọn chỗ vẽ m<sub>0</sub> trên hình.</p>
-                <p class="field-error" id="err-b"></p>
-              </div>
+              <legend>Tải trọng</legend>
+              <p class="field-note">x đo từ đầu trái của dầm. Lực xiên: chọn chiều ↘ ↙ ↗ ↖ rồi nhập góc α giữa lực và phương ngang.
+                Lực phân bố đều q sẽ được thay bằng hợp lực Q đặt ở giữa đoạn.</p>
+              <div id="tt-loads" class="load-list"></div>
+              <button type="button" class="btn btn-outline btn-small" id="tt-add">+ Thêm tải trọng</button>
+              <p class="field-error" id="err-loads"></p>
             </fieldset>
 
             <p class="form-message" id="form-message" role="alert"></p>
@@ -834,6 +800,18 @@
         </div>
       </div>
     </section>
+    <!-- ===== BÀI TẬP TỰ LUYỆN (Ví dụ giáo trình Chương 4) ===== -->
+    <section id="tu-luyen" class="section">
+      <div class="container">
+        <p class="section-tag">Bài tập</p>
+        <h2>Bài tập tự luyện</h2>
+        <p class="note-scope">Đề lấy từ các <strong>Ví dụ</strong> mục 4.3.3 của giáo trình. Làm ra giấy, nhập đáp số rồi bấm <strong>Kiểm tra đáp án</strong>.
+          Bí thì bấm <strong>Mở đề trong công cụ</strong> để xem sơ đồ và lời giải từng bước. Giáo trình gọi phản lực gối di động là N; website gọi là Y.</p>
+        <div class="lt-list" id="tinh-luyen-tap"></div>
+        <p class="back-home"><a class="btn btn-outline" href="index.html">← Về trang chủ</a></p>
+      </div>
+    </section>
+
     <nav class="chapter-nav" aria-label="Chuyển module">
       <div class="container chapter-nav-grid">
         <a class="chapter-link is-home" href="index.html"><small>← Quay lại</small><strong>Trang chủ</strong></a>
@@ -862,6 +840,7 @@
   <script src="js/tikz-ve.js"></script>
   <script src="js/main.js"></script>
   <script src="js/giao-dien.js"></script>
+  <script src="js/luyen-tap.js"></script>
   <script src="js/bai-toan.js"></script>
 </body>
 </html>
