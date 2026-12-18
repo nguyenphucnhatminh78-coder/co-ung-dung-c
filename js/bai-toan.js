@@ -1391,7 +1391,7 @@
           }
         };
         return b;
-      }), { prefix: "thlt", figureClass: "beam-svg", fold: true });
+      }), { prefix: "thlt", figureClass: "beam-svg", fold: true, save: true });
     }
 
     var lastW = 0;

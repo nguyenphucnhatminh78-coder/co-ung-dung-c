@@ -114,6 +114,26 @@
     return s.charAt(0) === "-" ? "−" + s.slice(1) : s;
   }
 
+  // A9: lưu bài làm trên máy (localStorage). Trình duyệt chặn lưu thì vẫn chạy bình thường, chỉ không lưu.
+  var SAVE_PREFIX = "cudc-v1:lt:";
+  function getStore() {
+    try {
+      var st = window.localStorage, t = "__cudc_test";
+      st.setItem(t, t); st.removeItem(t);
+      return st;
+    } catch (e) { return null; }
+  }
+  function loadSaved(st, key) {
+    if (!st) return {};
+    try { var o = JSON.parse(st.getItem(key) || "{}"); return o && typeof o === "object" ? o : {}; }
+    catch (e) { return {}; }
+  }
+  function writeSaved(st, key, data) {
+    if (!st) return;
+    try { st.setItem(key, JSON.stringify(data)); } catch (e) { /* hết chỗ lưu: bỏ qua */ }
+  }
+  function plainTitle(t) { return String(t).replace(/<[^>]*>/g, ""); }
+
   function render(container, list, opts) {
     opts = opts || {};
     var prefix = opts.prefix || "lt";
@@ -146,6 +166,38 @@
         "<div class=\"lt-solution\" hidden>" + ex.solution + "</div></div></article>";
     }).join("");
 
+    var store = opts.save ? getStore() : null;
+    var saveKey = SAVE_PREFIX + prefix;
+    var saved = loadSaved(store, saveKey);
+    var done = {};
+    var bar = null;
+    if (store) {
+      bar = document.createElement("div");
+      bar.className = "lt-save";
+      bar.innerHTML = "<p class=\"lt-save-text\" role=\"status\"></p>" +
+        "<button type=\"button\" class=\"btn btn-outline btn-small lt-clear\">Xóa bài đã làm</button>";
+      container.insertBefore(bar, container.firstChild);
+    }
+    function updateBar() {
+      if (!bar) return;
+      var a = Object.keys(done).filter(function (k) { return done[k]; }).length;
+      bar.querySelector(".lt-save-text").innerHTML = "Đã làm đúng trọn <strong>" + a + "/" + list.length + "</strong> bài. " +
+        "Bài làm được lưu trên máy này, tải lại trang vẫn còn.";
+      bar.querySelector(".lt-clear").hidden = !Object.keys(loadSaved(store, saveKey)).length;
+    }
+    function saveCard(card, checked) {
+      if (!store) return;
+      var k = card.getAttribute("data-k");
+      var raws = [];
+      card.querySelectorAll(".lt-q").forEach(function (qd) { raws[Number(qd.getAttribute("data-j"))] = qd.querySelector("input, select").value; });
+      var any = raws.some(function (v) { return v !== ""; });
+      saved = loadSaved(store, saveKey);
+      if (any) saved[k] = { t: plainTitle(list[Number(k)].title), v: raws, c: !!checked };
+      else delete saved[k];
+      writeSaved(store, saveKey, saved);
+      updateBar();
+    }
+
     container.querySelectorAll(".lt-card").forEach(function (card) {
       var ex = list[Number(card.getAttribute("data-k"))];
       var score = card.querySelector(".lt-score");
@@ -166,11 +218,14 @@
         });
         score.textContent = "";
         score.className = "lt-score";
+        if (done[card.getAttribute("data-k")]) { done[card.getAttribute("data-k")] = false; updateBar(); }
       }
+      function onEdit() { clearMarks(); saveCard(card, false); }
       card.querySelectorAll(".lt-q input, .lt-q select").forEach(function (inp) {
-        inp.addEventListener("input", clearMarks);
-        inp.addEventListener("change", clearMarks);
+        inp.addEventListener("input", onEdit);
+        inp.addEventListener("change", onEdit);
       });
+      card._clearMarks = clearMarks;
       card.querySelector(".lt-check").addEventListener("click", function () {
         var qds = Array.prototype.slice.call(card.querySelectorAll(".lt-q"));
         var raws = [];
@@ -188,6 +243,9 @@
         var n = ex.questions.length, all = good === n;
         score.textContent = all ? "🎉 Đúng " + good + "/" + n + " ô trong bài!" : "Đúng " + good + "/" + n + " ô. Sửa các ô có dấu ✘ rồi kiểm tra lại.";
         score.className = "lt-score " + (all ? "is-ok" : "is-wrong");
+        done[card.getAttribute("data-k")] = all;
+        updateBar();
+        saveCard(card, true);
       });
       var show = card.querySelector(".lt-show");
       var sol = card.querySelector(".lt-solution");
@@ -201,6 +259,36 @@
       var fig = card.querySelector(".lt-fig-svg");
       if (fig) drawFigure(fig, ex, prefix + "-" + card.getAttribute("data-k"));
     });
+
+    // Khôi phục bài đã làm: điền lại ô, mở bài, chấm lại nếu lần trước đã bấm Kiểm tra
+    if (store) {
+      container.querySelectorAll(".lt-card").forEach(function (card) {
+        var k = card.getAttribute("data-k"), rec = saved[k];
+        if (!rec || !Array.isArray(rec.v) || rec.t !== plainTitle(list[Number(k)].title)) return;
+        card.querySelectorAll(".lt-q").forEach(function (qd) {
+          var v = rec.v[Number(qd.getAttribute("data-j"))];
+          var inp = qd.querySelector("input, select");
+          if (typeof v !== "string") return;
+          if (inp.tagName === "SELECT" && !inp.querySelector("option[value=\"" + v.replace(/["\\]/g, "") + "\"]")) return;
+          inp.value = v;
+        });
+        var body = card.querySelector(".lt-body");
+        var tg = card.querySelector(".lt-toggle");
+        if (tg && body.hidden) tg.click();
+        if (rec.c) card.querySelector(".lt-check").click();
+      });
+      updateBar();
+      bar.querySelector(".lt-clear").addEventListener("click", function () {
+        try { store.removeItem(saveKey); } catch (e) { /* bỏ qua */ }
+        saved = {};
+        container.querySelectorAll(".lt-card").forEach(function (card) {
+          card.querySelectorAll(".lt-q input, .lt-q select").forEach(function (inp) { inp.value = ""; });
+          card._clearMarks();
+        });
+        done = {};
+        updateBar();
+      });
+    }
   }
 
   // Bề rộng vẽ ≈ bề rộng hiển thị, để chữ trên hình không bị thu nhỏ trên điện thoại
