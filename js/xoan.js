@@ -1828,7 +1828,7 @@
         questions: [
           { label: "M<sub>z,max</sub>", unit: "kN·mm", answer: Mmax * 10, tol: 0.02, alt: [Mpi * 10] },
           { label: "φ<sub>AB</sub>", unit: "rad", answer: phi8, tol: 0.03 }],
-        solution: "<p><strong>Website:</strong> W<sub>o</sub> ≈ 0,2·0,8³ = " + fmt3(W08) + " cm³ → M<sub>z,max</sub> = 6 · " + fmt3(W08) + " = " + fmtSig(Mmax) + " kN·cm = " +
+        solution: "<p><strong>Website:</strong> W<sub>o</sub> ≈ 0,2·0,8³ = " + fmtSig(W08) + " cm³ → M<sub>z,max</sub> = 6 · " + fmtSig(W08) + " = " + fmtSig(Mmax) + " kN·cm = " +
           fmtSig(Mmax * 10) + " kN·mm (tham khảo – chính xác có π: " + fmtSig(Mpi * 10) + " kN·mm). φ = M<sub>z</sub>·L/(G·" + JR + "), " + JR + " ≈ 0,1d⁴ → φ = " + fmtSig(phi8) + " rad.</p>" +
           "<p><strong>Đáp số giáo trình:</strong> a. M<sub>zmax</sub><sup>AB</sup> ≤ 6,144 kN·mm. b. φ<sub>AB</sub> = 0,0375 rad.</p>" },
       { title: "Bài 9 (Hình 8.28)", tag: "Ứng suất tiếp",

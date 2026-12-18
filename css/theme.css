@@ -2111,6 +2111,12 @@ svg tspan.tz-s {
   stroke-width: 1.2;
 }
 
+.uon-svg .uon-danger-seg {
+  stroke: var(--c-react);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
 /* ----- Tĩnh học: hình từng bước (#fbd) và công cụ "Tự tạo bài toán" (#beam-svg) ----- */
 .fbd .body,
 .beam-svg .body {

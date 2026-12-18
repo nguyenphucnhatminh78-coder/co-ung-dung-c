@@ -306,6 +306,9 @@ Giảng viên quyết định ngày 15/12/2026 ("Làm cả hai"): sinh viên là
 - Đối chiếu: Ví dụ 3 τ = 11,57 (≈ 11,6) và 23,15; Ví dụ 4 τ = 1 kN/cm²; Ví dụ 5 d ≥ 1,82; Ví dụ 6 τ = 6 và 4,63, φA = −5,5·10⁻⁴ rad;
   Ví dụ 7 τ = 8,333, φC = 0,025 rad; Ví dụ 8 τ = 11,85 thỏa, θ ≈ 0,04 rad/m thỏa, φ = 0,028 rad; Ví dụ 9 D ≥ 11,3, d ≥ 6,78, φ = 0,017 rad — đều khớp giáo trình.
 - Kéo – nén (F = πd²/4 là công thức đúng của giáo trình) và Uốn không thuộc quyết định này.
+- Đối chiếu lại 18/12/2026 (B6, sau đợt sửa giao diện A1–B5): các hàm tính của Xoắn, Uốn, Kéo – nén giống hệt bản `main` 03c5a5d;
+  đáp số mọi bài tập tự luyện không đổi (chỉ thêm câu chọn dấu ở A3 và dung sai d<sub>min</sub> chặt hơn ở PR #17). Bài 8 (Hình 8.27): lời giải
+  ghi W<sub>o</sub> ≈ 0,2·0,8³ = 0,1024 cm³ (trước ghi 0,102, làm 6 × 0,102 ≠ 0,6144); đáp số 6,144 kN·mm không đổi.
 
 ### C.7. Công suất – tốc độ quay – mômen xoắn
 
@@ -371,6 +374,9 @@ Giảng viên quyết định ngày 15/12/2026 ("Uốn cũng theo giáo trình")
 - Chữ nhật (b·h²/6), chữ nhật rỗng (Jx/ymax), thép định hình (bảng tra) không đổi.
 - Đối chiếu: Ví dụ 3 d ≥ 12,48 (≈ 12,5); Ví dụ 6 σ = 14,63; Ví dụ 7 Wx = 172,8, σ = 17,36; Bài 3 D ≥ 12,89 (≈ 12,9);
   Bài 4 σ = 19,95 ≤ 20 → thỏa (π: 20,32, ghi chú tham khảo); Bài 10 thỏa — đều khớp giáo trình.
+- Đối chiếu lại 18/12/2026 (B6): hàm tính giống hệt bản `main` 03c5a5d, đáp số không đổi. Vị trí |M<sub>x</sub>|<sub>max</sub> ghi rõ phía khi có
+  bước nhảy ("mặt cắt ngay bên trái/phải B") và ghi "mọi mặt cắt trên đoạn BC" khi Q<sub>y</sub> = 0 trên cả đoạn và M<sub>x</sub> đạt cực trị ở đó
+  (biểu đồ tô đỏ cả đoạn). Ví dụ: 6.18a phải B = 30; 6.18d trái C = −45; 6.18e đoạn BC = −30; 6.21 đoạn BC = 30; 6.26 trái B = 12; 6.27 đoạn CD = 20.
 
 ## E. Trình tự hướng dẫn Tĩnh học
 
