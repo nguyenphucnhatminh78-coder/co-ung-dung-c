@@ -131,12 +131,12 @@
           <p class="path-title">Học theo 5 bước</p>
           <ol class="path-steps">
             <li><a class="path-step" href="#phan-luc"><span class="path-num">1</span><span class="path-body"><strong>Tìm phản lực</strong><span>Vẽ sơ đồ tĩnh, tìm phản lực tại gối hoặc ngàm.</span></span></a></li>
-            <li><a class="path-step" href="#bieu-do-qy"><span class="path-num">2</span><span class="path-body"><strong>Vẽ biểu đồ Q<sub>y</sub></strong><span>Đi từ trái qua phải: lực tập trung → bước nhảy, lực phân bố → đường xiên.</span></span></a></li>
+            <li><a class="path-step" href="#bieu-do-qy"><span class="path-num">2</span><span class="path-body"><strong>Vẽ biểu đồ Q<sub>y</sub></strong><span>Đi từ trái qua phải: lực tập trung → bước nhảy; đoạn không có tải → Q<sub>y</sub> không đổi.</span></span></a></li>
             <li><a class="path-step" href="#bieu-do-mx"><span class="path-num">3</span><span class="path-body"><strong>Vẽ biểu đồ M<sub>x</sub></strong><span>M<sub>x</sub> thay đổi bằng diện tích biểu đồ Q<sub>y</sub>. Tìm |M<sub>x</sub>|<sub>max</sub>.</span></span></a></li>
             <li><a class="path-step" href="#ung-suat-uon"><span class="path-num">4</span><span class="path-body"><strong>Tính W<sub>x</sub></strong><span>Tính mômen chống uốn W<sub>x</sub> theo dạng mặt cắt (cm³).</span></span></a></li>
             <li><a class="path-step" href="#dieu-kien-ben"><span class="path-num">5</span><span class="path-body"><strong>Kiểm tra bền</strong><span><span class="tex-inline" data-tex="\sigma_{\max} = \dfrac{\left|M_x\right|_{\max}}{W_x} \le [\sigma]">σ<sub>max</sub> = |M<sub>x</sub>|<sub>max</sub> / W<sub>x</sub> ≤ [σ]</span>.</span></span></a></li>
           </ol>
-          <p class="path-more">Làm xong 5 bước, luyện tập ở <a href="#tu-tao-uon">Tự tạo bài toán</a> và <a href="#bai-tap">Bài tập tự luyện</a>.</p>
+          <p class="path-more">5 bước này là phần <strong>Cơ bản, đủ để thi</strong>; phần <strong>Mở rộng</strong> được gập sẵn. Luyện tập ở <a href="#tu-tao-uon">Tự tạo bài toán</a> và <a href="#bai-tap">Bài tập tự luyện</a>.</p>
           <div class="sign-box">
             <p class="sign-box-title">Dấu cần nhớ ở bài này</p>
             <ul>
@@ -224,12 +224,13 @@
           </article>
           <article class="rule-card">
             <img class="rule-svg tikz-fig" src="hinh/u-05.svg" width="242" height="113" alt="Đoạn có lực phân bố q: Q y là đường xiên; đoạn q bằng 0: Q y song song trục" loading="lazy" decoding="async">
-            <h3>3. Lực phân bố → đường xiên</h3>
-            <p>Độ biến thiên của Q<sub>y</sub> trên một đoạn = <strong>diện tích đại số biểu đồ lực phân bố q</strong> trên đoạn đó.</p>
-            <ul class="sign-list">
-              <li><span class="tex-inline" data-tex="q = 0">q = 0</span>: <span class="tex-inline" data-tex="Q_y">Q<sub>y</sub></span> là đoạn <strong>song song</strong> trục dầm;</li>
-              <li><span class="tex-inline" data-tex="q = \text{const}">q = const</span>: <span class="tex-inline" data-tex="Q_y">Q<sub>y</sub></span> là đoạn <strong>thẳng xiên</strong> (bậc nhất).</li>
-            </ul>
+            <h3>3. Đoạn không có lực phân bố</h3>
+            <p><span class="tex-inline" data-tex="q = 0">q = 0</span>: <span class="tex-inline" data-tex="Q_y">Q<sub>y</sub></span> là đoạn <strong>song song</strong> trục dầm.</p>
+            <details class="more-box">
+              <summary>Mở rộng (không bắt buộc để thi): đoạn có lực phân bố q</summary>
+              <p>Độ biến thiên của Q<sub>y</sub> trên một đoạn = <strong>diện tích đại số biểu đồ lực phân bố q</strong> trên đoạn đó.</p>
+              <p><span class="tex-inline" data-tex="q = \text{const}">q = const</span>: <span class="tex-inline" data-tex="Q_y">Q<sub>y</sub></span> là đoạn <strong>thẳng xiên</strong> (bậc nhất).</p>
+            </details>
           </article>
         </div>
       </div>
@@ -258,10 +259,15 @@
             <h3>3. Dạng đường của M<sub>x</sub></h3>
             <ul class="sign-list">
               <li><span class="tex-inline" data-tex="q = 0">q = 0</span>: <span class="tex-inline" data-tex="M_x">M<sub>x</sub></span> là đoạn <strong>thẳng xiên</strong> bậc nhất;</li>
-              <li><span class="tex-inline" data-tex="Q_y = 0">Q<sub>y</sub> = 0</span>: <span class="tex-inline" data-tex="M_x">M<sub>x</sub></span> <strong>song song</strong> trục dầm;</li>
-              <li><span class="tex-inline" data-tex="q = \text{const}">q = const</span>: <span class="tex-inline" data-tex="M_x">M<sub>x</sub></span> là <strong>cung parabol</strong>; chỗ <strong><span class="tex-inline" data-tex="Q_y = 0">Q<sub>y</sub> = 0</span></strong> thì <span class="tex-inline" data-tex="M_x">M<sub>x</sub></span> <strong>đạt cực trị</strong>;</li>
-              <li>q bậc nhất: Q<sub>y</sub> là parabol, M<sub>x</sub> là hàm bậc 3 (công cụ chưa có).</li>
+              <li><span class="tex-inline" data-tex="Q_y = 0">Q<sub>y</sub> = 0</span>: <span class="tex-inline" data-tex="M_x">M<sub>x</sub></span> <strong>song song</strong> trục dầm.</li>
             </ul>
+            <details class="more-box">
+              <summary>Mở rộng (không bắt buộc để thi): đoạn có lực phân bố q</summary>
+              <ul class="sign-list">
+                <li><span class="tex-inline" data-tex="q = \text{const}">q = const</span>: <span class="tex-inline" data-tex="M_x">M<sub>x</sub></span> là <strong>cung parabol</strong>; chỗ <strong><span class="tex-inline" data-tex="Q_y = 0">Q<sub>y</sub> = 0</span></strong> thì <span class="tex-inline" data-tex="M_x">M<sub>x</sub></span> <strong>đạt cực trị</strong>;</li>
+                <li>q bậc nhất: Q<sub>y</sub> là parabol, M<sub>x</sub> là hàm bậc 3 (công cụ chưa có).</li>
+              </ul>
+            </details>
           </article>
         </div>
       </div>

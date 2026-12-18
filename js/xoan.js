@@ -2067,6 +2067,17 @@
 
     document.getElementById("mz-unit-m").addEventListener("change", function () { renderRows(); markStale(); });
 
+    // A7: phần Mở rộng (đổi đơn vị, chọn kích thước, tải trọng cho phép) chỉ hiện khi mở mục "Mở rộng"
+    var extBox = document.getElementById("mz-ext");
+    var extScope = extBox ? extBox.parentNode : null;
+    function syncExt() { if (extScope) extScope.classList.toggle("ext-on", extBox.open); }
+    function openExt() { if (extBox && !extBox.open) { extBox.open = true; syncExt(); } }
+    if (extBox) {
+      extScope.classList.add("ext-scope");
+      extBox.addEventListener("toggle", syncExt);
+      syncExt();
+    }
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       submit();
@@ -2267,7 +2278,7 @@
         "</div><p class=\"field-note\">Bấm một ví dụ: website tự điền mômen, tiết diện và [τ] theo đề rồi tính ngay. Dữ liệu đang nhập sẽ được thay bằng đề của ví dụ.</p></div>" +
         "<p class=\"unit-line\">Đơn vị: D, d (cm) · " + JR + " (cm⁴) · " + WO + " (cm³) · " + MZ + " (kN·m → kN·cm) · " + TMAX + " (kN/cm²) · Công thức: " +
         TMAX + " = |" + MZ + "| / " + WO + "</p>" +
-        "<div class=\"field mz-unit-d\"><label for=\"mz-unit-d\">Đơn vị đường kính D, d</label><select id=\"mz-unit-d\">" + unitOptions(UNIT_D, tau.dUnit) + "</select></div>" +
+        "<div class=\"field mz-unit-d ext-only\"><label for=\"mz-unit-d\">Đơn vị đường kính D, d</label><select id=\"mz-unit-d\">" + unitOptions(UNIT_D, tau.dUnit) + "</select></div>" +
         "<h4>Tiết diện ban đầu (từ đầu trái)</h4>" +
         "<div class=\"section-row mz-sec-row\" id=\"mz-s0\"></div>" +
         "<h4>Điểm đổi tiết diện</h4>" +
@@ -2281,21 +2292,21 @@
         "<div id=\"mz-tau-out\"></div>" +
         "<div class=\"strength-block tau-strength\" id=\"mz-strength\" hidden><h3>🛡️ Kiểm tra bền</h3>" +
         "<p class=\"unit-line\">Điều kiện bền: " + TMAX + " = |" + MZ + "| / " + WO + " ≤ " + ALLOW_T + " · Đơn vị: kN/cm²</p>" +
-        "<div class=\"stiff-fields\"><div class=\"field\"><label for=\"mz-allow\">Ứng suất tiếp cho phép [τ]</label>" +
+        "<div class=\"stiff-fields\"><div class=\"field\"><label for=\"mz-allow\">Ứng suất tiếp cho phép [τ] (<span id=\"mz-allow-u\">" + UNIT_S[tau.sUnit].t + "</span>)</label>" +
         "<input id=\"mz-allow\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"mz-allow-err\">" +
         "<p class=\"field-error\" id=\"mz-allow-err\"></p></div>" +
-        "<div class=\"field\"><label for=\"mz-allow-unit\">Đơn vị của [τ]</label><select id=\"mz-allow-unit\">" + unitOptions(UNIT_S, tau.sUnit) + "</select></div></div>" +
-        "<p class=\"field-note\">1 kN/cm² = 10 MPa = 10⁷ N/m². Website đổi về kN/cm² trước khi so sánh.</p>" +
+        "<div class=\"field ext-only\"><label for=\"mz-allow-unit\">Đơn vị của [τ]</label><select id=\"mz-allow-unit\">" + unitOptions(UNIT_S, tau.sUnit) + "</select></div></div>" +
+        "<p class=\"field-note ext-only\">1 kN/cm² = 10 MPa = 10⁷ N/m². Website đổi về kN/cm² trước khi so sánh.</p>" +
         "<p class=\"form-message\" id=\"mz-check-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-check-go\">Kiểm tra bền</button>" +
         "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-check-guide\">Hướng dẫn tôi kiểm tra bền</button></div>" +
         "<div id=\"mz-check-out\"></div></div>" +
         "<div class=\"strength-block tau-strength twist-block\" id=\"mz-twist\" hidden><h3>🌀 Góc xoắn và kiểm tra cứng</h3>" +
         "<p class=\"unit-line\">φ = " + MZ + "·l / (G·" + JR + ") (rad) · " + TH + " = " + MZ + " / (G·" + JR + ") · Đơn vị: " + MZ + " kN·cm, l cm, G kN/cm², " + JR + " cm⁴</p>" +
-        "<div class=\"stiff-fields\"><div class=\"field\"><label for=\"mz-G\">Môđun đàn hồi trượt G</label>" +
+        "<div class=\"stiff-fields\"><div class=\"field\"><label for=\"mz-G\">Môđun đàn hồi trượt G (<span id=\"mz-G-u\">" + UNIT_S[tau.gUnit].t + "</span>)</label>" +
         "<input id=\"mz-G\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"mz-G-err mz-G-note\">" +
         "<p class=\"field-error\" id=\"mz-G-err\"></p></div>" +
-        "<div class=\"field\"><label for=\"mz-G-unit\">Đơn vị của G</label><select id=\"mz-G-unit\">" + unitOptions(UNIT_S, tau.gUnit) + "</select></div></div><div class=\"field\">" +
+        "<div class=\"field ext-only\"><label for=\"mz-G-unit\">Đơn vị của G</label><select id=\"mz-G-unit\">" + unitOptions(UNIT_S, tau.gUnit) + "</select></div></div><div class=\"field\">" +
         "<p class=\"field-note\" id=\"mz-G-note\">Các ví dụ của giáo trình thường dùng G = 8·10³ = 8000 kN/cm² (Ví dụ 7 dùng 1,15·10⁴, nhập 11500). Ô này đã điền sẵn 8000.</p></div>" +
         "<p class=\"form-message\" id=\"mz-twist-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-twist-go\">Tính góc xoắn</button>" +
@@ -2313,7 +2324,7 @@
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-stiff-go\">Kiểm tra cứng</button>" +
         "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-stiff-guide\">Hướng dẫn tôi kiểm tra cứng</button></div>" +
         "<div id=\"mz-stiff-out\"></div></div></div>" +
-        "<div class=\"strength-block tau-strength\" id=\"mz-design\" hidden><h3>📐 Chọn kích thước · Tải trọng cho phép</h3>" +
+        "<div class=\"strength-block tau-strength ext-only\" id=\"mz-design\" hidden><h3>📐 Chọn kích thước · Tải trọng cho phép</h3>" +
         "<p class=\"unit-line\">Dùng [τ], G, [θ] đã nhập ở trên. Bền: " + WO + " ≥ |" + MZ + "|/[τ], " + MZ + " ≤ [τ]·" + WO + " · Cứng: " + JR + " ≥ |" + MZ + "|/(G·[θ]), " + MZ + " ≤ [θ]·G·" + JR + "</p>" +
         "<div class=\"stiff-fields\"><div class=\"field\"><label for=\"mz-dz-kind\">Trục cần chọn</label><select id=\"mz-dz-kind\"><option value=\"dac\">Tròn đặc</option><option value=\"rong\">Tròn rỗng, biết η = d/D</option></select></div>" +
         "<div class=\"field\" id=\"mz-dz-eta-f\" hidden><label for=\"mz-dz-eta\">η = d/D (0 &lt; η &lt; 1)</label><input id=\"mz-dz-eta\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\"></div></div>" +
@@ -2364,8 +2375,8 @@
         renderSections();
         invalidate();
       });
-      document.getElementById("mz-allow-unit").addEventListener("change", function () { tau.sUnit = this.value; clearCheck(); dzOut.innerHTML = ""; });
-      document.getElementById("mz-G-unit").addEventListener("change", function () { tau.gUnit = this.value; clearTwist(); dzOut.innerHTML = ""; });
+      document.getElementById("mz-allow-unit").addEventListener("change", function () { tau.sUnit = this.value; document.getElementById("mz-allow-u").textContent = UNIT_S[tau.sUnit].t; clearCheck(); dzOut.innerHTML = ""; });
+      document.getElementById("mz-G-unit").addEventListener("change", function () { tau.gUnit = this.value; document.getElementById("mz-G-u").textContent = UNIT_S[tau.gUnit].t; clearTwist(); dzOut.innerHTML = ""; });
       dzKind.addEventListener("change", function () { document.getElementById("mz-dz-eta-f").hidden = dzKind.value !== "rong"; dzOut.innerHTML = ""; });
       dzEta.addEventListener("input", function () { dzOut.innerHTML = ""; });
       function dzError(t) { dzMsg.textContent = t; dzMsg.className = "form-message is-error"; dzOut.innerHTML = ""; }
@@ -2725,6 +2736,7 @@
 
     // Nạp đề ví dụ giáo trình: điền mômen, tiết diện, [τ], tính τ rồi kiểm tra bền
     function loadTextbook(ex) {
+      if (ex.mUnit || ex.dUnit || ex.sUnit || ex.gUnit || ex.design) openExt();
       fill({ L: ex.L, moments: ex.moments, mUnit: ex.mUnit });
       if (!submit()) return;
       tau.s0 = { kind: ex.s0.kind, D: ex.s0.D, d: ex.s0.d };
