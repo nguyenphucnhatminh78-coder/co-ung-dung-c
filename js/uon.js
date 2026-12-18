@@ -1484,7 +1484,7 @@
           else loadProblem(ex.data, "full");
         };
         return b;
-      }), { prefix: "uonlt", figureClass: "uon-svg" });
+      }), { prefix: "uonlt", figureClass: "uon-svg", fold: true });
     }
 
     var lastW = 0, timer = null;

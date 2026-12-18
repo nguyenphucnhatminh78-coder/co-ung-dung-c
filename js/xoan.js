@@ -2750,7 +2750,7 @@
         if (h.data) h.open = function () { loadTextbook(h.data); };
         list.push(h);
       });
-      window.LuyenTap.render(ltBox, list, { prefix: "mzlt" });
+      window.LuyenTap.render(ltBox, list, { prefix: "mzlt", fold: true });
     }
 
     // Ghi chú "Vuốt ngang…" chỉ hiện khi bảng τ cần cuộn ngang

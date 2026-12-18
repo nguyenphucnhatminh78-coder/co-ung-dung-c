@@ -402,3 +402,10 @@ Không được rút ngắn phần giải chi tiết. Thuật toán tính phản
 - Hình đề bài tập tự luyện: `js/luyen-tap.js` vẽ một hình trong thẻ bài khi bài có hàm `figure(svg, W)`.
   Mỗi module dùng lại hàm `draw` của công cụ để vẽ sơ đồ đề (chưa có phản lực, chưa có biểu đồ), lấy đúng số liệu trong danh sách bài tập,
   nên hình luôn khớp với đề. Uốn dùng `compact: true` để đường kích thước nằm sát dầm.
+- Trang module ngắn (A1, 18/12/2026): mỗi trang dài khoảng 8 màn hình điện thoại trở xuống khi chưa mở gì.
+  - Đầu trang có nút "Làm thử 1 bài" (`a.btn-try`): nạp ví dụ có sẵn của "Tự tạo bài toán", bật "Hướng dẫn tôi vẽ" rồi cuộn tới hình
+    (`data-try` = các nút bấm lần lượt, `data-try-show` = chỗ cuộn tới). Tĩnh học dẫn tới mục "Hướng dẫn từng bước".
+  - Phần lý thuyết thu gọn: `section[data-fold]` chỉ hiện nhãn, tiêu đề, một dòng `data-fold-lead` và nút `data-fold-btn`
+    (`initFold` trong `js/main.js`). Bấm liên kết tới một chỗ trong phần đang thu gọn (lộ trình, mục lục, địa chỉ có `#`) thì phần đó tự mở.
+    Không có JS thì mọi phần vẫn hiện đầy đủ.
+  - Bài tập tự luyện thu gọn: `LuyenTap.render(..., { fold: true })` chỉ hiện tên bài và nút "Làm bài"; bấm thì mở đề, hình và ô trả lời.

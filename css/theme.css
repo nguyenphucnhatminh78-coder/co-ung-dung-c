@@ -2450,3 +2450,91 @@ svg tspan.tz-d {
 .sign-pick-msg.is-bad {
   color: #7f1d1d;
 }
+
+/* A1 – nút "Làm thử 1 bài" ở đầu trang module */
+.hero-try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 16px 0 0;
+}
+
+.hero-try span {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.98rem;
+}
+
+.btn.btn-try {
+  min-height: 46px;
+  padding: 10px 22px;
+  border: 0;
+  background: #fff;
+  color: var(--primary-dark);
+  font-weight: 750;
+  box-shadow: var(--shadow);
+}
+
+.btn.btn-try:hover {
+  background: var(--bg-alt);
+}
+
+.btn.btn-try:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 2px;
+}
+
+/* A1 – lý thuyết thu gọn: tiêu đề, một dòng tóm tắt, nút mở */
+.fold-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 0;
+}
+
+.fold-lead {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.fold-btn {
+  flex: none;
+  min-height: 40px;
+}
+
+section[data-fold].is-folded {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+section[data-fold].is-folded h2 {
+  margin-bottom: 4px;
+}
+
+.fold-body {
+  margin-top: 16px;
+}
+
+/* A1 – bài tập tự luyện thu gọn */
+.lt-head > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lt-toggle {
+  flex: none;
+  align-self: center;
+  min-height: 40px;
+}
+
+.lt-card.is-folded {
+  padding: 12px 14px;
+}
+
+.lt-card.is-folded .lt-head {
+  margin-bottom: 0;
+}
