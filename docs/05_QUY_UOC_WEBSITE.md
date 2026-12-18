@@ -62,6 +62,8 @@ Nguồn chuyên môn vẫn là các file `01_TINH_HOC.md`, `02_KEO_NEN.md`, `03_
 - Điểm đổi tiết diện không tạo bước nhảy `N_z`.
 - Nếu `N_z` không đổi nhưng `F` đổi thì `σ_z` có thể đổi.
 - Cho phép điểm đặt lực và điểm đổi tiết diện trùng vị trí.
+- Ô `F` ban đầu điền sẵn **2 cm²** và ô `[σ]` điền sẵn **16 kN/cm²** (số dùng trong phần lớn bài tập giáo trình mục 7.3), để sinh viên bấm tính được ngay; ghi chú dưới ô nhắc sửa lại khi đề cho số khác.
+- Ô phụ **"Tính F từ d"**: thanh tròn đặc `F = π·d²/4`, giữ 4 chữ số thập phân như giáo trình (`d = 2 cm → F = 3,1416 cm²`, `d = 5 cm → 19,635 cm²`), rồi điền vào ô `F`.
 
 ### B.3. Điều kiện bền — kiểm tra bền (phiên bản hiện tại)
 
@@ -315,7 +317,7 @@ Nguồn: Giáo trình 2025 Chương 6 mục 6.1.2 (Ví dụ 1–7, Hình 6.3–6
 - `|Mx|max` và vị trí ("mặt cắt nguy hiểm", chấm đỏ trên biểu đồ Mx).
 - Ba chế độ: "Vẽ biểu đồ Qy, Mx" (phản lực từng phương trình, bảng từng đoạn với dạng đường), "Hướng dẫn tôi vẽ" (5 bước: nhìn sơ đồ → phản lực →
   Qy → Mx → Qy = 0 và cực trị; hình hiện dần), "Tôi tự làm" (nhập phản lực, Qy từng đoạn, Mx tại các điểm, |Mx|max; dùng `js/luyen-tap.js`).
-- Nút ví dụ giáo trình: Ví dụ 1–7.
+- Nút ví dụ: **Bài mở đầu** (không có trong giáo trình: dầm đơn giản `L = 4 m`, một lực `P = 20 kN` giữa nhịp; `Y_A = Y_C = 10 kN` (điểm đặt lực là B, gối di động ở đầu phải là C), `|Mx|max = 20 kN·m`), rồi Ví dụ 1–7 của giáo trình. Nút "Ví dụ mẫu" và lần mở trang đầu dùng Bài mở đầu.
 
 ### D.2. Ứng suất uốn, điều kiện bền, bài tập (phiên bản hiện tại)
 
@@ -366,6 +368,11 @@ Giai đoạn 2 — Lập và giải phương trình:
 - tính các phản lực;
 - kiểm tra;
 - kết luận.
+
+Bước kiểm tra (Σm<sub>B</sub> = 0) cộng bằng đúng các số đã in. Nếu phản lực đã làm tròn khiến tổng lệch 0 một chút thì ghi
+"≈ 0 ✔", nói rõ lệch do làm tròn, và ghi phản lực dạng phân số nếu có (ví dụ `Y_A = 23/3 kN`).
+Số mặc định chọn để ra số tròn: "Ví dụ mẫu" `P = 12 kN, a = 2 m, m₀ = 6 kN·m ↺, L = 6 m` → `Y_B = 3 kN, Y_A = 9 kN`;
+ví dụ hướng dẫn (`L = 7 m, AC = 3 m`) dùng `P = 14 kN` → `Y_B = 6 kN, Y_A = 8 kN`.
 
 Không được rút ngắn phần giải chi tiết. Thuật toán tính phản lực hiện tại không được thay đổi.
 

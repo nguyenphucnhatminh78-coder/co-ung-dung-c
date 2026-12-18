@@ -9,12 +9,13 @@
   var SVG_NS = "http://www.w3.org/2000/svg";
   var EPS = 1e-9;
 
-  var EXAMPLE = { L: "6", supA: "pin", supB: "roller", P: "10", Pdir: "down", a: "2", m0: "6", m0dir: "ccw", b: "4" };
+  var EXAMPLE = { L: "6", supA: "pin", supB: "roller", P: "12", Pdir: "down", a: "2", m0: "6", m0dir: "ccw", b: "4" };
 
   /* Số liệu cho nút "Giải tiếp ví dụ này" ở mục Hướng dẫn từng bước.
    * Ví dụ mẫu chỉ có dầm AB (A gối cố định, B gối di động) và lực P hướng xuống tại C, không cho số;
-   * chọn L = 7 m, AC = 3 m (đúng tỉ lệ AC/AB trên hình minh họa), P = 10 kN, không có m0. */
-  var GUIDED = { L: "7", supA: "pin", supB: "roller", P: "10", Pdir: "down", a: "3", m0: "0", m0dir: "ccw", b: "0" };
+   * chọn L = 7 m, AC = 3 m (đúng tỉ lệ AC/AB trên hình minh họa), P = 14 kN, không có m0
+   * (P = 14 cho số tròn: YB = 6 kN, YA = 8 kN). */
+  var GUIDED = { L: "7", supA: "pin", supB: "roller", P: "14", Pdir: "down", a: "3", m0: "0", m0dir: "ccw", b: "0" };
 
   /* Kích thước hình vẽ (đơn vị của viewBox 480 × 244) */
   var X0 = 60;
@@ -40,6 +41,18 @@
     var r = Math.round(x * 1000) / 1000;
     if (r === 0) r = 0; // bỏ "-0"
     return String(r).replace(".", ",").replace("-", "−");
+  }
+
+  // Làm tròn 3 chữ số như fmt (để kiểm tra bằng đúng số đã in)
+  function rnd3(x) { return Math.round(x * 1000) / 1000; }
+
+  // Phân số gọn p/q (q ≤ 60) nếu x đúng bằng phân số đó, ví dụ 23/3; không có thì trả null
+  function toFrac(x) {
+    for (var q = 2; q <= 60; q++) {
+      var p = Math.round(x * q);
+      if (Math.abs(p / q - x) < 1e-9) return (p < 0 ? "−" : "") + Math.abs(p) + "/" + q;
+    }
+    return null;
   }
 
   // Số âm được đặt trong ngoặc khi đứng sau dấu phép tính
@@ -453,12 +466,21 @@
     }
     if (hasM) mbTerms.push({ sign: mSign, text: mv });
     var ok = Math.abs(r.checkMB) < 1e-6 * Math.max(1, d.P * d.L, d.m0);
+    // Tổng tính bằng đúng các số đang in (YA đã làm tròn 3 chữ số): sinh viên bấm máy sẽ ra số này
+    var shown = -rnd3(r.YA) * d.L + (hasP ? r.FyP * (d.a - d.L) : 0) + (hasM ? r.mS : 0);
+    var exact = Math.abs(shown) < 1e-9;
+    var frac = exact ? null : toFrac(r.YA);
+    var checkLine = "<p class=\"eq-line\">Σm<sub>B</sub> = " + joinTerms(mbTerms) + " = " +
+      (!ok ? fmt(r.checkMB) + " ✘" : exact ? "0 ✔" : fmt(shown) + " ≈ 0 ✔") + "</p>";
+    var checkNote = !ok ? "Kết quả khác 0 → cần xem lại các bước."
+      : exact ? "Kết quả bằng 0 → lời giải đúng."
+      : "Kết quả gần bằng 0, chỉ lệch một chút vì " + YA + " đã làm tròn → lời giải đúng." +
+        (frac ? " Nếu giữ phân số " + YA + " = " + frac + " kN thì tổng đúng bằng 0." : "");
     steps.push({
       title: "Kiểm tra lại bằng Σm<sub>B</sub> = 0",
       body: "<p>Lấy mômen tại B (" + YB + " đi qua B nên mômen bằng 0). " + YA + " nằm bên trái B, cánh tay đòn L = " + L + " m" +
         (hasP ? "; P có cánh tay đòn L − a = " + fmt(d.L - d.a) + " m" : "") + ".</p>" +
-        "<p class=\"eq-line\">Σm<sub>B</sub> = " + joinTerms(mbTerms) + " = " + fmt(r.checkMB) + (ok ? " ✔" : " ✘") + "</p>" +
-        "<p>" + (ok ? "Kết quả bằng 0 → lời giải đúng." : "Kết quả khác 0 → cần xem lại các bước.") + "</p>"
+        checkLine + "<p>" + checkNote + "</p>"
     });
 
     // Kết luận

@@ -2328,3 +2328,32 @@ svg tspan.tz-d {
   background: #fdecec;
   color: #7f1d1d;
 }
+
+/* A4 – Kéo–nén: ô phụ "Tính F từ d" */
+.f-from-d {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  background: #f7f9fc;
+}
+
+.f-from-d-title {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.f-from-d-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.f-from-d-row input {
+  width: 7em;
+}
+
+.f-from-d .field-note.is-error {
+  color: #b42318;
+}
