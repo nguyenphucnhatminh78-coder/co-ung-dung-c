@@ -374,19 +374,41 @@ Giai đoạn 2 — Lập và giải phương trình:
 - kiểm tra;
 - kết luận.
 
-Bước kiểm tra (Σm<sub>B</sub> = 0) cộng bằng đúng các số đã in. Nếu phản lực đã làm tròn khiến tổng lệch 0 một chút thì ghi
-"≈ 0 ✔", nói rõ lệch do làm tròn, và ghi phản lực dạng phân số nếu có (ví dụ `Y_A = 23/3 kN`).
-Số mặc định chọn để ra số tròn: "Ví dụ mẫu" `P = 12 kN, a = 2 m, m₀ = 6 kN·m ↺, L = 6 m` → `Y_B = 3 kN, Y_A = 9 kN`;
-ví dụ hướng dẫn (`L = 7 m, AC = 3 m`) dùng `P = 14 kN` → `Y_B = 6 kN, Y_A = 8 kN`.
+Hai kiểu liên kết (A5):
 
-Không được rút ngắn phần giải chi tiết. Thuật toán tính phản lực hiện tại không được thay đổi.
+- **Hai gối** (12 bước): ΣX = 0 → X_A; ΣY = 0 còn 2 ẩn; Σm_A = 0 → Y_B; thay vào ΣY → Y_A; kiểm tra Σm_B = 0; kết luận.
+  Gối cố định A và gối di động B đặt ở vị trí bất kỳ trên dầm (cánh tay đòn tính có dấu, B có thể nằm bên trái A).
+- **Ngàm** ở đầu trái hoặc đầu phải (11 bước): ΣX = 0 → X_A; ΣY = 0 → Y_A (một ẩn); Σm_A = 0 → m_A;
+  kiểm tra Σm tại đầu tự do (có cả m_A); kết luận. Giả định m_A ngược chiều kim đồng hồ.
+
+Mỗi số hạng mômen ghi cánh tay đòn, chiều lực, nằm bên trái hay phải điểm lấy mômen, dầm quay chiều nào và dấu.
+Lực xiên góc α so với phương ngang: phân tích P·cosα (ngang) và P·sinα (đứng); thành phần ngang có giá trùng trục dầm nên không gây mômen.
+Lực phân bố đều q thay bằng hợp lực Q = q·ℓ đặt ở giữa đoạn (tên Q<sub>tđ</sub>, nhiều đoạn thì Q₁, Q₂…).
+Phản lực thẳng đứng âm: thêm ghi chú liên kết phải kéo dầm xuống; đúng với liên kết giữ hai chiều, gối tựa một phía có thể mất tiếp xúc, dây chỉ chịu kéo.
+
+Bước kiểm tra cộng bằng đúng các số đã in. Nếu phản lực đã làm tròn khiến tổng lệch 0 một chút thì ghi
+"≈ 0 ✔", nói rõ lệch do làm tròn, rồi viết lại đúng phương trình đó với phản lực dạng phân số (ví dụ `−(35/3)·6 + 10·4 + 30 = 0`).
+Số liệu đề (độ dài, tải) hiển thị tới 5 chữ số thập phân (để không làm tròn số của đề, ví dụ q = 0,54936 kN/m); kết quả tính hiển thị 3 chữ số.
+Số mặc định chọn để ra số tròn: "Ví dụ mẫu" `L = 6 m, gối cố định x = 0, gối di động x = 6, P = 12 kN ↓ tại x = 2, m = 6 kN·m ↺ vẽ tại x = 4`
+→ `Y_B = 3 kN, Y_A = 9 kN`; ví dụ hướng dẫn (`L = 7 m, AC = 3 m`) dùng `P = 14 kN` → `Y_B = 6 kN, Y_A = 8 kN`.
+
+Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A tại đầu trái, B tại đầu phải, P thẳng đứng, một mômen) cho kết quả và các phương trình y như phiên bản đầu;
+`tests/tinh-hoc.test.js` kiểm tra lại các bộ số này và các Ví dụ giáo trình.
 
 ## F. Các quy ước khác đã xác nhận
 
-- Module "Tự tạo bài toán phản lực liên kết": giữ ô vị trí `b` của mômen `m_0` để phục vụ vẽ hình.
-  - Nhãn: "Vị trí hiển thị m₀ trên dầm (không ảnh hưởng kết quả tính)".
-  - `b` tuyệt đối không được đưa vào công thức tính phản lực.
-- Phạm vi hiện tại của "Tự tạo bài toán": dầm nằm ngang, A là gối cố định, B là gối di động, tải trọng thẳng đứng.
+- Module "Tự tạo bài toán phản lực liên kết": mômen tập trung ký hiệu `m` (nhiều mômen: `m₁, m₂`), theo giáo trình và tập bài giảng
+  (thay cho `m₀` cũ); mômen phản lực tại ngàm A ký hiệu `m_A`.
+  - Mỗi dòng mômen có ô "Vị trí vẽ x (m)" chỉ để vẽ hình, kèm ghi chú "Mômen tập trung đặt ở đâu trên dầm thì phản lực vẫn như nhau: x chỉ để vẽ hình."
+  - Vị trí vẽ mômen tuyệt đối không được đưa vào công thức tính phản lực.
+- Phạm vi hiện tại của "Tự tạo bài toán" (A5): dầm nằm ngang; hai gối (gối cố định A, gối di động B ở vị trí bất kỳ) hoặc ngàm A ở một đầu;
+  tối đa 6 tải trọng: lực tập trung P (thẳng đứng, hoặc xiên góc α với phương ngang), mômen tập trung m, lực phân bố đều q trên một đoạn.
+  Tên điểm: liên kết đặt tên trước (A, B), đầu dầm còn lại lấy chữ tiếp theo; bài tập giáo trình giữ tên điểm của giáo trình (ví dụ gối C).
+  Dữ liệu sai thì xóa hình cũ và hiện lại lời nhắc "Bấm Vẽ sơ đồ", không để hình của bộ số trước.
+- Tĩnh học "Bài tập tự luyện" (`#tu-luyen`): Ví dụ 1, 2, 4, 5 mục 4.3.3 giáo trình (Ví dụ 3 có dây, ngoài phạm vi công cụ).
+  Hình 4.4–4.8 không có trong bản chữ nên kích thước và chiều tải đọc từ phương trình trong lời giải của giáo trình, đối chiếu đáp số:
+  VD1 Y_A = 2,492 kN, Y_C = 2,688 kN; VD2 X_A = −3,464 kN (âm), Y_A = 3, Y_B = 5; VD4 Y_A = 4, Y_C = 0; VD5 X_A = −10 (âm), Y_A = 37,32 kN, m_A = 65,32 kN·m.
+  Giáo trình ghi N cho phản lực gối di động; website ghi Y.
 - Giao diện: chỉnh màu, khoảng cách, hiệu ứng trong `css/theme.css` (nạp sau `css/style.css`); không sửa luật cũ trong `style.css`.
 - Công thức hiển thị kiểu LaTeX bằng KaTeX đặt sẵn trong `vendor/katex/` (link tương đối, không dùng CDN).
   - Thêm `data-tex="..."` vào `<p class="formula">` (công thức một dòng) hoặc `<span class="tex-inline">` (công thức trong câu);

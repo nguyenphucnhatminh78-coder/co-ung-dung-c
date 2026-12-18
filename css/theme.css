@@ -2538,3 +2538,62 @@ section[data-fold].is-folded h2 {
 .lt-card.is-folded .lt-head {
   margin-bottom: 0;
 }
+
+/* ===== A5 – Tĩnh học: lực phân bố q, lực xiên (góc α), nhiều tải trọng, ngàm ===== */
+.beam-svg .tt-qband {
+  fill: #e4eefa;
+  fill-opacity: 0.55;
+}
+
+.beam-svg .tt-qline {
+  stroke: #005ac8;
+  stroke-width: 1;
+}
+
+.beam-svg .tt-qarr {
+  stroke: #005ac8;
+  stroke-width: 0.8;
+  marker-end: url("#tz-load-s");
+}
+
+.beam-svg .tt-angle {
+  fill: none;
+  stroke: #005ac8;
+  stroke-width: 0.8;
+}
+
+.beam-svg .tt-angle-text {
+  font-size: 14px;
+  fill: #005ac8;
+}
+
+.beam-svg .mom-point {
+  fill: #008246;
+}
+
+/* Ô "Chiều" của lực đọc trọn chữ: các ô đi từng cặp, ô lẻ cuối cùng chiếm cả hàng */
+.tt-load-row.uon-load-row.load-row .field:not(:first-of-type) {
+  grid-column: span 5;
+}
+
+.tt-load-row.uon-load-row.load-row .field:last-of-type:nth-of-type(even) {
+  grid-column: 1 / -1;
+}
+
+.tt-load-row .tt-m-note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.tt-sup-row[hidden] {
+  display: none;
+}
+
+/* Chữ trên hình Tĩnh học có viền trắng mỏng: đường gióng, đường lực đi qua chữ vẫn đọc rõ */
+.beam-svg .lbl,
+.beam-svg .dim-text {
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
