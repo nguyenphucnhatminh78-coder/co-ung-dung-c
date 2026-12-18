@@ -219,12 +219,30 @@
       segs.push(sg);
     }
     // |Mx|max
+    // Có bước nhảy thì ghi rõ phía (ngay bên trái / ngay bên phải điểm); đoạn có Q = 0 mà M đạt cực trị thì ghi cả đoạn.
     var cands = [];
-    pts.forEach(function (p) { cands.push({ M: p.ML, at: p.name, x: p.x }); cands.push({ M: p.MR, at: p.name, x: p.x }); });
+    pts.forEach(function (p, i) {
+      if (near(p.ML, p.MR)) { cands.push({ M: p.ML, at: p.name, x: p.x }); return; }
+      if (i > 0) cands.push({ M: p.ML, at: "mặt cắt ngay bên trái " + p.name, x: p.x, side: "L" });
+      if (i < pts.length - 1) cands.push({ M: p.MR, at: "mặt cắt ngay bên phải " + p.name, x: p.x, side: "R" });
+    });
     segs.forEach(function (sg) { if (sg.zero) cands.push({ M: sg.zero.M, at: "x = " + fmt(sg.zero.x) + " m (" + QY + " = 0 trên đoạn " + sg.name + ")", x: sg.zero.x, extr: true }); });
     var Mmax = cands.reduce(function (m, c) { return Math.max(m, Math.abs(c.M)); }, 0);
     var where = [];
-    cands.forEach(function (c) { if (Mmax > EPS && near(Math.abs(c.M), Mmax) && !where.some(function (w) { return near(w.x, c.x); })) where.push(c); });
+    if (Mmax > EPS) {
+      segs.forEach(function (sg) {
+        if (sg.qShape === "zero" && near(Math.abs(sg.M0), Mmax))
+          where.push({ M: sg.M0, at: "mọi mặt cắt trên đoạn " + sg.name, x: sg.x0, x2: sg.x1, seg: true });
+      });
+      cands.forEach(function (c) {
+        if (!near(Math.abs(c.M), Mmax)) return;
+        var inSeg = where.some(function (w) { return w.seg && near(w.M, c.M) && c.x > w.x - EPS && c.x < w.x2 + EPS &&
+          !(near(c.x, w.x) && c.side === "L") && !(near(c.x, w.x2) && c.side === "R"); });
+        var dup = where.some(function (w) { return !w.seg && near(w.x, c.x) && w.side === c.side; });
+        if (!inSeg && !dup) where.push(c);
+      });
+      where.sort(function (a, b) { return a.x - b.x; });
+    }
     var Qmax = pts.reduce(function (m, p) { return Math.max(m, Math.abs(p.QL), Math.abs(p.QR)); }, 0);
     return { model: model, L: L, points: pts, segments: segs, reactions: reactions, all: all, norm: n,
       Mmax: Mmax, MmaxAt: where, Qmax: Qmax, Qat: Qat, Mat: Mat,
@@ -965,7 +983,7 @@
           addLab(X(p.x) + dx, Y(v) + (v > 0 ? -5 : 13), fmt(v), dx < 0 ? "end" : dx > 0 ? "start" : "middle");
         });
       });
-      if (kind === "M") r.MmaxAt.forEach(function (w) { labBox.push([X(w.x) - 6, X(w.x) + 6, Y(w.M) - 6, Y(w.M) + 6]); });
+      if (kind === "M") r.MmaxAt.forEach(function (w) { labBox.push([X(w.x) - 6, X(w.seg ? w.x2 : w.x) + 6, Y(w.M) - 6, Y(w.M) + 6]); });
       if (kind === "M") r.segments.forEach(function (sg) {
         if (sg.zero) addLab(X(sg.zero.x), Y(sg.zero.M) + (sg.zero.M > 0 ? -5 : 13), fmt(sg.zero.M), "middle");
       });
@@ -1018,7 +1036,9 @@
         });
         if (view.danger !== false && stage >= 4) {
           r.MmaxAt.forEach(function (w) {
+            if (w.seg) el("line", { x1: X(w.x), y1: Y(w.M), x2: X(w.x2), y2: Y(w.M), "class": "uon-danger-seg" }, gd);
             el("circle", { cx: X(w.x), cy: Y(w.M), r: 5, "class": "uon-danger" }, gd);
+            if (w.seg) el("circle", { cx: X(w.x2), cy: Y(w.M), r: 5, "class": "uon-danger" }, gd);
           });
         }
       }
