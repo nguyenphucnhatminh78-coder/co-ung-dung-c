@@ -76,7 +76,7 @@
       errors.general = "Hãy chọn kiểu liên kết.";
     }
     if (!raw.loads.length) errors.general = "Hãy thêm ít nhất một tải trọng.";
-    if (raw.loads.length > MAX_LOADS) errors.general = "Giới hạn giao diện: tối đa " + MAX_LOADS + " tải trọng.";
+    if (raw.loads.length > MAX_LOADS) errors.general = "Công cụ này nhận tối đa " + MAX_LOADS + " tải trọng.";
     var loads = raw.loads.map(function (r, i) {
       var e = errors.loads[i];
       var ld = { kind: r.kind, dir: r.dir };
@@ -163,7 +163,7 @@
       var Y = clean(-momentAbout(n, s.roller) / (s.pin - s.roller));
       reactions.push({ key: "X", name: "X<sub>" + pin + "</sub>", plain: "X" + pin, x: s.pin, value: 0, kind: "X", at: pin });
       reactions.push({ key: "Y", name: "Y<sub>" + pin + "</sub>", plain: "Y" + pin, x: s.pin, value: Y, kind: "F", at: pin });
-      reactions.push({ key: "N", name: "N<sub>" + rol + "</sub>", plain: "N" + rol, x: s.roller, value: N, kind: "F", at: rol });
+      reactions.push({ key: "N", name: "Y<sub>" + rol + "</sub>", plain: "Y" + rol, x: s.roller, value: N, kind: "F", at: rol });
     } else {
       var xf = s.type === "ngam-trai" ? 0 : model.L;
       var fx = nameAt(pts, xf);
@@ -288,7 +288,7 @@
     if (rc.kind === "X") return "";
     if (rc.value === 0) return "bằng 0";
     if (rc.kind === "C") return rc.value > 0 ? "dương → ngược chiều kim đồng hồ, đúng chiều giả định" : "âm → chiều thực cùng chiều kim đồng hồ, ngược chiều giả định";
-    return rc.value > 0 ? "dương → hướng lên, đúng chiều giả định" : "âm → chiều thực hướng xuống, ngược chiều giả định";
+    return rc.value > 0 ? "dương → hướng lên, đúng chiều giả định" : "âm (dấu − nghĩa là phản lực thật hướng xuống), ngược chiều giả định";
   }
 
   function reactionLine(rc) {
@@ -337,7 +337,7 @@
         "<ul class=\"guide-list\">" + model.loads.map(function (ld, i) { return "<li>" + loadText(model, pts, i) + "</li>"; }).join("") + "</ul>" +
         "<p class=\"field-note\">Trước khi vẽ biểu đồ phải xác định phản lực liên kết.</p>", view: { stage: 0 } });
     steps.push({ title: "Tính phản lực liên kết",
-      html: "<p>Giả định Y, N hướng lên" + (model.support.type === "goi" ? "" : ", mômen ngàm ngược chiều kim đồng hồ") + "; mômen ngược chiều kim đồng hồ mang dấu (+) trong phương trình cân bằng.</p>" +
+      html: "<p>Giả định các phản lực Y hướng lên" + (model.support.type === "goi" ? "" : ", mômen ngàm ngược chiều kim đồng hồ") + "; mômen ngược chiều kim đồng hồ mang dấu (+) trong phương trình cân bằng.</p>" +
         reactionSteps(r) + "<ul class=\"guide-list\">" + r.reactions.map(function (rc) { return "<li>" + reactionLine(rc) + "</li>"; }).join("") + "</ul>" +
         "<p class=\"check-ok\">✔ Kiểm tra ΣY = 0: tổng lực theo phương đứng bằng " + fmt(r.checkY) + ".</p>", view: { stage: 1 } });
     var qList = [];
@@ -364,7 +364,7 @@
       if (ms.length) {
         mList.push("<li>Tại " + p.name + ": " + ms.map(function (c) {
           var nm = c.reaction ? c.reaction.name : loadName(model, c.idx);
-          return nm + " = " + fmt(Math.abs(c.c)) + " kN·m " + (c.c < 0 ? "cùng chiều KĐH → (+) nhảy lên" : "ngược chiều KĐH → (−) nhảy xuống");
+          return nm + " = " + fmt(Math.abs(c.c)) + " kN·m " + (c.c < 0 ? "cùng chiều kim đồng hồ → nhảy lên" : "ngược chiều kim đồng hồ → nhảy xuống");
         }).join("; ") + ": " + MX + " " + fmt(p.ML) + " → <strong>" + fmt(p.MR) + "</strong> kN·m.</li>");
       }
       var sg = segs[i];
@@ -376,7 +376,7 @@
       }
     });
     steps.push({ title: "Vẽ biểu đồ " + MX + " từ trái qua phải",
-      html: "<p>Bắt đầu tại trục. Mômen tập trung tạo bước nhảy: <strong>cùng chiều kim đồng hồ mang dấu (+)</strong> (nhảy lên). Trên mỗi đoạn, " + MX +
+      html: "<p>Bắt đầu tại trục. Ở biểu đồ " + MX + ", đi từ trái sang phải: gặp mômen <strong>cùng chiều kim đồng hồ thì nhảy lên</strong>, ngược chiều thì nhảy xuống. Trên mỗi đoạn, " + MX +
         " thay đổi bằng <strong>diện tích biểu đồ " + QY + "</strong>.</p><ul class=\"guide-list\">" + mList.join("") + "</ul>" +
         "<p class=\"check-ok\">✔ Kết thúc tại trục: " + MX + " = 0 ở cuối dầm.</p>", view: { stage: 3 } });
     var zs = segs.filter(function (sg) { return sg.zero; });
@@ -386,7 +386,7 @@
             return "<li>Đoạn " + sg.name + " có q, " + QY + " đổi dấu tại cách " + nameAt(pts, sg.x0) + " một đoạn " + fmt(sg.zero.d) + " m (= |" + fmt(sg.Q0) + "| / " + fmt(Math.abs(sg.q)) +
               "). Tại đó " + MX + " đạt cực trị: " + MX + " = " + fmt(sg.M0) + " + " + fmt(sg.Q0) + " · " + fmt(sg.zero.d) + " / 2 = <strong>" + fmt(sg.zero.M) + " kN·m</strong>.</li>";
           }).join("") + "</ul>"
-        : "<p>Không có đoạn nào có q mà " + QY + " đổi dấu bên trong đoạn, nên " + MX + " lớn nhất nằm tại các điểm A, B, C….</p>") +
+        : "<p>Dầm này không có chỗ nào " + QY + " = 0 ở giữa đoạn, nên chỉ cần xem " + MX + " tại các điểm " + pts.map(function (p) { return p.name; }).join(", ") + ".</p>") +
         "<p>|" + MX + "|<sub>max</sub> = <strong>" + fmt(r.Mmax) + " kN·m</strong>" + (r.MmaxAt.length ? " tại " + r.MmaxAt.map(function (w) { return w.at; }).join(", ") : "") +
         " → <strong>mặt cắt nguy hiểm</strong>.</p>", view: { stage: 4 } });
     return steps;
@@ -558,7 +558,15 @@
   }
 
   // view: { stage: 0..4, reactions: bool, W }
+  // Hình vẽ theo kiểu TikZ của tập bài giảng (js/tikz-ve.js): tải trọng xanh, phản lực đỏ, biểu đồ posfill/negfill
   function draw(svg, r, view) {
+    drawFigure(svg, r, view);
+    if (typeof window !== "undefined" && window.TikzVe) window.TikzVe.typeset(svg);
+  }
+
+  var TZ_S = 44;   // số px cho 1 cm của hình TikZ khi vẽ gối, ngàm
+
+  function drawFigure(svg, r, view) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var W = view.W || 640;
     var small = W < 480;
@@ -570,7 +578,7 @@
     var showQ = stage >= 2, showM = stage >= 3, showR = stage >= 1;
     var BY = 92;
     var TOP0 = BY + 136;
-    var H = TOP0 + (showQ ? 140 : 0) + (showM ? 140 : 0);
+    var H = TOP0 + (showQ ? 146 : 0) + (showM ? 146 : 0);
     // Hình đề (bài tập): không có phản lực, biểu đồ nên kéo đường kích thước lên sát dầm
     // (chừa chỗ khi có mômen vẽ dưới dầm, tức mômen nằm trong vùng q mà không ở gối)
     var compactDY = 0;
@@ -592,23 +600,12 @@
     el("rect", { x: X0, y: BY - 4, width: X1 - X0, height: 8, rx: 2, "class": "uon-beam" }, g);
     // Liên kết
     var s = model.support;
-    function pinAt(x) {
-      var px = X(x);
-      el("path", { d: "M" + px + " " + (BY + 4) + " L" + (px - 11) + " " + (BY + 22) + " L" + (px + 11) + " " + (BY + 22) + " Z", "class": "uon-sup" }, g);
-      el("rect", { x: px - 15, y: BY + 22, width: 30, height: 6, "class": "uon-hatch" }, g);
-    }
-    function rollerAt(x) {
-      var px = X(x);
-      el("path", { d: "M" + px + " " + (BY + 4) + " L" + (px - 10) + " " + (BY + 18) + " L" + (px + 10) + " " + (BY + 18) + " Z", "class": "uon-sup" }, g);
-      el("circle", { cx: px - 6, cy: BY + 22, r: 3.5, "class": "uon-sup" }, g);
-      el("circle", { cx: px + 6, cy: BY + 22, r: 3.5, "class": "uon-sup" }, g);
-      el("rect", { x: px - 15, y: BY + 26, width: 30, height: 5, "class": "uon-hatch" }, g);
-    }
+    // Gối cố định, gối di động, ngàm: như \pinsup, \rollsup, \fixleft / \fixright của tập bài giảng
+    function pinAt(x) { window.TikzVe.pin(g, X(x), BY + 4, TZ_S); }
+    function rollerAt(x) { window.TikzVe.roller(g, X(x), BY + 4, TZ_S); }
     if (s.type === "goi") { pinAt(s.pin); rollerAt(s.roller); }
-    else {
-      var wx = s.type === "ngam-trai" ? X0 - 10 : X1;
-      el("rect", { x: wx, y: BY - 30, width: 10, height: 60, "class": "uon-hatch" }, g);
-    }
+    else if (s.type === "ngam-trai") window.TikzVe.wall(g, X0, BY - 30, BY + 30, "left", TZ_S);
+    else window.TikzVe.wall(g, X1, BY - 30, BY + 30, "right", TZ_S);
     // Tải q
     var qTop = BY - 40;
     model.loads.forEach(function (ld, i) {
@@ -619,8 +616,8 @@
       var nArr = Math.max(2, Math.round((b - a) / 22));
       for (var k = 0; k <= nArr; k++) {
         var xx = a + (b - a) * k / nArr;
-        if (ld.dir === "down") el("line", { x1: xx, y1: qTop, x2: xx, y2: BY - 6, "class": "uon-qarr", "marker-end": "url(#uon-head)" }, g);
-        else el("line", { x1: xx, y1: BY - 6, x2: xx, y2: qTop + 2, "class": "uon-qarr", "marker-end": "url(#uon-head)" }, g);
+        if (ld.dir === "down") el("line", { x1: xx, y1: qTop, x2: xx, y2: BY - 5, "class": "uon-qarr", "marker-end": "url(#tz-load-s)" }, g);
+        else el("line", { x1: xx, y1: BY - 5, x2: xx, y2: qTop + 1, "class": "uon-qarr", "marker-end": "url(#tz-load-s)" }, g);
       }
       safeTxt(g, (a + b) / 2, qTop - 6, loadName(model, i) + " = " + fmt(ld.val) + " kN/m", "uon-lab uon-lab-q", W);
     });
@@ -628,28 +625,21 @@
     model.loads.forEach(function (ld, i) {
       var px = X(ld.x);
       if (ld.kind === "P") {
-        if (ld.dir === "down") el("line", { x1: px, y1: BY - 66, x2: px, y2: BY - 6, "class": "uon-force", "marker-end": "url(#uon-head-red)" }, g);
-        else el("line", { x1: px, y1: BY - 6, x2: px, y2: BY - 66, "class": "uon-force", "marker-end": "url(#uon-head-red)" }, g);
+        if (ld.dir === "down") el("line", { x1: px, y1: BY - 66, x2: px, y2: BY - 5, "class": "uon-force", "marker-end": "url(#tz-load)" }, g);
+        else el("line", { x1: px, y1: BY - 5, x2: px, y2: BY - 66, "class": "uon-force", "marker-end": "url(#tz-load)" }, g);
         txt(g, px + (px > W - 70 ? -6 : 6), BY - 70, loadName(model, i) + " = " + fmt(ld.val) + " kN", "uon-lab uon-lab-f", px > W - 70 ? "end" : "start");
       } else if (ld.kind === "m") {
-        var R = 16, h = R * 0.7071;
+        var R = 16;
         var cw = ld.dir === "cw";
         var same = function (a, b) { return Math.abs(a - b) < 1e-9; };
         var hasP = model.loads.some(function (o) { return o.kind === "P" && same(o.x, ld.x); });
         var inQ = model.loads.some(function (o) { return o.kind === "q" && ld.x > o.x - 1e-9 && ld.x < o.x2 + 1e-9; });
         var atSup = s.type === "goi" ? (same(s.pin, ld.x) || same(s.roller, ld.x))
           : same(ld.x, s.type === "ngam-trai" ? 0 : L);
-        // Chỉ để minh họa: cung 3/4 vòng, đầu mũi tên chỉ chiều quay. Nằm trong vùng q thì vẽ dưới dầm cho khỏi rối.
+        // Chỉ để minh họa: cung tròn có đầu mũi tên chỉ chiều quay (\momcw / \momccw). Nằm trong vùng q thì vẽ dưới dầm cho khỏi rối.
         var below = inQ && !atSup;
-        var cy = below ? BY + 32 : BY - 22, d;
-        if (!below) {
-          d = cw ? "M" + (px - h) + " " + (cy + h) + " A" + R + " " + R + " 0 1 1 " + (px + h) + " " + (cy + h)
-            : "M" + (px + h) + " " + (cy + h) + " A" + R + " " + R + " 0 1 0 " + (px - h) + " " + (cy + h);
-        } else {
-          d = cw ? "M" + (px + h) + " " + (cy - h) + " A" + R + " " + R + " 0 1 1 " + (px - h) + " " + (cy - h)
-            : "M" + (px - h) + " " + (cy - h) + " A" + R + " " + R + " 0 1 0 " + (px + h) + " " + (cy - h);
-        }
-        el("path", { d: d, "class": "uon-mom", "marker-end": "url(#uon-head-purple)" }, g);
+        var cy = below ? BY + 44 : BY - 22;
+        el("path", { d: window.TikzVe.momArcD(px, cy, R, cw), "class": "uon-mom", "marker-end": "url(#tz-load)" }, g);
         var mLab = loadName(model, i) + " = " + fmt(ld.val) + " kN·m";
         if (below) safeTxt(g, px, cy + R + 14, mLab, "uon-lab uon-lab-m", W);
         else if (hasP || inQ) {
@@ -669,18 +659,18 @@
         var px = X(rc.x);
         if (rc.kind === "F") {
           var up = rc.value > 0;
-          if (up) el("line", { x1: px, y1: BY + 62, x2: px, y2: BY + 34, "class": "uon-react", "marker-end": "url(#uon-head-green)" }, g);
-          else el("line", { x1: px, y1: BY + 34, x2: px, y2: BY + 62, "class": "uon-react", "marker-end": "url(#uon-head-green)" }, g);
+          if (up) el("line", { x1: px, y1: BY + 62, x2: px, y2: BY + 34, "class": "uon-react", "marker-end": "url(#tz-react)" }, g);
+          else el("line", { x1: px, y1: BY + 34, x2: px, y2: BY + 62, "class": "uon-react", "marker-end": "url(#tz-react)" }, g);
           safeTxt(g, px, BY + 76, rc.plain + " = " + fmt(Math.abs(rc.value)) + " kN", "uon-lab uon-lab-r", W);
         } else {
-          var cy2 = BY + 48, R2 = 14, h2 = R2 * 0.7071, ccw = rc.value > 0;
+          var cy2 = BY + 48, R2 = 14, ccw = rc.value > 0;
           // Lệch cung vào phía trong dầm để không chồng lên mũi tên phản lực đứng (chỉ để minh họa)
           var ax2 = px + (s.type === "ngam-phai" ? -34 : 34);
-          // Cung 3/4 vòng phía dưới dầm: trái → đáy → phải là ngược chiều KĐH; phải → đáy → trái là cùng chiều KĐH
-          var d2 = ccw ? "M" + (ax2 - h2) + " " + (cy2 - h2) + " A" + R2 + " " + R2 + " 0 1 0 " + (ax2 + h2) + " " + (cy2 - h2)
-            : "M" + (ax2 + h2) + " " + (cy2 - h2) + " A" + R2 + " " + R2 + " 0 1 1 " + (ax2 - h2) + " " + (cy2 - h2);
-          el("path", { d: d2, "class": "uon-react", "marker-end": "url(#uon-head-green)" }, g);
-          safeTxt(g, px, BY + 90, rc.plain + " = " + fmt(Math.abs(rc.value)) + " kN·m", "uon-lab uon-lab-r", W);
+          // Cung tròn dưới dầm (\momcw / \momccw): giá trị dương là ngược chiều KĐH
+          el("path", { d: window.TikzVe.momArcD(ax2, cy2, R2, !ccw), "class": "uon-react", "marker-end": "url(#tz-react)" }, g);
+          // Tên mômen phản lực ghi cạnh cung, phía trong dầm (không chồng lên tên phản lực đứng và đường kích thước)
+          var rgt = s.type === "ngam-phai";
+          txt(g, rgt ? ax2 - R2 - 6 : ax2 + R2 + 6, cy2 + 5, rc.plain + " = " + fmt(Math.abs(rc.value)) + " kN·m", "uon-lab uon-lab-r", rgt ? "end" : "start");
         }
       });
     }
@@ -689,11 +679,18 @@
     pts.forEach(function (p) {
       var onSup = s.type === "goi" && (near(p.x, s.pin) || near(p.x, s.roller));
       // Tên điểm tại gối đặt lệch sang phải để không bị mũi tên phản lực che
-      if (onSup) txt(g, X(p.x) + (X(p.x) > X1 - 20 ? -20 : 20), BY + 24, p.name, "uon-pt");
+      var atWall = (s.type === "ngam-trai" && near(p.x, 0)) || (s.type === "ngam-phai" && near(p.x, L));
+      if (onSup) txt(g, X(p.x) + (X(p.x) > X1 - 26 ? -26 : 26), BY + 24, p.name, "uon-pt");
+      else if (atWall) txt(g, X(p.x) + (s.type === "ngam-phai" ? -12 : 12), BY + 22, p.name, "uon-pt");
       else txt(g, X(p.x), BY + 22, p.name, "uon-pt");
-      el("line", { x1: X(p.x), y1: DY - 6, x2: X(p.x), y2: DY + 6, "class": "uon-dim" }, g);
+      el("line", { x1: X(p.x), y1: DY - 8, x2: X(p.x), y2: DY + 4, "class": "uon-ext" }, g);
     });
-    el("line", { x1: X0, y1: DY, x2: X1, y2: DY, "class": "uon-dim" }, g);
+    // Đường kích thước từng đoạn, hai đầu mũi tên Latex (đoạn quá ngắn thì bỏ mũi tên)
+    r.segments.forEach(function (sg) {
+      var a = X(sg.x0), b = X(sg.x1), at = { x1: a, y1: DY, x2: b, y2: DY, "class": "uon-dim" };
+      if (b - a >= 16) { at["marker-start"] = "url(#tz-dim)"; at["marker-end"] = "url(#tz-dim)"; }
+      el("line", at, g);
+    });
     r.segments.forEach(function (sg, i) {
       txt(g, (X(sg.x0) + X(sg.x1)) / 2, DY - 5 + (i % 2 && (X(sg.x1) - X(sg.x0)) < 40 ? 18 : 0), fmt(sg.len) + " m", "uon-lab uon-lab-dim");
     });
@@ -731,15 +728,24 @@
         var poly = "M" + X(sg.x0) + " " + AY + " " + path.map(function (pt) { return "L" + pt[0].toFixed(1) + " " + pt[1].toFixed(1); }).join(" ") + " L" + X(sg.x1) + " " + AY + " Z";
         el("path", { d: poly, "class": "uon-pos" }, gPos);
         el("path", { d: poly, "class": "uon-neg" }, gNeg);
-        el("path", { d: "M" + path.map(function (pt) { return pt[0].toFixed(1) + " " + pt[1].toFixed(1); }).join(" L"), "class": "uon-curve" }, gd);
-        var mid = path[Math.floor(path.length / 2)];
+        // Đường biểu đồ: phần trên trục viền amblue, phần dưới trục viền đỏ (diagpos / diagneg)
+        var curve = "M" + path.map(function (pt) { return pt[0].toFixed(1) + " " + pt[1].toFixed(1); }).join(" L");
+        el("path", { d: curve, "class": "uon-curve is-pos" }, gPos);
+        el("path", { d: curve, "class": "uon-curve is-neg" }, gNeg);
         var midV = kind === "Q" ? (sg.Q0 + sg.Q1) / 2 : r.Mat((sg.x0 + sg.x1) / 2, "L");
-        if (Math.abs(midV) > mx * 0.12 && X(sg.x1) - X(sg.x0) > 26) txt(gd, (X(sg.x0) + X(sg.x1)) / 2, (AY + mid[1]) / 2 + 4, midV > 0 ? "+" : "−", "uon-sign");
+        if (Math.abs(midV) > mx * 0.12 && X(sg.x1) - X(sg.x0) > 26) {
+          var scx = (X(sg.x0) + X(sg.x1)) / 2, scy = (AY + Y(midV)) / 2;
+          el("circle", { cx: scx, cy: scy, r: 6, "class": "uon-sign-ring" }, gd);
+          txt(gd, scx, scy + 4, midV > 0 ? "+" : "−", "uon-sign");
+        }
       });
       // Nét đứng tại bước nhảy
       r.points.forEach(function (p) {
         var a = kind === "Q" ? p.QL : p.ML, b = kind === "Q" ? p.QR : p.MR;
-        if (!near(a, b)) el("line", { x1: X(p.x), y1: Y(a), x2: X(p.x), y2: Y(b), "class": "uon-curve" }, gd);
+        if (!near(a, b)) {
+          el("line", { x1: X(p.x), y1: Y(a), x2: X(p.x), y2: Y(b), "class": "uon-curve is-pos" }, gPos);
+          el("line", { x1: X(p.x), y1: Y(a), x2: X(p.x), y2: Y(b), "class": "uon-curve is-neg" }, gNeg);
+        }
       });
       el("line", { x1: X0, y1: AY, x2: X1, y2: AY, "class": "uon-axis" }, gd);
       // Nhãn giá trị tại các điểm
@@ -773,7 +779,7 @@
           el("circle", { cx: X(sg.zero.x), cy: AY, r: 3.5, "class": "uon-zero-dot" }, gd);
         });
       }
-      return y0 + H2 + 30;
+      return y0 + H2 + 36;
     }
     if (showQ) top = diagram("Q", top);
     if (showM) diagram("M", top);
@@ -807,41 +813,41 @@
   function L_(kind, x, val, dir, x2) { return { kind: kind, x: x, x2: x2 || "", val: val, dir: dir }; }
   var EXERCISES_UON = [
     { title: "Bài 1a (Hình 6.18a)", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" }, loads: [L_("m", "1", "20", "cw"), L_("P", "1", "15", "down"), L_("P", "3", "25", "up")] },
-      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 10 kN, N<sub>C</sub> = 20 kN." },
+      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 10 kN, Y<sub>C</sub> = 20 kN." },
     { title: "Bài 1b (Hình 6.18b)", data: { L: "4,5", support: { type: "goi", pin: "0", roller: "3" }, loads: [L_("m", "0", "20", "ccw"), L_("P", "1,5", "15", "up"), L_("P", "4,5", "25", "down")] },
-      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 13,3 kN, N<sub>C</sub> = 23,3 kN." },
+      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 13,3 kN, Y<sub>C</sub> = 23,3 kN." },
     { title: "Bài 1d (Hình 6.18d)", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" }, loads: [L_("P", "1", "15", "up"), L_("m", "2", "20", "cw"), L_("P", "3", "25", "down")] },
-      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 30 kN, N<sub>C</sub> = 40 kN." },
+      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 30 kN, Y<sub>C</sub> = 40 kN." },
     { title: "Bài 1e (Hình 6.18e)", data: { L: "6", support: { type: "goi", pin: "2", roller: "6" }, loads: [L_("P", "0", "15", "down"), L_("P", "4", "25", "up"), L_("m", "6", "20", "ccw")] },
-      book: "X<sub>B</sub> = 0, Y<sub>B</sub> = 15 kN, N<sub>D</sub> = 25 kN." },
+      book: "X<sub>B</sub> = 0, Y<sub>B</sub> = 15 kN, Y<sub>D</sub> = 25 kN." },
     { title: "Bài 1f (Hình 6.18f)", data: { L: "3", support: { type: "goi", pin: "1", roller: "2" }, loads: [L_("P", "0", "15", "up"), L_("m", "1", "20", "cw"), L_("P", "3", "25", "down")] },
-      book: "X<sub>B</sub> = 0, Y<sub>B</sub> = 75 kN, N<sub>C</sub> = 85 kN." },
+      book: "X<sub>B</sub> = 0, Y<sub>B</sub> = 75 kN, Y<sub>C</sub> = 85 kN." },
     { title: "Bài 2 (Hình 6.19)", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" }, loads: [L_("m", "1", "20", "ccw"), L_("P", "1", "15", "down"), L_("P", "3", "25", "down")] },
       size: { kind: "rect", k: 1.5, text: "mặt cắt chữ nhật đặc, b = 2/3·h (h = 1,5·b)" }, allow: "16",
-      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 5 kN, N = 35 kN (giáo trình in N<sub>D</sub>; gối di động ở C), h ≥ 11,2 cm, b ≥ 7,5 cm." },
+      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 5 kN, Y<sub>C</sub> = 35 kN (giáo trình in N<sub>D</sub>; gối di động ở C), h ≥ 11,2 cm, b ≥ 7,5 cm." },
     { title: "Bài 3 (Hình 6.20)", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" }, loads: [L_("m", "0", "20", "cw"), L_("P", "1", "12", "up"), L_("P", "3", "30", "down")] },
       size: { kind: "circle", text: "mặt cắt tròn đặc D" }, allow: "14",
-      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 31 kN, N = 49 kN (giáo trình in N<sub>D</sub>; gối di động ở C), D ≥ 12,9 cm." },
+      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 31 kN, Y<sub>C</sub> = 49 kN (giáo trình in N<sub>D</sub>; gối di động ở C), D ≥ 12,9 cm." },
     { title: "Bài 4 (Hình 6.21)", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" }, loads: [L_("m", "1", "20", "cw"), L_("P", "1", "10", "down"), L_("P", "3", "30", "up")] },
       check: { sec: { kind: "ring", D: "12", d: "7,2" }, text: "tròn rỗng D = 12 cm, d = 0,6D = 7,2 cm" }, allow: "20", acceptBoth: true,
-      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 10 kN, N<sub>C</sub> = 30 kN. Dầm AD thỏa điều kiện bền." },
+      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 10 kN, Y<sub>C</sub> = 30 kN. Dầm AD thỏa điều kiện bền." },
     { title: "Bài 5 (Hình 6.22)", data: { L: "4", support: { type: "goi", pin: "0", roller: "3" }, loads: [L_("P", "1", "12", "down"), L_("m", "2", "19", "ccw"), L_("P", "4", "28", "down")] },
       check: { sec: { kind: "circle", D: "9" }, text: "tròn đặc D = 9 cm" }, allow: "20",
-      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 5 kN, N<sub>D</sub> = 35 kN." },
+      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 5 kN, Y<sub>D</sub> = 35 kN." },
     { title: "Bài 6 (Hình 6.23)", data: { L: "6", support: { type: "goi", pin: "0", roller: "4" }, loads: [L_("q", "0", "5", "down", "4"), L_("P", "2", "10", "down"), L_("P", "6", "4", "down")] },
       size: { kind: "ring", eta: 0.6, text: "mặt cắt tròn rỗng d = 0,6D" }, allow: "12",
-      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 13 kN, N<sub>C</sub> = 21 kN." },
+      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 13 kN, Y<sub>C</sub> = 21 kN." },
     { title: "Bài 7 (Hình 6.24)", data: { L: "6", support: { type: "ngam-phai" }, loads: [L_("q", "0", "4", "down", "3"), L_("P", "4,5", "6", "down")] },
       check: { sec: { kind: "rect", b: "5", h: "7" }, text: "chữ nhật b = 5 cm, h = 7 cm" }, allow: "12",
       book: "X<sub>D</sub> = 0, Y<sub>D</sub> = 18 kN, m<sub>D</sub> = 63 kN·m." },
     { title: "Bài 8 (Hình 6.25)", data: { L: "6", support: { type: "goi", pin: "2", roller: "6" }, loads: [L_("q", "0", "10", "down", "2"), L_("P", "4", "8", "down"), L_("m", "6", "12", "ccw")] },
-      book: "X<sub>B</sub> = 0, Y<sub>B</sub> = 32 kN, N<sub>D</sub> = 4 kN." },
+      book: "X<sub>B</sub> = 0, Y<sub>B</sub> = 32 kN, Y<sub>D</sub> = 4 kN." },
     { title: "Bài 9 (Hình 6.26)", data: { L: "6", support: { type: "ngam-phai" }, loads: [L_("P", "0", "6", "up"), L_("m", "2", "10", "ccw"), L_("q", "2", "4", "down", "6")] },
       check: { sec: { kind: "box", b1: "5", h1: "9", b2: "3", h2: "6" }, text: "chữ nhật rỗng b₁ = 5, h₁ = 9, b₂ = 3, h₂ = 6 cm" }, allow: "12",
       book: "X<sub>C</sub> = 0, Y<sub>C</sub> = 10 kN, m<sub>C</sub> = 6 kN·m." },
     { title: "Bài 10 (Hình 6.27)", data: { L: "4", support: { type: "goi", pin: "1", roller: "4" }, loads: [L_("q", "0", "20", "down", "2"), L_("m", "2", "30", "cw"), L_("P", "2", "10", "up"), L_("P", "3", "20", "down")] },
       check: { sec: { kind: "circle", D: "12" }, text: "tròn đặc D = 12 cm" }, allow: "12",
-      book: "X<sub>B</sub> = 0, Y<sub>B</sub> = 30 kN, N<sub>E</sub> = 20 kN, dầm AE thỏa điều kiện bền." }
+      book: "X<sub>B</sub> = 0, Y<sub>B</sub> = 30 kN, Y<sub>E</sub> = 20 kN, dầm AE thỏa điều kiện bền." }
   ];
 
   // Dựng câu hỏi, đáp án và lời giải (hàm thuần, kiểm thử được bằng Node)
@@ -852,12 +858,12 @@
     var text = "<p>" + supportText(r) + " Dầm dài L = " + fmt(r.L) + " m (" + r.segments.map(function (sg) { return sg.name + " = " + fmt(sg.len) + " m"; }).join(", ") + "). Tải: " +
       r.model.loads.map(function (ld, i) { return loadText(r.model, pts, i); }).join("; ") + "." +
       (ex.check ? " Mặt cắt: " + ex.check.text + "; [σ] = " + ex.allow + " kN/cm²." : ex.size ? " Mặt cắt: " + ex.size.text + "; [σ] = " + ex.allow + " kN/cm²." : "") + "</p>" +
-      "<p class=\"field-note\">Chiều tải đọc từ " + ex.title.replace(/^.*\(/, "").replace(")", "") + " của giáo trình. Phản lực nhập <strong>dấu (+) nếu hướng lên</strong> (mômen ngàm: (+) nếu ngược chiều KĐH).</p>";
+      "<p class=\"field-note\">Chiều tải đọc từ " + ex.title.replace(/^.*\(/, "").replace(")", "") + " của giáo trình. Phản lực nhập <strong>dấu (+) nếu hướng lên</strong> (mômen ngàm: (+) nếu ngược chiều kim đồng hồ).</p>";
     var qs = [];
     r.reactions.forEach(function (rc) {
       if (rc.kind === "X") return;
       qs.push({ label: rc.name, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.05, tol: 0.005, signCheck: true,
-        hint: "Chưa đúng. Lập phương trình mômen tại gối/ngàm (ngược chiều KĐH dương)." });
+        hint: "Chưa đúng. Lập phương trình mômen tại gối/ngàm (ngược chiều kim đồng hồ dương)." });
     });
     qs.push({ label: "|" + MX + "|<sub>max</sub>", unit: "kN·m", answer: r.Mmax, abs: 0.05, tol: 0.005, hint: "Chưa đúng. Vẽ " + QY + " rồi " + MX + " (biến thiên = diện tích " + QY + ")." });
     var sol = "<p><strong>Website:</strong> " + r.reactions.filter(function (rc) { return rc.kind !== "X"; }).map(function (rc) { return reactionLine(rc); }).join("; ") +
@@ -957,7 +963,7 @@
         var d = document.createElement("div");
         d.className = "load-row uon-load-row";
         var dirOpts = r.kind === "m"
-          ? "<option value=\"cw\">Cùng chiều KĐH</option><option value=\"ccw\">Ngược chiều KĐH</option>"
+          ? "<option value=\"cw\">Cùng chiều kim đồng hồ</option><option value=\"ccw\">Ngược chiều kim đồng hồ</option>"
           : "<option value=\"down\">Hướng xuống ↓</option><option value=\"up\">Hướng lên ↑</option>";
         d.innerHTML = "<p class=\"load-name\">Tải " + (i + 1) + "</p>" +
           "<div class=\"field\"><label for=\"uon-k-" + r.id + "\">Loại</label><select id=\"uon-k-" + r.id + "\" data-k=\"kind\">" +
@@ -1083,7 +1089,7 @@
     }
 
     function showSelf() {
-      panel.innerHTML = "<div class=\"solution-block\"><h3>Tôi tự làm</h3><p class=\"hint\">Tính phản lực (dấu (+) nếu hướng lên; mômen ngàm (+) nếu ngược chiều KĐH), " +
+      panel.innerHTML = "<div class=\"solution-block\"><h3>Tôi tự làm</h3><p class=\"hint\">Tính phản lực (dấu (+) nếu hướng lên; mômen ngàm (+) nếu ngược chiều kim đồng hồ), " +
         "giá trị " + QY + " ở đầu và cuối mỗi đoạn và " + MX + " tại các điểm, rồi bấm Kiểm tra đáp án. Bí thì chọn <strong>Hướng dẫn tôi vẽ</strong>.</p><div id=\"uon-self\"></div></div>";
       panel.hidden = false;
       if (window.LuyenTap) window.LuyenTap.render(document.getElementById("uon-self"), [selfExercise(current)], { prefix: "uonself" });
@@ -1253,7 +1259,7 @@
     r.reactions.forEach(function (rc) {
       if (rc.kind === "X") return;
       qs.push({ label: rc.name, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.01, tol: 0.005, signCheck: true,
-        hint: "Chưa đúng. Lập phương trình cân bằng mômen (ngược chiều KĐH dương)." });
+        hint: "Chưa đúng. Lập phương trình cân bằng mômen (ngược chiều kim đồng hồ dương)." });
     });
     r.segments.forEach(function (sg) {
       if (sg.q === 0) qs.push({ label: QY + " đoạn " + sg.name, unit: "kN", answer: sg.Q0, abs: 0.01, tol: 0.005, signCheck: true });
@@ -1273,7 +1279,7 @@
     });
     qs.push({ label: "|" + MX + "|<sub>max</sub>", unit: "kN·m", answer: r.Mmax, abs: 0.01, tol: 0.005 });
     return { title: "Đề hiện tại", tag: "Phản lực · " + QY + " · " + MX, text: "<p>" + supportText(r) + " " + r.model.loads.map(function (ld, i) { return loadText(r.model, r.points, i); }).join("; ") + ".</p>",
-      questions: qs, solution: "<p>" + r.reactions.filter(function (rc) { return rc.kind !== "X"; }).map(function (rc) { return rc.name + " = " + fmt(rc.value); }).join("; ") +
+      questions: qs, solution: "<p>" + r.reactions.filter(function (rc) { return rc.kind !== "X"; }).map(function (rc) { return rc.name + " = " + fmt(rc.value) + (rc.kind === "F" && rc.value < 0 ? " (dấu − nghĩa là phản lực thật hướng xuống)" : ""); }).join("; ") +
         ". |" + MX + "|<sub>max</sub> = " + fmt(r.Mmax) + " kN·m.</p><p>Xem chi tiết ở <strong>Hướng dẫn tôi vẽ</strong>.</p>" };
   }
 

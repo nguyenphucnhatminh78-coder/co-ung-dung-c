@@ -61,7 +61,7 @@
         "Luôn nằm ngang"
       ],
       answer: 2,
-      explain: "Theo giáo trình, phản lực N của bản lề di động đặt tại tâm chốt, giá vuông góc với mặt tựa, chiều chưa biết (1 ẩn)."
+      explain: "Phản lực Y của gối di động (bản lề di động) đặt tại tâm chốt, giá vuông góc với mặt tựa, chiều chưa biết (1 ẩn)."
     },
     {
       q: "Ngàm phẳng có những phản lực nào?",

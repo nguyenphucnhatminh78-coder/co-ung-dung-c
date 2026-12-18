@@ -193,7 +193,7 @@
     }
     var c0 = checkSec(raw0);
     var errors = { s0: c0.e, changes: [], general: "" };
-    if (rawChanges.length > MAX_SECTIONS) errors.general = "Giới hạn giao diện: tối đa " + MAX_SECTIONS + " điểm đổi tiết diện.";
+    if (rawChanges.length > MAX_SECTIONS) errors.general = "Công cụ này nhận tối đa " + MAX_SECTIONS + " điểm đổi tiết diện.";
     var changes = rawChanges.map(function (r) {
       var c = checkSec(r);
       var x = parseNum(r.x);
@@ -487,7 +487,7 @@
             return "Đoạn <strong>" + q.name + "</strong>: " + fmtD(q.tau, c.digits) + " kN/cm²" + (isMax(q) ? " <span class=\"danger-tag\">lớn nhất</span>" : "");
           }) +
           "<p><strong>" + TMAX + " = " + c.maxText + " kN/cm²</strong>" + where + ". " +
-          (c.danger.length ? "Đây là <strong>đoạn nguy hiểm</strong> (tô đỏ trên hình và trong bảng)." : "") + "</p>" },
+          (c.danger.length ? "Đây là <strong>đoạn nguy hiểm</strong> (tô cam trên hình và trong bảng)." : "") + "</p>" },
       { title: "So sánh " + TMAX + " với " + ALLOW_T,
         html: "<p>" + TMAX + " = " + c.maxText + " kN/cm²</p><p>" + ALLOW_T + " = " + c.allowText + " kN/cm²</p>" + tauCompareText(c) +
           "<p>" + (c.ok ? (c.maxTau === c.allow ? TMAX + " bằng " + ALLOW_T + "." : TMAX + " nhỏ hơn " + ALLOW_T + ".") : TMAX + " lớn hơn " + ALLOW_T + ".") + "</p>" +
@@ -809,7 +809,7 @@
     else if (L <= 0) { errors.L = "Chiều dài trục L phải lớn hơn 0."; bad = true; }
 
     if (!raw.moments.length) { errors.general = "Cần ít nhất một mômen xoắn ngoài."; bad = true; }
-    if (raw.moments.length > MAX_MOMENTS) { errors.general = "Giới hạn giao diện: tối đa " + MAX_MOMENTS + " mômen."; bad = true; }
+    if (raw.moments.length > MAX_MOMENTS) { errors.general = "Công cụ này nhận tối đa " + MAX_MOMENTS + " mômen."; bad = true; }
 
     var moments = raw.moments.map(function (r, i) {
       var e = errors.moments[i];
@@ -817,7 +817,7 @@
       var M = parseNum(r.M);
       if (isNaN(x)) e.x = notNumber;
       else if (!validL) e.x = "Hãy nhập chiều dài L hợp lệ trước.";
-      else if (x < -EPS || x >= L - EPS) e.x = "Phạm vi hỗ trợ của phiên bản hiện tại: 0 ≤ x < L = " + fmt(L) + " m.";
+      else if (x < -EPS || x >= L - EPS) e.x = "Vị trí phải nằm trong thanh: 0 ≤ x < L = " + fmt(L) + " m.";
       if (isNaN(M)) e.M = notNumber;
       else if (M <= 0) e.M = "Trị số mômen phải lớn hơn 0.";
       if (r.sign !== "pos" && r.sign !== "neg") e.sign = "Hãy chọn rõ dấu (+) hoặc (−).";
@@ -831,12 +831,16 @@
 
   /* ===================== Đo chữ và xếp nhãn ===================== */
 
-  var FONT_FAMILY = "\"Be Vietnam Pro\", \"Inter Ky Hieu\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"; // cùng font với css/theme.css
-  var F_MAIN = "600 13px " + FONT_FAMILY;
-  var F_SMALL = "500 12px " + FONT_FAMILY;
+  // Chữ trên hình hiển thị theo kiểu TikZ (js/tikz-ve.js): chữ toán KaTeX, tiếng Việt font trang.
+  // Cỡ chữ ở đây phải trùng cỡ chữ trong css/theme.css (.nz-t: 14px; .nz-dim, .nz-cap, .mz-lab-sm: 13px).
+  var FONT_FAMILY = "KaTeX_Main, \"Be Vietnam Pro\", serif";
+  var F_MAIN = "400 14px " + FONT_FAMILY;
+  var F_SMALL = "400 13px " + FONT_FAMILY;
   var measureCtx = null;
 
+  // Đo đúng như khi hiển thị (mỗi đoạn chữ một font) để thuật toán xếp nhãn không bị lệch
   function textWidth(str, font) {
+    if (typeof window !== "undefined" && window.TikzVe) return window.TikzVe.measure(str, window.TikzVe.pxOf(font));
     if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
     measureCtx.font = font;
     return measureCtx.measureText(str).width;
@@ -918,6 +922,19 @@
    * }
    */
   function draw(svg, res, view) {
+    var out = drawFigure(svg, res, view);
+    if (typeof window !== "undefined" && window.TikzVe) window.TikzVe.typeset(svg);
+    return out;
+  }
+
+  // Đường kích thước giữa a và b (đoạn quá ngắn thì bỏ đầu mũi tên cho khỏi chồng nhau)
+  function dimLine(parent, a, b, y) {
+    var attrs = { x1: a, y1: y, x2: b, y2: y, "class": "dim-line" };
+    if (b - a >= 16) { attrs["marker-start"] = "url(#tz-dim)"; attrs["marker-end"] = "url(#tz-dim)"; }
+    return el("line", attrs, parent);
+  }
+
+  function drawFigure(svg, res, view) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var W = view.W;
     var X0 = 64;
@@ -927,26 +944,25 @@
     function X(x) { return X0 + x * sc; }
     var hl = view.hl || {};
 
-    /* ----- Mômen xoắn ngoại lực: vẽ theo kiểu Hình 8.7b / 8.8b của giáo trình -----
-     * Tại vị trí đặt mômen: đường gióng thẳng đứng phía trên, đoạn xiên chéo xuống từ điểm trên trục,
-     * và một cung (mặt cắt ngang nhìn nghiêng) nối đỉnh đường gióng với đầu dưới đoạn xiên.
-     *   (+): đầu mũi tên ở đầu phía trên của cung; (−): đầu mũi tên ở đầu phía dưới.
+    /* ----- Mômen xoắn ngoại lực: vẽ theo macro \torque của tập bài giảng -----
+     * Tại vị trí đặt mômen: một vòng elip quanh trục (nửa sau nét đứt, nửa trước có đầu mũi tên) và đường gióng
+     * thẳng đứng từ nhãn xuống trục.
+     *   (+): đầu mũi tên ở phía trên (mặt trước đi lên); (−): đầu mũi tên ở phía dưới (mặt trước đi xuống).
      * Hình chỉ biểu diễn dấu đã chọn (+)/(−); không đọc ngược hình để tính dấu.
-     * Cung mặc định nằm bên phải điểm đặt (8.7b, 8.8b); khi các mômen gần nhau, cung có thể xen kẽ
-     * sang trái (8.5) và thu nhỏ vừa phải. Các mômen quá gần nhau (kể cả cùng vị trí) vẽ thành các
-     * cung lồng nhau, bán kính tăng dần. Nhãn "m₁ = 20 kN·m (+)" đặt phía trên, bên phải đường gióng,
+     * Các mômen quá gần nhau (kể cả cùng vị trí) vẽ thành các vòng lồng nhau, bán trục tăng dần; khi chật,
+     * vòng thu nhỏ vừa phải. Nhãn "m₁ = 20 kN·m (+)" đặt phía trên, bên phải đường gióng,
      * xếp nhiều tầng nếu cần sao cho không chồng chữ và không đường gióng nào cắt qua nhãn khác.
      */
     var barSec = view.barSec && view.barSec.length ? view.barSec : null;   // tiết diện từng đoạn (chế độ ứng suất tiếp)
     var SH = barSec ? 10 : 7;            // nửa bề dày trục (hai nét song song); trục bậc: lớn nhất 10
-    var R_BASE = W < 500 ? 34 : 42;      // bán kính cung khi đủ chỗ
-    var R_STEP = 11;                     // chênh lệch bán kính giữa các cung lồng nhau
-    var KX = 0.9;                        // đoạn xiên: dịch ngang = KX·R (tỉ lệ gần Hình 8.7b)
-    var KY = 0.55;                       //            dịch xuống = KY·R
+    var R_BASE = W < 500 ? 22 : 25;      // bán trục đứng của vòng mômen (\torque) khi đủ chỗ
+    var R_STEP = 7;                      // chênh lệch bán trục giữa các vòng lồng nhau
+    var TQ_A = 0.42;                     // bán trục ngang = TQ_A · bán trục đứng (tỉ lệ 0,26 / 0,62 của \torque)
+    var KX = 0.9;                        // khoảng ngang dành cho một vòng mômen: KX·R (gồm cả hai bên đường gióng)
     var NEST = 10;                       // hai vị trí gần hơn khoảng này (px) thì vẽ cung lồng nhau
     var TIER_H = 17;
     var SMALL = W < 500;                 // khung hẹp (điện thoại): chữ nhãn nhỏ hơn một chút
-    var F_LAB = SMALL ? "600 12px " + FONT_FAMILY : F_MAIN;
+    var F_LAB = SMALL ? "400 13px " + FONT_FAMILY : F_MAIN;
 
     function nameText(m) { return m.name + " = " + fmt(m.M) + " " + UNIT; }
     function signText(m) { return m.sign > 0 ? " (+)" : " (−)"; }
@@ -1005,7 +1021,7 @@
       });
     });
     var rTop = arcs.reduce(function (mx, a) { return Math.max(mx, a.R); }, 0);
-    var halfZone = Math.max(SH + 4, KY * rTop + 4);
+    var halfZone = Math.max(SH + 4, rTop + 2);
 
     /* Nhãn: mặc định ở bên phải đường gióng (như Hình 8.5). Sát mép phải thì lùi vào trong nhưng không
      * vượt qua vị trí của mômen bên trái; nếu vẫn không đủ chỗ thì đặt nhãn bên trái đường gióng.
@@ -1071,6 +1087,7 @@
     var BY = labTop + tiers * TIER_H + 10 + rTop;   // trục thanh
     function tierBase(t) { return BY - rTop - 10 - t * TIER_H; }
     var wallH = Math.max(20, halfZone + 6);
+    var wallDraw = Math.max(20, SH + 14);   // ngàm vẽ vừa trùm qua trục cho khỏi chạm nhãn mômen phía trên
 
     /* ----- Tên điểm A, B, C… dưới trục ----- */
     var pts = view.points || specialPoints(res);
@@ -1194,9 +1211,9 @@
       text(gDir, (X0 + X1) / 2, dirY - 5, "Chiều vẽ: từ trái sang phải (đầu tự do → ngàm)", "nz-cap", "middle");
     }
 
-    // Ngàm
-    el("rect", { x: X1, y: BY - wallH, width: 14, height: 2 * wallH, fill: "url(#hatch)" }, gBar);
-    el("line", { x1: X1, y1: BY - wallH, x2: X1, y2: BY + wallH, "class": "ground-line" }, gBar);
+    // Ngàm (fixright của tập bài giảng: đường đứng, gạch chéo phía sau)
+    if (typeof window !== "undefined" && window.TikzVe) window.TikzVe.wall(gBar, X1, BY - wallDraw, BY + wallDraw, "right", 44);
+    else el("line", { x1: X1, y1: BY - wallDraw, x2: X1, y2: BY + wallDraw, "class": "ground-line" }, gBar);
     // Trục
     // Trục (Hình 8.7b / 8.8b): hai nét song song, đường tâm nét chấm gạch, chấm tại các điểm A, B, C…
     if (barSec) {
@@ -1206,6 +1223,7 @@
       var halfOf = function (D) { return Dmax - Dmin < EPS ? 9 : 5 + 5 * (D - Dmin) / (Dmax - Dmin); };
       barSec.forEach(function (q, k) {
         var h = halfOf(q.D);
+        el("rect", { x: X(q.x0), y: BY - h, width: X(q.x1) - X(q.x0), height: 2 * h, "class": "mz-shaft-fill" }, gBar);
         (view.danger || []).forEach(function (dq) {
           if (dq === q) el("rect", { x: X(q.x0), y: BY - h, width: X(q.x1) - X(q.x0), height: 2 * h, "class": "mz-tau-max" }, gBar);
         });
@@ -1219,49 +1237,39 @@
         }
       });
     } else {
+      el("rect", { x: X0, y: BY - SH, width: X1 - X0, height: 2 * SH, "class": "mz-shaft-fill" }, gBar);
       el("line", { x1: X0, y1: BY - SH, x2: X1, y2: BY - SH, "class": "mz-shaft" }, gBar);
       el("line", { x1: X0, y1: BY + SH, x2: X1, y2: BY + SH, "class": "mz-shaft" }, gBar);
       el("line", { x1: X0, y1: BY - SH, x2: X0, y2: BY + SH, "class": "mz-shaft" }, gBar);
     }
     el("line", { x1: X0 - 10, y1: BY, x2: X1, y2: BY, "class": "mz-center" }, gBar);
-    pts.forEach(function (pt) { el("circle", { cx: X(pt.x), cy: BY, r: 3, "class": "mz-dot" }, gBar); });
+    pts.forEach(function (pt) { el("circle", { cx: X(pt.x), cy: BY, r: 2, "class": "mz-dot" }, gBar); });
     // Tên điểm
     letters.forEach(function (lt) {
       text(gBar, lt.cx, letterBase + lt.row * LETTER_ROW, lt.p.name, "nz-t nz-pt", "middle");
     });
 
     if (hl.free) el("circle", { cx: X0, cy: BY, r: 17, "class": "nz-ring" }, gBar);
-    if (hl.close) el("rect", { x: X1 - 6, y: BY - wallH - 5, width: 26, height: 2 * wallH + 10, rx: 6, "class": "nz-ring" }, gBar);
+    if (hl.close) el("rect", { x: X1 - 6, y: BY - wallDraw - 5, width: 26, height: 2 * wallDraw + 10, rx: 6, "class": "nz-ring" }, gBar);
 
     var hlMoments = hl.jump !== undefined && hl.jump !== null && res.jumps[hl.jump] ? res.jumps[hl.jump].moments : [];
     function isHl(m) { return hl.moments || hlMoments.indexOf(m) >= 0; }
 
     var defs = el("defs", {}, svg);
-    [["mz-head", "#2563eb"], ["mz-head-hl", "#b45309"]].forEach(function (mkr) {
-      var mk = el("marker", { id: mkr[0], viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 12, markerHeight: 12,
+    [["mz-head", "#005ac8"], ["mz-head-hl", "#b45309"]].forEach(function (mkr) {
+      var mk = el("marker", { id: mkr[0], viewBox: "0 0 10 7", refX: 8.8, refY: 3.5, markerWidth: 9, markerHeight: 6.3,
         markerUnits: "userSpaceOnUse", orient: "auto" }, defs);
-      el("path", { d: "M0 1 L10 5 L0 9 L2.6 5 Z", fill: mkr[1] }, mk);
+      el("path", { d: "M10 3.5 L0 0 L3.2 3.5 L0 7 Z", fill: mkr[1] }, mk);
     });
 
-    // Mômen xoắn ngoại lực (Hình 8.7b / 8.8b): đường gióng, đoạn xiên, cung có đầu mũi tên
+    // Mômen xoắn ngoại lực: vòng elip quanh trục như macro \torque của tập bài giảng
+    // (nửa sau nét đứt, nửa trước có đầu mũi tên). Dấu đã chọn: (+) đầu mũi tên ở phía trên, (−) ở phía dưới.
     arcs.forEach(function (a) {
-      var px = a.px;
-      var R = a.R;
-      var sd = a.side;
-      var ax = sd * KX * R;
-      var ay = KY * R;
-      var K = 0.5523;     // cung là ảnh xiên của một phần tư đường tròn trong mặt cắt ngang
-      var top = [px, BY - R];
-      var c1 = [px + ax * K, BY - R + ay * K];
-      var c2 = [px + ax, BY - R * K + ay];
-      var bot = [px + ax, BY + ay];
       var hlA = isHl(a.m);
       var g = el("g", { "class": "nz-force mz-moment" + (hlA ? " is-hl" : "") }, gBar);
-      el("line", { x1: px, y1: BY, x2: bot[0], y2: bot[1], "class": "mz-diag" }, g);
-      var d = a.m.sign > 0
-        ? "M" + bot.join(" ") + " C" + c2.join(" ") + " " + c1.join(" ") + " " + top.join(" ")
-        : "M" + top.join(" ") + " C" + c1.join(" ") + " " + c2.join(" ") + " " + bot.join(" ");
-      el("path", { d: d, "class": "mz-arc", "marker-end": hlA ? "url(#mz-head-hl)" : "url(#mz-head)" }, g);
+      var tq = window.TikzVe.torqueD(a.px, BY, TQ_A * a.R, a.R, a.m.sign > 0 ? 1 : -1);
+      el("path", { d: tq.back, "class": "mz-arc-back" }, g);
+      el("path", { d: tq.front, "class": "mz-arc", "marker-end": hlA ? "url(#mz-head-hl)" : "url(#mz-head)" }, g);
     });
 
     // Nhãn mômen và đường gióng (từ nhãn xuống tới trục)
@@ -1282,18 +1290,15 @@
 
     // Kích thước
     var gDim = el("g", { "class": "nz-dims" + (hl.moments ? " is-hl" : "") }, gBar);
-    bounds.forEach(function (bx) {
-      el("line", { x1: X(bx), y1: lettersBottom + 2, x2: X(bx), y2: chainY + 5, "class": "ext-line" }, gDim);
+    bounds.forEach(function (bx, bi) {
+      var end = bi === 0 || bi === bounds.length - 1;
+      el("line", { x1: X(bx), y1: lettersBottom + 2, x2: X(bx), y2: (end ? totalY : chainY) + 4, "class": "ext-line" }, gDim);
     });
-    el("line", { x1: X0, y1: chainY, x2: X1, y2: chainY, "class": "dim-line" }, gDim);
     dims.forEach(function (dm) {
-      el("line", { x1: dm.a, y1: chainY - 5, x2: dm.a, y2: chainY + 5, "class": "dim-line" }, gDim);
-      el("line", { x1: dm.b, y1: chainY - 5, x2: dm.b, y2: chainY + 5, "class": "dim-line" }, gDim);
+      dimLine(gDim, dm.a, dm.b, chainY);
       text(gDim, dm.cx, dm.row === 0 ? chainY - 5 : dimRowBase(dm.row), dm.t, "nz-dim", "middle");
     });
-    el("line", { x1: X0, y1: totalY, x2: X1, y2: totalY, "class": "dim-line" }, gDim);
-    el("line", { x1: X0, y1: totalY - 5, x2: X0, y2: totalY + 5, "class": "dim-line" }, gDim);
-    el("line", { x1: X1, y1: totalY - 5, x2: X1, y2: totalY + 5, "class": "dim-line" }, gDim);
+    dimLine(gDim, X0, X1, totalY);
     text(gDim, (X0 + X1) / 2, totalY - 5, "L = " + fmt(L) + " m", "nz-dim", "middle");
     // Tiết diện từng đoạn
     secItems.forEach(function (it) {
@@ -1536,7 +1541,7 @@
         return "<li><strong>" + m.name + "</strong>: " + dirText(m.sign) + " → mômen " + (m.sign > 0 ? "<strong>dương</strong>" : "<strong>âm</strong>") +
           " → bước nhảy " + (m.sign > 0 ? "lên" : "xuống") + ".</li>";
       }).join("") + "</ul>" +
-        "<p class=\"field-note\">Dấu lấy theo lựa chọn (+)/(−) khi nhập. Ký hiệu mũi tên trên hình chỉ để minh họa.</p>",
+        "<p class=\"field-note\">Dấu lấy theo lựa chọn (+)/(−) khi nhập. Hình vẽ theo lựa chọn (+)/(−) của bạn.</p>",
       view: { diagram: true, upto: 0, hl: { moments: true } }
     });
 
@@ -1721,7 +1726,7 @@
     var text = "<p>Trục " + pts[0] + pts[pts.length - 1] + ": đầu tự do <strong>" + pts[0] + "</strong> (bên trái), đầu phải <strong>" + pts[pts.length - 1] +
       "</strong>. " + r.rows.map(function (q, i) { return q.name + " = " + ex.lens[i] + " cm"; }).join(", ") + ". Mômen ngoài: " + mText +
       ". Tiết diện: " + ex.sec + ". [τ] = " + ex.allow + " kN/cm², G = 8·10³ kN/cm²" + (ex.allowTh ? ", [θ] = " + ex.allowTh + " rad/m" : "") + ".</p>" +
-      "<p class=\"field-note\">Chiều mômen (+)/(−) đọc từ " + ex.title.replace(/^.*\(/, "").replace(")", "") + " của giáo trình theo quy ước dấu M<sub>z</sub> của website.</p>";
+      "<p class=\"field-note\">Chiều mômen (+)/(−) đọc từ " + ex.title.replace(/^.*\(/, "").replace(")", "") + " của giáo trình theo quy ước dấu M<sub>z</sub>.</p>";
     var qs = r.rows.map(function (q) {
       return { label: MZ + " đoạn " + q.name, unit: "kN·m", answer: q.Mz, abs: 0.01, tol: 0, signCheck: true,
         hint: "Chưa đúng. Đi từ đầu tự do " + pts[0] + ": mômen (+) nhảy lên, mômen (−) nhảy xuống." };
@@ -2216,7 +2221,7 @@
         "<div class=\"section-row mz-sec-row\" id=\"mz-s0\"></div>" +
         "<h4>Điểm đổi tiết diện</h4>" +
         "<p class=\"field-note\">Mỗi điểm có vị trí x (0 &lt; x &lt; L) và tiết diện mới của đoạn phía sau điểm đó. Điểm đổi tiết diện <strong>không phải mômen ngoài</strong>: " +
-        MZ + " không có bước nhảy tại đó. Mỗi đoạn được chọn tròn đặc hoặc tròn rỗng (quy ước của website).</p>" +
+        MZ + " không có bước nhảy tại đó. Mỗi đoạn được chọn tròn đặc hoặc tròn rỗng.</p>" +
         "<div class=\"section-list\" id=\"mz-sections\"></div>" +
         "<button type=\"button\" class=\"btn btn-outline btn-small\" id=\"mz-sec-add\">+ Thêm điểm đổi tiết diện</button>" +
         "<p class=\"field-error\" id=\"mz-sec-err\"></p>" +

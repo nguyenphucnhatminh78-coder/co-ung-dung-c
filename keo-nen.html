@@ -17,16 +17,56 @@
   <!-- Định nghĩa dùng chung cho mọi hình SVG: mũi tên và nền gạch chéo -->
   <svg class="svg-defs" aria-hidden="true" focusable="false">
     <defs>
-      <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
-        <path d="M0 1 L10 5 L0 9 L2.6 5 Z" fill="#dc2626"/>
+      <!-- Đầu mũi tên kiểu Stealth của TikZ (lực, phản lực, mômen) và kiểu Latex (đường kích thước) -->
+      <marker id="tz-load" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="10" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#005ac8"/>
       </marker>
-      <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
-        <path d="M0 1 L10 5 L0 9 L2.6 5 Z" fill="#2563eb"/>
+      <marker id="tz-load-s" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="7" markerHeight="4.9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#005ac8"/>
       </marker>
-      <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <rect width="8" height="8" fill="#e2e8f0"/>
-        <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" stroke-width="2"/>
+      <marker id="tz-react" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="10" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#cd1e1e"/>
+      </marker>
+      <marker id="tz-mom" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="9" markerHeight="6.3" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#008246"/>
+      </marker>
+      <marker id="tz-am" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="9" markerHeight="6.3" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#14468c"/>
+      </marker>
+      <marker id="tz-warn" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="10" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#d75f00"/>
+      </marker>
+      <marker id="tz-ink" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="7" markerHeight="4.9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#5f646e"/>
+      </marker>
+      <marker id="tz-dim" viewBox="0 0 6 4.4" refX="6" refY="2.2" markerWidth="6" markerHeight="4.4" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M6 2.2 C4 1.7 2 1 0 0 L0 4.4 C2 3.4 4 2.7 6 2.2 Z" fill="#4c4c4c"/>
+      </marker>
+      <!-- Tên cũ (CSS và hình cũ còn dùng): cùng kiểu Stealth, màu theo tập bài giảng -->
+      <marker id="arrow-red" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="10" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#cd1e1e"/>
+      </marker>
+      <marker id="arrow-blue" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="10" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#005ac8"/>
+      </marker>
+      <marker id="arrow-dark" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="8" markerHeight="5.6" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#1a2230"/>
+      </marker>
+      <!-- Nền gạch chéo kiểu "north east lines" của TikZ -->
+      <pattern id="hatch" width="4.5" height="4.5" patternUnits="userSpaceOnUse">
+        <path d="M0 4.5 L4.5 0 M-1 1 L1 -1 M3.5 5.5 L5.5 3.5" stroke="#999" stroke-width="0.6"/>
       </pattern>
+      <!-- Tô bóng thanh (Kéo – nén) và trục tròn (Xoắn) như kiểu bar/shaft của tập bài giảng -->
+      <linearGradient id="tz-bar-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d3d3d3"/>
+        <stop offset="0.5" stop-color="#fff"/>
+        <stop offset="1" stop-color="#d3d3d3"/>
+      </linearGradient>
+      <linearGradient id="tz-shaft-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ccc"/>
+        <stop offset="0.5" stop-color="#fff"/>
+        <stop offset="1" stop-color="#ccc"/>
+      </linearGradient>
     </defs>
   </svg>
 
@@ -90,6 +130,14 @@
             <li><a class="path-step" href="#bien-dang"><span class="path-num">5</span><span class="path-body"><strong>Tính biến dạng</strong><span><span class="tex-inline" data-tex="\Delta L_i = \dfrac{N_{zi} \cdot L_i}{E \cdot F_i}">ΔL<sub>i</sub> = N<sub>zi</sub> · L<sub>i</sub> / (E · F<sub>i</sub>)</span>, rồi cộng các đoạn.</span></span></a></li>
           </ol>
           <p class="path-more">Làm xong 5 bước, luyện tập ở <a href="#tu-tao-nz">Tự tạo bài toán</a> và <a href="#bai-tap">Bài tập tự luyện</a>.</p>
+          <div class="sign-box">
+            <p class="sign-box-title">Dấu cần nhớ ở bài này</p>
+            <ul>
+              <li>N<sub>z</sub> &gt; 0: kéo (thanh dãn ra). N<sub>z</sub> &lt; 0: nén (thanh co lại).</li>
+              <li>Vẽ từ đầu tự do đến ngàm: lực kéo (+) nhảy lên, lực nén (−) nhảy xuống.</li>
+              <li>Trên hình: mũi tên hướng ra xa ngàm là kéo, hướng về phía ngàm là nén.</li>
+            </ul>
+          </div>
           <details class="glossary">
             <summary>Ký hiệu cần nhớ <span class="glossary-hint">(bấm để xem)</span></summary>
             <dl>
@@ -113,45 +161,20 @@
         <h2>Kéo – nén đúng tâm và nội lực N<sub>z</sub></h2>
         <div class="rule-grid rule-grid-3">
           <article class="rule-card" id="ly-thuyet">
-            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="Thanh chịu lực có phương trùng với trục thanh">
-              <rect x="55" y="42" width="130" height="16" class="body"/>
-              <line x1="55" y1="50" x2="16" y2="50" class="force-blue"/>
-              <line x1="185" y1="50" x2="224" y2="50" class="force-blue"/>
-              <text x="22" y="38" class="lbl lbl-blue">P</text>
-              <text x="210" y="38" class="lbl lbl-blue">P</text>
-              <text x="120" y="84" class="cap" text-anchor="middle">lực có phương trùng với trục thanh</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-00.svg" width="253" height="58" alt="Thanh chịu hai lực P có phương trùng với trục thanh" loading="lazy" decoding="async">
             <h3>1. Kéo – nén đúng tâm là gì?</h3>
             <p>Thanh chịu kéo (nén) đúng tâm là thanh chịu tác dụng của lực có <strong>phương trùng với phương trục thanh</strong>.</p>
           </article>
 
           <article class="rule-card" id="noi-luc-nz">
-            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="Mặt cắt ngang chỉ có lực dọc N z">
-              <rect x="40" y="42" width="100" height="16" class="body"/>
-              <line x1="140" y1="28" x2="140" y2="72" class="cut-line"/>
-              <line x1="40" y1="50" x2="8" y2="50" class="force-blue"/>
-              <text x="12" y="38" class="lbl lbl-blue">P</text>
-              <line x1="140" y1="50" x2="192" y2="50" class="force-red"/>
-              <text x="158" y="38" class="lbl lbl-red">N<tspan dy="4" class="sub">z</tspan></text>
-              <text x="140" y="90" class="cap" text-anchor="middle">mặt cắt ngang</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-01.svg" width="253" height="64" alt="Mặt cắt ngang chỉ có lực dọc N z, phần thanh bên trái chịu lực P" loading="lazy" decoding="async">
             <h3>2. Nội lực N<sub>z</sub> là gì?</h3>
             <p>Thanh chịu kéo (nén) đúng tâm khi trên mặt cắt ngang <strong>chỉ có duy nhất một thành phần nội lực</strong> là <strong>lực dọc N<sub>z</sub></strong>.</p>
+            <p>N<sub>z</sub> là lực bên trong thanh, nằm dọc theo trục thanh. Cách tìm: cắt thanh, giữ một phần, cộng các lực trên phần đó.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 280 110" role="img" aria-label="Quy ước dấu của lực dọc N z">
-              <rect x="20" y="22" width="80" height="14" class="body"/>
-              <line x1="100" y1="12" x2="100" y2="46" class="cut-line"/>
-              <line x1="100" y1="29" x2="140" y2="29" class="force-red"/>
-              <text x="150" y="27" class="lbl">N<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> &gt; 0 → Kéo</tspan></text>
-              <text x="150" y="44" class="cap">hướng ra khỏi mặt cắt</text>
-              <rect x="20" y="72" width="80" height="14" class="body"/>
-              <line x1="100" y1="62" x2="100" y2="96" class="cut-line"/>
-              <line x1="142" y1="79" x2="103" y2="79" class="force-red"/>
-              <text x="150" y="77" class="lbl">N<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> &lt; 0 → Nén</tspan></text>
-              <text x="150" y="94" class="cap">ngược lại</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-02.svg" width="253" height="93" alt="Quy ước dấu của lực dọc N z: hướng ra khỏi mặt cắt là kéo, dương; hướng vào mặt cắt là nén, âm" loading="lazy" decoding="async">
             <h3>3. Quy ước dấu</h3>
             <p>Tại mặt cắt, nội lực hướng <strong>ra khỏi mặt cắt</strong> là dương; ngược lại là âm.</p>
             <ul class="sign-list">
@@ -172,119 +195,63 @@
 
         <div class="rule-grid">
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Chiều vẽ từ đầu tự do đến ngàm">
-              <line x1="30" y1="34" x2="190" y2="34" class="dir-line"/>
-              <text x="110" y="24" class="cap" text-anchor="middle">chiều vẽ</text>
-              <rect x="30" y="54" width="170" height="14" class="body"/>
-              <rect x="200" y="36" width="12" height="50" fill="url(#hatch)"/>
-              <line x1="200" y1="36" x2="200" y2="86" class="ground-line"/>
-              <text x="30" y="88" class="cap">đầu tự do</text>
-              <text x="206" y="104" class="cap" text-anchor="middle">ngàm</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-03.svg" width="253" height="96" alt="Chiều vẽ từ đầu tự do bên trái đến ngàm bên phải" loading="lazy" decoding="async">
             <h3>1. Vẽ từ đầu tự do đến ngàm</h3>
             <p>Bắt đầu ở <strong>đầu tự do</strong>, đi dần về phía <strong>đầu cố định (ngàm)</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Biểu đồ khởi đầu tại trục và kết thúc tại trục">
-              <path d="M30 70 V38 H120 V52 H210 V70 Z" class="nz-pos"/>
-              <line x1="16" y1="70" x2="224" y2="70" class="nz-axis"/>
-              <circle cx="30" cy="70" r="6" class="dot-hl"/>
-              <circle cx="210" cy="70" r="6" class="dot-hl"/>
-              <text x="18" y="92" class="cap">bắt đầu tại trục</text>
-              <text x="222" y="92" class="cap" text-anchor="end">kết thúc tại trục</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-04.svg" width="253" height="65" alt="Biểu đồ khởi đầu tại trục và kết thúc tại trục" loading="lazy" decoding="async">
             <h3>2. Khởi đầu tại trục thì kết thúc tại trục</h3>
             <p>Biểu đồ bắt đầu từ trục (<span class="tex-inline" data-tex="N_z = 0">N<sub>z</sub> = 0</span>) và phải trở về trục ở cuối.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Bước nhảy tại vị trí lực tập trung">
-              <text x="110" y="22" class="lbl lbl-blue" text-anchor="middle">P</text>
-              <line x1="110" y1="27" x2="110" y2="36" class="cut-line"/>
-              <path d="M110 78 V40 H210 V78 Z" class="nz-pos"/>
-              <line x1="16" y1="78" x2="224" y2="78" class="nz-axis"/>
-              <line x1="30" y1="78" x2="110" y2="78" class="nz-zero"/>
-              <line x1="110" y1="78" x2="110" y2="40" class="nz-hl"/>
-              <text x="120" y="100" class="cap" text-anchor="middle">bước nhảy tại vị trí đặt lực P</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-05.svg" width="253" height="123" alt="Thanh có ngàm bên phải chịu lực P; biểu đồ N z có bước nhảy tại vị trí đặt lực P" loading="lazy" decoding="async">
             <h3>3. Lực tập trung tạo bước nhảy</h3>
             <p>Tại vị trí có <strong>ngoại lực tập trung</strong>, biểu đồ N<sub>z</sub> có <strong>bước nhảy</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Độ lớn bước nhảy bằng trị số lực">
-              <path d="M110 80 V36 H210 V80 Z" class="nz-pos"/>
-              <line x1="16" y1="80" x2="224" y2="80" class="nz-axis"/>
-              <line x1="30" y1="80" x2="110" y2="80" class="nz-zero"/>
-              <line x1="92" y1="78" x2="92" y2="38" class="both-arrow"/>
-              <text x="84" y="63" class="lbl lbl-red" text-anchor="end">= P</text>
-              <text x="120" y="102" class="cap" text-anchor="middle">trị số bước nhảy = trị số lực P</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-06.svg" width="253" height="123" alt="Độ lớn bước nhảy của biểu đồ N z bằng trị số lực P" loading="lazy" decoding="async">
             <h3>4. Bước nhảy bằng trị số lực</h3>
             <p>Trị số bước nhảy <strong>bằng trị số ngoại lực tập trung</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Lực kéo cho bước nhảy dương, vẽ lên trên">
-              <path d="M110 78 V40 H210 V78 Z" class="nz-pos"/>
-              <line x1="16" y1="78" x2="224" y2="78" class="nz-axis"/>
-              <line x1="30" y1="78" x2="110" y2="78" class="nz-zero"/>
-              <line x1="110" y1="78" x2="110" y2="40" class="nz-hl"/>
-              <text x="160" y="64" class="lbl" text-anchor="middle">+P</text>
-              <text x="120" y="100" class="cap" text-anchor="middle">Kéo (+): bước nhảy dương, đi lên</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-07.svg" width="253" height="123" alt="Lực P kéo, hướng ra xa ngàm, cho bước nhảy dương, vẽ lên trên" loading="lazy" decoding="async">
             <h3>5. Lực kéo: dấu (+)</h3>
             <p>Gặp lực <strong>kéo</strong>, bước nhảy mang <strong>dấu dương</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Lực nén cho bước nhảy âm, vẽ xuống dưới">
-              <path d="M110 34 V72 H210 V34 Z" class="nz-neg"/>
-              <line x1="16" y1="34" x2="224" y2="34" class="nz-axis"/>
-              <line x1="30" y1="34" x2="110" y2="34" class="nz-zero"/>
-              <line x1="110" y1="34" x2="110" y2="72" class="nz-hl"/>
-              <text x="160" y="58" class="lbl" text-anchor="middle">−P</text>
-              <text x="120" y="98" class="cap" text-anchor="middle">Nén (−): bước nhảy âm, đi xuống</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-08.svg" width="253" height="124" alt="Lực P nén, hướng vào ngàm, cho bước nhảy âm, vẽ xuống dưới" loading="lazy" decoding="async">
             <h3>6. Lực nén: dấu (−)</h3>
             <p>Gặp lực <strong>nén</strong>, bước nhảy mang <strong>dấu âm</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Đoạn không có q: biểu đồ song song với trục">
-              <text x="120" y="32" class="lbl" text-anchor="middle">N<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> không đổi</tspan></text>
-              <path d="M40 78 V42 H200 V78 Z" class="nz-pos"/>
-              <line x1="16" y1="78" x2="224" y2="78" class="nz-axis"/>
-              <text x="120" y="100" class="cap" text-anchor="middle">đoạn thẳng song song với trục thanh</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-09.svg" width="253" height="86" alt="Đoạn không có q: biểu đồ N z không đổi, song song với trục" loading="lazy" decoding="async">
             <h3>7. Đoạn không có q: N<sub>z</sub> không đổi</h3>
             <p>Trên đoạn <strong>không có lực phân bố q</strong>, N<sub>z</sub> là đoạn thẳng <strong>song song với trục thanh</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Đoạn có q: biểu đồ là đường thẳng xiên">
-              <path d="M40 78 V66 L200 34 V78 Z" class="nz-pos"/>
-              <line x1="16" y1="78" x2="224" y2="78" class="nz-axis"/>
-              <text x="120" y="100" class="cap" text-anchor="middle">đường thẳng xiên, hàm bậc nhất</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-10.svg" width="253" height="75" alt="Đoạn có q: biểu đồ là đường thẳng xiên, hàm bậc nhất" loading="lazy" decoding="async">
             <h3>8. Đoạn có q: N<sub>z</sub> biến thiên tuyến tính</h3>
             <p>Trên đoạn <strong>có lực phân bố q</strong>, N<sub>z</sub> là <strong>đường thẳng xiên</strong> (hàm bậc nhất).</p>
             <p class="card-note">Công cụ bên dưới chưa hỗ trợ q.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Vùng dương vẽ trên trục, vùng âm vẽ dưới trục">
-              <text x="70" y="18" class="cap" text-anchor="middle">N<tspan dy="3" class="sub">z</tspan><tspan dy="-3"> &gt; 0: phía trên</tspan></text>
-              <rect x="30" y="26" width="80" height="30" class="nz-pos"/>
-              <rect x="130" y="56" width="80" height="30" class="nz-neg"/>
-              <line x1="16" y1="56" x2="224" y2="56" class="nz-axis"/>
-              <text x="70" y="46" class="lbl" text-anchor="middle">+</text>
-              <text x="170" y="76" class="lbl" text-anchor="middle">−</text>
-              <text x="170" y="102" class="cap" text-anchor="middle">N<tspan dy="3" class="sub">z</tspan><tspan dy="-3"> &lt; 0: phía dưới</tspan></text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-11.svg" width="253" height="106" alt="Vùng N z dương vẽ trên trục, vùng N z âm vẽ dưới trục" loading="lazy" decoding="async">
             <h3>9. Dương ở trên – âm ở dưới</h3>
             <p>Vùng <strong>N<sub>z</sub> &gt; 0</strong> vẽ <strong>phía trên</strong> trục; vùng <strong>N<sub>z</sub> &lt; 0</strong> vẽ <strong>phía dưới</strong> trục.</p>
+          </article>
+          <article class="rule-card rule-card-text">
+            <h3>10. Đến ngàm, biểu đồ trở về trục</h3>
+            <p>Tại ngàm có <strong>phản lực</strong> cân bằng tổng các lực ngoài, nên biểu đồ N<sub>z</sub> <strong>trở về trục</strong>.</p>
+            <p class="card-note">Không cần nhập phản lực tại ngàm.</p>
           </article>
         </div>
       </div>
@@ -297,15 +264,7 @@
         <h2>Ứng suất pháp σ<sub>z</sub></h2>
         <div class="rule-grid rule-grid-3">
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="Lực dọc N z trên mặt cắt ngang có diện tích F">
-              <rect x="30" y="38" width="110" height="24" class="body"/>
-              <ellipse cx="140" cy="50" rx="7" ry="12" class="area-f"/>
-              <line x1="140" y1="22" x2="140" y2="78" class="cut-line"/>
-              <text x="128" y="16" class="lbl" text-anchor="end">F</text>
-              <line x1="140" y1="50" x2="196" y2="50" class="force-red"/>
-              <text x="164" y="40" class="lbl lbl-red">N<tspan dy="4" class="sub">z</tspan></text>
-              <text x="120" y="94" class="cap" text-anchor="middle">mặt cắt ngang có diện tích F</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-12.svg" width="253" height="90" alt="Lực dọc N z trên mặt cắt ngang có diện tích F" loading="lazy" decoding="async">
             <h3>1. Công thức</h3>
             <p>Ứng suất trên mặt cắt ngang là ứng suất pháp σ<sub>z</sub>:</p>
             <p class="formula" data-tex="\sigma_z = \dfrac{N_z}{F}">σ<sub>z</sub> = N<sub>z</sub> / F</p>
@@ -316,14 +275,7 @@
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="Dấu của ứng suất σ z">
-              <rect x="30" y="18" width="70" height="26" class="nz-pos"/>
-              <text x="65" y="36" class="lbl" text-anchor="middle">+</text>
-              <text x="112" y="36" class="lbl">σ<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> &gt; 0 → kéo</tspan></text>
-              <rect x="30" y="58" width="70" height="26" class="nz-neg"/>
-              <text x="65" y="76" class="lbl" text-anchor="middle">−</text>
-              <text x="112" y="76" class="lbl">σ<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> &lt; 0 → nén</tspan></text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-13.svg" width="253" height="65" alt="Dấu của ứng suất sigma z: dương là kéo, âm là nén" loading="lazy" decoding="async">
             <h3>2. Dấu của σ<sub>z</sub></h3>
             <ul class="sign-list">
               <li><strong>σ<sub>z</sub> &gt; 0</strong>: ứng suất <strong>kéo</strong>.</li>
@@ -333,33 +285,14 @@
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="So sánh trị số tuyệt đối của ứng suất giữa các đoạn">
-              <rect x="20" y="40" width="60" height="20" class="body"/>
-              <rect x="80" y="40" width="70" height="20" class="body"/>
-              <rect x="150" y="40" width="70" height="20" class="body"/>
-              <rect x="77" y="36" width="76" height="28" rx="4" class="danger-ring"/>
-              <text x="50" y="30" class="cap" text-anchor="middle">|σ| = 2</text>
-              <text x="115" y="28" class="lbl lbl-red" text-anchor="middle">|σ| = 5</text>
-              <text x="185" y="30" class="cap" text-anchor="middle">|σ| = 1,25</text>
-              <text x="115" y="84" class="cap" text-anchor="middle">đoạn có |σ| lớn nhất</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-14.svg" width="253" height="71" alt="So sánh trị số tuyệt đối của ứng suất giữa ba đoạn: 2, 5 và 1,25; đoạn giữa có trị số lớn nhất" loading="lazy" decoding="async">
             <h3>3. Đoạn có |σ<sub>z</sub>| lớn nhất</h3>
             <p>Tính σ<sub>z</sub> cho từng đoạn, rồi so sánh <strong>trị số tuyệt đối |σ<sub>z</sub>|</strong> giữa các đoạn để tìm đoạn có |σ<sub>z</sub>| lớn nhất.</p>
             <p>Để kết luận thanh có thỏa điều kiện bền hay không, so sánh |σ<sub>z</sub>|<sub>max</sub> với [σ] ở phần <a href="#dieu-kien-ben">Điều kiện bền</a>.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 120" role="img" aria-label="Điểm đổi tiết diện: Nz không có bước nhảy, σz thay đổi">
-              <rect x="20" y="22" width="100" height="24" class="body"/>
-              <rect x="120" y="28" width="100" height="12" class="body"/>
-              <line x1="120" y1="14" x2="120" y2="54" class="section-mark-static"/>
-              <text x="70" y="62" class="cap" text-anchor="middle">F lớn</text>
-              <text x="170" y="62" class="cap" text-anchor="middle">F nhỏ</text>
-              <text x="120" y="10" class="cap" text-anchor="middle">đổi tiết diện</text>
-              <rect x="20" y="78" width="200" height="20" class="nz-pos"/>
-              <line x1="120" y1="72" x2="120" y2="104" class="section-mark-static"/>
-              <text x="120" y="116" class="cap" text-anchor="middle">N<tspan dy="3" class="sub">z</tspan><tspan dy="-3"> không có bước nhảy</tspan></text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-15.svg" width="253" height="152" alt="Điểm đổi tiết diện từ F lớn sang F nhỏ: N z không có bước nhảy, sigma z thay đổi" loading="lazy" decoding="async">
             <h3>4. Điểm đổi tiết diện</h3>
             <p>Tại điểm đổi tiết diện <strong>không có ngoại lực</strong>, N<sub>z</sub> <strong>không có bước nhảy</strong> (đường N<sub>z</sub> đi ngang qua).</p>
             <p>Nhưng F thay đổi, nên <span class="tex-inline" data-tex="\sigma_z = \dfrac{N_z}{F}">σ<sub>z</sub> = N<sub>z</sub> / F</span> ở hai bên điểm đó <strong>có thể khác nhau</strong>. Vì vậy điểm đổi tiết diện vẫn chia thanh thành đoạn mới để tính ứng suất.</p>
@@ -375,13 +308,7 @@
         <h2>Điều kiện bền: kiểm tra bền</h2>
         <div class="rule-grid rule-grid-3">
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="So sánh trị số tuyệt đối lớn nhất của ứng suất với ứng suất cho phép">
-              <rect x="20" y="40" width="130" height="22" class="nz-pos"/>
-              <svg class="mj" data-mj="\left|\sigma_z\right|_{\max}" x="62.97" y="20.76" width="44.07" height="15.63" viewBox="0 -749.5 2937.7 1042.1" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><g transform="translate(0 -0.5)"><path d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path></g><g transform="translate(278,0)"><g><path d="M184 -11Q116 -11 74 34T31 147Q31 247 104 333T274 430Q275 431 414 431H552Q553 430 555 429T559 427T562 425T565 422T567 420T569 416T570 412T571 407T572 401Q572 357 507 357Q500 357 490 357T476 358H416L421 348Q439 310 439 263Q439 153 359 71T184 -11ZM361 278Q361 358 276 358Q152 358 115 184Q114 180 114 178Q106 141 106 117Q106 67 131 47T188 26Q242 26 287 73Q316 103 334 153T356 233T361 278Z"></path></g><g transform="translate(604,-150) scale(0.707)"><path d="M347 338Q337 338 294 349T231 360Q211 360 197 356T174 346T162 335T155 324L153 320Q150 317 138 317Q117 317 117 325Q117 330 120 339Q133 378 163 406T229 440Q241 442 246 442Q271 442 291 425T329 392T367 375Q389 375 411 408T434 441Q435 442 449 442H462Q468 436 468 434Q468 430 463 420T449 399T432 377T418 358L411 349Q368 298 275 214T160 106L148 94L163 93Q185 93 227 82T290 71Q328 71 360 90T402 140Q406 149 409 151T424 153Q443 153 443 143Q443 138 442 134Q425 72 376 31T278 -11Q252 -11 232 6T193 40T155 57Q111 57 76 -3Q70 -11 59 -11H54H41Q35 -5 35 -2Q35 13 93 84Q132 129 225 214T340 322Q352 338 347 338Z"></path></g></g><g transform="translate(1260.8,0) translate(0 -0.5)"><path d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path></g></g><g transform="translate(1571.8,-284.9) scale(0.707)"><g><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" transform="translate(833,0)"></path><path d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(1333,0)"></path></g></g></g></g></g></svg>
-              <line x1="190" y1="22" x2="190" y2="80" class="allow-line"/>
-              <svg class="mj mj-green" data-mj="[\sigma]" x="181.55" y="4.75" width="16.91" height="15" viewBox="0 -750 1127 1000" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M118 -250V750H255V710H158V-210H255V-250H118Z"></path></g><g transform="translate(278,0)"><path d="M184 -11Q116 -11 74 34T31 147Q31 247 104 333T274 430Q275 431 414 431H552Q553 430 555 429T559 427T562 425T565 422T567 420T569 416T570 412T571 407T572 401Q572 357 507 357Q500 357 490 357T476 358H416L421 348Q439 310 439 263Q439 153 359 71T184 -11ZM361 278Q361 358 276 358Q152 358 115 184Q114 180 114 178Q106 141 106 117Q106 67 131 47T188 26Q242 26 287 73Q316 103 334 153T356 233T361 278Z"></path></g><g transform="translate(849,0)"><path d="M22 710V750H159V-250H22V-210H119V710H22Z"></path></g></g></g></svg>
-              <svg class="mj mj-cap" data-mj="\left|\sigma_z\right|_{\max} \le [\sigma]" x="83.56" y="83.88" width="72.88" height="14.08" viewBox="0 -750 5398.3 1042.6" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><g transform="translate(0 -0.5)"><path d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path></g><g transform="translate(278,0)"><g><path d="M184 -11Q116 -11 74 34T31 147Q31 247 104 333T274 430Q275 431 414 431H552Q553 430 555 429T559 427T562 425T565 422T567 420T569 416T570 412T571 407T572 401Q572 357 507 357Q500 357 490 357T476 358H416L421 348Q439 310 439 263Q439 153 359 71T184 -11ZM361 278Q361 358 276 358Q152 358 115 184Q114 180 114 178Q106 141 106 117Q106 67 131 47T188 26Q242 26 287 73Q316 103 334 153T356 233T361 278Z"></path></g><g transform="translate(604,-150) scale(0.707)"><path d="M347 338Q337 338 294 349T231 360Q211 360 197 356T174 346T162 335T155 324L153 320Q150 317 138 317Q117 317 117 325Q117 330 120 339Q133 378 163 406T229 440Q241 442 246 442Q271 442 291 425T329 392T367 375Q389 375 411 408T434 441Q435 442 449 442H462Q468 436 468 434Q468 430 463 420T449 399T432 377T418 358L411 349Q368 298 275 214T160 106L148 94L163 93Q185 93 227 82T290 71Q328 71 360 90T402 140Q406 149 409 151T424 153Q443 153 443 143Q443 138 442 134Q425 72 376 31T278 -11Q252 -11 232 6T193 40T155 57Q111 57 76 -3Q70 -11 59 -11H54H41Q35 -5 35 -2Q35 13 93 84Q132 129 225 214T340 322Q352 338 347 338Z"></path></g></g><g transform="translate(1260.8,0) translate(0 -0.5)"><path d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path></g></g><g transform="translate(1571.8,-284.9) scale(0.707)"><g><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" transform="translate(833,0)"></path><path d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(1333,0)"></path></g></g></g><g transform="translate(3215.5,0)"><path d="M674 636Q682 636 688 630T694 615T687 601Q686 600 417 472L151 346L399 228Q687 92 691 87Q694 81 694 76Q694 58 676 56H670L382 192Q92 329 90 331Q83 336 83 348Q84 359 96 365Q104 369 382 500T665 634Q669 636 674 636ZM84 -118Q84 -108 99 -98H678Q694 -104 694 -118Q694 -130 679 -138H98Q84 -131 84 -118Z"></path></g><g transform="translate(4271.3,0)"><path d="M118 -250V750H255V710H158V-210H255V-250H118Z"></path></g><g transform="translate(4549.3,0)"><path d="M184 -11Q116 -11 74 34T31 147Q31 247 104 333T274 430Q275 431 414 431H552Q553 430 555 429T559 427T562 425T565 422T567 420T569 416T570 412T571 407T572 401Q572 357 507 357Q500 357 490 357T476 358H416L421 348Q439 310 439 263Q439 153 359 71T184 -11ZM361 278Q361 358 276 358Q152 358 115 184Q114 180 114 178Q106 141 106 117Q106 67 131 47T188 26Q242 26 287 73Q316 103 334 153T356 233T361 278Z"></path></g><g transform="translate(5120.3,0)"><path d="M22 710V750H159V-250H22V-210H119V710H22Z"></path></g></g></g></svg>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-16.svg" width="253" height="88" alt="So sánh trị số tuyệt đối lớn nhất của ứng suất với ứng suất cho phép" loading="lazy" decoding="async">
             <h3>1. Công thức</h3>
             <p>Với vật liệu dẻo, giáo trình dùng điều kiện bền:</p>
             <p class="formula" data-tex="\left|\sigma_z\right|_{\max} = \left|\dfrac{N_z}{F}\right|_{\max} \le [\sigma]">|σ<sub>z</sub>|<sub>max</sub> = |N<sub>z</sub> / F|<sub>max</sub> ≤ [σ]</p>
@@ -392,16 +319,7 @@
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="Đoạn kéo cộng 6 và đoạn nén trừ 8: trị số tuyệt đối lớn nhất là 8">
-              <rect x="20" y="18" width="95" height="26" class="nz-pos"/>
-              <rect x="115" y="44" width="105" height="28" class="nz-neg"/>
-              <line x1="14" y1="44" x2="226" y2="44" class="axis-line"/>
-              <text x="67" y="36" class="lbl" text-anchor="middle">+6 (kéo)</text>
-              <text x="167" y="63" class="lbl" text-anchor="middle">−8 (nén)</text>
-              <rect x="111" y="40" width="113" height="36" rx="4" class="danger-ring"/>
-              <svg class="mj mj-red" data-mj="|{-8}| = 8" x="139.49" y="22.76" width="55.01" height="14.98" viewBox="0 -749.5 3667.6 999" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g transform="translate(0 -0.5)"><path d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path></g><g transform="translate(278,0)"><g><path d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g><g transform="translate(778,0)"><path d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z"></path></g></g><g transform="translate(1556,0) translate(0 -0.5)"><path d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path></g><g transform="translate(2111.8,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(3167.6,0)"><path d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z"></path></g></g></g></svg>
-              <svg class="mj mj-cap" data-mj="\left|\sigma_z\right|_{\max} = 8" x="69.59" y="84.88" width="64.41" height="14.07" viewBox="0 -749.5 4771.3 1042.1" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><g transform="translate(0 -0.5)"><path d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path></g><g transform="translate(278,0)"><g><path d="M184 -11Q116 -11 74 34T31 147Q31 247 104 333T274 430Q275 431 414 431H552Q553 430 555 429T559 427T562 425T565 422T567 420T569 416T570 412T571 407T572 401Q572 357 507 357Q500 357 490 357T476 358H416L421 348Q439 310 439 263Q439 153 359 71T184 -11ZM361 278Q361 358 276 358Q152 358 115 184Q114 180 114 178Q106 141 106 117Q106 67 131 47T188 26Q242 26 287 73Q316 103 334 153T356 233T361 278Z"></path></g><g transform="translate(604,-150) scale(0.707)"><path d="M347 338Q337 338 294 349T231 360Q211 360 197 356T174 346T162 335T155 324L153 320Q150 317 138 317Q117 317 117 325Q117 330 120 339Q133 378 163 406T229 440Q241 442 246 442Q271 442 291 425T329 392T367 375Q389 375 411 408T434 441Q435 442 449 442H462Q468 436 468 434Q468 430 463 420T449 399T432 377T418 358L411 349Q368 298 275 214T160 106L148 94L163 93Q185 93 227 82T290 71Q328 71 360 90T402 140Q406 149 409 151T424 153Q443 153 443 143Q443 138 442 134Q425 72 376 31T278 -11Q252 -11 232 6T193 40T155 57Q111 57 76 -3Q70 -11 59 -11H54H41Q35 -5 35 -2Q35 13 93 84Q132 129 225 214T340 322Q352 338 347 338Z"></path></g></g><g transform="translate(1260.8,0) translate(0 -0.5)"><path d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path></g></g><g transform="translate(1571.8,-284.9) scale(0.707)"><g><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" transform="translate(833,0)"></path><path d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(1333,0)"></path></g></g></g><g transform="translate(3215.5,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(4271.3,0)"><path d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z"></path></g></g></g></svg><text x="138" y="95" class="cap">kN/cm²</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-17.svg" width="253" height="75" alt="Đoạn kéo cộng 6 và đoạn nén trừ 8: trị số tuyệt đối lớn nhất là 8 kN/cm²" loading="lazy" decoding="async">
             <h3>2. Vì sao dùng |σ<sub>z</sub>|</h3>
             <ul class="sign-list">
               <li><strong>σ<sub>z</sub> &gt; 0</strong>: kéo.</li>
@@ -411,18 +329,14 @@
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 100" role="img" aria-label="Sáu nhỏ hơn hoặc bằng tám: thỏa. Chín lớn hơn tám: không thỏa">
-              <text x="20" y="38" class="lbl lbl-green">6 ≤ 8 → thỏa điều kiện bền</text>
-              <text x="20" y="72" class="lbl lbl-red">9 &gt; 8 → không thỏa</text>
-              <text x="120" y="94" class="cap" text-anchor="middle">ví dụ với [σ] = 8 kN/cm²</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-18.svg" width="253" height="72" alt="Sáu nhỏ hơn hoặc bằng tám: thỏa điều kiện bền. Chín lớn hơn tám: không thỏa. Ví dụ với ứng suất cho phép 8 kN/cm²" loading="lazy" decoding="async">
             <h3>3. Kết luận</h3>
             <ul class="sign-list">
               <li><span class="tex-inline" data-tex="\left|\sigma_z\right|_{\max} \le [\sigma]">|σ<sub>z</sub>|<sub>max</sub> ≤ [σ]</span>: <strong>Thanh thỏa điều kiện bền.</strong></li>
               <li><span class="tex-inline" data-tex="\left|\sigma_z\right|_{\max} &gt; [\sigma]">|σ<sub>z</sub>|<sub>max</sub> &gt; [σ]</span>: <strong>Thanh không thỏa điều kiện bền.</strong></li>
             </ul>
             <p>Nếu <span class="tex-inline" data-tex="\left|\sigma_z\right|_{\max} = [\sigma]">|σ<sub>z</sub>|<sub>max</sub> = [σ]</span> thì thanh <strong>vẫn thỏa</strong> điều kiện bền.</p>
-            <p class="card-note">Phiên bản hiện tại chỉ có dạng <strong>kiểm tra bền</strong>. Thực hành ở phần <a href="#tu-tao-nz">Tự tạo bài toán</a>: tính ứng suất từng đoạn, rồi nhập [σ].</p>
+            <p class="card-note">Ở đây bạn luyện dạng <strong>kiểm tra bền</strong>. Thực hành ở phần <a href="#tu-tao-nz">Tự tạo bài toán</a>: tính ứng suất từng đoạn, rồi nhập [σ].</p>
           </article>
         </div>
       </div>
@@ -435,46 +349,27 @@
         <h2>Biến dạng dọc và định luật Hooke</h2>
         <div class="rule-grid">
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Thanh chịu kéo dài ra, thanh chịu nén ngắn lại một đoạn delta L">
-              <rect x="40" y="16" width="150" height="16" class="kd-before"/>
-              <rect x="22" y="16" width="186" height="16" class="kd-keo"/>
-              <line x1="22" y1="24" x2="6" y2="24" class="kd-arrow" marker-end="url(#arrow-blue)"/>
-              <line x1="208" y1="24" x2="224" y2="24" class="kd-arrow" marker-end="url(#arrow-blue)"/>
-              <text x="120" y="48" class="cap" text-anchor="middle">kéo: thanh giãn ra (ΔL &gt; 0)</text>
-              <rect x="40" y="62" width="150" height="16" class="kd-before"/>
-              <rect x="56" y="62" width="118" height="16" class="kd-nen"/>
-              <line x1="30" y1="70" x2="52" y2="70" class="kd-arrow-b" marker-end="url(#arrow-red)"/>
-              <line x1="200" y1="70" x2="178" y2="70" class="kd-arrow-b" marker-end="url(#arrow-red)"/>
-              <text x="120" y="96" class="cap" text-anchor="middle">nén: thanh co ngắn lại (ΔL &lt; 0)</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-19.svg" width="253" height="131" alt="Thanh có ngàm bên phải: chịu kéo thì dãn ra, chịu nén thì co ngắn lại một đoạn delta L" loading="lazy" decoding="async">
             <h3>1. Biến dạng dọc tuyệt đối ΔL</h3>
             <p>Độ <strong>dãn dài thêm ra</strong> (hoặc độ <strong>co ngắn lại</strong>) của thanh gọi là biến dạng dọc tuyệt đối của thanh.</p>
-            <p class="card-note">Theo Hình 7.7a, 7.7b của giáo trình: thanh chịu kéo thì dài ra, chịu nén thì ngắn lại.</p>
+            <p class="card-note">Thanh chịu kéo thì dài ra, chịu nén thì ngắn lại (Hình 7.7a, 7.7b trong giáo trình).</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Công thức biến dạng dọc tuyệt đối">
-              <svg class="mj" data-mj="\Delta L = \sum \dfrac{S_{N_z}}{E \cdot F}" x="69.41" y="11.16" width="101.19" height="31.69" viewBox="0 -1426.6 6745.7 2112.6" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M51 0Q46 4 46 7Q46 9 215 357T388 709Q391 716 416 716Q439 716 444 709Q447 705 616 357T786 7Q786 4 781 0H51ZM507 344L384 596L137 92L383 91H630Q630 93 507 344Z"></path></g><g transform="translate(833,0)"><path d="M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 217 683Q271 680 344 680Q485 680 506 683H518Q524 677 524 674T522 656Q517 641 513 637H475Q406 636 394 628Q387 624 380 600T313 336Q297 271 279 198T252 88L243 52Q243 48 252 48T311 46H328Q360 46 379 47T428 54T478 72T522 106T564 161Q580 191 594 228T611 270Q616 273 628 273H641Q647 264 647 262T627 203T583 83T557 9Q555 4 553 3T537 0T494 -1Q483 -1 418 -1T294 0H116Q32 0 32 10Q32 17 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z"></path></g><g transform="translate(1791.8,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(2847.6,0)"><path d="M61 748Q64 750 489 750H913L954 640Q965 609 976 579T993 533T999 516H979L959 517Q936 579 886 621T777 682Q724 700 655 705T436 710H319Q183 710 183 709Q186 706 348 484T511 259Q517 250 513 244L490 216Q466 188 420 134T330 27L149 -187Q149 -188 362 -188Q388 -188 436 -188T506 -189Q679 -189 778 -162T936 -43Q946 -27 959 6H999L913 -249L489 -250Q65 -250 62 -248Q56 -246 56 -239Q56 -234 118 -161Q186 -81 245 -11L428 206Q428 207 242 462L57 717L56 728Q56 744 61 748Z"></path></g><g transform="translate(4070.2,0)"><g><g transform="translate(560.2,721.6)"><g><path d="M308 24Q367 24 416 76T466 197Q466 260 414 284Q308 311 278 321T236 341Q176 383 176 462Q176 523 208 573T273 648Q302 673 343 688T407 704H418H425Q521 704 564 640Q565 640 577 653T603 682T623 704Q624 704 627 704T632 705Q645 705 645 698T617 577T585 459T569 456Q549 456 549 465Q549 471 550 475Q550 478 551 494T553 520Q553 554 544 579T526 616T501 641Q465 662 419 662Q362 662 313 616T263 510Q263 480 278 458T319 427Q323 425 389 408T456 390Q490 379 522 342T554 242Q554 216 546 186Q541 164 528 137T492 78T426 18T332 -20Q320 -22 298 -22Q199 -22 144 33L134 44L106 13Q83 -14 78 -18T65 -22Q52 -22 52 -14Q52 -11 110 221Q112 227 130 227H143Q149 221 149 216Q149 214 148 207T144 186T142 153Q144 114 160 87T203 47T255 29T308 24Z"></path></g><g transform="translate(646,-150) scale(0.707)"><g><g><path d="M234 637Q231 637 226 637Q201 637 196 638T191 649Q191 676 202 682Q204 683 299 683Q376 683 387 683T401 677Q612 181 616 168L670 381Q723 592 723 606Q723 633 659 637Q635 637 635 648Q635 650 637 660Q641 676 643 679T653 683Q656 683 684 682T767 680Q817 680 843 681T873 682Q888 682 888 672Q888 650 880 642Q878 637 858 637Q787 633 769 597L620 7Q618 0 599 0Q585 0 582 2Q579 5 453 305L326 604L261 344Q196 88 196 79Q201 46 268 46H278Q284 41 284 38T282 19Q278 6 272 0H259Q228 2 151 2Q123 2 100 2T63 2T46 1Q31 1 31 10Q31 14 34 26T39 40Q41 46 62 46Q130 49 150 85Q154 91 221 362L289 634Q287 635 234 637Z"></path></g><g transform="translate(836,-150) scale(0.707)"><path d="M347 338Q337 338 294 349T231 360Q211 360 197 356T174 346T162 335T155 324L153 320Q150 317 138 317Q117 317 117 325Q117 330 120 339Q133 378 163 406T229 440Q241 442 246 442Q271 442 291 425T329 392T367 375Q389 375 411 408T434 441Q435 442 449 442H462Q468 436 468 434Q468 430 463 420T449 399T432 377T418 358L411 349Q368 298 275 214T160 106L148 94L163 93Q185 93 227 82T290 71Q328 71 360 90T402 140Q406 149 409 151T424 153Q443 153 443 143Q443 138 442 134Q425 72 376 31T278 -11Q252 -11 232 6T193 40T155 57Q111 57 76 -3Q70 -11 59 -11H54H41Q35 -5 35 -2Q35 13 93 84Q132 129 225 214T340 322Q352 338 347 338Z"></path></g></g></g></g><g transform="translate(220,-686)"><g><path d="M492 213Q472 213 472 226Q472 230 477 250T482 285Q482 316 461 323T364 330H312Q311 328 277 192T243 52Q243 48 254 48T334 46Q428 46 458 48T518 61Q567 77 599 117T670 248Q680 270 683 272Q690 274 698 274Q718 274 718 261Q613 7 608 2Q605 0 322 0H133Q31 0 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q146 66 215 342T285 622Q285 629 281 629Q273 632 228 634H197Q191 640 191 642T193 659Q197 676 203 680H757Q764 676 764 669Q764 664 751 557T737 447Q735 440 717 440H705Q698 445 698 453L701 476Q704 500 704 528Q704 558 697 578T678 609T643 625T596 632T532 634H485Q397 633 392 631Q388 629 386 622Q385 619 355 499T324 377Q347 376 372 376H398Q464 376 489 391T534 472Q538 488 540 490T557 493Q562 493 565 493T570 492T572 491T574 487T577 483L544 351Q511 218 508 216Q505 213 492 213Z"></path></g><g transform="translate(986.2,0)"><path d="M78 250Q78 274 95 292T138 310Q162 310 180 294T199 251Q199 226 182 208T139 190T96 207T78 250Z"></path></g><g transform="translate(1486.4,0)"><path d="M48 1Q31 1 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q146 66 215 342T285 622Q285 629 281 629Q273 632 228 634H197Q191 640 191 642T193 659Q197 676 203 680H742Q749 676 749 669Q749 664 736 557T722 447Q720 440 702 440H690Q683 445 683 453Q683 454 686 477T689 530Q689 560 682 579T663 610T626 626T575 633T503 634H480Q398 633 393 631Q388 629 386 623Q385 622 352 492L320 363H375Q378 363 398 363T426 364T448 367T472 374T489 386Q502 398 511 419T524 457T529 475Q532 480 548 480H560Q567 475 567 470Q567 467 536 339T502 207Q500 200 482 200H470Q463 206 463 212Q463 215 468 234T473 274Q473 303 453 310T364 317H309L277 190Q245 66 245 60Q245 46 334 46H359Q365 40 365 39T363 19Q359 6 353 0H336Q295 2 185 2Q120 2 86 2T48 1Z"></path></g></g><rect width="2435.4" height="60" x="120" y="220"></rect></g></g></g></g></svg>
-              <svg class="mj mj-red" data-mj="\Delta L_i = \dfrac{N_{zi} \cdot L_i}{E \cdot F_i}" x="68.97" y="52.48" width="102.06" height="33.04" viewBox="0 -1359 6803.7 2202.8" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M51 0Q46 4 46 7Q46 9 215 357T388 709Q391 716 416 716Q439 716 444 709Q447 705 616 357T786 7Q786 4 781 0H51ZM507 344L384 596L137 92L383 91H630Q630 93 507 344Z"></path></g><g transform="translate(833,0)"><g><path d="M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 217 683Q271 680 344 680Q485 680 506 683H518Q524 677 524 674T522 656Q517 641 513 637H475Q406 636 394 628Q387 624 380 600T313 336Q297 271 279 198T252 88L243 52Q243 48 252 48T311 46H328Q360 46 379 47T428 54T478 72T522 106T564 161Q580 191 594 228T611 270Q616 273 628 273H641Q647 264 647 262T627 203T583 83T557 9Q555 4 553 3T537 0T494 -1Q483 -1 418 -1T294 0H116Q32 0 32 10Q32 17 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z"></path></g><g transform="translate(714,-150) scale(0.707)"><path d="M184 600Q184 624 203 642T247 661Q265 661 277 649T290 619Q290 596 270 577T226 557Q211 557 198 567T184 600ZM21 287Q21 295 30 318T54 369T98 420T158 442Q197 442 223 419T250 357Q250 340 236 301T196 196T154 83Q149 61 149 51Q149 26 166 26Q175 26 185 29T208 43T235 78T260 137Q263 149 265 151T282 153Q302 153 302 143Q302 135 293 112T268 61T223 11T161 -11Q129 -11 102 10T74 74Q74 91 79 106T122 220Q160 321 166 341T173 380Q173 404 156 404H154Q124 404 99 371T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Z"></path></g></g><g transform="translate(2118.7,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(3174.5,0)"><g><g transform="translate(220,676)"><g><g><path d="M234 637Q231 637 226 637Q201 637 196 638T191 649Q191 676 202 682Q204 683 299 683Q376 683 387 683T401 677Q612 181 616 168L670 381Q723 592 723 606Q723 633 659 637Q635 637 635 648Q635 650 637 660Q641 676 643 679T653 683Q656 683 684 682T767 680Q817 680 843 681T873 682Q888 682 888 672Q888 650 880 642Q878 637 858 637Q787 633 769 597L620 7Q618 0 599 0Q585 0 582 2Q579 5 453 305L326 604L261 344Q196 88 196 79Q201 46 268 46H278Q284 41 284 38T282 19Q278 6 272 0H259Q228 2 151 2Q123 2 100 2T63 2T46 1Q31 1 31 10Q31 14 34 26T39 40Q41 46 62 46Q130 49 150 85Q154 91 221 362L289 634Q287 635 234 637Z"></path></g><g transform="translate(836,-150) scale(0.707)"><g><path d="M347 338Q337 338 294 349T231 360Q211 360 197 356T174 346T162 335T155 324L153 320Q150 317 138 317Q117 317 117 325Q117 330 120 339Q133 378 163 406T229 440Q241 442 246 442Q271 442 291 425T329 392T367 375Q389 375 411 408T434 441Q435 442 449 442H462Q468 436 468 434Q468 430 463 420T449 399T432 377T418 358L411 349Q368 298 275 214T160 106L148 94L163 93Q185 93 227 82T290 71Q328 71 360 90T402 140Q406 149 409 151T424 153Q443 153 443 143Q443 138 442 134Q425 72 376 31T278 -11Q252 -11 232 6T193 40T155 57Q111 57 76 -3Q70 -11 59 -11H54H41Q35 -5 35 -2Q35 13 93 84Q132 129 225 214T340 322Q352 338 347 338Z"></path></g><g transform="translate(465,0)"><path d="M184 600Q184 624 203 642T247 661Q265 661 277 649T290 619Q290 596 270 577T226 557Q211 557 198 567T184 600ZM21 287Q21 295 30 318T54 369T98 420T158 442Q197 442 223 419T250 357Q250 340 236 301T196 196T154 83Q149 61 149 51Q149 26 166 26Q175 26 185 29T208 43T235 78T260 137Q263 149 265 151T282 153Q302 153 302 143Q302 135 293 112T268 61T223 11T161 -11Q129 -11 102 10T74 74Q74 91 79 106T122 220Q160 321 166 341T173 380Q173 404 156 404H154Q124 404 99 371T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Z"></path></g></g></g><g transform="translate(1681,0)"><path d="M78 250Q78 274 95 292T138 310Q162 310 180 294T199 251Q199 226 182 208T139 190T96 207T78 250Z"></path></g><g transform="translate(2181.2,0)"><g><path d="M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 217 683Q271 680 344 680Q485 680 506 683H518Q524 677 524 674T522 656Q517 641 513 637H475Q406 636 394 628Q387 624 380 600T313 336Q297 271 279 198T252 88L243 52Q243 48 252 48T311 46H328Q360 46 379 47T428 54T478 72T522 106T564 161Q580 191 594 228T611 270Q616 273 628 273H641Q647 264 647 262T627 203T583 83T557 9Q555 4 553 3T537 0T494 -1Q483 -1 418 -1T294 0H116Q32 0 32 10Q32 17 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z"></path></g><g transform="translate(714,-150) scale(0.707)"><path d="M184 600Q184 624 203 642T247 661Q265 661 277 649T290 619Q290 596 270 577T226 557Q211 557 198 567T184 600ZM21 287Q21 295 30 318T54 369T98 420T158 442Q197 442 223 419T250 357Q250 340 236 301T196 196T154 83Q149 61 149 51Q149 26 166 26Q175 26 185 29T208 43T235 78T260 137Q263 149 265 151T282 153Q302 153 302 143Q302 135 293 112T268 61T223 11T161 -11Q129 -11 102 10T74 74Q74 91 79 106T122 220Q160 321 166 341T173 380Q173 404 156 404H154Q124 404 99 371T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Z"></path></g></g></g><g transform="translate(586.4,-686)"><g><path d="M492 213Q472 213 472 226Q472 230 477 250T482 285Q482 316 461 323T364 330H312Q311 328 277 192T243 52Q243 48 254 48T334 46Q428 46 458 48T518 61Q567 77 599 117T670 248Q680 270 683 272Q690 274 698 274Q718 274 718 261Q613 7 608 2Q605 0 322 0H133Q31 0 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q146 66 215 342T285 622Q285 629 281 629Q273 632 228 634H197Q191 640 191 642T193 659Q197 676 203 680H757Q764 676 764 669Q764 664 751 557T737 447Q735 440 717 440H705Q698 445 698 453L701 476Q704 500 704 528Q704 558 697 578T678 609T643 625T596 632T532 634H485Q397 633 392 631Q388 629 386 622Q385 619 355 499T324 377Q347 376 372 376H398Q464 376 489 391T534 472Q538 488 540 490T557 493Q562 493 565 493T570 492T572 491T574 487T577 483L544 351Q511 218 508 216Q505 213 492 213Z"></path></g><g transform="translate(986.2,0)"><path d="M78 250Q78 274 95 292T138 310Q162 310 180 294T199 251Q199 226 182 208T139 190T96 207T78 250Z"></path></g><g transform="translate(1486.4,0)"><g><path d="M48 1Q31 1 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q146 66 215 342T285 622Q285 629 281 629Q273 632 228 634H197Q191 640 191 642T193 659Q197 676 203 680H742Q749 676 749 669Q749 664 736 557T722 447Q720 440 702 440H690Q683 445 683 453Q683 454 686 477T689 530Q689 560 682 579T663 610T626 626T575 633T503 634H480Q398 633 393 631Q388 629 386 623Q385 622 352 492L320 363H375Q378 363 398 363T426 364T448 367T472 374T489 386Q502 398 511 419T524 457T529 475Q532 480 548 480H560Q567 475 567 470Q567 467 536 339T502 207Q500 200 482 200H470Q463 206 463 212Q463 215 468 234T473 274Q473 303 453 310T364 317H309L277 190Q245 66 245 60Q245 46 334 46H359Q365 40 365 39T363 19Q359 6 353 0H336Q295 2 185 2Q120 2 86 2T48 1Z"></path></g><g transform="translate(676,-150) scale(0.707)"><path d="M184 600Q184 624 203 642T247 661Q265 661 277 649T290 619Q290 596 270 577T226 557Q211 557 198 567T184 600ZM21 287Q21 295 30 318T54 369T98 420T158 442Q197 442 223 419T250 357Q250 340 236 301T196 196T154 83Q149 61 149 51Q149 26 166 26Q175 26 185 29T208 43T235 78T260 137Q263 149 265 151T282 153Q302 153 302 143Q302 135 293 112T268 61T223 11T161 -11Q129 -11 102 10T74 74Q74 91 79 106T122 220Q160 321 166 341T173 380Q173 404 156 404H154Q124 404 99 371T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Z"></path></g></g></g><rect width="3389.2" height="60" x="120" y="220"></rect></g></g></g></g></svg>
-              <text x="120" y="104" class="cap" text-anchor="middle">khi biểu đồ N<tspan dy="3" class="sub">z</tspan><tspan dy="-3"> trên đoạn là hình chữ nhật</tspan></text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-20.svg" width="253" height="104" alt="Công thức biến dạng dọc tuyệt đối từng đoạn delta L i bằng N z i nhân L i chia E nhân F i; dạng tổng quát theo diện tích biểu đồ N z" loading="lazy" decoding="async">
             <h3>2. Công thức tính ΔL</h3>
+            <p><strong>Cách chính:</strong> tính từng đoạn có N<sub>z</sub> không đổi, giữ dấu N<sub>z</sub>, rồi cộng các đoạn lại.</p>
+            <p class="formula" data-tex="\Delta L_i = \dfrac{N_{zi} \cdot L_i}{E \cdot F_i}">ΔL<sub>i</sub> = N<sub>zi</sub> · L<sub>i</sub> / (E · F<sub>i</sub>)</p>
+            <p><strong>Cách thứ hai:</strong> dùng diện tích biểu đồ N<sub>z</sub>.</p>
             <p class="formula" data-tex="\Delta L = \sum \dfrac{S_{N_{zi}}}{E \cdot F_i}">ΔL = Σ S<sub>Nzi</sub> / (E · F<sub>i</sub>)</p>
             <ul class="sign-list">
               <li>S<sub>Nzi</sub>: diện tích biểu đồ N<sub>z</sub> trên từng đoạn; E: môđun đàn hồi; F<sub>i</sub>: diện tích mặt cắt.</li>
-              <li>Đoạn có N<sub>z</sub> không đổi: <span class="tex-inline" data-tex="\boldsymbol{\Delta L_i = \dfrac{N_{zi} \cdot L_i}{E \cdot F_i}}"><strong>ΔL<sub>i</sub> = N<sub>zi</sub> · L<sub>i</sub> / (E · F<sub>i</sub>)</strong></span>. Giữ dấu N<sub>z</sub>, rồi cộng các đoạn.</li>
             </ul>
             <p class="card-note">Đơn vị trên website: N<sub>z</sub> (kN), L (cm), E (kN/cm²), F (cm²) → ΔL (cm). Nhớ đổi chiều dài từ m sang cm.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Biến dạng dọc tương đối epsilon bằng delta L chia L">
-              <line x1="30" y1="40" x2="190" y2="40" class="kd-dim"/>
-              <svg class="mj mj-cap" data-mj="L" x="105.4" y="22.78" width="9.19" height="9.22" viewBox="0 -683 681 683" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 217 683Q271 680 344 680Q485 680 506 683H518Q524 677 524 674T522 656Q517 641 513 637H475Q406 636 394 628Q387 624 380 600T313 336Q297 271 279 198T252 88L243 52Q243 48 252 48T311 46H328Q360 46 379 47T428 54T478 72T522 106T564 161Q580 191 594 228T611 270Q616 273 628 273H641Q647 264 647 262T627 203T583 83T557 9Q555 4 553 3T537 0T494 -1Q483 -1 418 -1T294 0H116Q32 0 32 10Q32 17 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z"></path></g></g></g></svg>
-              <line x1="190" y1="40" x2="212" y2="40" class="kd-dim-red"/>
-              <svg class="mj mj-cap" data-mj="\Delta L" x="190.78" y="22.33" width="20.44" height="9.67" viewBox="0 -716 1514 716" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M51 0Q46 4 46 7Q46 9 215 357T388 709Q391 716 416 716Q439 716 444 709Q447 705 616 357T786 7Q786 4 781 0H51ZM507 344L384 596L137 92L383 91H630Q630 93 507 344Z"></path></g><g transform="translate(833,0)"><path d="M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 217 683Q271 680 344 680Q485 680 506 683H518Q524 677 524 674T522 656Q517 641 513 637H475Q406 636 394 628Q387 624 380 600T313 336Q297 271 279 198T252 88L243 52Q243 48 252 48T311 46H328Q360 46 379 47T428 54T478 72T522 106T564 161Q580 191 594 228T611 270Q616 273 628 273H641Q647 264 647 262T627 203T583 83T557 9Q555 4 553 3T537 0T494 -1Q483 -1 418 -1T294 0H116Q32 0 32 10Q32 17 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z"></path></g></g></g></svg>
-              <svg class="mj mj-red" data-mj="\varepsilon = \dfrac{\Delta L}{L}" x="89.97" y="61.38" width="60.06" height="33.25" viewBox="0 -1392 3753.6 2078" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M190 -22Q124 -22 76 11T27 107Q27 174 97 232L107 239L99 248Q76 273 76 304Q76 364 144 408T290 452H302Q360 452 405 421Q428 405 428 392Q428 381 417 369T391 356Q382 356 371 365T338 383T283 392Q217 392 167 368T116 308Q116 289 133 272Q142 263 145 262T157 264Q188 278 238 278H243Q308 278 308 247Q308 206 223 206Q177 206 142 219L132 212Q68 169 68 112Q68 39 201 39Q253 39 286 49T328 72T345 94T362 105Q376 103 376 88Q376 79 365 62T334 26T275 -8T190 -22Z"></path></g><g transform="translate(743.8,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(1799.6,0)"><g><g transform="translate(220,676)"><g><path d="M51 0Q46 4 46 7Q46 9 215 357T388 709Q391 716 416 716Q439 716 444 709Q447 705 616 357T786 7Q786 4 781 0H51ZM507 344L384 596L137 92L383 91H630Q630 93 507 344Z"></path></g><g transform="translate(833,0)"><path d="M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 217 683Q271 680 344 680Q485 680 506 683H518Q524 677 524 674T522 656Q517 641 513 637H475Q406 636 394 628Q387 624 380 600T313 336Q297 271 279 198T252 88L243 52Q243 48 252 48T311 46H328Q360 46 379 47T428 54T478 72T522 106T564 161Q580 191 594 228T611 270Q616 273 628 273H641Q647 264 647 262T627 203T583 83T557 9Q555 4 553 3T537 0T494 -1Q483 -1 418 -1T294 0H116Q32 0 32 10Q32 17 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z"></path></g></g><g transform="translate(636.5,-686)"><path d="M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 217 683Q271 680 344 680Q485 680 506 683H518Q524 677 524 674T522 656Q517 641 513 637H475Q406 636 394 628Q387 624 380 600T313 336Q297 271 279 198T252 88L243 52Q243 48 252 48T311 46H328Q360 46 379 47T428 54T478 72T522 106T564 161Q580 191 594 228T611 270Q616 273 628 273H641Q647 264 647 262T627 203T583 83T557 9Q555 4 553 3T537 0T494 -1Q483 -1 418 -1T294 0H116Q32 0 32 10Q32 17 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z"></path></g><rect width="1714" height="60" x="120" y="220"></rect></g></g></g></g></svg>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-21.svg" width="253" height="96" alt="Thanh dài L dãn thêm delta L; biến dạng dọc tương đối epsilon bằng delta L chia L" loading="lazy" decoding="async">
             <h3>3. Biến dạng dọc tương đối ε</h3>
             <p>Là biến dạng dọc tuyệt đối trên <strong>một đơn vị chiều dài</strong> của trục thanh:</p>
             <p class="formula" data-tex="\varepsilon = \dfrac{\Delta L}{L}">ε = ΔL / L</p>
@@ -482,18 +377,11 @@
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Đồ thị đường thẳng: sigma tỷ lệ thuận với epsilon">
-              <line x1="40" y1="92" x2="210" y2="92" class="kd-axis"/>
-              <line x1="40" y1="92" x2="40" y2="12" class="kd-axis"/>
-              <line x1="40" y1="92" x2="180" y2="24" class="kd-line"/>
-              <svg class="mj mj-cap" data-mj="\varepsilon" x="214" y="89.9" width="6.29" height="6.4" viewBox="0 -452 466 474" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M190 -22Q124 -22 76 11T27 107Q27 174 97 232L107 239L99 248Q76 273 76 304Q76 364 144 408T290 452H302Q360 452 405 421Q428 405 428 392Q428 381 417 369T391 356Q382 356 371 365T338 383T283 392Q217 392 167 368T116 308Q116 289 133 272Q142 263 145 262T157 264Q188 278 238 278H243Q308 278 308 247Q308 206 223 206Q177 206 142 219L132 212Q68 169 68 112Q68 39 201 39Q253 39 286 49T328 72T345 94T362 105Q376 103 376 88Q376 79 365 62T334 26T275 -8T190 -22Z"></path></g></g></g></svg>
-              <svg class="mj mj-cap" data-mj="\sigma" x="22.29" y="10.18" width="7.71" height="5.97" viewBox="0 -431 571 442" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M184 -11Q116 -11 74 34T31 147Q31 247 104 333T274 430Q275 431 414 431H552Q553 430 555 429T559 427T562 425T565 422T567 420T569 416T570 412T571 407T572 401Q572 357 507 357Q500 357 490 357T476 358H416L421 348Q439 310 439 263Q439 153 359 71T184 -11ZM361 278Q361 358 276 358Q152 358 115 184Q114 180 114 178Q106 141 106 117Q106 67 131 47T188 26Q242 26 287 73Q316 103 334 153T356 233T361 278Z"></path></g></g></g></svg>
-              <svg class="mj mj-red" data-mj="\sigma = E \cdot \varepsilon" x="119.14" y="59.12" width="61.71" height="12.19" viewBox="0 -680 3857 762" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M184 -11Q116 -11 74 34T31 147Q31 247 104 333T274 430Q275 431 414 431H552Q553 430 555 429T559 427T562 425T565 422T567 420T569 416T570 412T571 407T572 401Q572 357 507 357Q500 357 490 357T476 358H416L421 348Q439 310 439 263Q439 153 359 71T184 -11ZM361 278Q361 358 276 358Q152 358 115 184Q114 180 114 178Q106 141 106 117Q106 67 131 47T188 26Q242 26 287 73Q316 103 334 153T356 233T361 278Z"></path></g><g transform="translate(848.8,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(1904.6,0)"><path d="M492 213Q472 213 472 226Q472 230 477 250T482 285Q482 316 461 323T364 330H312Q311 328 277 192T243 52Q243 48 254 48T334 46Q428 46 458 48T518 61Q567 77 599 117T670 248Q680 270 683 272Q690 274 698 274Q718 274 718 261Q613 7 608 2Q605 0 322 0H133Q31 0 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q146 66 215 342T285 622Q285 629 281 629Q273 632 228 634H197Q191 640 191 642T193 659Q197 676 203 680H757Q764 676 764 669Q764 664 751 557T737 447Q735 440 717 440H705Q698 445 698 453L701 476Q704 500 704 528Q704 558 697 578T678 609T643 625T596 632T532 634H485Q397 633 392 631Q388 629 386 622Q385 619 355 499T324 377Q347 376 372 376H398Q464 376 489 391T534 472Q538 488 540 490T557 493Q562 493 565 493T570 492T572 491T574 487T577 483L544 351Q511 218 508 216Q505 213 492 213Z"></path></g><g transform="translate(2890.8,0)"><path d="M78 250Q78 274 95 292T138 310Q162 310 180 294T199 251Q199 226 182 208T139 190T96 207T78 250Z"></path></g><g transform="translate(3391,0)"><path d="M190 -22Q124 -22 76 11T27 107Q27 174 97 232L107 239L99 248Q76 273 76 304Q76 364 144 408T290 452H302Q360 452 405 421Q428 405 428 392Q428 381 417 369T391 356Q382 356 371 365T338 383T283 392Q217 392 167 368T116 308Q116 289 133 272Q142 263 145 262T157 264Q188 278 238 278H243Q308 278 308 247Q308 206 223 206Q177 206 142 219L132 212Q68 169 68 112Q68 39 201 39Q253 39 286 49T328 72T345 94T362 105Q376 103 376 88Q376 79 365 62T334 26T275 -8T190 -22Z"></path></g></g></g></svg>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/kn-22.svg" width="253" height="97" alt="Đồ thị đường thẳng: sigma tỷ lệ thuận với epsilon, sigma bằng E nhân epsilon" loading="lazy" decoding="async">
             <h3>4. Định luật Hooke</h3>
-            <p>Thanh chịu kéo (nén) đúng tâm thì ứng suất pháp σ <strong>tỷ lệ thuận</strong> với biến dạng dọc tương đối ε (Hình 7.10):</p>
+            <p>Thanh chịu kéo (nén) đúng tâm thì ứng suất pháp σ <strong>tỷ lệ thuận</strong> với biến dạng dọc tương đối ε:</p>
             <p class="formula" data-tex="\sigma_z = E \cdot \varepsilon_z">σ<sub>z</sub> = E · ε<sub>z</sub></p>
-            <p class="card-note">Các ví dụ thép của giáo trình dùng <span class="tex-inline" data-tex="E = 2 \cdot 10^{4}">E = 2·10⁴</span> kN/cm². Thực hành ở phần <a href="#tu-tao-nz">Tự tạo bài toán</a> (sau khi tính ứng suất).</p>
+            <p class="card-note">Đồ thị σ – ε: Hình 7.10 trong giáo trình. Các ví dụ thép của giáo trình dùng <span class="tex-inline" data-tex="E = 2 \cdot 10^{4}">E = 2·10⁴</span> kN/cm². Thực hành ở phần <a href="#tu-tao-nz">Tự tạo bài toán</a> (sau khi tính ứng suất).</p>
           </article>
         </div>
       </div>
@@ -504,9 +392,9 @@
       <div class="container">
         <p class="section-tag">Thực hành</p>
         <h2 id="tu-tao-nz">Tự tạo bài toán N<sub>z</sub>, ứng suất σ<sub>z</sub>, kiểm tra bền và biến dạng</h2>
-        <p class="note-scope"><strong>Phạm vi hỗ trợ của phiên bản hiện tại:</strong> thanh thẳng nằm ngang, <strong>đầu trái tự do</strong>,
-          <strong>đầu phải là ngàm</strong>, chỉ có lực tập trung dọc trục, vị trí <span class="tex-inline" data-tex="0 \le x &lt; L">0 ≤ x &lt; L</span> (x đo từ đầu tự do).
-          Tối đa 6 lực (giới hạn giao diện). Có thể đặt nhiều lực tại cùng một vị trí.</p>
+        <p class="note-scope"><strong>Công cụ này làm được:</strong> thanh thẳng nằm ngang, <strong>đầu trái tự do</strong>,
+          <strong>đầu phải là ngàm</strong>, chỉ có lực tập trung dọc trục, đặt tại <span class="tex-inline" data-tex="0 \le x &lt; L">0 ≤ x &lt; L</span> (x đo từ đầu tự do).
+          Nhập tối đa 6 lực. Có thể đặt nhiều lực tại cùng một vị trí.</p>
 
         <div class="tool-howto">
           <p class="tool-howto-title">Cách dùng (lần đầu làm theo thứ tự)</p>
@@ -533,6 +421,7 @@
             <fieldset class="field-group">
               <legend>Lực tập trung dọc trục</legend>
               <p class="field-note">Với mỗi lực, chọn rõ <strong>Kéo (+)</strong> hoặc <strong>Nén (−)</strong>. Dấu của tải dùng trong bài được xác định theo lựa chọn này.</p>
+              <p class="field-note">Lực kéo làm đoạn thanh dãn ra, lực nén làm co lại. Trên hình: mũi tên hướng ra xa ngàm là kéo, hướng về ngàm là nén.</p>
               <div id="nz-loads" class="load-list"></div>
               <button type="button" class="btn btn-outline btn-small" id="nz-add">+ Thêm lực</button>
               <p class="field-error" id="nz-err-loads"></p>
@@ -553,7 +442,7 @@
               <svg id="nz-svg" class="nz-svg" viewBox="0 0 640 200" role="img" aria-label="Sơ đồ thanh và biểu đồ N z"></svg>
               <p class="figure-placeholder" id="nz-placeholder">Bấm <strong>“Vẽ sơ đồ thanh”</strong> để vẽ thanh theo dữ liệu bạn nhập.</p>
               <p class="figure-stale" id="nz-stale" hidden>Dữ liệu đã thay đổi. Bấm <strong>“Vẽ sơ đồ thanh”</strong> để vẽ lại.</p>
-              <p class="figure-legend" id="nz-legend" hidden>Dấu của tải dùng trong bài được xác định theo lựa chọn <strong>Kéo (+)</strong>/<strong>Nén (−)</strong>. Hướng mũi tên trên hình chỉ để minh họa.</p>
+              <p class="figure-legend" id="nz-legend" hidden>Dấu của tải dùng trong bài được xác định theo lựa chọn <strong>Kéo (+)</strong>/<strong>Nén (−)</strong>. Hình vẽ theo lựa chọn Kéo/Nén của bạn.</p>
               <div class="builder-actions">
                 <button type="button" class="btn" id="nz-btn-full" disabled aria-pressed="false">Vẽ biểu đồ N<sub>z</sub></button>
                 <button type="button" class="btn btn-outline" id="nz-btn-guide" disabled aria-pressed="false">Hướng dẫn tôi vẽ</button>
@@ -604,6 +493,7 @@
 
   <script src="vendor/katex/katex.min.js"></script>
   <script src="js/cong-thuc.js"></script>
+  <script src="js/tikz-ve.js"></script>
   <script src="js/main.js"></script>
   <script src="js/giao-dien.js"></script>
   <script src="js/luyen-tap.js"></script>

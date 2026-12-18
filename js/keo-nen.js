@@ -227,7 +227,7 @@
       return "";
     }
     var errors = { F0: checkF(rawF0), changes: rawChanges.map(function () { return { x: "", F: "" }; }), general: "" };
-    if (rawChanges.length > MAX_SECTIONS) errors.general = "Giới hạn giao diện: tối đa " + MAX_SECTIONS + " điểm đổi tiết diện.";
+    if (rawChanges.length > MAX_SECTIONS) errors.general = "Công cụ này nhận tối đa " + MAX_SECTIONS + " điểm đổi tiết diện.";
     var changes = rawChanges.map(function (r, i) {
       var e = errors.changes[i];
       var x = parseNum(r.x);
@@ -415,7 +415,7 @@
     else if (L <= 0) { errors.L = "Chiều dài thanh L phải lớn hơn 0."; bad = true; }
 
     if (!raw.loads.length) { errors.general = "Cần ít nhất một lực tập trung."; bad = true; }
-    if (raw.loads.length > MAX_LOADS) { errors.general = "Giới hạn giao diện: tối đa " + MAX_LOADS + " lực."; bad = true; }
+    if (raw.loads.length > MAX_LOADS) { errors.general = "Công cụ này nhận tối đa " + MAX_LOADS + " lực."; bad = true; }
 
     var loads = raw.loads.map(function (r, i) {
       var e = errors.loads[i];
@@ -423,7 +423,7 @@
       var P = parseNum(r.P);
       if (isNaN(x)) e.x = notNumber;
       else if (!validL) e.x = "Hãy nhập chiều dài L hợp lệ trước.";
-      else if (x < -EPS || x >= L - EPS) e.x = "Phạm vi hỗ trợ của phiên bản hiện tại: 0 ≤ x < L = " + fmt(L) + " m.";
+      else if (x < -EPS || x >= L - EPS) e.x = "Vị trí phải nằm trong thanh: 0 ≤ x < L = " + fmt(L) + " m.";
       if (isNaN(P)) e.P = notNumber;
       else if (P <= 0) e.P = "Độ lớn P phải lớn hơn 0.";
       if (r.sign !== "keo" && r.sign !== "nen") e.sign = "Hãy chọn rõ Kéo (+) hoặc Nén (−).";
@@ -437,12 +437,16 @@
 
   /* ===================== Đo chữ và xếp nhãn ===================== */
 
-  var FONT_FAMILY = "\"Be Vietnam Pro\", \"Inter Ky Hieu\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"; // cùng font với css/theme.css
-  var F_MAIN = "600 13px " + FONT_FAMILY;
-  var F_SMALL = "500 12px " + FONT_FAMILY;
+  // Chữ trên hình hiển thị theo kiểu TikZ (js/tikz-ve.js): chữ toán KaTeX, tiếng Việt font trang.
+  // Cỡ chữ ở đây phải trùng cỡ chữ trong css/theme.css (.nz-t: 14px; .nz-t2, .nz-dim, .nz-cap: 13px).
+  var FONT_FAMILY = "KaTeX_Main, \"Be Vietnam Pro\", serif";
+  var F_MAIN = "400 14px " + FONT_FAMILY;
+  var F_SMALL = "400 13px " + FONT_FAMILY;
   var measureCtx = null;
 
+  // Đo đúng như khi hiển thị (mỗi đoạn chữ một font) để thuật toán xếp nhãn không bị lệch
   function textWidth(text, font) {
+    if (typeof window !== "undefined" && window.TikzVe) return window.TikzVe.measure(text, window.TikzVe.pxOf(font));
     if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
     measureCtx.font = font;
     return measureCtx.measureText(text).width;
@@ -511,6 +515,13 @@
     return t;
   }
 
+  // Đường kích thước giữa a và b (đoạn quá ngắn thì bỏ đầu mũi tên cho khỏi chồng nhau)
+  function dimLine(parent, a, b, y) {
+    var attrs = { x1: a, y1: y, x2: b, y2: y, "class": "dim-line" };
+    if (b - a >= 16) { attrs["marker-start"] = "url(#tz-dim)"; attrs["marker-end"] = "url(#tz-dim)"; }
+    return el("line", attrs, parent);
+  }
+
   /* view = {
    *   W            – bề rộng viewBox
    *   diagram      – có vẽ khu vực biểu đồ hay không
@@ -528,6 +539,12 @@
    * }
    */
   function draw(svg, res, view) {
+    var out = drawFigure(svg, res, view);
+    if (typeof window !== "undefined" && window.TikzVe) window.TikzVe.typeset(svg);
+    return out;
+  }
+
+  function drawFigure(svg, res, view) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var W = view.W;
     var X0 = 64;
@@ -575,7 +592,7 @@
       b.cx = Math.min(Math.max(mid, b.w / 2 + 2), W - b.w / 2 - 2);
       b.left = b.cx - b.w / 2;
       b.right = b.cx + b.w / 2;
-      b.h = b.lines.length * 15;
+      b.h = b.lines.length * 19;
     }
     var blocks = res.points.map(function (f) { return { members: [f] }; });
     blocks.forEach(measureBlock);
@@ -709,9 +726,9 @@
       text(gDir, (X0 + X1) / 2, dirY - 5, "Chiều vẽ: từ đầu tự do → ngàm", "nz-cap", "middle");
     }
 
-    // Ngàm
-    el("rect", { x: X1, y: BY - wallH, width: 14, height: 2 * wallH, fill: "url(#hatch)" }, gBar);
-    el("line", { x1: X1, y1: BY - wallH, x2: X1, y2: BY + wallH, "class": "ground-line" }, gBar);
+    // Ngàm (fixright của tập bài giảng: đường đứng, gạch chéo phía sau)
+    if (typeof window !== "undefined" && window.TikzVe) window.TikzVe.wall(gBar, X1, BY - wallH, BY + wallH, "right", 44);
+    else el("line", { x1: X1, y1: BY - wallH, x2: X1, y2: BY + wallH, "class": "ground-line" }, gBar);
     // Thanh (bậc thang theo F nếu có dữ liệu tiết diện)
     function barHAt(x0) {
       if (!barSegs) return 18;
@@ -747,11 +764,7 @@
     var hlLoads = hl.jump !== undefined && hl.jump !== null && res.jumps[hl.jump] ? res.jumps[hl.jump].loads : [];
     function isHlLoad(f) { return hl.forces || hlLoads.indexOf(f) >= 0; }
 
-    // Marker mũi tên riêng (kích thước cố định) để các mũi tên xếp lệch không chạm nhau
-    var defs = el("defs", {}, svg);
-    var mk = el("marker", { id: "nz-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 9, markerHeight: 9,
-      markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, defs);
-    el("path", { d: "M0 1 L10 5 L0 9 L2.6 5 Z", fill: "#2563eb" }, mk);
+    // Đầu mũi tên: marker "tz-load" (kiểu Stealth, kích thước cố định) định nghĩa trong <svg class="svg-defs"> của trang
 
     // Mũi tên lực (chỉ để minh họa): chiếm khoảng [x − len, x] bên trái điểm đặt
     arrowGroups.forEach(function (g, gi) {
@@ -763,9 +776,9 @@
         var fy = BY + (i - (k - 1) / 2) * STACK_STEP;
         var gg = el("g", { "class": "nz-force" + (isHlLoad(f) ? " is-hl" : "") }, gBar);
         if (isHlLoad(f)) el("circle", { cx: px, cy: fy, r: 8, "class": "nz-ring" }, gg);
-        if (f.sign > 0) el("line", { x1: px, y1: fy, x2: px - len, y2: fy, "class": "nz-arrow" }, gg);
-        else el("line", { x1: px - len, y1: fy, x2: px - 3, y2: fy, "class": "nz-arrow" }, gg);
-        el("circle", { cx: px, cy: fy, r: 3, "class": "pin" }, gg);
+        if (f.sign > 0) el("line", { x1: px, y1: fy, x2: px - len, y2: fy, "class": "nz-arrow", "marker-end": "url(#tz-load)" }, gg);
+        else el("line", { x1: px - len, y1: fy, x2: px - 3, y2: fy, "class": "nz-arrow", "marker-end": "url(#tz-load)" }, gg);
+        el("circle", { cx: px, cy: fy, r: 2.2, "class": "pin nz-apt" }, gg);
       });
     });
 
@@ -780,25 +793,22 @@
       });
       var top = labBottom - b.h;
       b.lines.forEach(function (l, i) {
-        text(g, b.cx, top + 12 + i * 15, l.t, l.cls, "middle");
+        text(g, b.cx, top + 12 + i * 19, l.t, l.cls, "middle");
       });
     });
 
-    // Kích thước
+    // Kích thước (kiểu dim của tập bài giảng: đường gióng mảnh, hai đầu mũi tên Latex)
     var gDim = el("g", { "class": "nz-dims" + (hl.forces ? " is-hl" : "") }, gBar);
-    bounds.forEach(function (bx) {
-      el("line", { x1: X(bx), y1: lettersBottom + 2, x2: X(bx), y2: chainY + 5, "class": "ext-line" }, gDim);
+    bounds.forEach(function (bx, bi) {
+      var end = bi === 0 || bi === bounds.length - 1;
+      el("line", { x1: X(bx), y1: lettersBottom + 2, x2: X(bx), y2: (end ? totalY : chainY) + 4, "class": "ext-line" }, gDim);
     });
-    el("line", { x1: X0, y1: chainY, x2: X1, y2: chainY, "class": "dim-line" }, gDim);
     dims.forEach(function (d) {
-      el("line", { x1: d.a, y1: chainY - 5, x2: d.a, y2: chainY + 5, "class": "dim-line" }, gDim);
-      el("line", { x1: d.b, y1: chainY - 5, x2: d.b, y2: chainY + 5, "class": "dim-line" }, gDim);
+      dimLine(gDim, d.a, d.b, chainY);
       var ty = d.row === 0 ? chainY - 5 : dimRowBase(d.row);
       text(gDim, d.cx, ty, d.t, "nz-dim", "middle");
     });
-    el("line", { x1: X0, y1: totalY, x2: X1, y2: totalY, "class": "dim-line" }, gDim);
-    el("line", { x1: X0, y1: totalY - 5, x2: X0, y2: totalY + 5, "class": "dim-line" }, gDim);
-    el("line", { x1: X1, y1: totalY - 5, x2: X1, y2: totalY + 5, "class": "dim-line" }, gDim);
+    dimLine(gDim, X0, X1, totalY);
     text(gDim, (X0 + X1) / 2, totalY - 5, "L = " + fmt(L) + " m", "nz-dim", "middle");
     text(gBar, X0, endTextY, "Đầu tự do", "nz-cap" + (hl.free ? " is-hl-text" : ""), "start");
     text(gBar, X1 + 14, endTextY, "Ngàm", "nz-cap" + (hl.close ? " is-hl-text" : ""), "end");
@@ -1674,7 +1684,7 @@
           html: r.danger.length
             ? "<p><strong>" + (dangerNames.length === 1 ? "Đoạn " + dangerNames[0] + " có |" + SIG + "| lớn nhất."
                 : "Các đoạn " + dangerNames.join(", ") + " có |" + SIG + "| lớn nhất (bằng nhau).") + "</strong> |" + SIG + "| = " +
-              fmt(r.maxAbs) + " kN/cm² (tô đỏ trên thanh, biểu đồ và bảng).</p>" +
+              fmt(r.maxAbs) + " kN/cm² (tô cam trên thanh, biểu đồ và bảng).</p>" +
               "<p class=\"danger-note\">Đoạn có trị số |" + SIG + "| lớn nhất trong bài toán hiện tại.</p>" +
               "<p class=\"field-note\">Để kết luận bền, nhập [σ] ở phần <strong>Kiểm tra bền</strong> bên dưới bảng kết quả.</p>"
             : "<p>Mọi đoạn đều có " + SIG + " = 0 nên không có đoạn nào được đánh dấu.</p>",

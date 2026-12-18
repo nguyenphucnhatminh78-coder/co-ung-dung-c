@@ -17,19 +17,56 @@
   <!-- Định nghĩa dùng chung cho mọi hình SVG: mũi tên và nền gạch chéo -->
   <svg class="svg-defs" aria-hidden="true" focusable="false">
     <defs>
-      <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
-        <path d="M0 1 L10 5 L0 9 L2.6 5 Z" fill="#dc2626"/>
+      <!-- Đầu mũi tên kiểu Stealth của TikZ (lực, phản lực, mômen) và kiểu Latex (đường kích thước) -->
+      <marker id="tz-load" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="10" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#005ac8"/>
       </marker>
-      <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
-        <path d="M0 1 L10 5 L0 9 L2.6 5 Z" fill="#2563eb"/>
+      <marker id="tz-load-s" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="7" markerHeight="4.9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#005ac8"/>
       </marker>
-      <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-        <path d="M0 1 L10 5 L0 9 L2.6 5 Z" fill="#0f172a"/>
+      <marker id="tz-react" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="10" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#cd1e1e"/>
       </marker>
-      <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <rect width="8" height="8" fill="#e2e8f0"/>
-        <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" stroke-width="2"/>
+      <marker id="tz-mom" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="9" markerHeight="6.3" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#008246"/>
+      </marker>
+      <marker id="tz-am" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="9" markerHeight="6.3" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#14468c"/>
+      </marker>
+      <marker id="tz-warn" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="10" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#d75f00"/>
+      </marker>
+      <marker id="tz-ink" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="7" markerHeight="4.9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#5f646e"/>
+      </marker>
+      <marker id="tz-dim" viewBox="0 0 6 4.4" refX="6" refY="2.2" markerWidth="6" markerHeight="4.4" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M6 2.2 C4 1.7 2 1 0 0 L0 4.4 C2 3.4 4 2.7 6 2.2 Z" fill="#4c4c4c"/>
+      </marker>
+      <!-- Tên cũ (CSS và hình cũ còn dùng): cùng kiểu Stealth, màu theo tập bài giảng -->
+      <marker id="arrow-red" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="10" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#cd1e1e"/>
+      </marker>
+      <marker id="arrow-blue" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="10" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#005ac8"/>
+      </marker>
+      <marker id="arrow-dark" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="8" markerHeight="5.6" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#1a2230"/>
+      </marker>
+      <!-- Nền gạch chéo kiểu "north east lines" của TikZ -->
+      <pattern id="hatch" width="4.5" height="4.5" patternUnits="userSpaceOnUse">
+        <path d="M0 4.5 L4.5 0 M-1 1 L1 -1 M3.5 5.5 L5.5 3.5" stroke="#999" stroke-width="0.6"/>
       </pattern>
+      <!-- Tô bóng thanh (Kéo – nén) và trục tròn (Xoắn) như kiểu bar/shaft của tập bài giảng -->
+      <linearGradient id="tz-bar-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d3d3d3"/>
+        <stop offset="0.5" stop-color="#fff"/>
+        <stop offset="1" stop-color="#d3d3d3"/>
+      </linearGradient>
+      <linearGradient id="tz-shaft-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ccc"/>
+        <stop offset="0.5" stop-color="#fff"/>
+        <stop offset="1" stop-color="#ccc"/>
+      </linearGradient>
     </defs>
   </svg>
 
@@ -94,6 +131,14 @@
             <li><a class="path-step" href="#bien-dang"><span class="path-num">5</span><span class="path-body"><strong>Kiểm tra cứng</strong><span><span class="tex-inline" data-tex="\theta_{\max} = \dfrac{|M_z|}{G \cdot J_\rho} \le [\theta]">θ<sub>max</sub> = |M<sub>z</sub>| / (G · J<sub>ρ</sub>) ≤ [θ]</span>.</span></span></a></li>
           </ol>
           <p class="path-more">Làm xong 5 bước, luyện tập ở <a href="#tu-tao-mz">Tự tạo bài toán</a> và <a href="#bai-tap">Bài tập tự luyện</a>.</p>
+          <div class="sign-box">
+            <p class="sign-box-title">Dấu cần nhớ ở bài này</p>
+            <ul>
+              <li>M<sub>z</sub> &gt; 0 khi nhìn vào mặt cắt thấy mômen quay ngược chiều kim đồng hồ.</li>
+              <li>Vẽ từ trái sang phải: mômen (+) nhảy lên, (−) nhảy xuống; đến ngàm biểu đồ trở về trục.</li>
+              <li>Góc xoắn φ dương: mặt cắt xoay theo chiều kim đồng hồ (cách ghi của giáo trình).</li>
+            </ul>
+          </div>
           <details class="glossary">
             <summary>Ký hiệu cần nhớ <span class="glossary-hint">(bấm để xem)</span></summary>
             <dl>
@@ -104,7 +149,6 @@
               <div><dt>G</dt><dd>môđun đàn hồi khi trượt</dd></div>
               <div><dt>φ</dt><dd>góc xoắn</dd></div>
               <div><dt>θ, [θ]</dt><dd>góc xoắn tỷ đối, góc xoắn tỷ đối cho phép</dd></div>
-              <div><dt>KĐH</dt><dd>kim đồng hồ</dd></div>
             </dl>
           </details>
         </nav>
@@ -118,76 +162,14 @@
         <h2>Mômen xoắn nội lực M<sub>z</sub></h2>
         <div class="rule-grid rule-grid-3">
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 104" role="img" aria-label="Phần trục bên trái mặt cắt: mômen ngoại lực m1 và mômen xoắn nội lực M z tại mặt cắt">
-              <line x1="32" y1="63" x2="170" y2="63" class="mz-center-r"/>
-              <line x1="40" y1="58" x2="160" y2="58" class="mz-shaft-r"/>
-              <line x1="40" y1="68" x2="160" y2="68" class="mz-shaft-r"/>
-              <line x1="40" y1="58" x2="40" y2="68" class="mz-shaft-r"/>
-              <line x1="160" y1="26" x2="160" y2="96" class="cut-line"/>
-              <line x1="40" y1="22" x2="40" y2="63" class="mz-vline-r"/>
-              <line x1="40" y1="63" x2="57.4" y2="75.6" class="mz-diag-r"/>
-              <path d="M57.4 75.6 C57.4 60.1 49.6 42 40 35" class="mz-arc-blue"/>
-              <text x="46" y="28" class="lbl lbl-blue">m<tspan dy="4" class="sub">1</tspan></text>
-              <line x1="160" y1="63" x2="177.4" y2="75.6" class="mz-diag-r mz-red"/>
-              <path d="M160 35 C169.6 42 177.4 60.1 177.4 75.6" class="mz-arc-red"/>
-              <text x="168" y="28" class="lbl lbl-red">M<tspan dy="4" class="sub">z</tspan></text>
-              <text x="100" y="98" class="cap" text-anchor="middle">mặt cắt ngang</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-00.svg" width="242" height="104" alt="Phần trục bên trái mặt cắt: mômen ngoại lực m1 ở đầu trục và mômen xoắn nội lực M z tại mặt cắt ngang" loading="lazy" decoding="async">
             <h3>1. Nội lực trong xoắn</h3>
             <p>Trong phần đang xét, nội lực đặc trưng là <strong>mômen xoắn M<sub>z</sub></strong>.</p>
             <p>Mômen xoắn nội lực tại một mặt cắt bằng <strong>tổng đại số các mômen xoắn</strong> tác dụng lên phần thanh đang xét.</p>
           </article>
 
           <article class="rule-card" id="momen-xoan">
-            <svg class="rule-svg" viewBox="0 0 250 206" role="img" aria-label="Quy ước dấu M z theo Hình 8.6: mômen trên mặt cắt ngang của hai phần trục, trường hợp M z lớn hơn 0 và nhỏ hơn 0">
-              <text x="125" y="12" class="cap" text-anchor="middle">nhìn vào mặt cắt ngang</text>
-              <path d="M84 35 H26 A6 15 0 0 0 26 65 H84" class="mz-shaft-r"/>
-              <line x1="20" y1="50" x2="84" y2="50" class="mz-center-r"/>
-              <ellipse cx="84" cy="50" rx="6" ry="15" class="mz-face-r"/>
-              <ellipse cx="87" cy="50" rx="6" ry="15" class="mz-shaft-r"/>
-              <line x1="84" y1="50" x2="116" y2="50" class="mz-axis-r"/>
-              <text x="114" y="45" class="cap">z</text>
-              <line x1="84" y1="50" x2="84" y2="21" class="mz-axis-r"/>
-              <text x="88" y="27" class="cap">y</text>
-              <line x1="84" y1="50" x2="68" y2="72" class="mz-axis-r"/>
-              <text x="60" y="78" class="cap">x</text>
-              <path d="M85 30 A12 20 0 0 1 85 70" class="mz-arc-red"/>
-              <path d="M168 35 H226 A6 15 0 0 1 226 65 H168" class="mz-shaft-r"/>
-              <line x1="168" y1="50" x2="232" y2="50" class="mz-center-r"/>
-              <ellipse cx="168" cy="50" rx="6" ry="15" class="mz-face-r"/>
-              <ellipse cx="165" cy="50" rx="6" ry="15" class="mz-shaft-r"/>
-              <line x1="168" y1="50" x2="136" y2="50" class="mz-axis-r"/>
-              <text x="134" y="45" class="cap">z</text>
-              <line x1="168" y1="50" x2="168" y2="21" class="mz-axis-r"/>
-              <text x="172" y="27" class="cap">y</text>
-              <line x1="168" y1="50" x2="152" y2="72" class="mz-axis-r"/>
-              <text x="144" y="78" class="cap">x</text>
-              <path d="M167 70 A12 20 0 0 1 167 30" class="mz-arc-red"/>
-              <text x="125" y="96" class="lbl" text-anchor="middle">M<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> &gt; 0</tspan></text>
-              <path d="M84 131 H26 A6 15 0 0 0 26 161 H84" class="mz-shaft-r"/>
-              <line x1="20" y1="146" x2="84" y2="146" class="mz-center-r"/>
-              <ellipse cx="84" cy="146" rx="6" ry="15" class="mz-face-r"/>
-              <ellipse cx="87" cy="146" rx="6" ry="15" class="mz-shaft-r"/>
-              <line x1="84" y1="146" x2="116" y2="146" class="mz-axis-r"/>
-              <text x="114" y="141" class="cap">z</text>
-              <line x1="84" y1="146" x2="84" y2="117" class="mz-axis-r"/>
-              <text x="88" y="123" class="cap">y</text>
-              <line x1="84" y1="146" x2="68" y2="168" class="mz-axis-r"/>
-              <text x="60" y="174" class="cap">x</text>
-              <path d="M85 166 A12 20 0 0 0 85 126" class="mz-arc-red"/>
-              <path d="M168 131 H226 A6 15 0 0 1 226 161 H168" class="mz-shaft-r"/>
-              <line x1="168" y1="146" x2="232" y2="146" class="mz-center-r"/>
-              <ellipse cx="168" cy="146" rx="6" ry="15" class="mz-face-r"/>
-              <ellipse cx="165" cy="146" rx="6" ry="15" class="mz-shaft-r"/>
-              <line x1="168" y1="146" x2="136" y2="146" class="mz-axis-r"/>
-              <text x="134" y="141" class="cap">z</text>
-              <line x1="168" y1="146" x2="168" y2="117" class="mz-axis-r"/>
-              <text x="172" y="123" class="cap">y</text>
-              <line x1="168" y1="146" x2="152" y2="168" class="mz-axis-r"/>
-              <text x="144" y="174" class="cap">x</text>
-              <path d="M167 126 A12 20 0 0 0 167 166" class="mz-arc-red"/>
-              <text x="125" y="200" class="lbl" text-anchor="middle">M<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> &lt; 0</tspan></text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-01.svg" width="242" height="232" alt="Quy ước dấu M z: mômen trên mặt cắt ngang của hai phần trục; nhìn vào mặt cắt thấy quay ngược chiều kim đồng hồ thì M z lớn hơn 0, quay theo chiều kim đồng hồ thì M z nhỏ hơn 0" loading="lazy" decoding="async">
             <h3>2. Quy ước dấu</h3>
             <p>Nếu <strong>nhìn vào mặt cắt ngang</strong>:</p>
             <ul class="sign-list">
@@ -198,15 +180,7 @@
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Biểu đồ M z: dương nằm trên đường chuẩn, âm nằm dưới">
-              <text x="70" y="18" class="cap" text-anchor="middle">M<tspan dy="3" class="sub">z</tspan><tspan dy="-3"> &gt; 0: phía trên</tspan></text>
-              <rect x="30" y="26" width="80" height="30" class="nz-pos"/>
-              <rect x="130" y="56" width="80" height="30" class="nz-neg"/>
-              <line x1="16" y1="56" x2="224" y2="56" class="nz-axis"/>
-              <text x="70" y="46" class="lbl" text-anchor="middle">+</text>
-              <text x="170" y="76" class="lbl" text-anchor="middle">−</text>
-              <text x="170" y="102" class="cap" text-anchor="middle">M<tspan dy="3" class="sub">z</tspan><tspan dy="-3"> &lt; 0: phía dưới</tspan></text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-02.svg" width="242" height="110" alt="Biểu đồ M z: dương nằm trên đường chuẩn, âm nằm dưới" loading="lazy" decoding="async">
             <h3>3. Biểu đồ M<sub>z</sub></h3>
             <p>Biểu đồ M<sub>z</sub> là đồ thị biểu diễn sự biến thiên mômen xoắn nội lực dọc theo trục thanh.</p>
             <ul class="sign-list">
@@ -227,121 +201,56 @@
 
         <div class="rule-grid">
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Vẽ từ trái sang phải, đầu trái tự do, đầu phải ngàm">
-              <line x1="30" y1="34" x2="190" y2="34" class="dir-line"/>
-              <text x="110" y="24" class="cap" text-anchor="middle">chiều vẽ: trái → phải</text>
-              <rect x="30" y="54" width="170" height="14" class="body"/>
-              <rect x="200" y="36" width="12" height="50" fill="url(#hatch)"/>
-              <line x1="200" y1="36" x2="200" y2="86" class="ground-line"/>
-              <text x="30" y="88" class="cap">đầu tự do</text>
-              <text x="206" y="104" class="cap" text-anchor="middle">ngàm</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-03.svg" width="243" height="98" alt="Vẽ từ trái sang phải, đầu trái tự do, đầu phải ngàm" loading="lazy" decoding="async">
             <h3>1. Vẽ từ trái sang phải</h3>
             <p>Bắt đầu ở <strong>đầu trái</strong>, đi dần sang <strong>phải</strong>.</p>
-            <p class="card-note">Trên website: đầu trái tự do, đầu phải ngàm (quy ước của website).</p>
+            <p class="card-note">Trong công cụ bên dưới: đầu trái tự do, đầu phải ngàm.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Biểu đồ khởi đầu tại trục và kết thúc tại trục">
-              <path d="M30 70 V38 H120 V52 H210 V70 Z" class="nz-pos"/>
-              <line x1="16" y1="70" x2="224" y2="70" class="nz-axis"/>
-              <circle cx="30" cy="70" r="6" class="dot-hl"/>
-              <circle cx="210" cy="70" r="6" class="dot-hl"/>
-              <text x="18" y="92" class="cap">bắt đầu tại trục</text>
-              <text x="222" y="92" class="cap" text-anchor="end">kết thúc tại trục</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-04.svg" width="242" height="96" alt="Biểu đồ khởi đầu tại trục và kết thúc tại trục" loading="lazy" decoding="async">
             <h3>2. Khởi đầu tại trục thì kết thúc tại trục</h3>
             <p>Biểu đồ bắt đầu từ trục (<span class="tex-inline" data-tex="M_z = 0">M<sub>z</sub> = 0</span>) và phải trở về trục ở cuối.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Bước nhảy tại vị trí mômen tập trung">
-              <text x="110" y="22" class="lbl lbl-blue" text-anchor="middle">m<tspan dy="4" class="sub">1</tspan></text>
-              <line x1="110" y1="27" x2="110" y2="36" class="cut-line"/>
-              <path d="M110 78 V40 H210 V78 Z" class="nz-pos"/>
-              <line x1="16" y1="78" x2="224" y2="78" class="nz-axis"/>
-              <line x1="30" y1="78" x2="110" y2="78" class="nz-zero"/>
-              <line x1="110" y1="78" x2="110" y2="40" class="nz-hl"/>
-              <text x="120" y="100" class="cap" text-anchor="middle">bước nhảy tại vị trí đặt mômen</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-05.svg" width="242" height="96" alt="Bước nhảy tại vị trí mômen tập trung m1" loading="lazy" decoding="async">
             <h3>3. Mômen tập trung tạo bước nhảy</h3>
             <p>Tại vị trí có <strong>mômen ngoại lực tập trung</strong>, biểu đồ M<sub>z</sub> có <strong>bước nhảy</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Trị số bước nhảy bằng trị số mômen">
-              <path d="M110 80 V36 H210 V80 Z" class="nz-pos"/>
-              <line x1="16" y1="80" x2="224" y2="80" class="nz-axis"/>
-              <line x1="30" y1="80" x2="110" y2="80" class="nz-zero"/>
-              <line x1="92" y1="78" x2="92" y2="38" class="both-arrow"/>
-              <text x="84" y="63" class="lbl lbl-red" text-anchor="end">= m</text>
-              <text x="120" y="102" class="cap" text-anchor="middle">trị số bước nhảy = trị số mômen</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-06.svg" width="242" height="96" alt="Trị số bước nhảy bằng trị số mômen" loading="lazy" decoding="async">
             <h3>4. Bước nhảy bằng trị số mômen</h3>
             <p>Trị số bước nhảy <strong>bằng trị số mômen ngoại lực tập trung</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Mômen dương cho bước nhảy lên">
-              <path d="M110 78 V40 H210 V78 Z" class="nz-pos"/>
-              <line x1="16" y1="78" x2="224" y2="78" class="nz-axis"/>
-              <line x1="30" y1="78" x2="110" y2="78" class="nz-zero"/>
-              <line x1="110" y1="78" x2="110" y2="40" class="nz-hl"/>
-              <text x="160" y="64" class="lbl" text-anchor="middle">+m</text>
-              <text x="120" y="100" class="cap" text-anchor="middle">mômen (+): bước nhảy lên</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-07.svg" width="242" height="96" alt="Mômen dương cho bước nhảy lên" loading="lazy" decoding="async">
             <h3>5. Mômen dương (+): nhảy lên</h3>
             <p>Vẽ từ trái sang phải, bước nhảy theo chiều của mômen ngoại lực: mômen <strong>dương</strong> → bước nhảy <strong>lên</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Mômen âm cho bước nhảy xuống">
-              <path d="M110 34 V72 H210 V34 Z" class="nz-neg"/>
-              <line x1="16" y1="34" x2="224" y2="34" class="nz-axis"/>
-              <line x1="30" y1="34" x2="110" y2="34" class="nz-zero"/>
-              <line x1="110" y1="34" x2="110" y2="72" class="nz-hl"/>
-              <text x="160" y="58" class="lbl" text-anchor="middle">−m</text>
-              <text x="120" y="98" class="cap" text-anchor="middle">mômen (−): bước nhảy xuống</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-08.svg" width="242" height="96" alt="Mômen âm cho bước nhảy xuống" loading="lazy" decoding="async">
             <h3>6. Mômen âm (−): nhảy xuống</h3>
             <p>Mômen <strong>âm</strong> → bước nhảy <strong>xuống</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Đoạn không có mômen tập trung: M z không đổi">
-              <text x="120" y="32" class="lbl" text-anchor="middle">M<tspan dy="4" class="sub">z</tspan><tspan dy="-4"> không đổi</tspan></text>
-              <path d="M40 78 V42 H200 V78 Z" class="nz-pos"/>
-              <line x1="16" y1="78" x2="224" y2="78" class="nz-axis"/>
-              <text x="120" y="100" class="cap" text-anchor="middle">đoạn không có mômen ở giữa</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-09.svg" width="242" height="96" alt="Đoạn không có mômen tập trung: M z không đổi" loading="lazy" decoding="async">
             <h3>7. Giữa hai mômen: M<sub>z</sub> không đổi</h3>
             <p>Đoạn <strong>không có mômen tập trung ở giữa</strong> thì M<sub>z</sub> <strong>không đổi</strong>.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Hai mômen cùng vị trí: bước nhảy bằng tổng đại số">
-              <text x="110" y="18" class="lbl lbl-blue" text-anchor="middle">+30 và −10</text>
-              <path d="M110 80 V44 H210 V80 Z" class="nz-pos"/>
-              <line x1="16" y1="80" x2="224" y2="80" class="nz-axis"/>
-              <line x1="30" y1="80" x2="110" y2="80" class="nz-zero"/>
-              <line x1="110" y1="80" x2="110" y2="44" class="nz-hl"/>
-              <text x="160" y="66" class="lbl" text-anchor="middle">+20</text>
-              <text x="120" y="102" class="cap" text-anchor="middle">bước nhảy = 30 − 10 = 20</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-10.svg" width="242" height="96" alt="Hai mômen cộng 30 và trừ 10 cùng vị trí: bước nhảy bằng tổng đại số, 30 trừ 10 bằng 20" loading="lazy" decoding="async">
             <h3>8. Nhiều mômen cùng vị trí</h3>
             <p>Bước nhảy tại vị trí đó bằng <strong>tổng đại số</strong> các mômen (vì M<sub>z</sub> là tổng đại số các mômen xoắn).</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Tại ngàm biểu đồ trở về trục">
-              <path d="M30 70 V42 H200 V70 Z" class="nz-pos"/>
-              <line x1="16" y1="70" x2="224" y2="70" class="nz-axis"/>
-              <line x1="200" y1="42" x2="200" y2="70" class="nz-hl"/>
-              <rect x="206" y="30" width="12" height="50" fill="url(#hatch)"/>
-              <line x1="206" y1="30" x2="206" y2="80" class="ground-line"/>
-              <text x="212" y="98" class="cap" text-anchor="middle">ngàm</text>
-              <text x="110" y="98" class="cap" text-anchor="middle">trở về trục tại ngàm</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-11.svg" width="242" height="97" alt="Tại ngàm biểu đồ trở về trục" loading="lazy" decoding="async">
             <h3>9. Tại ngàm: trở về trục</h3>
             <p>Tại ngàm có <strong>mômen phản lực</strong> cân bằng tổng các mômen ngoài, nên biểu đồ M<sub>z</sub> <strong>trở về trục</strong>.</p>
             <p class="card-note">Không cần nhập mômen phản lực tại ngàm: website tự suy ra để kiểm tra.</p>
@@ -357,40 +266,23 @@
         <h2>Đặc trưng tiết diện J<sub>ρ</sub>, W<sub>o</sub> và ứng suất tiếp τ</h2>
         <div class="rule-grid">
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Mặt cắt tròn đặc đường kính D và mặt cắt tròn rỗng đường kính D, d">
-              <circle cx="62" cy="52" r="34" class="mz-face-r"/>
-              <line x1="28" y1="52" x2="96" y2="52" class="dim-arrow"/>
-              <text x="62" y="47" class="lbl" text-anchor="middle">D</text>
-              <text x="62" y="104" class="cap" text-anchor="middle">tròn đặc</text>
-              <circle cx="176" cy="52" r="34" class="mz-face-r"/>
-              <circle cx="176" cy="52" r="18" class="mz-hole-r"/>
-              <line x1="142" y1="52" x2="210" y2="52" class="dim-arrow"/>
-              <line x1="161" y1="60" x2="191" y2="60" class="dim-arrow"/>
-              <text x="176" y="32" class="lbl" text-anchor="middle">D</text>
-              <text x="176" y="84" class="lbl" text-anchor="middle">d</text>
-              <text x="176" y="104" class="cap" text-anchor="middle">tròn rỗng</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-12.svg" width="242" height="120" alt="Mặt cắt tròn đặc đường kính D và mặt cắt tròn rỗng đường kính ngoài D, đường kính trong d" loading="lazy" decoding="async">
             <h3>1. Mômen quán tính độc cực J<sub>ρ</sub></h3>
-            <p class="formula" data-tex="J_\rho = \int \rho^{2}\, dF">J<sub>ρ</sub> = ∫ ρ² dF</p>
+            <p>J<sub>ρ</sub> và W<sub>o</sub> cho biết trục chống xoắn giỏi cỡ nào: D càng lớn thì J<sub>ρ</sub>, W<sub>o</sub> càng lớn.</p>
             <ul class="sign-list">
               <li>Tròn đặc: <span class="tex-inline" data-tex="\boldsymbol{J_\rho = \dfrac{\pi D^{4}}{32}}"><strong>J<sub>ρ</sub> = πD⁴/32</strong></span> <span class="tex-inline" data-tex="\approx 0{,}1D^{4}">≈ 0,1D⁴</span></li>
               <li>Tròn rỗng: đặt η = d/D, <span class="tex-inline" data-tex="\boldsymbol{J_\rho = \dfrac{\pi D^{4}}{32} \times (1 - \eta^{4})}"><strong>J<sub>ρ</sub> = πD⁴/32 × (1 − η⁴)</strong></span> <span class="tex-inline" data-tex="\approx 0{,}1D^{4}(1 - \eta^{4})">≈ 0,1D⁴(1 − η⁴)</span></li>
             </ul>
-            <p class="card-note">Website tính theo giáo trình: <span class="tex-inline" data-tex="J_\rho \approx 0{,}1D^{4}">J<sub>ρ</sub> ≈ 0,1D⁴</span>, giống cách làm bài. Giá trị chính xác có π (<span class="tex-inline" data-tex="\dfrac{\pi D^{4}}{32}">πD⁴/32</span>) ghi thêm trong bước giải để tham khảo.</p>
+            <p class="card-note">Làm bài dùng <span class="tex-inline" data-tex="J_\rho \approx 0{,}1D^{4}">J<sub>ρ</sub> ≈ 0,1D⁴</span> như giáo trình. Website cũng tính theo cách này.</p>
+            <details class="more-box"><summary>Xem thêm (không bắt buộc)</summary>
+              <p>Định nghĩa của J<sub>ρ</sub>:</p>
+              <p class="formula" data-tex="J_\rho = \int \rho^{2}\, dF">J<sub>ρ</sub> = ∫ ρ² dF</p>
+              <p>Giá trị chính xác có π (<span class="tex-inline" data-tex="\dfrac{\pi D^{4}}{32}">πD⁴/32</span>) ghi thêm trong bước giải để tham khảo.</p>
+            </details>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Điểm cách tâm một khoảng rho; ứng suất tiếp lớn nhất ở chu vi, rho bằng R">
-              <circle cx="80" cy="54" r="40" class="mz-face-r"/>
-              <circle cx="80" cy="54" r="2.5" class="mz-dot-r"/>
-              <line x1="80" y1="54" x2="104" y2="38" class="dim-arrow"/>
-              <text x="80" y="37" class="lbl">ρ</text>
-              <line x1="80" y1="54" x2="120" y2="54" class="dim-arrow"/>
-              <text x="104" y="68" class="lbl">R</text>
-              <text x="170" y="40" class="cap" text-anchor="middle">tâm: ρ = 0</text>
-              <text x="170" y="60" class="cap" text-anchor="middle">chu vi: ρ = R</text>
-              <text x="170" y="80" class="cap" text-anchor="middle">→ τ lớn nhất</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-13.svg" width="242" height="102" alt="Điểm cách tâm một khoảng rho; ứng suất tiếp lớn nhất ở chu vi, rho bằng R" loading="lazy" decoding="async">
             <h3>2. Ứng suất tiếp τ<sub>ρ</sub></h3>
             <p>Tại bán kính ρ:</p>
             <p class="formula" data-tex="\tau_\rho = \dfrac{M_z \cdot \rho}{J_\rho}">τ<sub>ρ</sub> = M<sub>z</sub> · ρ / J<sub>ρ</sub></p>
@@ -400,11 +292,7 @@
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Môđun chống xoắn W o bằng J rho chia R">
-              <svg class="mj" data-mj="W_o = \dfrac{J_\rho}{R}" x="88.9" y="10.85" width="62.21" height="32.29" viewBox="0 -1445.7 4147.1 2152.7" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><path d="M436 683Q450 683 486 682T553 680Q604 680 638 681T677 682Q695 682 695 674Q695 670 692 659Q687 641 683 639T661 637Q636 636 621 632T600 624T597 615Q597 603 613 377T629 138L631 141Q633 144 637 151T649 170T666 200T690 241T720 295T759 362Q863 546 877 572T892 604Q892 619 873 628T831 637Q817 637 817 647Q817 650 819 660Q823 676 825 679T839 682Q842 682 856 682T895 682T949 681Q1015 681 1034 683Q1048 683 1048 672Q1048 666 1045 655T1038 640T1028 637Q1006 637 988 631T958 617T939 600T927 584L923 578L754 282Q586 -14 585 -15Q579 -22 561 -22Q546 -22 542 -17Q539 -14 523 229T506 480L494 462Q472 425 366 239Q222 -13 220 -15T215 -19Q210 -22 197 -22Q178 -22 176 -15Q176 -12 154 304T131 622Q129 631 121 633T82 637H58Q51 644 51 648Q52 671 64 683H76Q118 680 176 680Q301 680 313 683H323Q329 677 329 674T327 656Q322 641 318 637H297Q236 634 232 620Q262 160 266 136L501 550L499 587Q496 629 489 632Q483 636 447 637Q428 637 422 639T416 648Q416 650 418 660Q419 664 420 669T421 676T424 680T428 682T436 683Z"></path></g><g transform="translate(977,-150) scale(0.707)"><path d="M201 -11Q126 -11 80 38T34 156Q34 221 64 279T146 380Q222 441 301 441Q333 441 341 440Q354 437 367 433T402 417T438 387T464 338T476 268Q476 161 390 75T201 -11ZM121 120Q121 70 147 48T206 26Q250 26 289 58T351 142Q360 163 374 216T388 308Q388 352 370 375Q346 405 306 405Q243 405 195 347Q158 303 140 230T121 120Z"></path></g></g><g transform="translate(1647.7,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(2703.5,0)"><g><g transform="translate(220,762.7)"><g><path d="M447 625Q447 637 354 637H329Q323 642 323 645T325 664Q329 677 335 683H352Q393 681 498 681Q541 681 568 681T605 682T619 682Q633 682 633 672Q633 670 630 658Q626 642 623 640T604 637Q552 637 545 623Q541 610 483 376Q420 128 419 127Q397 64 333 21T195 -22Q137 -22 97 8T57 88Q57 130 80 152T132 174Q177 174 182 130Q182 98 164 80T123 56Q115 54 115 53T122 44Q148 15 197 15Q235 15 271 47T324 130Q328 142 387 380T447 625Z"></path></g><g transform="translate(588,-150) scale(0.707)"><path d="M58 -216Q25 -216 23 -186Q23 -176 73 26T127 234Q143 289 182 341Q252 427 341 441Q343 441 349 441T359 442Q432 442 471 394T510 276Q510 219 486 165T425 74T345 13T266 -10H255H248Q197 -10 165 35L160 41L133 -71Q108 -168 104 -181T92 -202Q76 -216 58 -216ZM424 322Q424 359 407 382T357 405Q322 405 287 376T231 300Q217 269 193 170L176 102Q193 26 260 26Q298 26 334 62Q367 92 389 158T418 266T424 322Z"></path></g></g><g transform="translate(342.3,-686)"><path d="M230 637Q203 637 198 638T193 649Q193 676 204 682Q206 683 378 683Q550 682 564 680Q620 672 658 652T712 606T733 563T739 529Q739 484 710 445T643 385T576 351T538 338L545 333Q612 295 612 223Q612 212 607 162T602 80V71Q602 53 603 43T614 25T640 16Q668 16 686 38T712 85Q717 99 720 102T735 105Q755 105 755 93Q755 75 731 36Q693 -21 641 -21H632Q571 -21 531 4T487 82Q487 109 502 166T517 239Q517 290 474 313Q459 320 449 321T378 323H309L277 193Q244 61 244 59Q244 55 245 54T252 50T269 48T302 46H333Q339 38 339 37T336 19Q332 6 326 0H311Q275 2 180 2Q146 2 117 2T71 2T50 1Q33 1 33 10Q33 12 36 24Q41 43 46 45Q50 46 61 46H67Q94 46 127 49Q141 52 146 61Q149 65 218 339T287 628Q287 635 230 637ZM630 554Q630 586 609 608T523 636Q521 636 500 636T462 637H440Q393 637 386 627Q385 624 352 494T319 361Q319 360 388 360Q466 361 492 367Q556 377 592 426Q608 449 619 486T630 554Z"></path></g><rect width="1203.6" height="60" x="120" y="220"></rect></g></g></g></g></svg>
-              <svg class="mj mj-red" data-mj="\tau_{\max} = \dfrac{|M_z|}{W_o}" x="78.4" y="50.73" width="83.21" height="34.54" viewBox="0 -1459 5547.3 2302.8" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(470,-150) scale(0.707)"><g><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" transform="translate(833,0)"></path><path d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(1333,0)"></path></g></g></g><g transform="translate(2113.7,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(3169.5,0)"><g><g transform="translate(220,709.5)"><g transform="translate(0 -0.5)"><path d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path></g><g transform="translate(278,0)"><g><path d="M289 629Q289 635 232 637Q208 637 201 638T194 648Q194 649 196 659Q197 662 198 666T199 671T201 676T203 679T207 681T212 683T220 683T232 684Q238 684 262 684T307 683Q386 683 398 683T414 678Q415 674 451 396L487 117L510 154Q534 190 574 254T662 394Q837 673 839 675Q840 676 842 678T846 681L852 683H948Q965 683 988 683T1017 684Q1051 684 1051 673Q1051 668 1048 656T1045 643Q1041 637 1008 637Q968 636 957 634T939 623Q936 618 867 340T797 59Q797 55 798 54T805 50T822 48T855 46H886Q892 37 892 35Q892 19 885 5Q880 0 869 0Q864 0 828 1T736 2Q675 2 644 2T609 1Q592 1 592 11Q592 13 594 25Q598 41 602 43T625 46Q652 46 685 49Q699 52 704 61Q706 65 742 207T813 490T848 631L654 322Q458 10 453 5Q451 4 449 3Q444 0 433 0Q418 0 415 7Q413 11 374 317L335 624L267 354Q200 88 200 79Q206 46 272 46H282Q288 41 289 37T286 19Q282 3 278 1Q274 0 267 0Q265 0 255 0T221 1T157 2Q127 2 95 1T58 0Q43 0 39 2T35 11Q35 13 38 25T43 40Q45 46 65 46Q135 46 154 86Q158 92 223 354T289 629Z"></path></g><g transform="translate(1003,-150) scale(0.707)"><path d="M347 338Q337 338 294 349T231 360Q211 360 197 356T174 346T162 335T155 324L153 320Q150 317 138 317Q117 317 117 325Q117 330 120 339Q133 378 163 406T229 440Q241 442 246 442Q271 442 291 425T329 392T367 375Q389 375 411 408T434 441Q435 442 449 442H462Q468 436 468 434Q468 430 463 420T449 399T432 377T418 358L411 349Q368 298 275 214T160 106L148 94L163 93Q185 93 227 82T290 71Q328 71 360 90T402 140Q406 149 409 151T424 153Q443 153 443 143Q443 138 442 134Q425 72 376 31T278 -11Q252 -11 232 6T193 40T155 57Q111 57 76 -3Q70 -11 59 -11H54H41Q35 -5 35 -2Q35 13 93 84Q132 129 225 214T340 322Q352 338 347 338Z"></path></g></g><g transform="translate(1659.8,0) translate(0 -0.5)"><path d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path></g></g><g transform="translate(503.9,-686)"><g><path d="M436 683Q450 683 486 682T553 680Q604 680 638 681T677 682Q695 682 695 674Q695 670 692 659Q687 641 683 639T661 637Q636 636 621 632T600 624T597 615Q597 603 613 377T629 138L631 141Q633 144 637 151T649 170T666 200T690 241T720 295T759 362Q863 546 877 572T892 604Q892 619 873 628T831 637Q817 637 817 647Q817 650 819 660Q823 676 825 679T839 682Q842 682 856 682T895 682T949 681Q1015 681 1034 683Q1048 683 1048 672Q1048 666 1045 655T1038 640T1028 637Q1006 637 988 631T958 617T939 600T927 584L923 578L754 282Q586 -14 585 -15Q579 -22 561 -22Q546 -22 542 -17Q539 -14 523 229T506 480L494 462Q472 425 366 239Q222 -13 220 -15T215 -19Q210 -22 197 -22Q178 -22 176 -15Q176 -12 154 304T131 622Q129 631 121 633T82 637H58Q51 644 51 648Q52 671 64 683H76Q118 680 176 680Q301 680 313 683H323Q329 677 329 674T327 656Q322 641 318 637H297Q236 634 232 620Q262 160 266 136L501 550L499 587Q496 629 489 632Q483 636 447 637Q428 637 422 639T416 648Q416 650 418 660Q419 664 420 669T421 676T424 680T428 682T436 683Z"></path></g><g transform="translate(977,-150) scale(0.707)"><path d="M201 -11Q126 -11 80 38T34 156Q34 221 64 279T146 380Q222 441 301 441Q333 441 341 440Q354 437 367 433T402 417T438 387T464 338T476 268Q476 161 390 75T201 -11ZM121 120Q121 70 147 48T206 26Q250 26 289 58T351 142Q360 163 374 216T388 308Q388 352 370 375Q346 405 306 405Q243 405 195 347Q158 303 140 230T121 120Z"></path></g></g><rect width="2137.8" height="60" x="120" y="220"></rect></g></g></g></g></svg>
-              <text x="120" y="104" class="cap" text-anchor="middle">1 kN·m = 100 kN·cm</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-14.svg" width="242" height="96" alt="Môđun chống xoắn W o bằng J rho chia R; tau max bằng trị tuyệt đối M z chia W o; 1 kN·m bằng 100 kN·cm" loading="lazy" decoding="async">
             <h3>3. Môđun chống xoắn W<sub>o</sub> và τ<sub>max</sub></h3>
             <p><span class="tex-inline" data-tex="W_o = \dfrac{J_\rho}{R}">W<sub>o</sub> = J<sub>ρ</sub>/R</span> là <strong>môđun chống xoắn</strong> của mặt cắt ngang (đơn vị m³, cm³, mm³, …).</p>
             <ul class="sign-list">
@@ -416,25 +304,13 @@
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Trục thay đổi tiết diện: chia đoạn để tính lại J rho, W o, tau max">
-              <line x1="24" y1="50" x2="224" y2="50" class="mz-center-r"/>
-              <line x1="30" y1="38" x2="120" y2="38" class="mz-shaft-r"/>
-              <line x1="30" y1="62" x2="120" y2="62" class="mz-shaft-r"/>
-              <line x1="30" y1="38" x2="30" y2="62" class="mz-shaft-r"/>
-              <line x1="120" y1="38" x2="120" y2="43" class="mz-shaft-r"/>
-              <line x1="120" y1="57" x2="120" y2="62" class="mz-shaft-r"/>
-              <line x1="120" y1="43" x2="210" y2="43" class="mz-shaft-r"/>
-              <line x1="120" y1="57" x2="210" y2="57" class="mz-shaft-r"/>
-              <text x="75" y="84" class="cap" text-anchor="middle">tiết diện 1</text>
-              <text x="165" y="84" class="cap" text-anchor="middle">tiết diện 2</text>
-              <text x="120" y="102" class="cap" text-anchor="middle">M<tspan dy="3" class="sub">z</tspan><tspan dy="-3"> không đổi tại chỗ đổi tiết diện</tspan></text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-15.svg" width="242" height="94" alt="Trục thay đổi tiết diện: M z không đổi tại chỗ đổi tiết diện, chia đoạn để tính lại J rho, W o, tau max" loading="lazy" decoding="async">
             <h3>4. Trục thay đổi tiết diện</h3>
             <ul class="sign-list">
               <li>Nếu tại đó không có mômen ngoài, M<sub>z</sub> <strong>không thay đổi</strong> (không có bước nhảy).</li>
               <li>Nhưng phải <strong>chia đoạn</strong> để tính lại J<sub>ρ</sub>, W<sub>o</sub>, τ<sub>max</sub>; mỗi đoạn dùng đúng tiết diện của đoạn đó.</li>
             </ul>
-            <p class="card-note">Trên website, mỗi đoạn được chọn tròn đặc hoặc tròn rỗng (quy ước mở rộng của website).</p>
+            <p class="card-note">Trong công cụ bên dưới, mỗi đoạn được chọn tròn đặc hoặc tròn rỗng.</p>
           </article>
         </div>
       </div>
@@ -447,14 +323,7 @@
         <h2>Điều kiện bền khi xoắn</h2>
         <div class="rule-grid">
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="So sánh tau max với ứng suất tiếp cho phép: tau max nhỏ hơn hoặc bằng [tau] thì trục bền">
-              <rect x="30" y="22" width="180" height="14" rx="7" class="kb-track"/>
-              <rect x="30" y="22" width="120" height="14" rx="7" class="kb-ok"/>
-              <line x1="180" y1="14" x2="180" y2="44" class="kb-limit"/>
-              <svg class="mj mj-cap" data-mj="[\tau]" x="172.76" y="47.88" width="14.49" height="13.5" viewBox="0 -750 1073 1000" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M118 -250V750H255V710H158V-210H255V-250H118Z"></path></g><g transform="translate(278,0)"><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(795,0)"><path d="M22 710V750H159V-250H22V-210H119V710H22Z"></path></g></g></g></svg>
-              <svg class="mj mj-cap" data-mj="\tau_{\max}" x="77.61" y="52.18" width="24.78" height="7.95" viewBox="0 -431 1835.9 588.8" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(470,-150) scale(0.707)"><g><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" transform="translate(833,0)"></path><path d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(1333,0)"></path></g></g></g></g></g></svg>
-              <svg class="mj mj-red" data-mj="\tau_{\max} = \dfrac{|M_z|}{W_o} \le [\tau]" x="60.35" y="68.73" width="119.31" height="34.54" viewBox="0 -1459 7953.8 2302.8" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(470,-150) scale(0.707)"><g><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" transform="translate(833,0)"></path><path d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(1333,0)"></path></g></g></g><g transform="translate(2113.7,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(3169.5,0)"><g><g transform="translate(220,709.5)"><g transform="translate(0 -0.5)"><path d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path></g><g transform="translate(278,0)"><g><path d="M289 629Q289 635 232 637Q208 637 201 638T194 648Q194 649 196 659Q197 662 198 666T199 671T201 676T203 679T207 681T212 683T220 683T232 684Q238 684 262 684T307 683Q386 683 398 683T414 678Q415 674 451 396L487 117L510 154Q534 190 574 254T662 394Q837 673 839 675Q840 676 842 678T846 681L852 683H948Q965 683 988 683T1017 684Q1051 684 1051 673Q1051 668 1048 656T1045 643Q1041 637 1008 637Q968 636 957 634T939 623Q936 618 867 340T797 59Q797 55 798 54T805 50T822 48T855 46H886Q892 37 892 35Q892 19 885 5Q880 0 869 0Q864 0 828 1T736 2Q675 2 644 2T609 1Q592 1 592 11Q592 13 594 25Q598 41 602 43T625 46Q652 46 685 49Q699 52 704 61Q706 65 742 207T813 490T848 631L654 322Q458 10 453 5Q451 4 449 3Q444 0 433 0Q418 0 415 7Q413 11 374 317L335 624L267 354Q200 88 200 79Q206 46 272 46H282Q288 41 289 37T286 19Q282 3 278 1Q274 0 267 0Q265 0 255 0T221 1T157 2Q127 2 95 1T58 0Q43 0 39 2T35 11Q35 13 38 25T43 40Q45 46 65 46Q135 46 154 86Q158 92 223 354T289 629Z"></path></g><g transform="translate(1003,-150) scale(0.707)"><path d="M347 338Q337 338 294 349T231 360Q211 360 197 356T174 346T162 335T155 324L153 320Q150 317 138 317Q117 317 117 325Q117 330 120 339Q133 378 163 406T229 440Q241 442 246 442Q271 442 291 425T329 392T367 375Q389 375 411 408T434 441Q435 442 449 442H462Q468 436 468 434Q468 430 463 420T449 399T432 377T418 358L411 349Q368 298 275 214T160 106L148 94L163 93Q185 93 227 82T290 71Q328 71 360 90T402 140Q406 149 409 151T424 153Q443 153 443 143Q443 138 442 134Q425 72 376 31T278 -11Q252 -11 232 6T193 40T155 57Q111 57 76 -3Q70 -11 59 -11H54H41Q35 -5 35 -2Q35 13 93 84Q132 129 225 214T340 322Q352 338 347 338Z"></path></g></g><g transform="translate(1659.8,0) translate(0 -0.5)"><path d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path></g></g><g transform="translate(503.9,-686)"><g><path d="M436 683Q450 683 486 682T553 680Q604 680 638 681T677 682Q695 682 695 674Q695 670 692 659Q687 641 683 639T661 637Q636 636 621 632T600 624T597 615Q597 603 613 377T629 138L631 141Q633 144 637 151T649 170T666 200T690 241T720 295T759 362Q863 546 877 572T892 604Q892 619 873 628T831 637Q817 637 817 647Q817 650 819 660Q823 676 825 679T839 682Q842 682 856 682T895 682T949 681Q1015 681 1034 683Q1048 683 1048 672Q1048 666 1045 655T1038 640T1028 637Q1006 637 988 631T958 617T939 600T927 584L923 578L754 282Q586 -14 585 -15Q579 -22 561 -22Q546 -22 542 -17Q539 -14 523 229T506 480L494 462Q472 425 366 239Q222 -13 220 -15T215 -19Q210 -22 197 -22Q178 -22 176 -15Q176 -12 154 304T131 622Q129 631 121 633T82 637H58Q51 644 51 648Q52 671 64 683H76Q118 680 176 680Q301 680 313 683H323Q329 677 329 674T327 656Q322 641 318 637H297Q236 634 232 620Q262 160 266 136L501 550L499 587Q496 629 489 632Q483 636 447 637Q428 637 422 639T416 648Q416 650 418 660Q419 664 420 669T421 676T424 680T428 682T436 683Z"></path></g><g transform="translate(977,-150) scale(0.707)"><path d="M201 -11Q126 -11 80 38T34 156Q34 221 64 279T146 380Q222 441 301 441Q333 441 341 440Q354 437 367 433T402 417T438 387T464 338T476 268Q476 161 390 75T201 -11ZM121 120Q121 70 147 48T206 26Q250 26 289 58T351 142Q360 163 374 216T388 308Q388 352 370 375Q346 405 306 405Q243 405 195 347Q158 303 140 230T121 120Z"></path></g></g><rect width="2137.8" height="60" x="120" y="220"></rect></g></g><g transform="translate(5825.1,0)"><path d="M674 636Q682 636 688 630T694 615T687 601Q686 600 417 472L151 346L399 228Q687 92 691 87Q694 81 694 76Q694 58 676 56H670L382 192Q92 329 90 331Q83 336 83 348Q84 359 96 365Q104 369 382 500T665 634Q669 636 674 636ZM84 -118Q84 -108 99 -98H678Q694 -104 694 -118Q694 -130 679 -138H98Q84 -131 84 -118Z"></path></g><g transform="translate(6880.8,0)"><path d="M118 -250V750H255V710H158V-210H255V-250H118Z"></path></g><g transform="translate(7158.8,0)"><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(7675.8,0)"><path d="M22 710V750H159V-250H22V-210H119V710H22Z"></path></g></g></g></svg>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-16.svg" width="242" height="100" alt="So sánh tau max với ứng suất tiếp cho phép: tau max nhỏ hơn hoặc bằng [tau] thì trục bền" loading="lazy" decoding="async">
             <h3>1. Điều kiện bền</h3>
             <p>Muốn trục chịu xoắn đủ bền thì <strong>ứng suất tiếp lớn nhất</strong> trên các mặt cắt ngang không vượt quá <strong>ứng suất tiếp cho phép [τ]</strong>:</p>
             <p class="formula" data-tex="\tau_{\max} = \dfrac{|M_z|}{W_o} \le [\tau]">τ<sub>max</sub> = |M<sub>z</sub>| / W<sub>o</sub> ≤ [τ]</p>
@@ -462,47 +331,18 @@
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Ba dạng bài toán theo điều kiện bền">
-              <rect x="14" y="14" width="64" height="40" rx="8" class="kb-box kb-box-on"/>
-              <text x="46" y="31" class="cap" text-anchor="middle">Kiểm tra</text>
-              <text x="46" y="45" class="cap" text-anchor="middle">bền</text>
-              <rect x="88" y="14" width="64" height="40" rx="8" class="kb-box"/>
-              <text x="120" y="31" class="cap" text-anchor="middle">Tải trọng</text>
-              <text x="120" y="45" class="cap" text-anchor="middle">cho phép</text>
-              <rect x="162" y="14" width="64" height="40" rx="8" class="kb-box"/>
-              <text x="194" y="31" class="cap" text-anchor="middle">Chọn kích</text>
-              <text x="194" y="45" class="cap" text-anchor="middle">thước D</text>
-              <svg class="mj" data-mj="\tau_{\max} \le [\tau]?" x="18.89" y="73.38" width="54.22" height="11.5" viewBox="0 -750 4714.5 1000" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(470,-150) scale(0.707)"><g><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" transform="translate(833,0)"></path><path d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(1333,0)"></path></g></g></g><g transform="translate(2113.7,0)"><path d="M674 636Q682 636 688 630T694 615T687 601Q686 600 417 472L151 346L399 228Q687 92 691 87Q694 81 694 76Q694 58 676 56H670L382 192Q92 329 90 331Q83 336 83 348Q84 359 96 365Q104 369 382 500T665 634Q669 636 674 636ZM84 -118Q84 -108 99 -98H678Q694 -104 694 -118Q694 -130 679 -138H98Q84 -131 84 -118Z"></path></g><g transform="translate(3169.5,0)"><path d="M118 -250V750H255V710H158V-210H255V-250H118Z"></path></g><g transform="translate(3447.5,0)"><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(3964.5,0)"><path d="M22 710V750H159V-250H22V-210H119V710H22Z"></path></g><g transform="translate(4242.5,0)"><path d="M226 668Q190 668 162 656T124 632L114 621Q116 621 119 620T130 616T145 607T157 591T162 567Q162 544 147 529T109 514T71 528T55 566Q55 625 100 661T199 704Q201 704 210 704T224 705H228Q281 705 320 692T378 656T407 612T416 567Q416 503 361 462Q267 395 247 303Q242 279 242 241V224Q242 205 239 202T222 198T205 201T202 218V249Q204 320 220 371T255 445T292 491T315 537Q317 546 317 574V587Q317 604 315 615T304 640T277 661T226 668ZM162 61Q162 89 180 105T224 121Q247 119 264 104T281 61Q281 31 264 16T222 1Q197 1 180 16T162 61Z"></path></g></g></g></svg>
-              <svg class="mj" data-mj="M_z \le [\tau] \cdot W_o" x="86.19" y="73.38" width="67.63" height="11.5" viewBox="0 -750 5880.8 1000" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><path d="M289 629Q289 635 232 637Q208 637 201 638T194 648Q194 649 196 659Q197 662 198 666T199 671T201 676T203 679T207 681T212 683T220 683T232 684Q238 684 262 684T307 683Q386 683 398 683T414 678Q415 674 451 396L487 117L510 154Q534 190 574 254T662 394Q837 673 839 675Q840 676 842 678T846 681L852 683H948Q965 683 988 683T1017 684Q1051 684 1051 673Q1051 668 1048 656T1045 643Q1041 637 1008 637Q968 636 957 634T939 623Q936 618 867 340T797 59Q797 55 798 54T805 50T822 48T855 46H886Q892 37 892 35Q892 19 885 5Q880 0 869 0Q864 0 828 1T736 2Q675 2 644 2T609 1Q592 1 592 11Q592 13 594 25Q598 41 602 43T625 46Q652 46 685 49Q699 52 704 61Q706 65 742 207T813 490T848 631L654 322Q458 10 453 5Q451 4 449 3Q444 0 433 0Q418 0 415 7Q413 11 374 317L335 624L267 354Q200 88 200 79Q206 46 272 46H282Q288 41 289 37T286 19Q282 3 278 1Q274 0 267 0Q265 0 255 0T221 1T157 2Q127 2 95 1T58 0Q43 0 39 2T35 11Q35 13 38 25T43 40Q45 46 65 46Q135 46 154 86Q158 92 223 354T289 629Z"></path></g><g transform="translate(1003,-150) scale(0.707)"><path d="M347 338Q337 338 294 349T231 360Q211 360 197 356T174 346T162 335T155 324L153 320Q150 317 138 317Q117 317 117 325Q117 330 120 339Q133 378 163 406T229 440Q241 442 246 442Q271 442 291 425T329 392T367 375Q389 375 411 408T434 441Q435 442 449 442H462Q468 436 468 434Q468 430 463 420T449 399T432 377T418 358L411 349Q368 298 275 214T160 106L148 94L163 93Q185 93 227 82T290 71Q328 71 360 90T402 140Q406 149 409 151T424 153Q443 153 443 143Q443 138 442 134Q425 72 376 31T278 -11Q252 -11 232 6T193 40T155 57Q111 57 76 -3Q70 -11 59 -11H54H41Q35 -5 35 -2Q35 13 93 84Q132 129 225 214T340 322Q352 338 347 338Z"></path></g></g><g transform="translate(1659.6,0)"><path d="M674 636Q682 636 688 630T694 615T687 601Q686 600 417 472L151 346L399 228Q687 92 691 87Q694 81 694 76Q694 58 676 56H670L382 192Q92 329 90 331Q83 336 83 348Q84 359 96 365Q104 369 382 500T665 634Q669 636 674 636ZM84 -118Q84 -108 99 -98H678Q694 -104 694 -118Q694 -130 679 -138H98Q84 -131 84 -118Z"></path></g><g transform="translate(2715.4,0)"><path d="M118 -250V750H255V710H158V-210H255V-250H118Z"></path></g><g transform="translate(2993.4,0)"><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(3510.4,0)"><path d="M22 710V750H159V-250H22V-210H119V710H22Z"></path></g><g transform="translate(4010.6,0)"><path d="M78 250Q78 274 95 292T138 310Q162 310 180 294T199 251Q199 226 182 208T139 190T96 207T78 250Z"></path></g><g transform="translate(4510.8,0)"><g><path d="M436 683Q450 683 486 682T553 680Q604 680 638 681T677 682Q695 682 695 674Q695 670 692 659Q687 641 683 639T661 637Q636 636 621 632T600 624T597 615Q597 603 613 377T629 138L631 141Q633 144 637 151T649 170T666 200T690 241T720 295T759 362Q863 546 877 572T892 604Q892 619 873 628T831 637Q817 637 817 647Q817 650 819 660Q823 676 825 679T839 682Q842 682 856 682T895 682T949 681Q1015 681 1034 683Q1048 683 1048 672Q1048 666 1045 655T1038 640T1028 637Q1006 637 988 631T958 617T939 600T927 584L923 578L754 282Q586 -14 585 -15Q579 -22 561 -22Q546 -22 542 -17Q539 -14 523 229T506 480L494 462Q472 425 366 239Q222 -13 220 -15T215 -19Q210 -22 197 -22Q178 -22 176 -15Q176 -12 154 304T131 622Q129 631 121 633T82 637H58Q51 644 51 648Q52 671 64 683H76Q118 680 176 680Q301 680 313 683H323Q329 677 329 674T327 656Q322 641 318 637H297Q236 634 232 620Q262 160 266 136L501 550L499 587Q496 629 489 632Q483 636 447 637Q428 637 422 639T416 648Q416 650 418 660Q419 664 420 669T421 676T424 680T428 682T436 683Z"></path></g><g transform="translate(977,-150) scale(0.707)"><path d="M201 -11Q126 -11 80 38T34 156Q34 221 64 279T146 380Q222 441 301 441Q333 441 341 440Q354 437 367 433T402 417T438 387T464 338T476 268Q476 161 390 75T201 -11ZM121 120Q121 70 147 48T206 26Q250 26 289 58T351 142Q360 163 374 216T388 308Q388 352 370 375Q346 405 306 405Q243 405 195 347Q158 303 140 230T121 120Z"></path></g></g></g></g></svg>
-              <svg class="mj" data-mj="W_o \ge \dfrac{M_z}{[\tau]}" x="167.98" y="66.37" width="52.04" height="26.67" viewBox="0 -1359 4525.3 2319" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><path d="M436 683Q450 683 486 682T553 680Q604 680 638 681T677 682Q695 682 695 674Q695 670 692 659Q687 641 683 639T661 637Q636 636 621 632T600 624T597 615Q597 603 613 377T629 138L631 141Q633 144 637 151T649 170T666 200T690 241T720 295T759 362Q863 546 877 572T892 604Q892 619 873 628T831 637Q817 637 817 647Q817 650 819 660Q823 676 825 679T839 682Q842 682 856 682T895 682T949 681Q1015 681 1034 683Q1048 683 1048 672Q1048 666 1045 655T1038 640T1028 637Q1006 637 988 631T958 617T939 600T927 584L923 578L754 282Q586 -14 585 -15Q579 -22 561 -22Q546 -22 542 -17Q539 -14 523 229T506 480L494 462Q472 425 366 239Q222 -13 220 -15T215 -19Q210 -22 197 -22Q178 -22 176 -15Q176 -12 154 304T131 622Q129 631 121 633T82 637H58Q51 644 51 648Q52 671 64 683H76Q118 680 176 680Q301 680 313 683H323Q329 677 329 674T327 656Q322 641 318 637H297Q236 634 232 620Q262 160 266 136L501 550L499 587Q496 629 489 632Q483 636 447 637Q428 637 422 639T416 648Q416 650 418 660Q419 664 420 669T421 676T424 680T428 682T436 683Z"></path></g><g transform="translate(977,-150) scale(0.707)"><path d="M201 -11Q126 -11 80 38T34 156Q34 221 64 279T146 380Q222 441 301 441Q333 441 341 440Q354 437 367 433T402 417T438 387T464 338T476 268Q476 161 390 75T201 -11ZM121 120Q121 70 147 48T206 26Q250 26 289 58T351 142Q360 163 374 216T388 308Q388 352 370 375Q346 405 306 405Q243 405 195 347Q158 303 140 230T121 120Z"></path></g></g><g transform="translate(1647.7,0)"><path d="M83 616Q83 624 89 630T99 636Q107 636 253 568T543 431T687 361Q694 356 694 346T687 331Q685 329 395 192L107 56H101Q83 58 83 76Q83 77 83 79Q82 86 98 95Q117 105 248 167Q326 204 378 228L626 346L360 472Q291 505 200 548Q112 589 98 597T83 616ZM84 -118Q84 -108 99 -98H678Q694 -104 694 -118Q694 -130 679 -138H98Q84 -131 84 -118Z"></path></g><g transform="translate(2703.5,0)"><g><g transform="translate(220,676)"><g><path d="M289 629Q289 635 232 637Q208 637 201 638T194 648Q194 649 196 659Q197 662 198 666T199 671T201 676T203 679T207 681T212 683T220 683T232 684Q238 684 262 684T307 683Q386 683 398 683T414 678Q415 674 451 396L487 117L510 154Q534 190 574 254T662 394Q837 673 839 675Q840 676 842 678T846 681L852 683H948Q965 683 988 683T1017 684Q1051 684 1051 673Q1051 668 1048 656T1045 643Q1041 637 1008 637Q968 636 957 634T939 623Q936 618 867 340T797 59Q797 55 798 54T805 50T822 48T855 46H886Q892 37 892 35Q892 19 885 5Q880 0 869 0Q864 0 828 1T736 2Q675 2 644 2T609 1Q592 1 592 11Q592 13 594 25Q598 41 602 43T625 46Q652 46 685 49Q699 52 704 61Q706 65 742 207T813 490T848 631L654 322Q458 10 453 5Q451 4 449 3Q444 0 433 0Q418 0 415 7Q413 11 374 317L335 624L267 354Q200 88 200 79Q206 46 272 46H282Q288 41 289 37T286 19Q282 3 278 1Q274 0 267 0Q265 0 255 0T221 1T157 2Q127 2 95 1T58 0Q43 0 39 2T35 11Q35 13 38 25T43 40Q45 46 65 46Q135 46 154 86Q158 92 223 354T289 629Z"></path></g><g transform="translate(1003,-150) scale(0.707)"><path d="M347 338Q337 338 294 349T231 360Q211 360 197 356T174 346T162 335T155 324L153 320Q150 317 138 317Q117 317 117 325Q117 330 120 339Q133 378 163 406T229 440Q241 442 246 442Q271 442 291 425T329 392T367 375Q389 375 411 408T434 441Q435 442 449 442H462Q468 436 468 434Q468 430 463 420T449 399T432 377T418 358L411 349Q368 298 275 214T160 106L148 94L163 93Q185 93 227 82T290 71Q328 71 360 90T402 140Q406 149 409 151T424 153Q443 153 443 143Q443 138 442 134Q425 72 376 31T278 -11Q252 -11 232 6T193 40T155 57Q111 57 76 -3Q70 -11 59 -11H54H41Q35 -5 35 -2Q35 13 93 84Q132 129 225 214T340 322Q352 338 347 338Z"></path></g></g><g transform="translate(374.4,-710)"><g><path d="M118 -250V750H255V710H158V-210H255V-250H118Z"></path></g><g transform="translate(278,0)"><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(795,0)"><path d="M22 710V750H159V-250H22V-210H119V710H22Z"></path></g></g><rect width="1581.8" height="60" x="120" y="220"></rect></g></g></g></g></svg>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-17.svg" width="242" height="106" alt="Ba dạng bài toán theo điều kiện bền: kiểm tra bền, tải trọng cho phép, chọn kích thước D" loading="lazy" decoding="async">
             <h3>2. Ba dạng bài toán</h3>
             <ul class="sign-list">
               <li><strong>Kiểm tra bền:</strong> <span class="tex-inline" data-tex="\tau_{\max} = \dfrac{|M_z|}{W_o} \le [\tau]">τ<sub>max</sub> = |M<sub>z</sub>| / W<sub>o</sub> ≤ [τ]</span>.</li>
               <li><strong>Xác định tải trọng cho phép:</strong> <span class="tex-inline" data-tex="M_z \le [\tau] \cdot W_o">M<sub>z</sub> ≤ [τ] · W<sub>o</sub></span>.</li>
               <li><strong>Chọn kích thước mặt cắt:</strong> <span class="tex-inline" data-tex="W_o \ge \dfrac{M_z}{[\tau]}">W<sub>o</sub> ≥ M<sub>z</sub> / [τ]</span> ⇒ tròn đặc <span class="tex-inline" data-tex="D \ge \sqrt[3]{\dfrac{M_z}{0{,}2[\tau]}}">D ≥ ∛(M<sub>z</sub> / (0,2[τ]))</span>; tròn rỗng <span class="tex-inline" data-tex="D \ge \sqrt[3]{\dfrac{M_z}{0{,}2(1 - \eta^{4})[\tau]}}">D ≥ ∛(M<sub>z</sub> / (0,2(1 − η⁴)[τ]))</span>.</li>
             </ul>
-            <p class="card-note">Công cụ bên dưới làm dạng <strong>kiểm tra bền</strong>. Hai dạng còn lại sẽ được bổ sung sau.</p>
+            <p class="card-note">Công cụ bên dưới làm được cả 3 dạng: <strong>kiểm tra bền</strong>, <strong>chọn kích thước</strong> (đường kính D), <strong>tìm tải trọng cho phép</strong> (từng đoạn).</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Bốn bước kiểm tra bền">
-              <circle cx="32" cy="40" r="16" class="kb-step"/><text x="32" y="45" class="lbl kb-step-num" text-anchor="middle">1</text>
-              <circle cx="90" cy="40" r="16" class="kb-step"/><text x="90" y="45" class="lbl kb-step-num" text-anchor="middle">2</text>
-              <circle cx="148" cy="40" r="16" class="kb-step"/><text x="148" y="45" class="lbl kb-step-num" text-anchor="middle">3</text>
-              <circle cx="206" cy="40" r="16" class="kb-step kb-step-end"/><text x="206" y="45" class="lbl kb-step-num" text-anchor="middle">✔</text>
-              <line x1="50" y1="40" x2="72" y2="40" class="kb-link"/>
-              <line x1="108" y1="40" x2="130" y2="40" class="kb-link"/>
-              <line x1="166" y1="40" x2="188" y2="40" class="kb-link"/>
-              <text x="32" y="76" class="cap" text-anchor="middle">τ từng</text>
-              <text x="32" y="90" class="cap" text-anchor="middle">đoạn</text>
-              <text x="90" y="76" class="cap" text-anchor="middle">τ lớn</text>
-              <text x="90" y="90" class="cap" text-anchor="middle">nhất</text>
-              <text x="148" y="76" class="cap" text-anchor="middle">so với</text>
-              <text x="148" y="90" class="cap" text-anchor="middle">[τ]</text>
-              <text x="206" y="76" class="cap" text-anchor="middle">kết</text>
-              <text x="206" y="90" class="cap" text-anchor="middle">luận</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-18.svg" width="242" height="102" alt="Bốn bước kiểm tra bền: tau từng đoạn, tau lớn nhất, so với [tau], kết luận" loading="lazy" decoding="async">
             <h3>3. Các bước kiểm tra bền</h3>
             <ol class="sign-list">
               <li>Tính <span class="tex-inline" data-tex="\tau_{\max} = \dfrac{|M_z|}{W_o}">τ<sub>max</sub> = |M<sub>z</sub>| / W<sub>o</sub></span> cho từng đoạn (đổi M<sub>z</sub> sang kN·cm).</li>
@@ -514,17 +354,16 @@
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Tính chính xác có pi và tính gần đúng 0,2 D mũ 3 có thể chênh nhẹ">
-              <svg class="mj" data-mj="W_o = \dfrac{\pi D^{3}}{16} \approx 0{,}2D^{3}" x="53.59" y="10.37" width="132.81" height="33.26" viewBox="0 -1509.2 8854.2 2217.2" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><path d="M436 683Q450 683 486 682T553 680Q604 680 638 681T677 682Q695 682 695 674Q695 670 692 659Q687 641 683 639T661 637Q636 636 621 632T600 624T597 615Q597 603 613 377T629 138L631 141Q633 144 637 151T649 170T666 200T690 241T720 295T759 362Q863 546 877 572T892 604Q892 619 873 628T831 637Q817 637 817 647Q817 650 819 660Q823 676 825 679T839 682Q842 682 856 682T895 682T949 681Q1015 681 1034 683Q1048 683 1048 672Q1048 666 1045 655T1038 640T1028 637Q1006 637 988 631T958 617T939 600T927 584L923 578L754 282Q586 -14 585 -15Q579 -22 561 -22Q546 -22 542 -17Q539 -14 523 229T506 480L494 462Q472 425 366 239Q222 -13 220 -15T215 -19Q210 -22 197 -22Q178 -22 176 -15Q176 -12 154 304T131 622Q129 631 121 633T82 637H58Q51 644 51 648Q52 671 64 683H76Q118 680 176 680Q301 680 313 683H323Q329 677 329 674T327 656Q322 641 318 637H297Q236 634 232 620Q262 160 266 136L501 550L499 587Q496 629 489 632Q483 636 447 637Q428 637 422 639T416 648Q416 650 418 660Q419 664 420 669T421 676T424 680T428 682T436 683Z"></path></g><g transform="translate(977,-150) scale(0.707)"><path d="M201 -11Q126 -11 80 38T34 156Q34 221 64 279T146 380Q222 441 301 441Q333 441 341 440Q354 437 367 433T402 417T438 387T464 338T476 268Q476 161 390 75T201 -11ZM121 120Q121 70 147 48T206 26Q250 26 289 58T351 142Q360 163 374 216T388 308Q388 352 370 375Q346 405 306 405Q243 405 195 347Q158 303 140 230T121 120Z"></path></g></g><g transform="translate(1647.7,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(2703.5,0)"><g><g transform="translate(220,676)"><g><path d="M132 -11Q98 -11 98 22V33L111 61Q186 219 220 334L228 358H196Q158 358 142 355T103 336Q92 329 81 318T62 297T53 285Q51 284 38 284Q19 284 19 294Q19 300 38 329T93 391T164 429Q171 431 389 431Q549 431 553 430Q573 423 573 402Q573 371 541 360Q535 358 472 358H408L405 341Q393 269 393 222Q393 170 402 129T421 65T431 37Q431 20 417 5T381 -10Q370 -10 363 -7T347 17T331 77Q330 86 330 121Q330 170 339 226T357 318T367 358H269L268 354Q268 351 249 275T206 114T175 17Q164 -11 132 -11Z"></path></g><g transform="translate(570,0)"><g><path d="M287 628Q287 635 230 637Q207 637 200 638T193 647Q193 655 197 667T204 682Q206 683 403 683Q570 682 590 682T630 676Q702 659 752 597T803 431Q803 275 696 151T444 3L430 1L236 0H125H72Q48 0 41 2T33 11Q33 13 36 25Q40 41 44 43T67 46Q94 46 127 49Q141 52 146 61Q149 65 218 339T287 628ZM703 469Q703 507 692 537T666 584T629 613T590 629T555 636Q553 636 541 636T512 636T479 637H436Q392 637 386 627Q384 623 313 339T242 52Q242 48 253 48T330 47Q335 47 349 47T373 46Q499 46 581 128Q617 164 640 212T683 339T703 469Z"></path></g><g transform="translate(861,363) scale(0.707)"><g><path d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z"></path></g></g></g></g><g transform="translate(637.3,-686)"><path d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z" transform="translate(500,0)"></path></g><rect width="2034.6" height="60" x="120" y="220"></rect></g></g><g transform="translate(5255.8,0)"><path d="M55 319Q55 360 72 393T114 444T163 472T205 482Q207 482 213 482T223 483Q262 483 296 468T393 413L443 381Q502 346 553 346Q609 346 649 375T694 454Q694 465 698 474T708 483Q722 483 722 452Q722 386 675 338T555 289Q514 289 468 310T388 357T308 404T224 426Q164 426 125 393T83 318Q81 289 69 289Q55 289 55 319ZM55 85Q55 126 72 159T114 210T163 238T205 248Q207 248 213 248T223 249Q262 249 296 234T393 179L443 147Q502 112 553 112Q609 112 649 141T694 220Q694 249 708 249T722 217Q722 153 675 104T555 55Q514 55 468 76T388 123T308 170T224 192Q164 192 125 159T83 84Q80 55 69 55Q55 55 55 85Z"></path></g><g transform="translate(6311.6,0)"><path d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z"></path></g><g transform="translate(6811.6,0)"><g><path d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path></g></g><g transform="translate(7089.6,0)"><path d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g><g transform="translate(7589.6,0)"><g><path d="M287 628Q287 635 230 637Q207 637 200 638T193 647Q193 655 197 667T204 682Q206 683 403 683Q570 682 590 682T630 676Q702 659 752 597T803 431Q803 275 696 151T444 3L430 1L236 0H125H72Q48 0 41 2T33 11Q33 13 36 25Q40 41 44 43T67 46Q94 46 127 49Q141 52 146 61Q149 65 218 339T287 628ZM703 469Q703 507 692 537T666 584T629 613T590 629T555 636Q553 636 541 636T512 636T479 637H436Q392 637 386 627Q384 623 313 339T242 52Q242 48 253 48T330 47Q335 47 349 47T373 46Q499 46 581 128Q617 164 640 212T683 339T703 469Z"></path></g><g transform="translate(861,363) scale(0.707)"><g><path d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z"></path></g></g></g></g></g></svg>
-              <text x="64" y="68" class="cap" text-anchor="end">làm bài:</text><svg class="mj" data-mj="0{,}2D^{3}" x="68" y="56.75" width="34.33" height="13.87" viewBox="0 -833.2 2542.6 1027.2" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z"></path></g><g transform="translate(500,0)"><g><path d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path></g></g><g transform="translate(778,0)"><path d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g><g transform="translate(1278,0)"><g><path d="M287 628Q287 635 230 637Q207 637 200 638T193 647Q193 655 197 667T204 682Q206 683 403 683Q570 682 590 682T630 676Q702 659 752 597T803 431Q803 275 696 151T444 3L430 1L236 0H125H72Q48 0 41 2T33 11Q33 13 36 25Q40 41 44 43T67 46Q94 46 127 49Q141 52 146 61Q149 65 218 339T287 628ZM703 469Q703 507 692 537T666 584T629 613T590 629T555 636Q553 636 541 636T512 636T479 637H436Q392 637 386 627Q384 623 313 339T242 52Q242 48 253 48T330 47Q335 47 349 47T373 46Q499 46 581 128Q617 164 640 212T683 339T703 469Z"></path></g><g transform="translate(861,363) scale(0.707)"><g><path d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z"></path></g></g></g></g></g></svg>
-              <text x="184" y="68" class="cap" text-anchor="end">tham khảo:</text><svg class="mj" data-mj="\pi" x="188" y="62.18" width="7.69" height="5.97" viewBox="0 -431 570 442" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M132 -11Q98 -11 98 22V33L111 61Q186 219 220 334L228 358H196Q158 358 142 355T103 336Q92 329 81 318T62 297T53 285Q51 284 38 284Q19 284 19 294Q19 300 38 329T93 391T164 429Q171 431 389 431Q549 431 553 430Q573 423 573 402Q573 371 541 360Q535 358 472 358H408L405 341Q393 269 393 222Q393 170 402 129T421 65T431 37Q431 20 417 5T381 -10Q370 -10 363 -7T347 17T331 77Q330 86 330 121Q330 170 339 226T357 318T367 358H269L268 354Q268 351 249 275T206 114T175 17Q164 -11 132 -11Z"></path></g></g></g></svg>
-              <svg class="mj mj-cap" data-mj="\to\ \tau_{\max}" x="67.59" y="89.1" width="45.41" height="9.03" viewBox="0 -511 3363.7 668.8" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M56 237T56 250T70 270H835Q719 357 692 493Q692 494 692 496T691 499Q691 511 708 511H711Q720 511 723 510T729 506T732 497T735 481T743 456Q765 389 816 336T935 261Q944 258 944 250Q944 244 939 241T915 231T877 212Q836 186 806 152T761 85T740 35T732 4Q730 -6 727 -8T711 -11Q691 -11 691 0Q691 7 696 25Q728 151 835 230H70Q56 237 56 250Z"></path></g><g transform="translate(1277.8,0)"><path d=""></path></g><g transform="translate(1527.8,0)"><g><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(470,-150) scale(0.707)"><g><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" transform="translate(833,0)"></path><path d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(1333,0)"></path></g></g></g></g></g></svg><text x="117" y="96" class="cap">chênh nhẹ</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-19.svg" width="242" height="104" alt="Tính chính xác có pi và tính gần đúng 0,2 D mũ 3 có thể chênh nhẹ" loading="lazy" decoding="async">
             <h3>4. Chú ý khi τ<sub>max</sub> rất gần [τ]</h3>
-            <p>Giáo trình tính bằng <span class="tex-inline" data-tex="W_o \approx 0{,}2D^{3}">W<sub>o</sub> ≈ 0,2D³</span> và <span class="tex-inline" data-tex="J_\rho \approx 0{,}1D^{4}">J<sub>ρ</sub> ≈ 0,1D⁴</span>; <strong>website tính và kết luận theo đúng cách này</strong>, giống khi làm bài. Tính chính xác có π (<span class="tex-inline" data-tex="\dfrac{\pi D^{3}}{16}">πD³/16</span>) chênh khoảng 2%.</p>
-            <p>Khi τ<sub>max</sub> rất gần [τ], hai cách có thể cho kết luận khác nhau. Ví dụ 8 của giáo trình (d = 75 mm, [τ] = 12 kN/cm²):
-              <span class="tex-inline" data-tex="\tau_{\max} \approx 11{,}85 \le 12">τ<sub>max</sub> ≈ 11,85 ≤ 12</span> → <strong>thỏa</strong> (như giáo trình); nếu tính có π thì <span class="tex-inline" data-tex="12{,}072 &gt; 12">12,072 &gt; 12</span>.</p>
-            <p class="card-note">Website kết luận theo giáo trình và ghi chú "Tham khảo" khi cách tính có π cho kết luận khác.</p>
+            <p><strong>Làm bài dùng <span class="tex-inline" data-tex="0{,}2D^{3}">0,2D³</span> và <span class="tex-inline" data-tex="0{,}1D^{4}">0,1D⁴</span> như giáo trình.</strong>
+              Website cũng tính và kết luận theo cách này (<span class="tex-inline" data-tex="W_o \approx 0{,}2D^{3}">W<sub>o</sub> ≈ 0,2D³</span>, <span class="tex-inline" data-tex="J_\rho \approx 0{,}1D^{4}">J<sub>ρ</sub> ≈ 0,1D⁴</span>).</p>
+            <details class="more-box"><summary>Xem thêm (không bắt buộc)</summary>
+              <p>Tính chính xác có π (<span class="tex-inline" data-tex="\dfrac{\pi D^{3}}{16}">πD³/16</span>) chênh khoảng 2%.</p>
+              <p>Khi τ<sub>max</sub> rất gần [τ], hai cách có thể cho kết luận khác nhau. Ví dụ 8 của giáo trình (d = 75 mm, [τ] = 12 kN/cm²):
+                <span class="tex-inline" data-tex="\tau_{\max} \approx 11{,}85 \le 12">τ<sub>max</sub> ≈ 11,85 ≤ 12</span> → <strong>thỏa</strong> (như giáo trình); nếu tính có π thì <span class="tex-inline" data-tex="12{,}072 &gt; 12">12,072 &gt; 12</span>.</p>
+              <p>Website kết luận theo giáo trình và ghi chú "Tham khảo" khi cách tính có π cho kết luận khác.</p>
+            </details>
           </article>
         </div>
       </div>
@@ -537,17 +376,7 @@
         <h2>Góc xoắn và điều kiện cứng</h2>
         <div class="rule-grid">
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Trục bị xoắn: đường thẳng trên mặt trục thành đường xoắn, mặt cắt xoay một góc phi">
-              <line x1="30" y1="34" x2="190" y2="34" class="mz-shaft-r"/>
-              <line x1="30" y1="70" x2="190" y2="70" class="mz-shaft-r"/>
-              <line x1="30" y1="34" x2="30" y2="70" class="mz-shaft-r"/>
-              <ellipse cx="190" cy="52" rx="9" ry="18" class="kb-end"/>
-              <line x1="30" y1="52" x2="190" y2="52" class="kb-fiber-0"/>
-              <path d="M30 52 C 90 52, 140 46, 190 37" class="kb-fiber"/>
-              <path d="M200 52 A 14 14 0 0 0 194 39" class="kb-phi"/>
-              <text x="212" y="44" class="lbl lbl-red" text-anchor="middle">φ</text>
-              <text x="110" y="96" class="cap" text-anchor="middle">mặt cắt xoay quanh trục một góc φ</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-20.svg" width="242" height="102" alt="Trục bị xoắn, đầu phải ngàm: đường thẳng trên mặt trục thành đường xoắn, mặt cắt đầu tự do xoay một góc phi" loading="lazy" decoding="async">
             <h3>1. Góc xoắn φ</h3>
             <p>Khi trục tròn chịu xoắn, mặt cắt ngang <strong>xoay</strong> quanh trục. Góc xoay giữa hai mặt cắt gọi là <strong>góc xoắn</strong> của đoạn trục đó.</p>
             <p class="formula" data-tex="\varphi = \dfrac{M_z \cdot l}{G \cdot J_\rho}\quad (\text{rad})">φ = M<sub>z</sub> · l / (G · J<sub>ρ</sub>)  (rad)</p>
@@ -556,18 +385,7 @@
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Phi dương: theo chiều kim đồng hồ; phi âm: ngược chiều kim đồng hồ">
-              <circle cx="62" cy="42" r="16" class="mz-face-r"/>
-              <path d="M62 16 A26 26 0 1 1 36 42" class="kb-cw"/>
-              <path d="M36 32 L30 43 L42 43 Z" class="kb-cw-head"/>
-              <text x="62" y="90" class="cap" text-anchor="middle">φ &gt; 0:</text>
-              <text x="62" y="104" class="cap" text-anchor="middle">theo chiều KĐH</text>
-              <circle cx="178" cy="42" r="16" class="mz-face-r"/>
-              <path d="M178 16 A26 26 0 1 0 204 42" class="kb-ccw"/>
-              <path d="M204 32 L198 43 L210 43 Z" class="kb-ccw-head"/>
-              <text x="178" y="90" class="cap" text-anchor="middle">φ &lt; 0:</text>
-              <text x="178" y="104" class="cap" text-anchor="middle">ngược chiều KĐH</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-21.svg" width="242" height="119" alt="Phi dương: theo chiều kim đồng hồ; phi âm: ngược chiều kim đồng hồ" loading="lazy" decoding="async">
             <h3>2. Trục nhiều đoạn</h3>
             <p>Tính φ cho <strong>từng đoạn</strong> rồi <strong>cộng lại</strong>:</p>
             <p class="formula" data-tex="\varphi_A = \sum \dfrac{M_z \cdot l}{G \cdot J_\rho}">φ<sub>A</sub> = Σ M<sub>z</sub> · l / (G · J<sub>ρ</sub>)</p>
@@ -575,15 +393,12 @@
               <li><strong>Giữ nguyên dấu của M<sub>z</sub></strong>; mỗi đoạn dùng J<sub>ρ</sub> của chính đoạn đó.</li>
               <li>Cách ghi của giáo trình: φ dương → xoắn <strong>theo chiều kim đồng hồ</strong>; φ âm → <strong>ngược chiều kim đồng hồ</strong>.</li>
             </ul>
+            <p>Dấu M<sub>z</sub> dùng để vẽ biểu đồ và để cộng. Dấu của φ là cách đọc kết quả: φ dương → mặt cắt xoay theo chiều kim đồng hồ (cách ghi của giáo trình).</p>
             <p class="card-note">Trên website: φ<sub>A</sub> là góc xoắn của mặt cắt đầu tự do A so với ngàm.</p>
           </article>
 
           <article class="rule-card">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Góc xoắn tỷ đối theta bằng góc xoắn trên một đơn vị chiều dài">
-              <svg class="mj" data-mj="\theta = \dfrac{\varphi}{l} = \dfrac{M_z}{G \cdot J_\rho}" x="66.13" y="10.39" width="107.73" height="35.22" viewBox="0 -1359 7182.1 2347.7" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M35 200Q35 302 74 415T180 610T319 704Q320 704 327 704T339 705Q393 701 423 656Q462 596 462 495Q462 380 417 261T302 66T168 -10H161Q125 -10 99 10T60 63T41 130T35 200ZM383 566Q383 668 330 668Q294 668 260 623T204 521T170 421T157 371Q206 370 254 370L351 371Q352 372 359 404T375 484T383 566ZM113 132Q113 26 166 26Q181 26 198 36T239 74T287 161T335 307L340 324H145Q145 321 136 286T120 208T113 132Z"></path></g><g transform="translate(746.8,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(1802.6,0)"><g><g transform="translate(220,678)"><path d="M92 210Q92 176 106 149T142 108T185 85T220 72L235 70L237 71L250 112Q268 170 283 211T322 299T370 375T429 423T502 442Q547 442 582 410T618 302Q618 224 575 152T457 35T299 -10Q273 -10 273 -12L266 -48Q260 -83 252 -125T241 -179Q236 -203 215 -212Q204 -218 190 -218Q159 -215 159 -185Q159 -175 214 -2L209 0Q204 2 195 5T173 14T147 28T120 46T94 71T71 103T56 142T50 190Q50 238 76 311T149 431H162Q183 431 183 423Q183 417 175 409Q134 361 114 300T92 210ZM574 278Q574 320 550 344T486 369Q437 369 394 329T323 218Q309 184 295 109L286 64Q304 62 306 62Q423 62 498 131T574 278Z"></path></g><g transform="translate(398,-686)"><path d="M117 59Q117 26 142 26Q179 26 205 131Q211 151 215 152Q217 153 225 153H229Q238 153 241 153T246 151T248 144Q247 138 245 128T234 90T214 43T183 6T137 -11Q101 -11 70 11T38 85Q38 97 39 102L104 360Q167 615 167 623Q167 626 166 628T162 632T157 634T149 635T141 636T132 637T122 637Q112 637 109 637T101 638T95 641T94 647Q94 649 96 661Q101 680 107 682T179 688Q194 689 213 690T243 693T254 694Q266 694 266 686Q266 675 193 386T118 83Q118 81 118 75T117 65V59Z"></path></g><rect width="854" height="60" x="120" y="220"></rect></g></g><g transform="translate(3174.3,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(4230.1,0)"><g><g transform="translate(785.1,676)"><g><path d="M289 629Q289 635 232 637Q208 637 201 638T194 648Q194 649 196 659Q197 662 198 666T199 671T201 676T203 679T207 681T212 683T220 683T232 684Q238 684 262 684T307 683Q386 683 398 683T414 678Q415 674 451 396L487 117L510 154Q534 190 574 254T662 394Q837 673 839 675Q840 676 842 678T846 681L852 683H948Q965 683 988 683T1017 684Q1051 684 1051 673Q1051 668 1048 656T1045 643Q1041 637 1008 637Q968 636 957 634T939 623Q936 618 867 340T797 59Q797 55 798 54T805 50T822 48T855 46H886Q892 37 892 35Q892 19 885 5Q880 0 869 0Q864 0 828 1T736 2Q675 2 644 2T609 1Q592 1 592 11Q592 13 594 25Q598 41 602 43T625 46Q652 46 685 49Q699 52 704 61Q706 65 742 207T813 490T848 631L654 322Q458 10 453 5Q451 4 449 3Q444 0 433 0Q418 0 415 7Q413 11 374 317L335 624L267 354Q200 88 200 79Q206 46 272 46H282Q288 41 289 37T286 19Q282 3 278 1Q274 0 267 0Q265 0 255 0T221 1T157 2Q127 2 95 1T58 0Q43 0 39 2T35 11Q35 13 38 25T43 40Q45 46 65 46Q135 46 154 86Q158 92 223 354T289 629Z"></path></g><g transform="translate(1003,-150) scale(0.707)"><path d="M347 338Q337 338 294 349T231 360Q211 360 197 356T174 346T162 335T155 324L153 320Q150 317 138 317Q117 317 117 325Q117 330 120 339Q133 378 163 406T229 440Q241 442 246 442Q271 442 291 425T329 392T367 375Q389 375 411 408T434 441Q435 442 449 442H462Q468 436 468 434Q468 430 463 420T449 399T432 377T418 358L411 349Q368 298 275 214T160 106L148 94L163 93Q185 93 227 82T290 71Q328 71 360 90T402 140Q406 149 409 151T424 153Q443 153 443 143Q443 138 442 134Q425 72 376 31T278 -11Q252 -11 232 6T193 40T155 57Q111 57 76 -3Q70 -11 59 -11H54H41Q35 -5 35 -2Q35 13 93 84Q132 129 225 214T340 322Q352 338 347 338Z"></path></g></g><g transform="translate(220,-686)"><g><path d="M50 252Q50 367 117 473T286 641T490 704Q580 704 633 653Q642 643 648 636T656 626L657 623Q660 623 684 649Q691 655 699 663T715 679T725 690L740 705H746Q760 705 760 698Q760 694 728 561Q692 422 692 421Q690 416 687 415T669 413H653Q647 419 647 422Q647 423 648 429T650 449T651 481Q651 552 619 605T510 659Q492 659 471 656T418 643T357 615T294 567T236 496T189 394T158 260Q156 242 156 221Q156 173 170 136T206 79T256 45T308 28T353 24Q407 24 452 47T514 106Q517 114 529 161T541 214Q541 222 528 224T468 227H431Q425 233 425 235T427 254Q431 267 437 273H454Q494 271 594 271Q634 271 659 271T695 272T707 272Q721 272 721 263Q721 261 719 249Q714 230 709 228Q706 227 694 227Q674 227 653 224Q646 221 643 215T629 164Q620 131 614 108Q589 6 586 3Q584 1 581 1Q571 1 553 21T530 52Q530 53 528 52T522 47Q448 -22 322 -22Q201 -22 126 55T50 252Z"></path></g><g transform="translate(1008.2,0)"><path d="M78 250Q78 274 95 292T138 310Q162 310 180 294T199 251Q199 226 182 208T139 190T96 207T78 250Z"></path></g><g transform="translate(1508.4,0)"><g><path d="M447 625Q447 637 354 637H329Q323 642 323 645T325 664Q329 677 335 683H352Q393 681 498 681Q541 681 568 681T605 682T619 682Q633 682 633 672Q633 670 630 658Q626 642 623 640T604 637Q552 637 545 623Q541 610 483 376Q420 128 419 127Q397 64 333 21T195 -22Q137 -22 97 8T57 88Q57 130 80 152T132 174Q177 174 182 130Q182 98 164 80T123 56Q115 54 115 53T122 44Q148 15 197 15Q235 15 271 47T324 130Q328 142 387 380T447 625Z"></path></g><g transform="translate(588,-150) scale(0.707)"><path d="M58 -216Q25 -216 23 -186Q23 -176 73 26T127 234Q143 289 182 341Q252 427 341 441Q343 441 349 441T359 442Q432 442 471 394T510 276Q510 219 486 165T425 74T345 13T266 -10H255H248Q197 -10 165 35L160 41L133 -71Q108 -168 104 -181T92 -202Q76 -216 58 -216ZM424 322Q424 359 407 382T357 405Q322 405 287 376T231 300Q217 269 193 170L176 102Q193 26 260 26Q298 26 334 62Q367 92 389 158T418 266T424 322Z"></path></g></g></g><rect width="2712" height="60" x="120" y="220"></rect></g></g></g></g></svg>
-              <text x="120" y="66" class="cap" text-anchor="middle">rad/cm  × 100  →  rad/m</text>
-              <text x="82" y="96" class="cap" text-anchor="end">rad/m  ×</text><svg class="mj mj-cap" data-mj="\dfrac{180}{\pi}" x="87" y="79.22" width="24.25" height="25.49" viewBox="0 -1342 1940 2039" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><g transform="translate(220,676)"><path d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z" transform="translate(500,0)"></path><path d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(1000,0)"></path></g><g transform="translate(685,-686)"><path d="M132 -11Q98 -11 98 22V33L111 61Q186 219 220 334L228 358H196Q158 358 142 355T103 336Q92 329 81 318T62 297T53 285Q51 284 38 284Q19 284 19 294Q19 300 38 329T93 391T164 429Q171 431 389 431Q549 431 553 430Q573 423 573 402Q573 371 541 360Q535 358 472 358H408L405 341Q393 269 393 222Q393 170 402 129T421 65T431 37Q431 20 417 5T381 -10Q370 -10 363 -7T347 17T331 77Q330 86 330 121Q330 170 339 226T357 318T367 358H269L268 354Q268 351 249 275T206 114T175 17Q164 -11 132 -11Z"></path></g><rect width="1700" height="60" x="120" y="220"></rect></g></g></g></g></svg><text x="114" y="96" class="cap">→  độ/m</text>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-22.svg" width="242" height="113" alt="Góc xoắn tỷ đối theta bằng góc xoắn trên một đơn vị chiều dài; đổi rad/cm sang rad/m và độ/m" loading="lazy" decoding="async">
             <h3>3. Góc xoắn tỷ đối θ</h3>
             <p>θ là góc xoắn trên <strong>một đơn vị chiều dài</strong>:</p>
             <p class="formula" data-tex="\theta = \dfrac{M_z}{G \cdot J_\rho}">θ = M<sub>z</sub> / (G · J<sub>ρ</sub>)</p>
@@ -595,14 +410,7 @@
           </article>
 
           <article class="rule-card" id="dieu-kien-cung">
-            <svg class="rule-svg" viewBox="0 0 240 110" role="img" aria-label="Điều kiện cứng: theta max nhỏ hơn hoặc bằng [theta]">
-              <rect x="30" y="22" width="180" height="14" rx="7" class="kb-track"/>
-              <rect x="30" y="22" width="100" height="14" rx="7" class="kb-ok"/>
-              <line x1="170" y1="14" x2="170" y2="44" class="kb-limit"/>
-              <svg class="mj mj-cap" data-mj="[\theta]" x="163.08" y="47.88" width="13.84" height="13.5" viewBox="0 -750 1025 1000" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M118 -250V750H255V710H158V-210H255V-250H118Z"></path></g><g transform="translate(278,0)"><path d="M35 200Q35 302 74 415T180 610T319 704Q320 704 327 704T339 705Q393 701 423 656Q462 596 462 495Q462 380 417 261T302 66T168 -10H161Q125 -10 99 10T60 63T41 130T35 200ZM383 566Q383 668 330 668Q294 668 260 623T204 521T170 421T157 371Q206 370 254 370L351 371Q352 372 359 404T375 484T383 566ZM113 132Q113 26 166 26Q181 26 198 36T239 74T287 161T335 307L340 324H145Q145 321 136 286T120 208T113 132Z"></path></g><g transform="translate(747,0)"><path d="M22 710V750H159V-250H22V-210H119V710H22Z"></path></g></g></g></svg>
-              <svg class="mj mj-cap" data-mj="\theta_{\max}" x="67.39" y="48.48" width="25.22" height="11.65" viewBox="0 -705 1867.9 862.8" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><path d="M35 200Q35 302 74 415T180 610T319 704Q320 704 327 704T339 705Q393 701 423 656Q462 596 462 495Q462 380 417 261T302 66T168 -10H161Q125 -10 99 10T60 63T41 130T35 200ZM383 566Q383 668 330 668Q294 668 260 623T204 521T170 421T157 371Q206 370 254 370L351 371Q352 372 359 404T375 484T383 566ZM113 132Q113 26 166 26Q181 26 198 36T239 74T287 161T335 307L340 324H145Q145 321 136 286T120 208T113 132Z"></path></g><g transform="translate(502,-150) scale(0.707)"><g><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" transform="translate(833,0)"></path><path d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(1333,0)"></path></g></g></g></g></g></svg>
-              <svg class="mj mj-red" data-mj="\theta_{\max} = \dfrac{|M_z|}{G \cdot J_\rho} \le [\theta]" x="56.16" y="67.64" width="127.68" height="36.72" viewBox="0 -1459 8512.1 2447.7" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><path d="M35 200Q35 302 74 415T180 610T319 704Q320 704 327 704T339 705Q393 701 423 656Q462 596 462 495Q462 380 417 261T302 66T168 -10H161Q125 -10 99 10T60 63T41 130T35 200ZM383 566Q383 668 330 668Q294 668 260 623T204 521T170 421T157 371Q206 370 254 370L351 371Q352 372 359 404T375 484T383 566ZM113 132Q113 26 166 26Q181 26 198 36T239 74T287 161T335 307L340 324H145Q145 321 136 286T120 208T113 132Z"></path></g><g transform="translate(502,-150) scale(0.707)"><g><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" transform="translate(833,0)"></path><path d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(1333,0)"></path></g></g></g><g transform="translate(2145.7,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(3201.5,0)"><g><g transform="translate(507.1,709.5)"><g transform="translate(0 -0.5)"><path d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path></g><g transform="translate(278,0)"><g><path d="M289 629Q289 635 232 637Q208 637 201 638T194 648Q194 649 196 659Q197 662 198 666T199 671T201 676T203 679T207 681T212 683T220 683T232 684Q238 684 262 684T307 683Q386 683 398 683T414 678Q415 674 451 396L487 117L510 154Q534 190 574 254T662 394Q837 673 839 675Q840 676 842 678T846 681L852 683H948Q965 683 988 683T1017 684Q1051 684 1051 673Q1051 668 1048 656T1045 643Q1041 637 1008 637Q968 636 957 634T939 623Q936 618 867 340T797 59Q797 55 798 54T805 50T822 48T855 46H886Q892 37 892 35Q892 19 885 5Q880 0 869 0Q864 0 828 1T736 2Q675 2 644 2T609 1Q592 1 592 11Q592 13 594 25Q598 41 602 43T625 46Q652 46 685 49Q699 52 704 61Q706 65 742 207T813 490T848 631L654 322Q458 10 453 5Q451 4 449 3Q444 0 433 0Q418 0 415 7Q413 11 374 317L335 624L267 354Q200 88 200 79Q206 46 272 46H282Q288 41 289 37T286 19Q282 3 278 1Q274 0 267 0Q265 0 255 0T221 1T157 2Q127 2 95 1T58 0Q43 0 39 2T35 11Q35 13 38 25T43 40Q45 46 65 46Q135 46 154 86Q158 92 223 354T289 629Z"></path></g><g transform="translate(1003,-150) scale(0.707)"><path d="M347 338Q337 338 294 349T231 360Q211 360 197 356T174 346T162 335T155 324L153 320Q150 317 138 317Q117 317 117 325Q117 330 120 339Q133 378 163 406T229 440Q241 442 246 442Q271 442 291 425T329 392T367 375Q389 375 411 408T434 441Q435 442 449 442H462Q468 436 468 434Q468 430 463 420T449 399T432 377T418 358L411 349Q368 298 275 214T160 106L148 94L163 93Q185 93 227 82T290 71Q328 71 360 90T402 140Q406 149 409 151T424 153Q443 153 443 143Q443 138 442 134Q425 72 376 31T278 -11Q252 -11 232 6T193 40T155 57Q111 57 76 -3Q70 -11 59 -11H54H41Q35 -5 35 -2Q35 13 93 84Q132 129 225 214T340 322Q352 338 347 338Z"></path></g></g><g transform="translate(1659.8,0) translate(0 -0.5)"><path d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path></g></g><g transform="translate(220,-686)"><g><path d="M50 252Q50 367 117 473T286 641T490 704Q580 704 633 653Q642 643 648 636T656 626L657 623Q660 623 684 649Q691 655 699 663T715 679T725 690L740 705H746Q760 705 760 698Q760 694 728 561Q692 422 692 421Q690 416 687 415T669 413H653Q647 419 647 422Q647 423 648 429T650 449T651 481Q651 552 619 605T510 659Q492 659 471 656T418 643T357 615T294 567T236 496T189 394T158 260Q156 242 156 221Q156 173 170 136T206 79T256 45T308 28T353 24Q407 24 452 47T514 106Q517 114 529 161T541 214Q541 222 528 224T468 227H431Q425 233 425 235T427 254Q431 267 437 273H454Q494 271 594 271Q634 271 659 271T695 272T707 272Q721 272 721 263Q721 261 719 249Q714 230 709 228Q706 227 694 227Q674 227 653 224Q646 221 643 215T629 164Q620 131 614 108Q589 6 586 3Q584 1 581 1Q571 1 553 21T530 52Q530 53 528 52T522 47Q448 -22 322 -22Q201 -22 126 55T50 252Z"></path></g><g transform="translate(1008.2,0)"><path d="M78 250Q78 274 95 292T138 310Q162 310 180 294T199 251Q199 226 182 208T139 190T96 207T78 250Z"></path></g><g transform="translate(1508.4,0)"><g><path d="M447 625Q447 637 354 637H329Q323 642 323 645T325 664Q329 677 335 683H352Q393 681 498 681Q541 681 568 681T605 682T619 682Q633 682 633 672Q633 670 630 658Q626 642 623 640T604 637Q552 637 545 623Q541 610 483 376Q420 128 419 127Q397 64 333 21T195 -22Q137 -22 97 8T57 88Q57 130 80 152T132 174Q177 174 182 130Q182 98 164 80T123 56Q115 54 115 53T122 44Q148 15 197 15Q235 15 271 47T324 130Q328 142 387 380T447 625Z"></path></g><g transform="translate(588,-150) scale(0.707)"><path d="M58 -216Q25 -216 23 -186Q23 -176 73 26T127 234Q143 289 182 341Q252 427 341 441Q343 441 349 441T359 442Q432 442 471 394T510 276Q510 219 486 165T425 74T345 13T266 -10H255H248Q197 -10 165 35L160 41L133 -71Q108 -168 104 -181T92 -202Q76 -216 58 -216ZM424 322Q424 359 407 382T357 405Q322 405 287 376T231 300Q217 269 193 170L176 102Q193 26 260 26Q298 26 334 62Q367 92 389 158T418 266T424 322Z"></path></g></g></g><rect width="2712" height="60" x="120" y="220"></rect></g></g><g transform="translate(6431.3,0)"><path d="M674 636Q682 636 688 630T694 615T687 601Q686 600 417 472L151 346L399 228Q687 92 691 87Q694 81 694 76Q694 58 676 56H670L382 192Q92 329 90 331Q83 336 83 348Q84 359 96 365Q104 369 382 500T665 634Q669 636 674 636ZM84 -118Q84 -108 99 -98H678Q694 -104 694 -118Q694 -130 679 -138H98Q84 -131 84 -118Z"></path></g><g transform="translate(7487.1,0)"><path d="M118 -250V750H255V710H158V-210H255V-250H118Z"></path></g><g transform="translate(7765.1,0)"><path d="M35 200Q35 302 74 415T180 610T319 704Q320 704 327 704T339 705Q393 701 423 656Q462 596 462 495Q462 380 417 261T302 66T168 -10H161Q125 -10 99 10T60 63T41 130T35 200ZM383 566Q383 668 330 668Q294 668 260 623T204 521T170 421T157 371Q206 370 254 370L351 371Q352 372 359 404T375 484T383 566ZM113 132Q113 26 166 26Q181 26 198 36T239 74T287 161T335 307L340 324H145Q145 321 136 286T120 208T113 132Z"></path></g><g transform="translate(8234.1,0)"><path d="M22 710V750H159V-250H22V-210H119V710H22Z"></path></g></g></g></svg>
-            </svg>
+            <img class="rule-svg tikz-fig" src="hinh/x-23.svg" width="242" height="100" alt="Điều kiện cứng: theta max nhỏ hơn hoặc bằng [theta]" loading="lazy" decoding="async">
             <h3>4. Điều kiện cứng</h3>
             <p>Góc xoắn tỷ đối lớn nhất không được vượt quá góc xoắn tỷ đối cho phép:</p>
             <p class="formula" data-tex="\theta_{\max} = \dfrac{|M_z|}{G \cdot J_\rho} \le [\theta]">θ<sub>max</sub> = |M<sub>z</sub>| / (G · J<sub>ρ</sub>) ≤ [θ]</p>
@@ -610,8 +418,16 @@
               <li>[θ] cho trong sổ tay kỹ thuật; thường <span class="tex-inline" data-tex="[\theta] = 0{,}15">[θ] = 0,15</span> độ/m.</li>
               <li>Ba dạng: kiểm tra cứng; tải trọng cho phép <span class="tex-inline" data-tex="M_z \le [\theta] \cdot G \cdot J_\rho">M<sub>z</sub> ≤ [θ]·G·J<sub>ρ</sub></span>; chọn kích thước <span class="tex-inline" data-tex="D \ge \sqrt[4]{\dfrac{M_z}{0{,}1 \cdot G \cdot [\theta]}}">D ≥ ∜(M<sub>z</sub> / (0,1·G·[θ]))</span>.</li>
             </ul>
-            <p class="card-note">Công cụ bên dưới làm dạng <strong>kiểm tra cứng</strong>. Nhớ đổi θ và [θ] về <strong>cùng đơn vị</strong> trước khi so sánh.</p>
+            <p class="card-note">Công cụ bên dưới làm được cả 3 dạng: <strong>kiểm tra cứng</strong>, <strong>chọn kích thước</strong> (đường kính D), <strong>tìm tải trọng cho phép</strong> (từng đoạn). Nhớ đổi θ và [θ] về <strong>cùng đơn vị</strong> trước khi so sánh.</p>
           </article>
+        </div>
+        <div class="sign-box unit-box">
+          <p class="sign-box-title">Mẹo đổi đơn vị</p>
+          <ul>
+            <li>1 kN·m = 100 kN·cm</li>
+            <li>rad/cm × 100 = rad/m</li>
+            <li>rad × 57,3 = độ</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -629,7 +445,7 @@
               <li>N: công suất (<strong>kW</strong>); n: tốc độ quay (<strong>vòng/phút</strong>) → m (<strong>kN·m</strong>).</li>
               <li>Tương đương: <span class="tex-inline" data-tex="m = 9550 \cdot \dfrac{N}{n}\ (\text{N·m})">m = 9550 · N / n (N·m)</span>.</li>
             </ul>
-            <p class="card-note">Đơn vị do giảng viên xác nhận. Công suất lớn ở tốc độ quay chậm → mômen xoắn lớn.</p>
+            <p class="card-note">Công suất lớn ở tốc độ quay chậm → mômen xoắn lớn.</p>
           </div>
           <div class="power-form">
             <div class="stiff-fields">
@@ -656,9 +472,9 @@
       <div class="container">
         <p class="section-tag">Thực hành</p>
         <h2 id="tu-tao-mz">Tự tạo bài toán xoắn: M<sub>z</sub>, ứng suất tiếp τ, kiểm tra bền, góc xoắn, kiểm tra cứng</h2>
-        <p class="note-scope"><strong>Phạm vi hỗ trợ của phiên bản hiện tại:</strong> trục nằm ngang, <strong>đầu trái tự do</strong>,
-          <strong>đầu phải là ngàm</strong>, chỉ có mômen xoắn tập trung, vị trí <span class="tex-inline" data-tex="0 \le x &lt; L">0 ≤ x &lt; L</span> (x đo từ đầu trái).
-          Tối đa 6 mômen (giới hạn giao diện). Có thể đặt nhiều mômen tại cùng một vị trí.</p>
+        <p class="note-scope"><strong>Công cụ này làm được:</strong> trục nằm ngang, <strong>đầu trái tự do</strong>,
+          <strong>đầu phải là ngàm</strong>, chỉ có mômen xoắn tập trung, đặt tại <span class="tex-inline" data-tex="0 \le x &lt; L">0 ≤ x &lt; L</span> (x đo từ đầu trái).
+          Nhập tối đa 6 mômen. Có thể đặt nhiều mômen tại cùng một vị trí.</p>
 
         <div class="tool-howto">
           <p class="tool-howto-title">Cách dùng (lần đầu làm theo thứ tự)</p>
@@ -693,6 +509,7 @@
             <fieldset class="field-group">
               <legend>Mômen xoắn ngoài (tập trung)</legend>
               <p class="field-note">Với mỗi mômen ngoài, chọn rõ <strong>Mômen dương (+)</strong> hoặc <strong>Mômen âm (−)</strong>. Dấu của mômen dùng trong bài được xác định theo lựa chọn này.</p>
+              <p class="field-note">Chọn dấu theo giáo trình: vẽ từ trái sang phải, bước nhảy theo chiều mômen ngoại lực; mômen làm biểu đồ nhảy lên chọn (+), nhảy xuống chọn (−). Nếu đề đã ghi dấu thì chọn theo đề.</p>
               <div id="mz-moments" class="load-list"></div>
               <button type="button" class="btn btn-outline btn-small" id="mz-add">+ Thêm mômen</button>
               <p class="field-error" id="mz-err-moments"></p>
@@ -713,7 +530,7 @@
               <svg id="mz-svg" class="nz-svg" viewBox="0 0 640 200" role="img" aria-label="Sơ đồ trục và biểu đồ M z"></svg>
               <p class="figure-placeholder" id="mz-placeholder">Bấm <strong>“Vẽ sơ đồ trục”</strong> để vẽ trục theo dữ liệu bạn nhập.</p>
               <p class="figure-stale" id="mz-stale" hidden>Dữ liệu đã thay đổi. Bấm <strong>“Vẽ sơ đồ trục”</strong> để vẽ lại.</p>
-              <p class="figure-legend" id="mz-legend" hidden>Dấu của mômen dùng trong bài được xác định theo lựa chọn (+)/(−). Ký hiệu mũi tên trên hình chỉ để minh họa.</p>
+              <p class="figure-legend" id="mz-legend" hidden>Dấu của mômen dùng trong bài được xác định theo lựa chọn (+)/(−). Hình vẽ theo lựa chọn (+)/(−) của bạn.</p>
               <div class="builder-actions">
                 <button type="button" class="btn" id="mz-btn-full" disabled aria-pressed="false">Vẽ biểu đồ M<sub>z</sub></button>
                 <button type="button" class="btn btn-outline" id="mz-btn-guide" disabled aria-pressed="false">Hướng dẫn tôi vẽ</button>
@@ -765,6 +582,7 @@
 
   <script src="vendor/katex/katex.min.js"></script>
   <script src="js/cong-thuc.js"></script>
+  <script src="js/tikz-ve.js"></script>
   <script src="js/main.js"></script>
   <script src="js/giao-dien.js"></script>
   <script src="js/luyen-tap.js"></script>

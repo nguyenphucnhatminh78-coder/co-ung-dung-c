@@ -11,6 +11,11 @@
 
   var EXAMPLE = { L: "6", supA: "pin", supB: "roller", P: "10", Pdir: "down", a: "2", m0: "6", m0dir: "ccw", b: "4" };
 
+  /* Số liệu cho nút "Giải tiếp ví dụ này" ở mục Hướng dẫn từng bước.
+   * Ví dụ mẫu chỉ có dầm AB (A gối cố định, B gối di động) và lực P hướng xuống tại C, không cho số;
+   * chọn L = 7 m, AC = 3 m (đúng tỉ lệ AC/AB trên hình minh họa), P = 10 kN, không có m0. */
+  var GUIDED = { L: "7", supA: "pin", supB: "roller", P: "10", Pdir: "down", a: "3", m0: "0", m0dir: "ccw", b: "0" };
+
   /* Kích thước hình vẽ (đơn vị của viewBox 480 × 270) */
   var X0 = 60;
   var X1 = 420;
@@ -86,8 +91,8 @@
     if (isNaN(L)) errors.L = notNumber;
     else if (L <= 0) errors.L = "Chiều dài dầm L phải lớn hơn 0.";
 
-    if (raw.supA !== "pin") errors.supA = "Hiện mới hỗ trợ trường hợp A là gối cố định.";
-    if (raw.supB !== "roller") errors.supB = "Hiện mới hỗ trợ trường hợp B là gối di động.";
+    if (raw.supA !== "pin") errors.supA = "Công cụ này chỉ giải được khi A là gối cố định.";
+    if (raw.supB !== "roller") errors.supB = "Công cụ này chỉ giải được khi B là gối di động.";
 
     if (isNaN(P)) errors.P = notNumber;
     else if (P < 0) errors.P = "Nhập độ lớn P ≥ 0. Muốn đổi chiều lực, hãy chọn ở ô “Chiều của P”.";
@@ -106,7 +111,7 @@
     if (!(m0 === 0)) {
       if (isNaN(b)) errors.b = notNumber;
       else if (!validL) errors.b = "Hãy nhập chiều dài L hợp lệ trước.";
-      else if (b < -EPS || b > L + EPS) errors.b = "Vị trí hiển thị m₀ phải nằm trên dầm: 0 ≤ b ≤ L = " + fmt(L) + " m.";
+      else if (b < -EPS || b > L + EPS) errors.b = "Vị trí vẽ m₀ phải nằm trên dầm: 0 ≤ b ≤ L = " + fmt(L) + " m.";
     }
 
     if (Object.keys(errors).length) return { errors: errors };
@@ -168,16 +173,24 @@
     return t;
   }
 
+  // Đường kích thước kiểu tập bài giảng: đường gióng mảnh, hai đầu mũi tên Latex
   function dimension(parent, xs, xe, y, text) {
     var g = el("g", { "class": "dim" }, parent);
-    el("line", { x1: xs, y1: y, x2: xe, y2: y }, g);
-    el("line", { x1: xs, y1: y - 5, x2: xs, y2: y + 5 }, g);
-    el("line", { x1: xe, y1: y - 5, x2: xe, y2: y + 5 }, g);
+    var main = { x1: xs, y1: y, x2: xe, y2: y, "class": "dim-main" };
+    if (xe - xs >= 16) { main["marker-start"] = "url(#tz-dim)"; main["marker-end"] = "url(#tz-dim)"; }
+    el("line", main, g);
+    el("line", { x1: xs, y1: y - 8, x2: xs, y2: y + 3, "class": "dim-ext" }, g);
+    el("line", { x1: xe, y1: y - 8, x2: xe, y2: y + 3, "class": "dim-ext" }, g);
     var t = el("text", { x: (xs + xe) / 2, y: y - 4, "class": "dim-text", "text-anchor": "middle" }, g);
     t.textContent = text;
   }
 
   function draw(svg, d) {
+    drawFigure(svg, d);
+    if (typeof window !== "undefined" && window.TikzVe) window.TikzVe.typeset(svg);
+  }
+
+  function drawFigure(svg, d) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var s = (X1 - X0) / d.L;
     var xp = X0 + d.a * s;
@@ -185,14 +198,10 @@
     var top = BEAM_Y - 8;
     var bottom = BEAM_Y + 8;
 
-    // Gối đỡ (ẩn khi giải phóng liên kết)
+    // Gối đỡ (ẩn khi giải phóng liên kết): gối cố định A, gối di động B như \pinsup, \rollsup của tập bài giảng
     var sup = el("g", { "class": "beam-supports" }, svg);
-    el("polygon", { points: X0 + "," + bottom + " " + (X0 - 14) + ",137 " + (X0 + 14) + ",137", "class": "support-shape" }, sup);
-    el("rect", { x: X0 - 24, y: 137, width: 48, height: 8, fill: "url(#hatch)" }, sup);
-    el("polygon", { points: X1 + "," + bottom + " " + (X1 - 12) + ",131 " + (X1 + 12) + ",131", "class": "support-shape" }, sup);
-    el("circle", { cx: X1 - 8, cy: 136, r: 5, "class": "roller" }, sup);
-    el("circle", { cx: X1 + 8, cy: 136, r: 5, "class": "roller" }, sup);
-    el("rect", { x: X1 - 24, y: 141, width: 48, height: 8, fill: "url(#hatch)" }, sup);
+    window.TikzVe.pin(sup, X0, bottom, 54);
+    window.TikzVe.roller(sup, X1, bottom, 54);
 
     // Dầm
     el("rect", { x: X0, y: top, width: X1 - X0, height: 16, "class": "body beam-body" }, svg);
@@ -299,7 +308,7 @@
       ? "Lực P = " + Pv + " kN, thẳng đứng hướng " + (d.Pdown ? "xuống" : "lên") + ", đặt cách A một đoạn a = " + fmt(d.a) + " m."
       : "Không có lực tập trung P (P = 0).");
     loads.push(hasM
-      ? "Mômen " + M0 + " = " + mv + " kN·m, quay " + (d.m0ccw ? "ngược" : "cùng") + " chiều kim đồng hồ (hiển thị trên hình tại b = " + fmt(d.b) + " m; b không ảnh hưởng kết quả tính)."
+      ? "Mômen " + M0 + " = " + mv + " kN·m, quay " + (d.m0ccw ? "ngược" : "cùng") + " chiều kim đồng hồ (vẽ trên hình tại b = " + fmt(d.b) + " m; b không làm đổi kết quả)."
       : "Không có mômen tập trung (" + M0 + " = 0).");
     steps.push({
       title: "Xác định lực chủ động",
@@ -572,13 +581,28 @@
       updateStepButtons();
     });
 
-    exampleBtn.addEventListener("click", function () {
-      Object.keys(EXAMPLE).forEach(function (k) {
-        form.elements[k].value = EXAMPLE[k];
+    // Điền số liệu vào form rồi vẽ sơ đồ (như bấm "Vẽ sơ đồ")
+    function loadData(values) {
+      Object.keys(values).forEach(function (k) {
+        form.elements[k].value = values[k];
       });
       if (form.requestSubmit) form.requestSubmit();
       else form.querySelector("[type=submit]").click();
+    }
+
+    exampleBtn.addEventListener("click", function () {
+      loadData(EXAMPLE);
     });
+
+    // Nút "Giải tiếp ví dụ này →": nhập ví dụ mẫu vào công cụ, vẽ sơ đồ, giải phóng liên kết.
+    // Việc cuộn tới hình của công cụ do lệnh "Vẽ sơ đồ" đảm nhận (như khi bấm nút Vẽ sơ đồ).
+    var continueBtn = document.getElementById("btn-continue-example");
+    if (continueBtn) {
+      continueBtn.addEventListener("click", function () {
+        loadData(GUIDED);
+        if (current) setReleased(true);
+      });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);
