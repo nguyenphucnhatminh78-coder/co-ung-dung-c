@@ -253,6 +253,85 @@
     show(1);
   }
 
+  // Thu gọn lý thuyết (A1): mỗi section[data-fold] chỉ hiện nhãn, tiêu đề, một dòng tóm tắt và nút mở.
+  // Liên kết tới một chỗ bên trong phần đang thu gọn thì tự mở phần đó trước.
+  function initFold() {
+    var n = 0;
+    Array.prototype.forEach.call(document.querySelectorAll("section[data-fold]"), function (sec) {
+      var box = sec.querySelector(".container");
+      var h2 = box && box.querySelector("h2");
+      if (!h2) return;
+      var body = document.createElement("div");
+      body.className = "fold-body";
+      body.id = "fold-" + (++n);
+      body.hidden = true;
+      while (h2.nextSibling) body.appendChild(h2.nextSibling);
+      var bar = document.createElement("div");
+      bar.className = "fold-bar";
+      var lead = document.createElement("p");
+      lead.className = "fold-lead";
+      lead.innerHTML = sec.getAttribute("data-fold-lead") || "";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-outline btn-small fold-btn";
+      btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-controls", body.id);
+      var label = sec.getAttribute("data-fold-btn") || "Xem";
+      btn.textContent = label;
+      btn.addEventListener("click", function () { setOpen(!body.hidden ? false : true); });
+      function setOpen(open) {
+        body.hidden = !open;
+        sec.classList.toggle("is-folded", !open);
+        btn.setAttribute("aria-expanded", String(open));
+        btn.textContent = open ? "Thu gọn" : label;
+      }
+      sec._foldOpen = function () { setOpen(true); };
+      bar.appendChild(lead);
+      bar.appendChild(btn);
+      box.insertBefore(bar, h2.nextSibling);
+      box.appendChild(body);
+      sec.classList.add("is-folded");
+    });
+  }
+
+  function openFoldFor(target) {
+    var sec = target && target.closest ? target.closest("section[data-fold]") : null;
+    if (sec && sec._foldOpen && sec.classList.contains("is-folded")) sec._foldOpen();
+  }
+
+  function initFoldLinks() {
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest("a[href^='#']") : null;
+      if (!a || a.hasAttribute("data-try")) return;
+      var id = decodeURIComponent(a.getAttribute("href").slice(1));
+      if (id) openFoldFor(document.getElementById(id));
+    });
+    function fromHash() {
+      var id = decodeURIComponent(location.hash.slice(1));
+      var t = id && document.getElementById(id);
+      if (t && t.closest("section[data-fold].is-folded")) { openFoldFor(t); t.scrollIntoView(); }
+    }
+    window.addEventListener("hashchange", fromHash);
+    fromHash();
+  }
+
+  // Nút "Làm thử 1 bài" (A1): nạp ví dụ có sẵn, mở chế độ hướng dẫn từng bước rồi cuộn tới đó.
+  function initTry() {
+    Array.prototype.forEach.call(document.querySelectorAll("a.btn-try"), function (a) {
+      a.addEventListener("click", function (e) {
+        var clicks = (a.getAttribute("data-try") || "").split("|").filter(Boolean);
+        var show = document.querySelector(a.getAttribute("data-try-show") || a.getAttribute("href"));
+        if (!clicks.length && !show) return;
+        e.preventDefault();
+        clicks.forEach(function (sel) { var el = document.querySelector(sel); if (el && !el.disabled) el.click(); });
+        if (show) {
+          openFoldFor(show);
+          show.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+  }
+
   // "Nhìn hình, chọn dấu": bấm sai thì giải thích vì sao, bấm đúng thì mở câu tiếp theo
   function initSignPick() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-sign-pick]"), function (box) {
@@ -281,5 +360,8 @@
     initQuiz();
     initStepper();
     initSignPick();
+    initFold();
+    initFoldLinks();
+    initTry();
   });
 })();

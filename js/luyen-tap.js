@@ -127,9 +127,14 @@
         return "<div class=\"field lt-q\" data-j=\"" + j + "\"><label for=\"" + id + "\">" + q.label + (q.unit ? " <span class=\"lt-unit\">(" + q.unit + ")</span>" : "") + "</label>" +
           "<div class=\"lt-row\">" + input + "<span class=\"lt-mark\" aria-live=\"polite\"></span></div><p class=\"lt-msg\"></p></div>";
       }).join("");
-      return "<article class=\"lt-card\" data-k=\"" + k + "\">" +
+      // opts.fold: mỗi bài chỉ hiện tên bài và nút "Làm bài này" (A1: trang ngắn hơn); bấm thì mở đề và ô trả lời
+      var bodyId = prefix + "-body-" + k;
+      return "<article class=\"lt-card" + (opts.fold ? " is-folded" : "") + "\" data-k=\"" + k + "\">" +
         "<header class=\"lt-head\"><span class=\"lt-num\">" + (k + 1) + "</span><div><h3>" + ex.title + "</h3>" +
-        (ex.tag ? "<p class=\"lt-tag\">" + ex.tag + "</p>" : "") + "</div></header>" +
+        (ex.tag ? "<p class=\"lt-tag\">" + ex.tag + "</p>" : "") + "</div>" +
+        (opts.fold ? "<button type=\"button\" class=\"btn btn-outline btn-small lt-toggle\" aria-expanded=\"false\" aria-controls=\"" + bodyId + "\">Làm bài</button>" : "") +
+        "</header>" +
+        "<div class=\"lt-body\" id=\"" + bodyId + "\"" + (opts.fold ? " hidden" : "") + ">" +
         (ex.figure ? "<figure class=\"lt-figure\"><svg class=\"nz-svg lt-fig-svg" + (opts.figureClass ? " " + opts.figureClass : "") + "\" role=\"img\" aria-label=\"Hình đề " + ex.title.replace(/<[^>]*>/g, "") + "\"></svg>" +
           "<figcaption>" + (ex.figureCaption || "Sơ đồ đề bài (vẽ theo số liệu của đề)") + "</figcaption></figure>" : "") +
         "<div class=\"lt-text\">" + ex.text + "</div>" +
@@ -138,12 +143,20 @@
         (ex.open ? "<button type=\"button\" class=\"btn btn-outline lt-open\">Mở đề trong công cụ</button>" : "") +
         "<button type=\"button\" class=\"btn btn-outline lt-show\" aria-expanded=\"false\">Xem đáp số</button></div>" +
         "<p class=\"lt-score\" role=\"status\"></p>" +
-        "<div class=\"lt-solution\" hidden>" + ex.solution + "</div></article>";
+        "<div class=\"lt-solution\" hidden>" + ex.solution + "</div></div></article>";
     }).join("");
 
     container.querySelectorAll(".lt-card").forEach(function (card) {
       var ex = list[Number(card.getAttribute("data-k"))];
       var score = card.querySelector(".lt-score");
+      var toggle = card.querySelector(".lt-toggle");
+      if (toggle) toggle.addEventListener("click", function () {
+        var body = card.querySelector(".lt-body");
+        body.hidden = !body.hidden;
+        card.classList.toggle("is-folded", body.hidden);
+        toggle.setAttribute("aria-expanded", String(!body.hidden));
+        toggle.textContent = body.hidden ? "Làm bài" : "Thu gọn";
+      });
       // Sửa bất kỳ ô nào thì bỏ kết quả chấm cũ của cả bài (các ô có thể liên quan nhau)
       function clearMarks() {
         card.querySelectorAll(".lt-q").forEach(function (qd) {

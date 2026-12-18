@@ -8,6 +8,12 @@
   var items = links.map(function (a) {
     return { link: a, target: document.getElementById(a.getAttribute("href").slice(1)) };
   }).filter(function (it) { return it.target; });
+  // Mục nằm trong phần lý thuyết đang thu gọn (ẩn) thì lấy vị trí của cả phần đó
+  function topOf(el) {
+    var box = el.closest ? el.closest(".fold-body[hidden]") : null;
+    if (box) el = box.closest("section") || el;
+    return el.getBoundingClientRect().top;
+  }
   if (!items.length) return;
 
   var current = null;
@@ -50,12 +56,12 @@
     var found = null;
     var bestTop = -Infinity;
     for (var i = 0; i < items.length; i++) {
-      var top = items[i].target.getBoundingClientRect().top;
+      var top = topOf(items[i].target);
       // Mục gần nhất phía trên vạch (thứ tự trong trang có thể khác thứ tự mục lục)
       if (top <= limit && top >= bestTop) { found = items[i]; bestTop = top; }
     }
     if (pinned) {
-      var pt = pinned.target.getBoundingClientRect().top;
+      var pt = topOf(pinned.target);
       if (pt <= limit && pt >= bestTop - 2) {
         found = pinned;
         pinnedReached = true;

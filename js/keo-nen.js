@@ -2195,7 +2195,7 @@
           if (ai) { ai.value = ex.allow; document.getElementById("nz-check-go").click(); }
         };
         return b;
-      }), { prefix: "nzlt", figureClass: "kn-fig-vert" });
+      }), { prefix: "nzlt", figureClass: "kn-fig-vert", fold: true });
     }
 
     btnFull.addEventListener("click", function () { if (current) { setMode("full"); showFull(); } });
