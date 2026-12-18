@@ -136,6 +136,23 @@
 
     var score = 0;
     var done = 0;
+    // A9: lưu câu đã chọn trên máy (localStorage); trình duyệt chặn lưu thì vẫn chạy, chỉ không lưu
+    var SAVE_KEY = "cudc-v1:quiz:" + (container.getAttribute("data-quiz") || "tinh-hoc");
+    var store = null;
+    try { store = window.localStorage; store.setItem("__cudc_test", "1"); store.removeItem("__cudc_test"); }
+    catch (e) { store = null; }
+    function loadAnswers() {
+      if (!store) return {};
+      try {
+        var o = JSON.parse(store.getItem(SAVE_KEY) || "{}");
+        return o && o.n === QUESTIONS.length && o.a && typeof o.a === "object" ? o.a : {};
+      } catch (e) { return {}; }
+    }
+    function saveAnswers(a) {
+      if (!store) return;
+      try { store.setItem(SAVE_KEY, JSON.stringify({ n: QUESTIONS.length, a: a })); } catch (e) { /* bỏ qua */ }
+    }
+    var answers = {};
 
     function updateScore() {
       scoreEl.textContent = String(score);
@@ -143,9 +160,10 @@
       totalEl.textContent = String(QUESTIONS.length);
     }
 
-    function render() {
+    function render(restore) {
       score = 0;
       done = 0;
+      answers = restore ? loadAnswers() : {};
       container.innerHTML = "";
 
       QUESTIONS.forEach(function (item, qi) {
@@ -186,10 +204,11 @@
         card.appendChild(feedback);
         container.appendChild(card);
 
-        options.addEventListener("change", function (e) {
+        function choose(chosen) {
           if (card.classList.contains("answered")) return;
-          var chosen = Number(e.target.value);
           var labels = options.querySelectorAll(".option");
+          if (!labels[chosen]) return;
+          labels[chosen].querySelector("input").checked = true;
           var isCorrect = chosen === item.answer;
 
           card.classList.add("answered");
@@ -207,14 +226,25 @@
           done += 1;
           if (isCorrect) score += 1;
           updateScore();
+        }
+        options.addEventListener("change", function (e) {
+          if (card.classList.contains("answered")) return;
+          var chosen = Number(e.target.value);
+          choose(chosen);
+          answers[qi] = chosen;
+          saveAnswers(answers);
         });
+        if (typeof answers[qi] === "number") choose(answers[qi]);
       });
 
       updateScore();
     }
 
-    resetBtn.addEventListener("click", render);
-    render();
+    resetBtn.addEventListener("click", function () {
+      if (store) { try { store.removeItem(SAVE_KEY); } catch (e) { /* bỏ qua */ } }
+      render(false);
+    });
+    render(true);
   }
 
   /* ===== Hướng dẫn từng bước ===== */

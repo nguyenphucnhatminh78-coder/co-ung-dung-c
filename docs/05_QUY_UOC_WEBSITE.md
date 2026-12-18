@@ -461,3 +461,10 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   Mỗi module nhắc lại đúng dòng của mình dưới hộp "Dấu cần nhớ ở bài này" (`table.sign-table-mini`, cùng câu chữ với trang chủ);
   trên điện thoại bảng nhỏ chỉ hiện tên đại lượng và cột chiều kim đồng hồ, vì quy tắc đã có ở các gạch đầu dòng ngay trên.
   Câu chữ chỉ gom lại các quy ước đã có ở mục C, D và các trang; không thêm quy ước mới. Sửa một dòng thì sửa cả trang chủ và module.
+- Lưu bài làm (A9, 18/12/2026): `localStorage` của trình duyệt, chỉ trên máy của sinh viên, không gửi đi đâu.
+  - Trắc nghiệm Tĩnh học: khóa `cudc-v1:quiz:tinh-hoc` lưu câu đã chọn; tải lại trang thì điểm và lời giải thích hiện lại; "Làm lại" xóa.
+  - Bài tập tự luyện 4 module (`LuyenTap.render(..., { save: true })`): khóa `cudc-v1:lt:<prefix>` lưu số đã nhập từng ô và đã bấm
+    "Kiểm tra đáp án" chưa; tải lại trang thì mở lại bài, điền lại ô và chấm lại bằng chính bộ chấm (không lưu kết quả chấm).
+    Đổi tên bài thì bỏ phần đã lưu của bài đó. Thanh trên danh sách ghi số bài đúng trọn và nút "Xóa bài đã làm".
+  - Không lưu: công cụ "Tự tạo bài toán", bài tự kiểm tra trong công cụ Uốn, câu "Nhìn hình, chọn dấu".
+  - Trình duyệt chặn lưu (chế độ riêng tư) thì mọi thứ chạy như cũ, không hiện thanh lưu.

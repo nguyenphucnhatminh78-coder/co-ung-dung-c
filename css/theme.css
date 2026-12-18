@@ -2807,3 +2807,31 @@ section[data-fold].is-folded h2 {
     padding-bottom: 8px;
   }
 }
+
+/* ===== A9: thanh "bài làm được lưu" trên danh sách bài tập ===== */
+.lt-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.lt-save-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.lt-save-text strong {
+  color: var(--ink);
+}
+
+.lt-clear[hidden] {
+  display: none;
+}
