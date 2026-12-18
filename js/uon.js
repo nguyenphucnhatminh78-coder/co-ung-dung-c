@@ -1355,7 +1355,7 @@
     }
 
     function textbookChips() {
-      return "<div class=\"tb-examples\"><p class=\"tb-examples-title\">📘 Thử nhanh: bắt đầu từ bài mở đầu, rồi đến Ví dụ 1–7 của giáo trình</p><div class=\"tb-examples-list\">" +
+      return "<div class=\"tb-examples\"><p class=\"tb-examples-title\">Thử nhanh: bắt đầu từ bài mở đầu, rồi đến Ví dụ 1–7 của giáo trình</p><div class=\"tb-examples-list\">" +
         TEXTBOOK.map(function (ex, i) { return "<button type=\"button\" class=\"tb-chip\" data-ex=\"" + i + "\"><strong>" + ex.label + "</strong><span>" + ex.note + "</span></button>"; }).join("") +
         "</div></div>";
     }
@@ -1387,14 +1387,14 @@
       panel.innerHTML = "<div class=\"solution-block\"><h3>Ứng suất uốn và điều kiện bền</h3>" +
         "<p class=\"unit-line\">σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub> ≤ [σ] · " + MX + " (kN·m → kN·cm) · W<sub>x</sub> (cm³) · σ (kN/cm²) · bỏ qua ảnh hưởng của lực cắt</p>" +
         "<p class=\"danger-note\">|" + MX + "|<sub>max</sub> = " + fmt(current.Mmax) + " kN·m" + (current.MmaxAt.length ? " tại " + current.MmaxAt.map(function (w) { return w.at; }).join(", ") : "") + " (mặt cắt nguy hiểm).</p>" +
-        "<div class=\"strength-block tau-strength\"><h3>🛡️ Kiểm tra bền</h3>" +
+        "<div class=\"strength-block tau-strength\"><h3>Kiểm tra bền</h3>" +
         "<div class=\"field\"><label for=\"uon-sk\">Dạng mặt cắt</label><select id=\"uon-sk\">" + kindOpts + "</select></div>" +
         "<div class=\"uon-sec-fields\" id=\"uon-sec-fields\"></div>" +
         "<div class=\"field f0-field\"><label for=\"uon-allow\">Ứng suất cho phép [σ] (kN/cm²)</label><input id=\"uon-allow\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"uon-allow-err\"><p class=\"field-error\" id=\"uon-allow-err\"></p></div>" +
         "<p class=\"form-message\" id=\"uon-ben-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"uon-ben-go\">Kiểm tra bền</button><button type=\"button\" class=\"btn btn-outline\" id=\"uon-ben-guide\">Hướng dẫn tôi kiểm tra bền</button></div>" +
         "<div id=\"uon-ben-out\"></div></div>" +
-        "<div class=\"strength-block tau-strength twist-block\"><h3>📐 Chọn kích thước theo điều kiện bền</h3>" +
+        "<div class=\"strength-block tau-strength twist-block\"><h3>Chọn kích thước theo điều kiện bền</h3>" +
         "<p class=\"unit-line\">W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] (dùng [σ] ở trên)</p>" +
         "<div class=\"stiff-fields\"><div class=\"field\"><label for=\"uon-zk\">Dạng mặt cắt cần chọn</label><select id=\"uon-zk\"><option value=\"circle\">Tròn đặc D</option><option value=\"ring\">Vành khăn, biết η = d/D</option><option value=\"rect\">Chữ nhật, biết h = k·b</option></select></div>" +
         "<div class=\"field\" id=\"uon-zp-f\"><label for=\"uon-zp\" id=\"uon-zp-l\">Tham số</label><input id=\"uon-zp\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\"></div></div>" +

@@ -1851,7 +1851,7 @@
     function showStress() {
       panel.innerHTML =
         "<div class=\"solution-block\"><h3>Tính ứng suất từng đoạn</h3>" +
-        "<div class=\"tb-examples\"><p class=\"tb-examples-title\">📘 Thử nhanh với ví dụ của giáo trình</p><div class=\"tb-examples-list\">" +
+        "<div class=\"tb-examples\"><p class=\"tb-examples-title\">Thử nhanh với ví dụ của giáo trình</p><div class=\"tb-examples-list\">" +
         TEXTBOOK.map(function (ex, i) {
           return "<button type=\"button\" class=\"tb-chip\" data-ex=\"" + i + "\"><strong>" + ex.label + "</strong><span>" + ex.note + "</span></button>";
         }).join("") +
@@ -1886,7 +1886,7 @@
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"nz-check-go\">Kiểm tra bền</button>" +
         "<button type=\"button\" class=\"btn btn-outline\" id=\"nz-check-guide\">Hướng dẫn tôi kiểm tra bền</button></div>" +
         "<div id=\"nz-check-out\"></div></div>" +
-        "<div class=\"strength-block tau-strength twist-block\" id=\"nz-elong\" hidden><h3>📏 Biến dạng dọc</h3>" +
+        "<div class=\"strength-block tau-strength twist-block\" id=\"nz-elong\" hidden><h3>Biến dạng dọc</h3>" +
         "<p class=\"unit-line\">ΔL = Σ " + NZ + "·L / (E·F) · ε = ΔL / L · Đơn vị: " + NZ + " kN, L cm, E kN/cm², F cm² → ΔL cm</p>" +
         "<div class=\"field f0-field\"><label for=\"nz-E\">Môđun đàn hồi E (kN/cm²)</label>" +
         "<input id=\"nz-E\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-E-err nz-E-note\">" +
