@@ -140,9 +140,9 @@
     var FyP = d.Pdown ? -d.P : d.P;      // thành phần thẳng đứng của P (lên là +)
     var mS = d.m0ccw ? d.m0 : -d.m0;     // m0 có dấu (ngược chiều kim đồng hồ là +)
     var MP = FyP * d.a;                  // mômen của P đối với A
-    var YBv = -(MP + mS) / d.L;          // từ ΣMA = 0
-    var YAv = -FyP - YBv;                // từ ΣFy = 0
-    var checkMB = -YAv * d.L + FyP * (d.a - d.L) + mS; // ΣMB, phải bằng 0
+    var YBv = -(MP + mS) / d.L;          // từ ΣmA = 0
+    var YAv = -FyP - YBv;                // từ ΣY = 0
+    var checkMB = -YAv * d.L + FyP * (d.a - d.L) + mS; // ΣmB, phải bằng 0
     return { XA: 0, YA: YAv, YB: YBv, FyP: FyP, mS: mS, MP: MP, checkMB: checkMB };
   }
 
@@ -291,7 +291,7 @@
     var pSign = d.Pdown ? -1 : 1;
     var mSign = d.m0ccw ? 1 : -1;
 
-    // ΣFy: Y_A + Y_B ± P
+    // ΣY: Y_A + Y_B ± P
     var fySym = [{ sign: 1, text: YA }, { sign: 1, text: YB }];
     var fyNum = fySym.slice();
     if (hasP) {
@@ -299,7 +299,7 @@
       fyNum.push({ sign: pSign, text: Pv });
     }
 
-    // ΣMA: Y_B·L ± P·a ± m0 (các số hạng ngoài Y_B tách riêng để chuyển vế)
+    // ΣmA: Y_B·L ± P·a ± m0 (các số hạng ngoài Y_B tách riêng để chuyển vế)
     var maOtherSym = [];
     var maOtherNum = [];
     if (hasP) {
@@ -315,10 +315,10 @@
     var rhsYB = -(r.MP + r.mS); // = Y_B·L
 
     var equations = [
-      "<span class=\"eq-name\">ΣF<sub>x</sub> = 0:</span> " + XA + " = 0",
-      "<span class=\"eq-name\">ΣF<sub>y</sub> = 0:</span> " + joinTerms(fySym) + " = 0" +
+      "<span class=\"eq-name\">ΣX = 0:</span> " + XA + " = 0",
+      "<span class=\"eq-name\">ΣY = 0:</span> " + joinTerms(fySym) + " = 0" +
         " <span class=\"eq-num\">⇔ " + joinTerms(fyNum) + " = 0</span>",
-      "<span class=\"eq-name\">ΣM<sub>A</sub> = 0:</span> " + joinTerms(maSym) + " = 0" +
+      "<span class=\"eq-name\">Σm<sub>A</sub> = 0:</span> " + joinTerms(maSym) + " = 0" +
         " <span class=\"eq-num\">⇔ " + joinTerms(maNum) + " = 0</span>"
     ];
 
@@ -371,7 +371,7 @@
       body: "<ul><li>Lực chủ động: " + (active.length ? active.join(", ") : "không có") + ".</li>" +
         "<li>Phản lực liên kết: " + XA + ", " + YA + ", " + YB + ".</li></ul>" +
         "<p>Đây là <strong>hệ lực phẳng bất kỳ</strong>: các lực và ngẫu lực nằm trong cùng một mặt phẳng. " +
-        "Sơ đồ vật tự do ở hình phía trên.</p>"
+        "Sơ đồ tĩnh sau khi giải phóng liên kết ở hình phía trên.</p>"
     });
 
     /* ----- Giai đoạn 2: LẬP VÀ GIẢI PHƯƠNG TRÌNH ----- */
@@ -381,28 +381,28 @@
     steps.push({
       title: "Đếm số ẩn",
       body: "<p>Có 3 ẩn: " + XA + ", " + YA + ", " + YB + ". Hệ lực phẳng có 3 phương trình cân bằng " +
-        "(ΣF<sub>x</sub> = 0, ΣF<sub>y</sub> = 0, ΣM<sub>A</sub> = 0) → đủ để tìm cả 3 ẩn.</p>"
+        "(ΣX = 0, ΣY = 0, Σm<sub>A</sub> = 0) → đủ để tìm cả 3 ẩn.</p>"
     });
 
-    // ΣFx
+    // ΣX
     steps.push({
-      title: "Viết ΣF<sub>x</sub> = 0",
+      title: "Viết ΣX = 0",
       body: "<p>Theo phương ngang chỉ có " + XA + ". Lực P thẳng đứng nên không có thành phần ngang; " +
         "ngẫu lực " + M0 + " không xuất hiện trong phương trình hình chiếu vì tổng hình chiếu của ngẫu lực bằng 0.</p>" +
-        "<p class=\"eq-line\">ΣF<sub>x</sub> = 0: " + XA + " = 0 → <strong>" + XA + " = 0</strong></p>"
+        "<p class=\"eq-line\">ΣX = 0: " + XA + " = 0 → <strong>" + XA + " = 0</strong></p>"
     });
 
-    // ΣFy (chưa giải ngay được)
+    // ΣY (chưa giải ngay được)
     steps.push({
-      title: "Viết ΣF<sub>y</sub> = 0",
+      title: "Viết ΣY = 0",
       body: "<p>Theo phương thẳng đứng có " + YA + ", " + YB + " (hướng lên: dấu +)" +
         (hasP ? " và P (hướng " + (d.Pdown ? "xuống: dấu −" : "lên: dấu +") + ")" : "") + ".</p>" +
-        "<p class=\"eq-line\">ΣF<sub>y</sub> = 0: " + joinTerms(fySym) + " = 0 ⇔ " + joinTerms(fyNum) + " = 0</p>" +
+        "<p class=\"eq-line\">ΣY = 0: " + joinTerms(fySym) + " = 0 ⇔ " + joinTerms(fyNum) + " = 0</p>" +
         "<p>Phương trình này còn <strong>2 ẩn</strong> (" + YA + " và " + YB + ") nên chưa giải ngay được. " +
         "Ta dùng phương trình mômen để tìm " + YB + " trước.</p>"
     });
 
-    // ΣMA
+    // ΣmA
     var maItems = [
       "<li>" + XA + " và " + YA + " đi qua A → cánh tay đòn bằng 0 → mômen bằng 0.</li>",
       "<li>" + YB + ": cánh tay đòn L = " + L + " m; hướng lên và nằm bên phải A → làm dầm quay ngược chiều kim đồng hồ → dấu (+): <strong>+ " + YB + "·" + L + "</strong>.</li>"
@@ -420,16 +420,16 @@
         ": <strong>" + (d.m0ccw ? "+ " : "− ") + mv + "</strong>.</li>");
     }
     steps.push({
-      title: "Viết ΣM<sub>A</sub> = 0 để tìm " + YB,
+      title: "Viết Σm<sub>A</sub> = 0 để tìm " + YB,
       body: "<p>Lấy mômen tại A vì " + XA + " và " + YA + " đi qua A, nên phương trình chỉ còn một ẩn là " + YB + ".</p>" +
         "<ul>" + maItems.join("") + "</ul>" +
-        "<p class=\"eq-line\">ΣM<sub>A</sub> = 0: " + joinTerms(maNum) + " = 0</p>" +
+        "<p class=\"eq-line\">Σm<sub>A</sub> = 0: " + joinTerms(maNum) + " = 0</p>" +
         "<p class=\"eq-line\">Chuyển vế: " + YB + "·" + L + " = " + joinTerms(flip(maOtherNum)) +
         (hasP || maOtherNum.length > 1 ? " = " + fmt(rhsYB) : "") + "</p>" +
         "<p class=\"eq-line\">→ " + YB + " = " + paren(rhsYB) + " / " + L + " = <strong>" + fmt(r.YB) + " kN</strong></p>"
     });
 
-    // Thay vào ΣFy
+    // Thay vào ΣY
     var yaSym;
     var yaExpr;
     if (hasP) {
@@ -440,13 +440,13 @@
       yaExpr = "−" + paren(r.YB);
     }
     steps.push({
-      title: "Thay " + YB + " vào ΣF<sub>y</sub> = 0 để tìm " + YA,
+      title: "Thay " + YB + " vào ΣY = 0 để tìm " + YA,
       body: "<p class=\"eq-line\">Từ " + joinTerms(fySym) + " = 0 → " + YA + " = " + yaSym + "</p>" +
         "<p class=\"eq-line\">" + YA + " = " + yaExpr +
         " = <strong>" + fmt(r.YA) + " kN</strong></p>"
     });
 
-    // Kiểm tra bằng ΣMB = 0
+    // Kiểm tra bằng ΣmB = 0
     var mbTerms = [{ sign: -1, text: paren(r.YA) + "·" + L }];
     if (hasP && Math.abs(d.L - d.a) > EPS) {
       mbTerms.push({ sign: d.Pdown ? 1 : -1, text: Pv + "·" + fmt(d.L - d.a) });
@@ -454,10 +454,10 @@
     if (hasM) mbTerms.push({ sign: mSign, text: mv });
     var ok = Math.abs(r.checkMB) < 1e-6 * Math.max(1, d.P * d.L, d.m0);
     steps.push({
-      title: "Kiểm tra lại bằng ΣM<sub>B</sub> = 0",
+      title: "Kiểm tra lại bằng Σm<sub>B</sub> = 0",
       body: "<p>Lấy mômen tại B (" + YB + " đi qua B nên mômen bằng 0). " + YA + " nằm bên trái B, cánh tay đòn L = " + L + " m" +
         (hasP ? "; P có cánh tay đòn L − a = " + fmt(d.L - d.a) + " m" : "") + ".</p>" +
-        "<p class=\"eq-line\">ΣM<sub>B</sub> = " + joinTerms(mbTerms) + " = " + fmt(r.checkMB) + (ok ? " ✔" : " ✘") + "</p>" +
+        "<p class=\"eq-line\">Σm<sub>B</sub> = " + joinTerms(mbTerms) + " = " + fmt(r.checkMB) + (ok ? " ✔" : " ✘") + "</p>" +
         "<p>" + (ok ? "Kết quả bằng 0 → lời giải đúng." : "Kết quả khác 0 → cần xem lại các bước.") + "</p>"
     });
 
@@ -519,10 +519,10 @@
       svg.classList.toggle("released", on);
       releaseBtn.setAttribute("aria-pressed", String(on));
       releaseBtn.textContent = on ? "Lắp lại liên kết" : "Giải phóng liên kết";
-      title.textContent = on ? "Sơ đồ vật tự do của dầm AB" : "Sơ đồ dầm";
+      title.textContent = on ? "Sơ đồ tĩnh của dầm AB sau khi giải phóng liên kết" : "Sơ đồ tĩnh";
       svg.setAttribute("aria-label", on
-        ? "Sơ đồ vật tự do: dầm AB chịu tải trọng và các phản lực X_A, Y_A, Y_B"
-        : "Sơ đồ dầm AB với gối cố định tại A và gối di động tại B");
+        ? "Sơ đồ tĩnh sau khi giải phóng liên kết: dầm AB chịu tải trọng và các phản lực X_A, Y_A, Y_B"
+        : "Sơ đồ tĩnh của dầm AB với gối cố định tại A và gối di động tại B");
       solution.hidden = !on;
       if (on) renderSolution();
     }

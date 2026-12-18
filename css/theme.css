@@ -2306,3 +2306,25 @@ svg tspan.tz-d {
 .uon-load-row:has(option[value="cw"]) .field:last-of-type {
   grid-column: 1 / -1;
 }
+
+/* A2 – Uốn: giải thích dấu từng số hạng, bước kiểm tra */
+.sign-why {
+  margin: 6px 0 8px;
+}
+
+.sign-why > summary {
+  cursor: pointer;
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+.sign-why .sign-notes {
+  margin-top: 6px;
+}
+
+.check-bad {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #7f1d1d;
+}

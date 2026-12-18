@@ -95,7 +95,7 @@ Mỗi trang module đều có:
   Tên phải thống nhất ở hình, biểu đồ, bảng, hướng dẫn, chế độ tự làm và chẩn đoán.
 
 ### 5.2. Tĩnh học (`docs/01`, `docs/05` mục A, E, F)
-- Phương trình cân bằng viết: ΣF<sub>x</sub> = 0, ΣF<sub>y</sub> = 0, ΣM<sub>A</sub> = 0.
+- Phương trình cân bằng viết theo giáo trình: ΣX = 0, ΣY = 0, Σm<sub>A</sub> = 0 (từ 18/12/2026, xem docs/05 mục A).
 - Phản lực của dầm A gối cố định, B gối di động: **X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub>**. Không dùng Ax, Ay, By.
 - Mômen phản lực tại ngàm A hiển thị M<sub>A</sub>. Đây là quy ước hiển thị của website, không ngụ ý giáo trình bắt buộc. Khi nói bằng lời: "mômen phản lực tại ngàm A".
 - Dùng cụm "lực chủ động".
@@ -189,7 +189,7 @@ Mỗi trang module đều có:
 
 ### Tĩnh học — đang hoạt động
 - Các mục: liên kết và phản lực (thẻ liên kết), trắc nghiệm 8 câu, hướng dẫn từng bước có sơ đồ vật tự do, "Tự tạo bài toán phản lực liên kết".
-- Bộ giải: `solve(d)` trong `js/bai-toan.js` (ΣM<sub>A</sub> = 0 → Y<sub>B</sub>; ΣF<sub>y</sub> = 0 → Y<sub>A</sub>; X<sub>A</sub> = 0; kiểm tra bằng ΣM<sub>B</sub>).
+- Bộ giải: `solve(d)` trong `js/bai-toan.js` (Σm<sub>A</sub> = 0 → Y<sub>B</sub>; ΣY = 0 → Y<sub>A</sub>; X<sub>A</sub> = 0; kiểm tra bằng Σm<sub>B</sub>).
   "Thuật toán tính phản lực hiện tại không được thay đổi" (docs/05 mục E).
 
 ### Kéo – nén — đã có Nz, vẽ nhanh Nz, ứng suất σz, kiểm tra bền, biến dạng ΔL
