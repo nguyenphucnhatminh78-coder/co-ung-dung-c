@@ -153,29 +153,53 @@
 }
 
 :root {
-  --bg: #f5f7fb;
-  --bg-alt: #edf1fa;
-  --surface: #ffffff;
-  --text: #0f1b33;
-  --muted: #4b5a73;
-  --border: #e2e8f2;
-  --border-strong: #cbd5e1;
-  --primary: #1d4ed8;
-  --primary-dark: #1e3a8a;
-  --ink: #0b1430;
-  --ring: rgba(37, 99, 235, 0.22);
+  /* ===== Bảng màu chung (12 màu, khớp với hình TikZ) =====
+     Mọi màu khác trong CSS đều pha từ 12 màu này bằng color-mix(). */
+  --c-ink: #1a2230;      /* chữ, nét hình (TikZ ink) */
+  --c-muted: #475569;    /* chữ phụ */
+  --c-line: #cbd5e1;     /* đường viền */
+  --c-bg: #f5f7fb;       /* nền trang */
+  --c-surface: #fff;     /* nền thẻ */
+  --c-primary: #1d4ed8;  /* nút, liên kết */
+  --c-navy: #14468c;     /* nhấn đậm (TikZ amblue) */
+  --c-load: #005ac8;     /* lực, tải trọng: XANH DƯƠNG */
+  --c-react: #cd1e1e;    /* phản lực, sai: ĐỎ */
+  --c-moment: #008246;   /* mômen, nội lực, đúng: XANH LÁ */
+  --c-warn: #d75f00;     /* cảnh báo, nguy hiểm: CAM */
+  --c-violet: #6d28d9;   /* mặt cắt */
+
+  /* ===== 6 cỡ chữ của giao diện (chữ trong hình vẽ tính riêng theo hình) ===== */
+  --fs-xs: 0.85rem;                         /* nhãn nhỏ, chú thích */
+  --fs-sm: 0.95rem;                         /* chữ trong thẻ, nút */
+  --fs-md: 1rem;                            /* chữ thường */
+  --fs-lg: 1.2rem;                          /* tiêu đề thẻ */
+  --fs-xl: clamp(1.35rem, 3.2vw, 1.9rem);   /* tiêu đề mục */
+  --fs-2xl: clamp(1.7rem, 4.6vw, 2.6rem);   /* tiêu đề trang */
+
+  --bg: var(--c-bg);
+  --bg-alt: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
+  --surface: var(--c-surface);
+  --text: var(--c-ink);
+  --muted: var(--c-muted);
+  --border: color-mix(in srgb, var(--c-line) 50%, var(--c-surface));
+  --border-strong: var(--c-line);
+  --primary: var(--c-primary);
+  --primary-dark: color-mix(in srgb, var(--c-primary) 55%, var(--c-ink));
+  --ink: color-mix(in srgb, var(--c-primary) 10%, var(--c-ink));
+  --ring: color-mix(in srgb, var(--c-primary) 22%, transparent);
+  /* 2 độ bo góc: thẻ lớn và nút/ô nhỏ (999px = viên thuốc, 50% = tròn là hình dạng, không phải bo góc) */
   --radius: 14px;
-  --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 18px rgba(15, 23, 42, 0.06);
-  --shadow-lg: 0 2px 4px rgba(15, 23, 42, 0.05), 0 14px 36px rgba(15, 23, 42, 0.1);
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px color-mix(in srgb, var(--c-ink) 4%, transparent), 0 4px 18px color-mix(in srgb, var(--c-ink) 6%, transparent);
+  --shadow-lg: 0 2px 4px color-mix(in srgb, var(--c-ink) 5%, transparent), 0 14px 36px color-mix(in srgb, var(--c-ink) 10%, transparent);
   --header-h: 60px;
   --subnav-h: 52px;
 
   /* Màu nhận diện của từng module (chỉ dùng cho điểm nhấn nhỏ) */
-  --mod-1: #2563eb;
-  --mod-2: #0d9488;
-  --mod-3: #7c3aed;
-  --mod-4: #d97706;
+  --mod-1: var(--c-primary);
+  --mod-2: var(--c-moment);
+  --mod-3: var(--c-violet);
+  --mod-4: var(--c-warn);
   --accent: var(--primary);
   --font-sans: "Be Vietnam Pro", "Inter Ky Hieu", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
@@ -210,7 +234,7 @@ li {
 }
 
 ::selection {
-  background: #c7d7fe;
+  background: color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
 }
 
 :focus-visible {
@@ -231,17 +255,17 @@ li {
 
 /* ===== Header ===== */
 .site-header {
-  background: rgba(17, 32, 84, 0.94);
+  background: color-mix(in srgb, color-mix(in srgb, var(--c-primary) 30%, var(--c-ink)) 94%, transparent);
   -webkit-backdrop-filter: saturate(160%) blur(10px);
   backdrop-filter: saturate(160%) blur(10px);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px rgba(8, 15, 40, 0.18);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--c-surface) 6%, transparent), 0 6px 20px color-mix(in srgb, var(--c-ink) 18%, transparent);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 1.08rem;
+  font-size: var(--fs-lg);
   letter-spacing: -0.01em;
 }
 
@@ -250,8 +274,8 @@ li {
   flex: none;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-surface) 18%, transparent);
 }
 
 .main-nav ul {
@@ -262,21 +286,21 @@ li {
   position: relative;
   padding: 7px 14px;
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 0.97rem;
+  color: color-mix(in srgb, var(--c-surface) 86%, transparent);
+  font-size: var(--fs-sm);
   transition: background 0.2s, color 0.2s;
 }
 
 .main-nav a:hover,
 .main-nav a:focus-visible {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  background: color-mix(in srgb, var(--c-surface) 12%, transparent);
+  color: var(--c-surface);
 }
 
 .main-nav a[aria-current="page"] {
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
-  color: #fff;
+  background: color-mix(in srgb, var(--c-surface) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-surface) 22%, transparent);
+  color: var(--c-surface);
   font-weight: 650;
 }
 
@@ -286,9 +310,9 @@ li {
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(900px 420px at 85% -10%, rgba(96, 165, 250, 0.35), transparent 60%),
-    radial-gradient(700px 380px at -10% 120%, rgba(59, 130, 246, 0.28), transparent 60%),
-    linear-gradient(135deg, #0f1f55 0%, #1e3a8a 48%, #1d4ed8 100%);
+    radial-gradient(900px 420px at 85% -10%, color-mix(in srgb, var(--c-load) 35%, transparent), transparent 60%),
+    radial-gradient(700px 380px at -10% 120%, color-mix(in srgb, var(--c-load) 28%, transparent), transparent 60%),
+    linear-gradient(135deg, color-mix(in srgb, var(--c-primary) 30%, var(--c-ink)) 0%, color-mix(in srgb, var(--c-primary) 55%, var(--c-ink)) 48%, var(--c-primary) 100%);
   padding: 72px 0 76px;
 }
 
@@ -299,23 +323,23 @@ li {
   inset: 0;
   z-index: -1;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--c-surface) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--c-surface) 6%, transparent) 1px, transparent 1px);
   background-size: 32px 32px;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.15));
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.15));
+  -webkit-mask-image: linear-gradient(180deg, color-mix(in srgb, var(--c-ink) 90%, transparent), color-mix(in srgb, var(--c-ink) 15%, transparent));
+  mask-image: linear-gradient(180deg, color-mix(in srgb, var(--c-ink) 90%, transparent), color-mix(in srgb, var(--c-ink) 15%, transparent));
 }
 
 .hero h1 {
-  font-size: clamp(1.7rem, 4.6vw, 2.9rem);
+  font-size: var(--fs-2xl);
   font-weight: 800;
   letter-spacing: 0.005em;
-  text-shadow: 0 2px 18px rgba(3, 10, 40, 0.25);
+  text-shadow: 0 2px 18px color-mix(in srgb, var(--c-ink) 25%, transparent);
 }
 
 .hero-lead {
-  font-size: 1.12rem;
-  color: rgba(255, 255, 255, 0.88);
+  font-size: var(--fs-lg);
+  color: color-mix(in srgb, var(--c-surface) 88%, transparent);
   opacity: 1;
 }
 
@@ -331,35 +355,35 @@ li {
   right: 0;
   bottom: 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--accent), rgba(255, 255, 255, 0.5));
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--c-surface) 50%, transparent));
 }
 
 .hero-module h1 {
-  font-size: clamp(1.8rem, 4.2vw, 2.6rem);
+  font-size: var(--fs-2xl);
 }
 
 .hero-module .hero-lead {
   margin-bottom: 0;
-  font-size: 1.08rem;
+  font-size: var(--fs-lg);
 }
 
 .breadcrumb {
-  color: rgba(255, 255, 255, 0.8);
+  color: color-mix(in srgb, var(--c-surface) 80%, transparent);
   opacity: 1;
 }
 
 .breadcrumb-link {
-  color: #fff;
-  text-decoration-color: rgba(255, 255, 255, 0.45);
+  color: var(--c-surface);
+  text-decoration-color: color-mix(in srgb, var(--c-surface) 45%, transparent);
   text-underline-offset: 3px;
 }
 
 .module-num {
   margin-bottom: 10px;
   padding: 3px 12px 3px 10px;
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
-  font-size: 0.78rem;
+  background: color-mix(in srgb, var(--c-surface) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-surface) 22%, transparent);
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
 }
 
@@ -371,7 +395,7 @@ li {
   margin-right: 8px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-surface) 25%, transparent);
   vertical-align: 1px;
 }
 
@@ -380,11 +404,11 @@ li {
   position: sticky;
   top: var(--header-h);
   z-index: 40;
-  background: rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--c-surface) 90%, transparent);
   -webkit-backdrop-filter: saturate(160%) blur(10px);
   backdrop-filter: saturate(160%) blur(10px);
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--c-ink) 4%, transparent);
 }
 
 .subnav-bar .subnav ul {
@@ -415,7 +439,7 @@ li {
   border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
-  font-size: 0.87rem;
+  font-size: var(--fs-sm);
   line-height: 1.45;
   white-space: nowrap;
   transition: background 0.2s, color 0.2s, border-color 0.2s;
@@ -423,14 +447,14 @@ li {
 
 .subnav-bar .subnav-link:hover,
 .subnav-bar .subnav-link:focus-visible {
-  background: #eef2ff;
+  background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
   color: var(--primary-dark);
 }
 
 .subnav-bar .subnav-link.is-current {
   background: var(--primary-dark);
   border-color: var(--primary-dark);
-  color: #fff;
+  color: var(--c-surface);
 }
 
 @media (min-width: 900px) {
@@ -454,8 +478,8 @@ html:has(.subnav-bar) {
 
 .section-alt {
   background: var(--bg-alt);
-  border-top: 1px solid #e4e9f5;
-  border-bottom: 1px solid #e4e9f5;
+  border-top: 1px solid color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
 }
 
 .section h2 {
@@ -465,9 +489,9 @@ html:has(.subnav-bar) {
 
 .section-tag {
   padding: 3px 12px 3px 10px;
-  background: #e0e9ff;
-  color: #1e40af;
-  font-size: 0.76rem;
+  background: color-mix(in srgb, var(--c-primary) 15%, var(--c-surface));
+  color: color-mix(in srgb, var(--c-primary) 80%, var(--c-ink));
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -507,16 +531,16 @@ html:has(.subnav-bar) {
 }
 
 .rule-svg {
-  background: linear-gradient(180deg, #f8fafd, #f2f5fb);
-  border: 1px solid #edf1f7;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-primary) 5%, var(--c-surface)), color-mix(in srgb, var(--c-primary) 5%, var(--c-surface)));
+  border: 1px solid var(--c-bg);
   border-radius: var(--radius-sm);
 }
 
 .rule-card .card-note {
-  border-left: 3px solid #f59e0b;
-  border-radius: 0 8px 8px 0;
-  background: #fffbeb;
-  color: #7c4a03;
+  border-left: 3px solid color-mix(in srgb, var(--c-warn) 85%, var(--c-surface));
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: color-mix(in srgb, var(--c-warn) 5%, var(--c-surface));
+  color: color-mix(in srgb, var(--c-warn) 55%, var(--c-ink));
 }
 
 /* ===== Trang chủ: thẻ module ===== */
@@ -540,7 +564,7 @@ html:has(.subnav-bar) {
   inset: 0 0 auto;
   height: 5px;
   background: var(--card-accent);
-  background: linear-gradient(90deg, var(--card-accent), color-mix(in srgb, var(--card-accent) 45%, #fff));
+  background: linear-gradient(90deg, var(--card-accent), color-mix(in srgb, var(--card-accent) 45%, var(--c-surface)));
 }
 
 .module-card:nth-child(1) { --card-accent: var(--mod-1); }
@@ -558,12 +582,12 @@ html:has(.subnav-bar) {
 }
 
 .module-card-num {
-  border-radius: 12px;
-  background: #eef2ff;
-  background: color-mix(in srgb, var(--card-accent) 12%, #fff);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
+  background: color-mix(in srgb, var(--card-accent) 12%, var(--c-surface));
   color: var(--card-accent);
-  box-shadow: inset 0 0 0 1px #c7d4f5;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card-accent) 28%, #fff);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card-accent) 28%, var(--c-surface));
 }
 
 .status-badge {
@@ -599,8 +623,8 @@ html:has(.subnav-bar) {
 }
 
 .module-card-btn:hover {
-  background: color-mix(in srgb, var(--card-accent) 82%, #000);
-  border-color: color-mix(in srgb, var(--card-accent) 82%, #000);
+  background: color-mix(in srgb, var(--card-accent) 82%, var(--c-ink));
+  border-color: color-mix(in srgb, var(--card-accent) 82%, var(--c-ink));
 }
 
 /* ===== Nút ===== */
@@ -608,7 +632,7 @@ html:has(.subnav-bar) {
   border-width: 1.5px;
   border-radius: var(--radius-sm);
   letter-spacing: 0.005em;
-  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.22), 0 4px 12px rgba(29, 78, 216, 0.14);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--c-primary) 22%, transparent), 0 4px 12px color-mix(in srgb, var(--c-primary) 14%, transparent);
   transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.15s;
 }
 
@@ -626,13 +650,13 @@ html:has(.subnav-bar) {
 }
 
 .btn-outline {
-  background: #fff;
-  border-color: #c7d4f5;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  background: var(--c-surface);
+  border-color: color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--c-ink) 5%, transparent);
 }
 
 .btn-outline:hover {
-  background: #eef3ff;
+  background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
   border-color: var(--primary);
 }
 
@@ -653,7 +677,7 @@ html:has(.subnav-bar) {
 
 .field input:hover,
 .field select:hover {
-  border-color: #94a3b8;
+  border-color: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
 }
 
 .field input:focus,
@@ -677,12 +701,12 @@ html:has(.subnav-bar) {
 }
 
 .field label {
-  color: #24324d;
+  color: color-mix(in srgb, var(--c-ink) 90%, var(--c-surface));
 }
 
 .field-group legend {
   color: var(--ink);
-  font-size: 1.02rem;
+  font-size: var(--fs-md);
 }
 
 .load-row,
@@ -693,15 +717,15 @@ html:has(.subnav-bar) {
 /* ===== Hộp ghi chú ===== */
 .note-scope {
   padding: 12px 16px;
-  border-left: 4px solid #3b82f6;
+  border-left: 4px solid color-mix(in srgb, var(--c-primary) 75%, var(--c-surface));
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: #eff5ff;
-  color: #1e3a8a;
+  background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
+  color: color-mix(in srgb, var(--c-primary) 55%, var(--c-ink));
 }
 
 .tip {
-  border-left: 4px solid #eab308;
-  border-radius: 0 8px 8px 0;
+  border-left: 4px solid color-mix(in srgb, var(--c-warn) 75%, var(--c-surface));
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 .form-message {
@@ -734,19 +758,19 @@ html:has(.subnav-bar) {
 }
 
 .summary-table th {
-  background: #eef2fb;
+  background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
   color: var(--ink);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
-  border-bottom: 1px solid #d9e1f0;
+  border-bottom: 1px solid var(--c-line);
 }
 
 :where(.summary-table) tbody tr:nth-child(even) td {
-  background: #fafbfe;
+  background: var(--c-bg);
 }
 
 :where(.summary-table) tbody tr:hover td {
-  background: #f1f5ff;
+  background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
 }
 
 :where(.summary-table) tbody tr:last-child td {
@@ -759,7 +783,7 @@ html:has(.subnav-bar) {
 }
 
 .lt-num {
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 
 /* ===== Điều hướng chương trước / sau ===== */
@@ -790,20 +814,20 @@ html:has(.subnav-bar) {
 .chapter-link:hover,
 .chapter-link:focus-visible {
   transform: translateY(-2px);
-  border-color: #c7d4f5;
+  border-color: color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
   box-shadow: var(--shadow-lg);
 }
 
 .chapter-link small {
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .chapter-link strong {
-  font-size: 1.08rem;
+  font-size: var(--fs-lg);
   color: var(--primary-dark);
 }
 
@@ -819,8 +843,8 @@ html:has(.subnav-bar) {
 /* ===== Footer ===== */
 .site-footer {
   padding: 36px 0;
-  background: #0b1430;
-  color: #a9b6cf;
+  background: color-mix(in srgb, var(--c-primary) 10%, var(--c-ink));
+  color: color-mix(in srgb, var(--c-bg) 65%, var(--c-ink));
 }
 
 .footer-nav ul {
@@ -834,14 +858,14 @@ html:has(.subnav-bar) {
 }
 
 .footer-nav a {
-  color: #e2e8f5;
+  color: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
   text-decoration: none;
   font-weight: 500;
 }
 
 .footer-nav a:hover,
 .footer-nav a:focus-visible {
-  color: #fff;
+  color: var(--c-surface);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -866,7 +890,7 @@ html:has(.subnav-bar) {
 .path-title {
   margin: 0 0 14px;
   color: var(--ink);
-  font-size: 1.15rem;
+  font-size: var(--fs-lg);
   font-weight: 750;
 }
 
@@ -893,7 +917,7 @@ html:has(.subnav-bar) {
   padding: 14px;
   border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
-  background: #fbfcff;
+  background: var(--c-surface);
   color: var(--text);
   text-decoration: none;
   transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
@@ -902,7 +926,7 @@ html:has(.subnav-bar) {
 .path-step:hover,
 .path-step:focus-visible {
   border-color: var(--accent, var(--primary));
-  box-shadow: 0 6px 18px rgba(15, 27, 51, 0.08);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--c-ink) 8%, transparent);
   transform: translateY(-1px);
 }
 
@@ -915,9 +939,9 @@ html:has(.subnav-bar) {
   height: 30px;
   border-radius: 50%;
   background: var(--accent, var(--primary));
-  color: #fff;
+  color: var(--c-surface);
   font-weight: 750;
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
 }
 
 .path-body {
@@ -929,20 +953,20 @@ html:has(.subnav-bar) {
 
 .path-body strong {
   color: var(--ink);
-  font-size: 1rem;
+  font-size: var(--fs-md);
   line-height: 1.3;
 }
 
 .path-body > span {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   line-height: 1.45;
 }
 
 .path-more {
   margin: 14px 0 0;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
 }
 
 /* ===== Ký hiệu cần nhớ (bấm để mở) ===== */
@@ -950,7 +974,7 @@ html:has(.subnav-bar) {
   margin: 14px 0 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: #fbfcff;
+  background: var(--c-surface);
 }
 
 .glossary summary {
@@ -991,7 +1015,7 @@ html:has(.subnav-bar) {
 .glossary dd {
   margin: 0;
   color: var(--text);
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
   line-height: 1.5;
 }
 
@@ -1018,7 +1042,7 @@ html:has(.subnav-bar) {
 
 .tool-howto-steps li {
   margin: 4px 0;
-  font-size: 0.98rem;
+  font-size: var(--fs-sm);
   line-height: 1.55;
 }
 
@@ -1030,7 +1054,7 @@ html:has(.subnav-bar) {
 .tool-howto-tip {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 0.93rem;
+  font-size: var(--fs-sm);
 }
 
 @media (max-width: 600px) {
@@ -1057,12 +1081,12 @@ html:has(.subnav-bar) {
 .rule-card li,
 .concept p,
 .concept li {
-  font-size: 1rem;
+  font-size: var(--fs-md);
   line-height: 1.6;
 }
 
 .rule-card .card-note {
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
 }
 
 .formula {
@@ -1156,7 +1180,7 @@ html:has(.subnav-bar) {
   margin: 0;
   padding: 3px 12px;
   min-height: 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
   box-shadow: none;
 }
 
@@ -1178,8 +1202,8 @@ html:has(.subnav-bar) {
 /* ===== Điện thoại & máy tính bảng ===== */
 @media (max-width: 720px) {
   .main-nav {
-    background: rgba(17, 32, 84, 0.98);
-    box-shadow: 0 16px 30px rgba(8, 15, 40, 0.3);
+    background: color-mix(in srgb, color-mix(in srgb, var(--c-primary) 30%, var(--c-ink)) 98%, transparent);
+    box-shadow: 0 16px 30px color-mix(in srgb, var(--c-ink) 30%, transparent);
   }
 
   .main-nav a {
@@ -1197,7 +1221,7 @@ html:has(.subnav-bar) {
 
   .hero-lead,
   .hero-module .hero-lead {
-    font-size: 1rem;
+    font-size: var(--fs-md);
   }
 
   .section {
@@ -1272,8 +1296,8 @@ html:has(.subnav-bar) {
 
   /* Mờ dần ở mép phải để gợi ý vuốt ngang mục lục */
   .subnav-bar .subnav ul {
-    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
-    mask-image: linear-gradient(90deg, #000 85%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, var(--c-ink) 85%, transparent);
+    mask-image: linear-gradient(90deg, var(--c-ink) 85%, transparent);
     padding-right: 24px;
   }
 }
@@ -1374,9 +1398,9 @@ p:has(> .tex-inline .mfrac, > .tex-inline .sqrt),
 .lt-figure {
   margin: 0.25rem 0 0.9rem;
   padding: 0.5rem;
-  background: #f8fafc;
+  background: var(--c-bg);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 
 .lt-figure .lt-fig-svg {
@@ -1385,7 +1409,7 @@ p:has(> .tex-inline .mfrac, > .tex-inline .sqrt),
 
 .lt-figure figcaption {
   margin-top: 0.25rem;
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   text-align: center;
 }
@@ -1427,7 +1451,7 @@ textarea {
 .sign-box li {
   margin: 4px 0;
   color: var(--text);
-  font-size: 0.98rem;
+  font-size: var(--fs-sm);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -1446,14 +1470,14 @@ textarea {
   margin: 10px 0 0;
   padding: 2px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #f8fafc;
+  border-radius: var(--radius-sm);
+  background: var(--c-bg);
 }
 
 .more-box summary {
   padding: 6px 0;
   color: var(--muted);
-  font-size: 0.93rem;
+  font-size: var(--fs-sm);
   font-weight: 650;
   cursor: pointer;
 }
@@ -1461,7 +1485,7 @@ textarea {
 .more-box summary:focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .more-box[open] {
@@ -1470,7 +1494,7 @@ textarea {
 
 .more-box p {
   margin: 6px 0;
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
 }
 
 /* Thẻ quy tắc chỉ có chữ (không có hình) */
@@ -1507,9 +1531,9 @@ textarea {
   width: 100%;
   height: auto;
   padding: 10px 12px;
-  border: 1px solid #e6eaf1;
+  border: 1px solid var(--c-bg);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--c-surface);
   object-fit: contain;
 }
 
@@ -1546,13 +1570,13 @@ svg.tikz-fig {
    nhấn amblue #14468c, biểu đồ dương posfill #d2e4fa, âm negfill #fcdad4, nguy hiểm warnorange #d75f00. */
 .nz-svg,
 .beam-svg {
-  border: 1px solid #e6eaf1;
-  background: #fff;
+  border: 1px solid var(--c-bg);
+  background: var(--c-surface);
 }
 
 .lt-figure,
 .lt-figure .lt-fig-svg {
-  background: #fff;
+  background: var(--c-surface);
 }
 
 .lt-figure .lt-fig-svg {
@@ -1591,22 +1615,22 @@ svg tspan.tz-s {
 
 /* Liên kết: gối cố định, gối di động, ngàm, mặt nền gạch chéo */
 .tz-sup {
-  fill: #fff;
-  stroke: #000;
+  fill: var(--c-surface);
+  stroke: var(--c-ink);
   stroke-width: 1;
   stroke-linejoin: round;
 }
 
 .tz-roll,
 .tz-hinge {
-  fill: #fff;
-  stroke: #000;
+  fill: var(--c-surface);
+  stroke: var(--c-ink);
   stroke-width: 0.8;
 }
 
 .tz-ground,
 .tz-wall {
-  stroke: #000;
+  stroke: var(--c-ink);
   stroke-width: 1.1;
 }
 
@@ -1617,25 +1641,25 @@ svg tspan.tz-s {
 /* ----- Kéo – nén, Xoắn: sơ đồ thanh / trục ----- */
 .nz-svg .body {
   fill: url("#tz-bar-grad");
-  stroke: #000;
+  stroke: var(--c-ink);
   stroke-width: 1;
 }
 
 .nz-svg .nz-arrow {
-  stroke: #005ac8;
+  stroke: var(--c-load);
   stroke-width: 1.4;
   marker-end: url("#tz-load");
 }
 
 .nz-svg .nz-force .nz-apt {
-  fill: #005ac8;
+  fill: var(--c-load);
   stroke: none;
 }
 
 .nz-svg .nz-t {
   font-size: 14px;
   font-weight: 400;
-  fill: #1a2230;
+  fill: var(--c-ink);
 }
 
 .nz-svg .nz-t2,
@@ -1643,80 +1667,80 @@ svg tspan.tz-s {
 .nz-svg .nz-cap {
   font-size: 13px;
   font-weight: 400;
-  fill: #4b5466;
+  fill: var(--c-muted);
 }
 
 .nz-svg .lbl-blue,
 .nz-svg .nz-t.lbl-blue {
-  fill: #005ac8;
+  fill: var(--c-load);
 }
 
 .nz-svg .lbl-pos {
-  fill: #14468c;
+  fill: var(--c-navy);
 }
 
 .nz-svg .lbl-neg {
-  fill: #cd1e1e;
+  fill: var(--c-react);
 }
 
 .nz-svg .nz-pt {
-  fill: #000;
+  fill: var(--c-ink);
 }
 
 .nz-svg .nz-pt.is-section {
-  fill: #6d28d9;
+  fill: var(--c-violet);
 }
 
 .nz-svg .nz-sym {
   font-size: 15px;
   font-weight: 400;
-  fill: #1a2230;
+  fill: var(--c-ink);
 }
 
 .nz-svg .leader {
-  stroke: #9ca3af;
+  stroke: color-mix(in srgb, var(--c-bg) 60%, var(--c-ink));
   stroke-width: 0.7;
   stroke-dasharray: 2.5 2;
 }
 
 .nz-svg .ext-line {
-  stroke: #8a8a8a;
+  stroke: color-mix(in srgb, var(--c-ink) 50%, var(--c-surface));
   stroke-width: 0.5;
   stroke-dasharray: none;
 }
 
 .nz-svg .grid-line {
-  stroke: #9aa0aa;
+  stroke: color-mix(in srgb, var(--c-bg) 60%, var(--c-ink));
   stroke-width: 0.6;
   stroke-dasharray: 3 2;
 }
 
 .nz-svg .dim-line {
-  stroke: #4c4c4c;
+  stroke: color-mix(in srgb, var(--c-ink) 80%, var(--c-surface));
   stroke-width: 0.6;
 }
 
 .nz-svg .dir-line,
 .dir-line {
-  stroke: #14468c;
+  stroke: var(--c-navy);
   stroke-width: 1.3;
   stroke-dasharray: 5 3;
   marker-end: url("#tz-am");
 }
 
 .nz-svg .nz-dir .nz-cap {
-  fill: #14468c;
+  fill: var(--c-navy);
 }
 
 /* Biểu đồ nội lực: vùng dương posfill viền amblue, vùng âm negfill viền reactred (diagpos / diagneg) */
 .nz-svg .nz-pos,
 .uon-svg .uon-pos {
-  fill: #d2e4fa;
+  fill: color-mix(in srgb, var(--c-load) 20%, var(--c-surface));
 }
 
 .nz-svg .nz-neg,
 .uon-svg .uon-neg {
-  fill: #fcdad4;
+  fill: color-mix(in srgb, var(--c-react) 15%, var(--c-surface));
 }
 
 .nz-svg .nz-fill {
@@ -1728,30 +1752,30 @@ svg tspan.tz-s {
 }
 
 .nz-svg .nz-edge.is-pos {
-  stroke: #14468c;
+  stroke: var(--c-navy);
 }
 
 .nz-svg .nz-edge.is-neg {
-  stroke: #cd1e1e;
+  stroke: var(--c-react);
 }
 
 .nz-svg .nz-step {
-  stroke: #14468c;
+  stroke: var(--c-navy);
   stroke-width: 1.1;
 }
 
 .nz-svg .nz-zero {
-  stroke: #14468c;
+  stroke: var(--c-navy);
   stroke-width: 2;
 }
 
 .nz-svg .nz-axis {
-  stroke: #000;
+  stroke: var(--c-ink);
   stroke-width: 0.8;
 }
 
 .nz-svg .section-mark {
-  stroke: #7c3aed;
+  stroke: var(--c-violet);
   stroke-width: 1.6;
   stroke-dasharray: 4 3;
 }
@@ -1759,37 +1783,37 @@ svg tspan.tz-s {
 /* Làm nổi bật trong chế độ hướng dẫn: vàng nhạt, nét mảnh */
 .nz-svg .nz-ring {
   fill: none;
-  stroke: #e9b308;
+  stroke: color-mix(in srgb, var(--c-warn) 70%, var(--c-surface));
   stroke-width: 2;
   stroke-dasharray: 5 3;
   stroke-opacity: 0.9;
 }
 
 .nz-svg .nz-ring-soft {
-  fill: rgba(250, 204, 21, 0.12);
-  stroke: #e9b308;
+  fill: color-mix(in srgb, var(--c-warn) 12%, transparent);
+  stroke: color-mix(in srgb, var(--c-warn) 70%, var(--c-surface));
   stroke-width: 1.6;
 }
 
 .nz-svg .nz-hl {
-  stroke: #e9a100;
+  stroke: color-mix(in srgb, var(--c-warn) 80%, var(--c-surface));
   stroke-width: 3.5;
   stroke-opacity: 0.85;
 }
 
 .nz-svg .nz-hl-dot {
-  fill: #e9a100;
+  fill: color-mix(in srgb, var(--c-warn) 80%, var(--c-surface));
 }
 
 .nz-svg .is-hl .nz-t,
 .nz-svg .is-hl .nz-cap,
 .nz-svg .is-hl-text {
-  fill: #b45309;
+  fill: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
 }
 
 .nz-svg .nz-student {
-  fill: rgba(148, 163, 184, 0.18);
-  stroke: #4b5466;
+  fill: color-mix(in srgb, var(--c-line) 18%, transparent);
+  stroke: var(--c-muted);
   stroke-width: 1.2;
   stroke-dasharray: 4 3;
 }
@@ -1799,20 +1823,20 @@ svg tspan.tz-s {
 }
 
 .nz-svg .nz-student.is-wrong {
-  fill: rgba(205, 30, 30, 0.1);
-  stroke: #cd1e1e;
+  fill: color-mix(in srgb, var(--c-react) 10%, transparent);
+  stroke: var(--c-react);
 }
 
 .nz-svg .nz-badge rect {
-  fill: #fff;
-  stroke: #14468c;
+  fill: var(--c-surface);
+  stroke: var(--c-navy);
   stroke-width: 1;
 }
 
 .nz-svg .nz-badge-t {
   font-size: 13px;
   font-weight: 400;
-  fill: #14468c;
+  fill: var(--c-navy);
 }
 
 /* Kéo – nén trên điện thoại (js/keo-nen.js thêm lớp is-narrow): chữ nhỏ 14px để hiển thị ≥ 12px */
@@ -1824,35 +1848,35 @@ svg tspan.tz-s {
 }
 
 .nz-svg .nz-badge.is-wrong rect {
-  stroke: #cd1e1e;
+  stroke: var(--c-react);
 }
 
 /* Đoạn nguy hiểm (|σ|, |τ| lớn nhất): warnorange */
 .nz-svg .nz-badge.is-danger rect {
-  fill: #fde3cf;
-  stroke: #d75f00;
+  fill: color-mix(in srgb, var(--c-warn) 20%, var(--c-surface));
+  stroke: var(--c-warn);
 }
 
 .nz-svg .nz-danger-bar,
 .nz-svg .mz-tau-max {
-  fill: rgba(215, 95, 0, 0.28);
-  stroke: #d75f00;
+  fill: color-mix(in srgb, var(--c-warn) 28%, transparent);
+  stroke: var(--c-warn);
   stroke-width: 1;
 }
 
 .nz-svg .nz-danger {
   fill: none;
-  stroke: #d75f00;
+  stroke: var(--c-warn);
   stroke-width: 1.8;
   stroke-dasharray: 5 3;
 }
 
 .stress-table tr.is-danger td {
-  background: #fde3cf;
+  background: color-mix(in srgb, var(--c-warn) 20%, var(--c-surface));
 }
 
 .danger-tag {
-  background: #d75f00;
+  background: var(--c-warn);
 }
 
 /* Xoắn: trục tô bóng (shaft), đường tâm chấm gạch, mômen ngoại lực vẽ theo \torque */
@@ -1862,40 +1886,40 @@ svg tspan.tz-s {
 }
 
 .nz-svg .mz-shaft {
-  stroke: #000;
+  stroke: var(--c-ink);
   stroke-width: 1;
 }
 
 .nz-svg .mz-center {
-  stroke: #6b7280;
+  stroke: color-mix(in srgb, var(--c-ink) 65%, var(--c-surface));
   stroke-width: 0.6;
   stroke-dasharray: 9 2.5 1.5 2.5;
 }
 
 .nz-svg .mz-dot {
-  fill: #000;
+  fill: var(--c-ink);
 }
 
 .nz-svg .mz-arc {
   fill: none;
-  stroke: #005ac8;
+  stroke: var(--c-load);
   stroke-width: 1.3;
 }
 
 .nz-svg .mz-arc-back {
   fill: none;
-  stroke: #005ac8;
+  stroke: var(--c-load);
   stroke-width: 0.6;
   stroke-dasharray: 2.5 1.8;
 }
 
 .nz-svg .is-hl .mz-arc,
 .nz-svg .is-hl .mz-arc-back {
-  stroke: #b45309;
+  stroke: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
 }
 
 .nz-svg .mz-vline {
-  stroke: #9ca3af;
+  stroke: color-mix(in srgb, var(--c-bg) 60%, var(--c-ink));
   stroke-width: 0.6;
 }
 
@@ -1904,113 +1928,113 @@ svg tspan.tz-s {
 }
 
 .nz-svg .mz-sign {
-  fill: #4b5466;
+  fill: var(--c-muted);
   font-weight: 400;
 }
 
 .nz-svg .mz-sec-dac {
-  fill: #ccc;
-  stroke: #000;
+  fill: color-mix(in srgb, var(--c-ink) 25%, var(--c-surface));
+  stroke: var(--c-ink);
   stroke-width: 0.8;
 }
 
 .nz-svg .mz-sec-rong {
-  fill: #ccc;
-  stroke: #000;
+  fill: color-mix(in srgb, var(--c-ink) 25%, var(--c-surface));
+  stroke: var(--c-ink);
   stroke-width: 0.8;
 }
 
 .nz-svg .mz-sec-hole {
-  fill: #fff;
-  stroke: #000;
+  fill: var(--c-surface);
+  stroke: var(--c-ink);
   stroke-width: 0.7;
 }
 
 .nz-svg .mz-sec.is-max .nz-dim {
-  fill: #d75f00;
+  fill: var(--c-warn);
   font-weight: 400;
 }
 
 /* ----- Uốn: dầm, tải trọng, phản lực, biểu đồ Qy, Mx ----- */
 .uon-svg .uon-beam {
-  fill: #ececec;
-  stroke: #000;
+  fill: var(--c-bg);
+  stroke: var(--c-ink);
   stroke-width: 1;
 }
 
 .uon-svg .uon-qband {
-  fill: #e4eefa;
+  fill: color-mix(in srgb, var(--c-load) 10%, var(--c-surface));
   fill-opacity: 0.55;
 }
 
 .uon-svg .uon-qline {
-  stroke: #005ac8;
+  stroke: var(--c-load);
   stroke-width: 1;
 }
 
 .uon-svg .uon-qarr {
-  stroke: #005ac8;
+  stroke: var(--c-load);
   stroke-width: 0.8;
 }
 
 .uon-svg .uon-force {
-  stroke: #005ac8;
+  stroke: var(--c-load);
   stroke-width: 1.4;
 }
 
 .uon-svg .uon-mom {
   fill: none;
-  stroke: #005ac8;
+  stroke: var(--c-load);
   stroke-width: 1.3;
 }
 
 .uon-svg .uon-react {
   fill: none;
-  stroke: #cd1e1e;
+  stroke: var(--c-react);
   stroke-width: 1.4;
 }
 
 .uon-svg .uon-lab {
   font-size: 14px;
   font-weight: 400;
-  fill: #1a2230;
+  fill: var(--c-ink);
 }
 
 .uon-svg .uon-lab-f,
 .uon-svg .uon-lab-m,
 .uon-svg .uon-lab-q {
-  fill: #005ac8;
+  fill: var(--c-load);
 }
 
 .uon-svg .uon-lab-r {
-  fill: #cd1e1e;
+  fill: var(--c-react);
 }
 
 .uon-svg .uon-lab-dim {
   font-size: 13px;
-  fill: #4b5466;
+  fill: var(--c-muted);
 }
 
 .uon-svg .uon-pt {
   font-size: 15px;
   font-weight: 400;
-  fill: #000;
+  fill: var(--c-ink);
 }
 
 .uon-svg .uon-dim {
-  stroke: #4c4c4c;
+  stroke: color-mix(in srgb, var(--c-ink) 80%, var(--c-surface));
   stroke-width: 0.6;
 }
 
 .uon-svg .uon-ext {
-  stroke: #8a8a8a;
+  stroke: color-mix(in srgb, var(--c-ink) 50%, var(--c-surface));
   stroke-width: 0.5;
 }
 
 .uon-svg .uon-dtitle {
   font-size: 13px;
   font-weight: 400;
-  fill: #14468c;
+  fill: var(--c-navy);
 }
 
 .uon-svg .uon-curve {
@@ -2019,76 +2043,76 @@ svg tspan.tz-s {
 }
 
 .uon-svg .uon-curve.is-pos {
-  stroke: #14468c;
+  stroke: var(--c-navy);
 }
 
 .uon-svg .uon-curve.is-neg {
-  stroke: #cd1e1e;
+  stroke: var(--c-react);
 }
 
 .uon-svg .uon-axis {
-  stroke: #000;
+  stroke: var(--c-ink);
   stroke-width: 0.8;
 }
 
 .uon-svg .uon-sign-ring {
-  fill: #fff;
+  fill: var(--c-surface);
   fill-opacity: 0.6;
-  stroke: #1a2230;
+  stroke: var(--c-ink);
   stroke-width: 0.7;
 }
 
 .uon-svg .uon-sign {
   font-size: 12px;
   font-weight: 400;
-  fill: #1a2230;
+  fill: var(--c-ink);
 }
 
 .uon-svg .uon-val {
   font-size: 12.5px;
   font-weight: 400;
-  fill: #1a2230;
+  fill: var(--c-ink);
 }
 
 .uon-svg .uon-val-ext {
-  fill: #d75f00;
+  fill: var(--c-warn);
 }
 
 .uon-svg .uon-zero {
-  stroke: #d75f00;
+  stroke: var(--c-warn);
   stroke-width: 0.8;
   stroke-dasharray: 3 2;
 }
 
 .uon-svg .uon-zero-dot {
-  fill: #d75f00;
+  fill: var(--c-warn);
 }
 
 .uon-svg .uon-danger {
-  fill: #cd1e1e;
-  stroke: #fff;
+  fill: var(--c-react);
+  stroke: var(--c-surface);
   stroke-width: 1.2;
 }
 
 /* ----- Tĩnh học: hình từng bước (#fbd) và công cụ "Tự tạo bài toán" (#beam-svg) ----- */
 .fbd .body,
 .beam-svg .body {
-  fill: #ececec;
-  stroke: #000;
+  fill: var(--c-bg);
+  stroke: var(--c-ink);
   stroke-width: 1;
 }
 
 .fbd .pin,
 .beam-svg .pin {
-  fill: #fff;
-  stroke: #000;
+  fill: var(--c-surface);
+  stroke: var(--c-ink);
   stroke-width: 0.9;
 }
 
 .fbd .force-blue,
 .beam-svg .force-blue {
   fill: none;
-  stroke: #005ac8;
+  stroke: var(--c-load);
   stroke-width: 1.5;
   marker-end: url("#tz-load");
 }
@@ -2096,7 +2120,7 @@ svg tspan.tz-s {
 .fbd .force-red,
 .beam-svg .force-red {
   fill: none;
-  stroke: #cd1e1e;
+  stroke: var(--c-react);
   stroke-width: 1.5;
   marker-end: url("#tz-react");
 }
@@ -2105,7 +2129,7 @@ svg tspan.tz-s {
 .beam-svg .lbl {
   font-size: 16px;
   font-weight: 400;
-  fill: #000;
+  fill: var(--c-ink);
 }
 
 .fbd .lbl .sub,
@@ -2115,28 +2139,28 @@ svg tspan.tz-s {
 
 .fbd .lbl-blue,
 .beam-svg .lbl-blue {
-  fill: #005ac8;
+  fill: var(--c-load);
 }
 
 .fbd .lbl-red,
 .beam-svg .lbl-red {
-  fill: #cd1e1e;
+  fill: var(--c-react);
 }
 
 .beam-svg .dim .dim-main {
-  stroke: #4c4c4c;
+  stroke: color-mix(in srgb, var(--c-ink) 80%, var(--c-surface));
   stroke-width: 0.6;
 }
 
 .beam-svg .dim .dim-ext {
-  stroke: #8a8a8a;
+  stroke: color-mix(in srgb, var(--c-ink) 50%, var(--c-surface));
   stroke-width: 0.5;
 }
 
 .beam-svg .dim-text {
   font-size: 14px;
   font-weight: 400;
-  fill: #4b5466;
+  fill: var(--c-muted);
 }
 
 .fbd .body {
@@ -2145,20 +2169,20 @@ svg tspan.tz-s {
 
 .fbd[data-step="5"] .body,
 .beam-svg.released .beam-body {
-  stroke: #14468c;
+  stroke: var(--c-navy);
   stroke-width: 1.4;
 }
 
 /* Vùng được tô / khoanh khi hướng dẫn: vàng nhạt, nét mảnh */
 .fbd .highlight {
-  fill: rgba(250, 204, 21, 0.16);
-  stroke: #e9b308;
+  fill: color-mix(in srgb, var(--c-warn) 16%, transparent);
+  stroke: color-mix(in srgb, var(--c-warn) 70%, var(--c-surface));
   stroke-width: 1.6;
 }
 
 .fbd .ring {
-  fill: rgba(250, 204, 21, 0.1);
-  stroke: #e9b308;
+  fill: color-mix(in srgb, var(--c-warn) 10%, transparent);
+  stroke: color-mix(in srgb, var(--c-warn) 70%, var(--c-surface));
   stroke-width: 1.6;
   stroke-dasharray: 5 3;
 }
@@ -2166,11 +2190,11 @@ svg tspan.tz-s {
 /* Chữ chú thích màu trong bài khớp với màu trên hình */
 .legend-red,
 .txt-red {
-  color: #cd1e1e;
+  color: var(--c-react);
 }
 
 .txt-blue {
-  color: #005ac8;
+  color: var(--c-load);
 }
 
 /* Dấu nhân "·" trong đơn vị (kN·m): dùng font trang cho khỏi bị giãn */
@@ -2182,33 +2206,33 @@ svg tspan.tz-d {
 
 /* ===== Mômen màu xanh lá như tập bài giảng (xanh dương: lực, đỏ: phản lực, xanh lá: mômen) ===== */
 .uon-svg .uon-mom {
-  stroke: #008246;
+  stroke: var(--c-moment);
   stroke-width: 1.3;
 }
 
 .uon-svg .uon-lab-m {
-  fill: #008246;
+  fill: var(--c-moment);
 }
 
 .fbd .moment-arc,
 .beam-svg .moment-arc {
-  stroke: #008246;
+  stroke: var(--c-moment);
   stroke-width: 1.3;
   marker-end: url("#tz-mom");
 }
 
 .fbd .lbl-green,
 .beam-svg .lbl-green {
-  fill: #008246;
+  fill: var(--c-moment);
 }
 
 .nz-svg .mz-arc,
 .nz-svg .mz-arc-back {
-  stroke: #008246;
+  stroke: var(--c-moment);
 }
 
 .nz-svg .mz-label .nz-t.lbl-blue {
-  fill: #008246;
+  fill: var(--c-moment);
 }
 
 /* ===== Kéo – nén: thanh dựng đứng như tập bài giảng (ngàm là trần ở trên, đầu tự do ở dưới) ===== */
@@ -2217,20 +2241,20 @@ svg tspan.tz-d {
 }
 
 .nz-svg .nz-tick {
-  stroke: #000;
+  stroke: var(--c-ink);
   stroke-width: 0.6;
 }
 
 .nz-svg .nz-collar {
-  fill: #999;
-  stroke: #000;
+  fill: color-mix(in srgb, var(--c-ink) 45%, var(--c-surface));
+  stroke: var(--c-ink);
   stroke-width: 0.8;
 }
 
 /* Viền trắng quanh chữ để đường gióng chấm đi qua không làm khó đọc */
 .nz-svg text.kn-halo {
   paint-order: stroke;
-  stroke: #fff;
+  stroke: var(--c-surface);
   stroke-width: 3px;
   stroke-linejoin: round;
 }
@@ -2326,7 +2350,7 @@ svg tspan.tz-d {
 
 /* ===== Tĩnh học: đường gióng dài từ điểm đặt xuống đường kích thước (#beam-svg) ===== */
 .beam-svg .dim-exts .dim-ext {
-  stroke: #8a8a8a;
+  stroke: color-mix(in srgb, var(--c-ink) 50%, var(--c-surface));
   stroke-width: 0.8;
 }
 
@@ -2356,9 +2380,9 @@ svg tspan.tz-d {
 
 .check-bad {
   padding: 8px 12px;
-  border-radius: 8px;
-  background: #fdecec;
-  color: #7f1d1d;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-react) 10%, var(--c-surface));
+  color: color-mix(in srgb, var(--c-react) 60%, var(--c-ink));
 }
 
 /* A4 – Kéo–nén: ô phụ "Tính F từ d" */
@@ -2366,8 +2390,8 @@ svg tspan.tz-d {
   margin-top: 10px;
   padding: 10px 12px;
   border: 1px dashed var(--border-strong);
-  border-radius: 8px;
-  background: #f7f9fc;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-navy) 5%, var(--c-surface));
 }
 
 .f-from-d-title {
@@ -2387,7 +2411,7 @@ svg tspan.tz-d {
 }
 
 .f-from-d .field-note.is-error {
-  color: #b42318;
+  color: color-mix(in srgb, var(--c-react) 90%, var(--c-ink));
 }
 
 /* A3 – "Nhìn hình, chọn dấu" (Kéo–nén) */
@@ -2417,7 +2441,7 @@ svg tspan.tz-d {
 
 .sign-pick-hint {
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
 }
 
 .sign-pick-opts {
@@ -2480,7 +2504,7 @@ svg tspan.tz-d {
 }
 
 .sign-pick-msg.is-bad {
-  color: #7f1d1d;
+  color: color-mix(in srgb, var(--c-react) 60%, var(--c-ink));
 }
 
 /* A1 – nút "Làm thử 1 bài" ở đầu trang module */
@@ -2493,15 +2517,15 @@ svg tspan.tz-d {
 }
 
 .hero-try span {
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 0.98rem;
+  color: color-mix(in srgb, var(--c-surface) 88%, transparent);
+  font-size: var(--fs-sm);
 }
 
 .btn.btn-try {
   min-height: 46px;
   padding: 10px 22px;
   border: 0;
-  background: #fff;
+  background: var(--c-surface);
   color: var(--primary-dark);
   font-weight: 750;
   box-shadow: var(--shadow);
@@ -2512,7 +2536,7 @@ svg tspan.tz-d {
 }
 
 .btn.btn-try:focus-visible {
-  outline: 3px solid rgba(255, 255, 255, 0.7);
+  outline: 3px solid color-mix(in srgb, var(--c-surface) 70%, transparent);
   outline-offset: 2px;
 }
 
@@ -2529,7 +2553,7 @@ svg tspan.tz-d {
   min-width: 0;
   margin: 0;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
   line-height: 1.5;
 }
 
@@ -2573,34 +2597,34 @@ section[data-fold].is-folded h2 {
 
 /* ===== A5 – Tĩnh học: lực phân bố q, lực xiên (góc α), nhiều tải trọng, ngàm ===== */
 .beam-svg .tt-qband {
-  fill: #e4eefa;
+  fill: color-mix(in srgb, var(--c-load) 10%, var(--c-surface));
   fill-opacity: 0.55;
 }
 
 .beam-svg .tt-qline {
-  stroke: #005ac8;
+  stroke: var(--c-load);
   stroke-width: 1;
 }
 
 .beam-svg .tt-qarr {
-  stroke: #005ac8;
+  stroke: var(--c-load);
   stroke-width: 0.8;
   marker-end: url("#tz-load-s");
 }
 
 .beam-svg .tt-angle {
   fill: none;
-  stroke: #005ac8;
+  stroke: var(--c-load);
   stroke-width: 0.8;
 }
 
 .beam-svg .tt-angle-text {
   font-size: 14px;
-  fill: #005ac8;
+  fill: var(--c-load);
 }
 
 .beam-svg .mom-point {
-  fill: #008246;
+  fill: var(--c-moment);
 }
 
 /* Ô "Chiều" của lực đọc trọn chữ: các ô đi từng cặp, ô lẻ cuối cùng chiếm cả hàng */
@@ -2625,7 +2649,7 @@ section[data-fold].is-folded h2 {
 .beam-svg .lbl,
 .beam-svg .dim-text {
   paint-order: stroke;
-  stroke: #fff;
+  stroke: var(--c-surface);
   stroke-width: 3px;
   stroke-linejoin: round;
 }
@@ -2718,7 +2742,7 @@ section[data-fold].is-folded h2 {
   border-collapse: collapse;
   border: 1px solid var(--border);
   background: var(--surface);
-  font-size: 0.98rem;
+  font-size: var(--fs-sm);
   line-height: 1.5;
 }
 
@@ -2767,11 +2791,11 @@ section[data-fold].is-folded h2 {
 .sign-row-title {
   margin: 12px 0 0;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
 }
 
 .sign-table-mini {
-  font-size: 0.94rem;
+  font-size: var(--fs-sm);
 }
 
 @media (max-width: 700px) {
@@ -2857,7 +2881,7 @@ section[data-fold].is-folded h2 {
 .lt-save-text {
   margin: 0;
   color: var(--muted);
-  font-size: 0.94rem;
+  font-size: var(--fs-sm);
 }
 
 .lt-save-text strong {
@@ -2888,3 +2912,41 @@ h4 .sym .katex {
 
 /* B1: ký hiệu trong ô "Ký hiệu cần nhớ" là công thức, không in đậm */
 .glossary dt{font-weight:400}
+
+/* ===== 2 kiểu khung ghi chú =====
+   Ghi chú (xanh): giải thích thêm, phạm vi, tham khảo, cách dùng.
+   Lưu ý (cam): điều dễ sai, mặt cắt nguy hiểm, mẹo cần nhớ.
+   Khối đề bài và lời giải (.problem, .solve-step, .lt-solution) là khối nội dung, không phải ghi chú. */
+.note-scope,
+.section-note,
+.approx-warn,
+.term-note,
+.tool-howto,
+.sign-box,
+.example-continue {
+  border: 0;
+  border-left: 4px solid var(--c-primary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface));
+  color: var(--text);
+}
+
+.rule-card .card-note,
+.tip,
+.dev-notice,
+.danger-note {
+  border: 0;
+  border-left: 4px solid var(--c-warn);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: color-mix(in srgb, var(--c-warn) 8%, var(--c-surface));
+  color: var(--text);
+}
+
+/* Đầu mũi tên mômen của công cụ Xoắn (màu lấy từ bảng màu, không viết trong JS) */
+.nz-svg .mz-head-fill {
+  fill: var(--c-moment);
+}
+
+.nz-svg .mz-head-fill.is-hl-head {
+  fill: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
+}

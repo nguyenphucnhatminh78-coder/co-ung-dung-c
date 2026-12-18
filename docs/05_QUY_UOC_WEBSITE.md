@@ -430,7 +430,13 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   Hình 4.4–4.8 không có trong bản chữ nên kích thước và chiều tải đọc từ phương trình trong lời giải của giáo trình, đối chiếu đáp số:
   VD1 Y_A = 2,492 kN, Y_C = 2,688 kN; VD2 X_A = −3,464 kN (âm), Y_A = 3, Y_B = 5; VD4 Y_A = 4, Y_C = 0; VD5 X_A = −10 (âm), Y_A = 37,32 kN, m_A = 65,32 kN·m.
   Giáo trình ghi N cho phản lực gối di động; website ghi Y.
-- Giao diện: chỉnh màu, khoảng cách, hiệu ứng trong `css/theme.css` (nạp sau `css/style.css`); không sửa luật cũ trong `style.css`.
+- Giao diện: chỉnh màu, khoảng cách, hiệu ứng trong `css/theme.css` (nạp sau `css/style.css`); không thêm hay bỏ luật cũ trong `style.css`. Ngoại lệ (B2): giá trị màu, cỡ chữ, bo góc trong `style.css` được thay bằng biến dùng chung, luật giữ nguyên.
+- Bảng màu, cỡ chữ, bo góc (B2), khai báo ở đầu `:root` của `css/theme.css`:
+  - 12 màu, khớp với hình TikZ: `--c-ink` (chữ, nét hình), `--c-muted`, `--c-line`, `--c-bg`, `--c-surface`, `--c-primary` (nút, liên kết), `--c-navy` (amblue), `--c-load` (lực, tải trọng: xanh dương), `--c-react` (phản lực, câu sai: đỏ), `--c-moment` (mômen, nội lực, câu đúng: xanh lá), `--c-warn` (cảnh báo: cam), `--c-violet` (mặt cắt). Không viết mã màu ở chỗ khác; màu nhạt, màu trong suốt pha từ 12 màu này bằng `color-mix()`.
+  - Màu riêng của 4 module dùng lại bảng trên: Tĩnh học `--c-primary`, Kéo – nén `--c-moment`, Xoắn `--c-violet`, Uốn `--c-warn`.
+  - 6 cỡ chữ giao diện: `--fs-xs` 0,85rem, `--fs-sm` 0,95rem, `--fs-md` 1rem, `--fs-lg` 1,2rem, `--fs-xl` (tiêu đề mục), `--fs-2xl` (tiêu đề trang). Chữ trong hình vẽ tính theo đơn vị của hình (px trong viewBox, ≥ 12 px khi hiện ở 390 px, xem B1); chỉ số dưới tính theo em so với chữ chính.
+  - 2 bo góc: `--radius` 14px (thẻ lớn), `--radius-sm` 8px (nút, ô nhập, khung nhỏ). 999px (viên thuốc) và 50% (hình tròn) là hình dạng, không tính là bo góc.
+  - 2 kiểu khung ghi chú, cùng viền trái 4px: Ghi chú (xanh `--c-primary`: `.note-scope`, `.section-note`, `.approx-warn` "Tham khảo", `.term-note`, `.tool-howto`, `.sign-box`, `.example-continue`) và Lưu ý (cam `--c-warn`: `.card-note`, `.tip`, `.dev-notice`, `.danger-note`). Khối đề bài, lời giải (`.problem`, `.solve-step`, `.lt-solution`) là khối nội dung, không phải ghi chú.
 - Công thức hiển thị kiểu LaTeX bằng KaTeX đặt sẵn trong `vendor/katex/` (link tương đối, không dùng CDN).
   - Thêm `data-tex="..."` vào `<p class="formula">` (công thức một dòng) hoặc `<span class="tex-inline">` (công thức trong câu);
     `js/cong-thuc.js` vẽ lại khi trang mở. Chữ HTML gốc bên trong giữ làm bản dự phòng, phải ghi đúng cùng công thức.
