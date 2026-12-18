@@ -1,21 +1,21 @@
 /* ===== Biến màu & nền tảng ===== */
 :root {
-  --bg: #f8fafc;
-  --bg-alt: #eef2ff;
-  --surface: #ffffff;
-  --text: #0f172a;
-  --muted: #475569;
-  --border: #e2e8f0;
-  --primary: #1d4ed8;
-  --primary-dark: #1e3a8a;
-  --red: #dc2626;
-  --blue: #2563eb;
-  --green: #15803d;
-  --green-bg: #dcfce7;
-  --wrong-bg: #fee2e2;
-  --yellow: #facc15;
+  --bg: var(--c-bg);
+  --bg-alt: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
+  --surface: var(--c-surface);
+  --text: var(--c-ink);
+  --muted: var(--c-muted);
+  --border: color-mix(in srgb, var(--c-line) 50%, var(--c-surface));
+  --primary: var(--c-primary);
+  --primary-dark: color-mix(in srgb, var(--c-primary) 55%, var(--c-ink));
+  --red: var(--c-react);
+  --blue: var(--c-load);
+  --green: var(--c-moment);
+  --green-bg: color-mix(in srgb, var(--c-moment) 15%, var(--c-surface));
+  --wrong-bg: color-mix(in srgb, var(--c-react) 15%, var(--c-surface));
+  --yellow: var(--c-warn);
   --radius: 12px;
-  --shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  --shadow: 0 2px 10px color-mix(in srgb, var(--c-ink) 8%, transparent);
   --header-h: 60px;
 }
 
@@ -33,7 +33,7 @@ html {
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 1rem;
+  font-size: var(--fs-md);
   line-height: 1.6;
   color: var(--text);
   background: var(--bg);
@@ -73,9 +73,9 @@ a {
   left: -999px;
   top: 8px;
   background: var(--primary);
-  color: #fff;
+  color: var(--c-surface);
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   z-index: 100;
 }
 
@@ -97,7 +97,7 @@ a {
   top: 0;
   z-index: 50;
   background: var(--primary-dark);
-  color: #fff;
+  color: var(--c-surface);
   box-shadow: var(--shadow);
 }
 
@@ -109,9 +109,9 @@ a {
 }
 
 .brand {
-  color: #fff;
+  color: var(--c-surface);
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   text-decoration: none;
 }
 
@@ -126,19 +126,19 @@ a {
 .main-nav a {
   display: block;
   padding: 8px 14px;
-  border-radius: 8px;
-  color: #fff;
+  border-radius: var(--radius-sm);
+  color: var(--c-surface);
   text-decoration: none;
   font-weight: 500;
 }
 
 .main-nav a:hover,
 .main-nav a:focus-visible {
-  background: rgba(255, 255, 255, 0.15);
+  background: color-mix(in srgb, var(--c-surface) 15%, transparent);
 }
 
 .main-nav a[aria-current="page"] {
-  background: rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--c-surface) 20%, transparent);
   box-shadow: inset 0 -3px 0 var(--yellow);
   font-weight: 700;
 }
@@ -160,8 +160,8 @@ a {
   left: 11px;
   width: 22px;
   height: 2px;
-  background: #fff;
-  border-radius: 2px;
+  background: var(--c-surface);
+  border-radius: 999px;
   content: "";
 }
 
@@ -181,21 +181,21 @@ a {
 
 /* ===== Hero ===== */
 .hero {
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
-  color: #fff;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c-primary) 55%, var(--c-ink)) 0%, color-mix(in srgb, var(--c-primary) 95%, var(--c-surface)) 100%);
+  color: var(--c-surface);
   padding: 56px 0 64px;
   text-align: center;
 }
 
 .hero h1 {
-  font-size: clamp(1.6rem, 5vw, 2.8rem);
+  font-size: var(--fs-2xl);
   letter-spacing: 0.02em;
 }
 
 .hero-lead {
   max-width: 640px;
   margin: 0 auto 32px;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   opacity: 0.95;
 }
 
@@ -209,7 +209,7 @@ a {
 }
 
 .hero-module h1 {
-  font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+  font-size: var(--fs-2xl);
   margin-bottom: 0.3em;
 }
 
@@ -220,12 +220,12 @@ a {
 
 .breadcrumb {
   margin-bottom: 12px;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   opacity: 0.9;
 }
 
 .breadcrumb-link {
-  color: #fff;
+  color: var(--c-surface);
 }
 
 .module-num {
@@ -233,8 +233,8 @@ a {
   margin-bottom: 6px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  font-size: 0.85rem;
+  background: color-mix(in srgb, var(--c-surface) 18%, transparent);
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -255,10 +255,10 @@ a {
   padding: 8px 14px;
   line-height: 1.5;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: #fff;
-  font-size: 0.95rem;
+  background: color-mix(in srgb, var(--c-surface) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c-surface) 30%, transparent);
+  color: var(--c-surface);
+  font-size: var(--fs-sm);
   font-weight: 500;
   text-decoration: none;
   transition: background 0.2s;
@@ -266,7 +266,7 @@ a {
 
 .subnav-link:hover,
 .subnav-link:focus-visible {
-  background: rgba(255, 255, 255, 0.25);
+  background: color-mix(in srgb, var(--c-surface) 25%, transparent);
 }
 
 /* ===== Section chung ===== */
@@ -279,7 +279,7 @@ a {
 }
 
 .section h2 {
-  font-size: clamp(1.4rem, 3.5vw, 2rem);
+  font-size: var(--fs-xl);
   color: var(--primary-dark);
 }
 
@@ -288,9 +288,9 @@ a {
   margin-bottom: 8px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: #dbeafe;
+  background: color-mix(in srgb, var(--c-load) 15%, var(--c-surface));
   color: var(--primary);
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -298,7 +298,7 @@ a {
 
 .subheading {
   margin-top: 40px;
-  font-size: 1.3rem;
+  font-size: var(--fs-lg);
 }
 
 .hint {
@@ -313,9 +313,9 @@ a {
 .tip {
   margin-top: 8px;
   padding: 10px 12px;
-  border-radius: 8px;
-  background: #fef9c3;
-  font-size: 0.95rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-warn) 20%, var(--c-surface));
+  font-size: var(--fs-sm);
 }
 
 .txt-red {
@@ -333,9 +333,9 @@ a {
   min-height: 44px;
   padding: 8px 18px;
   border: 2px solid var(--primary);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--primary);
-  color: #fff;
+  color: var(--c-surface);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -359,14 +359,14 @@ a {
 }
 
 .btn-outline:hover {
-  background: #dbeafe;
+  background: color-mix(in srgb, var(--c-load) 15%, var(--c-surface));
   color: var(--primary-dark);
 }
 
 .btn-small {
   min-height: 38px;
   padding: 6px 14px;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 /* ===== Trang chủ: thẻ module ===== */
@@ -404,7 +404,7 @@ a {
 
 .module-card-head h3 {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: var(--fs-lg);
   color: var(--primary-dark);
 }
 
@@ -417,8 +417,8 @@ a {
   height: 40px;
   border-radius: 50%;
   background: var(--primary);
-  color: #fff;
-  font-size: 1.1rem;
+  color: var(--c-surface);
+  font-size: var(--fs-lg);
   font-weight: 700;
 }
 
@@ -427,18 +427,18 @@ a {
   align-self: flex-start;
   padding: 2px 10px;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 
 .status-ok {
   background: var(--green-bg);
-  color: #14532d;
+  color: color-mix(in srgb, var(--c-moment) 60%, var(--c-ink));
 }
 
 .status-dev {
-  background: #fef3c7;
-  color: #92400e;
+  background: color-mix(in srgb, var(--c-warn) 20%, var(--c-surface));
+  color: color-mix(in srgb, var(--c-warn) 65%, var(--c-ink));
 }
 
 .module-card-desc {
@@ -448,7 +448,7 @@ a {
 .module-card-label {
   margin-bottom: 4px;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
 }
 
@@ -465,10 +465,10 @@ a {
 /* ===== Module đang phát triển ===== */
 .dev-notice {
   padding: 12px 16px;
-  border-left: 4px solid #f59e0b;
-  border-radius: 0 8px 8px 0;
-  background: #fef3c7;
-  color: #78350f;
+  border-left: 4px solid color-mix(in srgb, var(--c-warn) 85%, var(--c-surface));
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: color-mix(in srgb, var(--c-warn) 20%, var(--c-surface));
+  color: color-mix(in srgb, var(--c-warn) 50%, var(--c-ink));
 }
 
 .topic-grid {
@@ -487,7 +487,7 @@ a {
   padding: 18px;
   border-radius: var(--radius);
   background: var(--surface);
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed var(--c-line);
   box-shadow: var(--shadow);
 }
 
@@ -499,7 +499,7 @@ a {
 
 .topic-head h3 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   color: var(--primary-dark);
 }
 
@@ -511,7 +511,7 @@ a {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #e2e8f0;
+  background: color-mix(in srgb, var(--c-line) 50%, var(--c-surface));
   color: var(--primary-dark);
   font-weight: 700;
 }
@@ -519,7 +519,7 @@ a {
 .topic-text,
 .topic-link {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
 }
 
 .topic-text {
@@ -547,7 +547,7 @@ a {
 }
 
 .concept h3 {
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   color: var(--primary-dark);
 }
 
@@ -579,20 +579,20 @@ a {
 }
 
 .support-card h4 {
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
   margin-top: 8px;
 }
 
 .support-card p {
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
 }
 
 .support-card .card-note {
   padding: 6px 10px;
-  border-radius: 6px;
-  background: #dbeafe;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-load) 15%, var(--c-surface));
   color: var(--primary-dark);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .support-card .unknowns {
@@ -612,8 +612,8 @@ a {
   width: 100%;
   height: auto;
   max-height: 170px;
-  background: #f8fafc;
-  border-radius: 8px;
+  background: var(--c-bg);
+  border-radius: var(--radius-sm);
 }
 
 /* Phần hình: mặc định hiện liên kết, ẩn phản lực */
@@ -636,41 +636,41 @@ a {
 
 /* ===== Hình vẽ SVG dùng chung ===== */
 .body {
-  fill: #cbd5e1;
-  stroke: #334155;
+  fill: var(--c-line);
+  stroke: color-mix(in srgb, var(--c-ink) 85%, var(--c-surface));
   stroke-width: 2;
 }
 
 .support-shape {
-  fill: #fde68a;
-  stroke: #334155;
+  fill: color-mix(in srgb, var(--c-warn) 40%, var(--c-surface));
+  stroke: color-mix(in srgb, var(--c-ink) 85%, var(--c-surface));
   stroke-width: 2;
 }
 
 .roller {
-  fill: #fff;
-  stroke: #334155;
+  fill: var(--c-surface);
+  stroke: color-mix(in srgb, var(--c-ink) 85%, var(--c-surface));
   stroke-width: 2;
 }
 
 .pin {
-  fill: #fff;
-  stroke: #0f172a;
+  fill: var(--c-surface);
+  stroke: var(--c-ink);
   stroke-width: 2;
 }
 
 .ground-line {
-  stroke: #334155;
+  stroke: color-mix(in srgb, var(--c-ink) 85%, var(--c-surface));
   stroke-width: 2;
 }
 
 .rope {
-  stroke: #92400e;
+  stroke: color-mix(in srgb, var(--c-warn) 65%, var(--c-ink));
   stroke-width: 2.5;
 }
 
 .bar {
-  stroke: #475569;
+  stroke: var(--c-muted);
   stroke-width: 5;
   stroke-linecap: round;
 }
@@ -723,7 +723,7 @@ a {
 .summary-table caption {
   text-align: left;
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   padding-bottom: 8px;
 }
 
@@ -736,7 +736,7 @@ a {
 
 .summary-table th {
   background: var(--primary-dark);
-  color: #fff;
+  color: var(--c-surface);
 }
 
 .summary-table td:last-child,
@@ -781,7 +781,7 @@ a {
   padding: 0;
   margin-bottom: 12px;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
 }
 
 .question fieldset {
@@ -804,7 +804,7 @@ a {
   min-height: 44px;
   padding: 10px 12px;
   border: 2px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s;
 }
@@ -842,8 +842,8 @@ a {
 .feedback {
   margin-top: 12px;
   padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 0.95rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
 }
 
 .feedback:empty {
@@ -852,19 +852,19 @@ a {
 
 .feedback.is-correct {
   background: var(--green-bg);
-  color: #14532d;
+  color: color-mix(in srgb, var(--c-moment) 60%, var(--c-ink));
 }
 
 .feedback.is-wrong {
   background: var(--wrong-bg);
-  color: #7f1d1d;
+  color: color-mix(in srgb, var(--c-react) 60%, var(--c-ink));
 }
 
 /* ===== Hướng dẫn từng bước ===== */
 .problem {
   padding: 14px 16px;
   border-left: 4px solid var(--primary);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
@@ -968,7 +968,7 @@ a {
 }
 
 .step h3 {
-  font-size: 1.15rem;
+  font-size: var(--fs-lg);
   color: var(--primary-dark);
 }
 
@@ -1004,7 +1004,7 @@ a {
 
 .step-counter {
   white-space: nowrap;
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--muted);
 }
@@ -1023,10 +1023,10 @@ html:not(.js) .progress {
 /* ===== Tự tạo bài toán phản lực liên kết ===== */
 .note-scope {
   padding: 10px 12px;
-  border-radius: 8px;
-  background: #dbeafe;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-load) 15%, var(--c-surface));
   color: var(--primary-dark);
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
 }
 
 .builder {
@@ -1078,7 +1078,7 @@ html:not(.js) .progress {
 .field label {
   display: block;
   margin-bottom: 4px;
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 
@@ -1088,8 +1088,8 @@ html:not(.js) .progress {
   min-height: 44px;
   padding: 8px 10px;
   border: 2px solid var(--border);
-  border-radius: 8px;
-  background: #fff;
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
   color: var(--text);
   font: inherit;
 }
@@ -1098,25 +1098,25 @@ html:not(.js) .progress {
 .field select:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px #bfdbfe;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
 }
 
 .field [aria-invalid="true"] {
   border-color: var(--red);
-  background: #fff7f7;
+  background: color-mix(in srgb, var(--c-react) 5%, var(--c-surface));
 }
 
 .field-note {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
   line-height: 1.45;
 }
 
 .field-error {
   margin: 4px 0 0;
-  color: #b91c1c;
-  font-size: 0.875rem;
+  color: color-mix(in srgb, var(--c-react) 90%, var(--c-ink));
+  font-size: var(--fs-sm);
 }
 
 .field-error:empty {
@@ -1126,8 +1126,8 @@ html:not(.js) .progress {
 .form-message {
   margin: 0 0 12px;
   padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 0.95rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
 }
 
 .form-message:empty {
@@ -1136,17 +1136,17 @@ html:not(.js) .progress {
 
 .form-message.is-error {
   background: var(--wrong-bg);
-  color: #7f1d1d;
+  color: color-mix(in srgb, var(--c-react) 60%, var(--c-ink));
 }
 
 .form-message.is-ok {
   background: var(--green-bg);
-  color: #14532d;
+  color: color-mix(in srgb, var(--c-moment) 60%, var(--c-ink));
 }
 
 .form-message.is-info {
-  background: #fef9c3;
-  color: #713f12;
+  background: color-mix(in srgb, var(--c-warn) 20%, var(--c-surface));
+  color: color-mix(in srgb, var(--c-warn) 50%, var(--c-ink));
 }
 
 .builder-actions {
@@ -1166,19 +1166,19 @@ html:not(.js) .progress {
 .figure-stale {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
 }
 
 .figure-stale {
-  color: #92400e;
+  color: color-mix(in srgb, var(--c-warn) 65%, var(--c-ink));
 }
 
 .beam-svg {
   display: block;
   width: 100%;
   height: auto;
-  background: #f8fafc;
-  border-radius: 8px;
+  background: var(--c-bg);
+  border-radius: var(--radius-sm);
   transition: opacity 0.3s;
 }
 
@@ -1241,15 +1241,15 @@ html:not(.js) .progress {
 }
 
 .solution-block h3 {
-  font-size: 1.2rem;
+  font-size: var(--fs-lg);
   color: var(--primary-dark);
 }
 
 .sign-rule {
   padding: 8px 12px;
-  border-radius: 8px;
-  background: #f1f5f9;
-  font-size: 0.95rem;
+  border-radius: var(--radius-sm);
+  background: var(--c-bg);
+  font-size: var(--fs-sm);
 }
 
 .equations {
@@ -1259,7 +1259,7 @@ html:not(.js) .progress {
 
 .equations li {
   margin-bottom: 8px;
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
   overflow-wrap: anywhere;
 }
 
@@ -1283,8 +1283,8 @@ html:not(.js) .progress {
 .solve-step {
   padding: 14px 16px;
   border-left: 4px solid var(--primary);
-  border-radius: 0 8px 8px 0;
-  background: #f8fafc;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--c-bg);
   animation: fade-in 0.3s ease;
 }
 
@@ -1298,8 +1298,8 @@ html:not(.js) .progress {
   padding: 2px 10px;
   border-radius: 999px;
   background: var(--primary-dark);
-  color: #fff;
-  font-size: 0.8rem;
+  color: var(--c-surface);
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1308,7 +1308,7 @@ html:not(.js) .progress {
 .phase-banner {
   margin-top: 12px;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
 }
 
 .phase-banner .phase-title {
@@ -1320,7 +1320,7 @@ html:not(.js) .progress {
 }
 
 .solve-step h4 {
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
   color: var(--primary-dark);
 }
 
@@ -1335,14 +1335,14 @@ html:not(.js) .progress {
 
 .eq-line {
   padding: 6px 10px;
-  border-radius: 6px;
-  background: #fff;
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
   border: 1px solid var(--border);
   overflow-wrap: anywhere;
 }
 
 .result-list li {
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
 }
 
 /* ===== Kéo – nén: thẻ quy tắc có hình minh họa ===== */
@@ -1365,27 +1365,27 @@ html:not(.js) .progress {
 
 .rule-card h3 {
   margin-top: 10px;
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
   color: var(--primary-dark);
 }
 
 .rule-card p {
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
 }
 
 .rule-card .card-note {
   padding: 6px 10px;
-  border-radius: 6px;
-  background: #fef3c7;
-  color: #92400e;
-  font-size: 0.9rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-warn) 20%, var(--c-surface));
+  color: color-mix(in srgb, var(--c-warn) 65%, var(--c-ink));
+  font-size: var(--fs-sm);
 }
 
 .rule-svg {
   width: 100%;
   height: auto;
-  background: #f8fafc;
-  border-radius: 8px;
+  background: var(--c-bg);
+  border-radius: var(--radius-sm);
 }
 
 .rule-svg .lbl {
@@ -1407,7 +1407,7 @@ html:not(.js) .progress {
 }
 
 .cut-line {
-  stroke: #0f172a;
+  stroke: var(--c-ink);
   stroke-width: 1.5;
   stroke-dasharray: 5 4;
 }
@@ -1427,18 +1427,18 @@ html:not(.js) .progress {
 }
 
 .nz-axis {
-  stroke: #0f172a;
+  stroke: var(--c-ink);
   stroke-width: 1.5;
 }
 
 .nz-pos {
-  fill: #dbeafe;
+  fill: color-mix(in srgb, var(--c-load) 15%, var(--c-surface));
   stroke: var(--primary);
   stroke-width: 2;
 }
 
 .nz-neg {
-  fill: #fee2e2;
+  fill: color-mix(in srgb, var(--c-react) 15%, var(--c-surface));
   stroke: var(--red);
   stroke-width: 2;
 }
@@ -1449,20 +1449,20 @@ html:not(.js) .progress {
 }
 
 .nz-hl {
-  stroke: #f59e0b;
+  stroke: color-mix(in srgb, var(--c-warn) 85%, var(--c-surface));
   stroke-width: 5;
   stroke-linecap: round;
 }
 
 .dot-hl {
-  fill: #fde68a;
-  stroke: #f59e0b;
+  fill: color-mix(in srgb, var(--c-warn) 40%, var(--c-surface));
+  stroke: color-mix(in srgb, var(--c-warn) 85%, var(--c-surface));
   stroke-width: 2;
 }
 
 .subheading-lg {
   margin-top: 48px;
-  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  font-size: var(--fs-xl);
   color: var(--primary-dark);
   scroll-margin-top: calc(var(--header-h) + 8px);
 }
@@ -1485,8 +1485,8 @@ html:not(.js) .progress {
   align-items: end;
   padding: 10px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #f8fafc;
+  border-radius: var(--radius-sm);
+  background: var(--c-bg);
 }
 
 .load-row .load-name {
@@ -1501,7 +1501,7 @@ html:not(.js) .progress {
 }
 
 .load-row .field label {
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
 }
 
 .load-row .load-del {
@@ -1511,15 +1511,15 @@ html:not(.js) .progress {
 .figure-legend {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
 }
 
 .nz-svg {
   display: block;
   width: 100%;
   height: auto;
-  background: #f8fafc;
-  border-radius: 8px;
+  background: var(--c-bg);
+  border-radius: var(--radius-sm);
   transition: opacity 0.3s;
 }
 
@@ -1566,7 +1566,7 @@ html:not(.js) .progress {
 }
 
 .nz-svg .lbl-neg {
-  fill: #b91c1c;
+  fill: color-mix(in srgb, var(--c-react) 90%, var(--c-ink));
 }
 
 .nz-svg .nz-sym {
@@ -1575,14 +1575,14 @@ html:not(.js) .progress {
 }
 
 .nz-svg .leader {
-  stroke: #94a3b8;
+  stroke: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
   stroke-width: 1;
   stroke-dasharray: 3 3;
 }
 
 .nz-svg .ext-line,
 .nz-svg .grid-line {
-  stroke: #cbd5e1;
+  stroke: var(--c-line);
   stroke-width: 1;
   stroke-dasharray: 4 3;
 }
@@ -1606,23 +1606,23 @@ html:not(.js) .progress {
 
 .nz-svg .nz-ring-soft {
   fill: none;
-  stroke: #f59e0b;
+  stroke: color-mix(in srgb, var(--c-warn) 85%, var(--c-surface));
   stroke-width: 3;
 }
 
 .nz-svg .nz-hl-dot {
-  fill: #f59e0b;
+  fill: color-mix(in srgb, var(--c-warn) 85%, var(--c-surface));
 }
 
 .nz-svg .is-hl .nz-t,
 .nz-svg .is-hl .nz-cap,
 .nz-svg .is-hl-text {
-  fill: #b45309;
+  fill: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
 }
 
 .nz-svg .nz-student {
-  fill: rgba(148, 163, 184, 0.25);
-  stroke: #475569;
+  fill: color-mix(in srgb, var(--c-line) 25%, transparent);
+  stroke: var(--c-muted);
   stroke-width: 2;
   stroke-dasharray: 6 4;
 }
@@ -1633,11 +1633,11 @@ html:not(.js) .progress {
 
 .nz-svg .nz-student.is-wrong {
   stroke: var(--red);
-  fill: rgba(220, 38, 38, 0.12);
+  fill: color-mix(in srgb, var(--c-react) 12%, transparent);
 }
 
 .nz-svg .nz-badge rect {
-  fill: #fff;
+  fill: var(--c-surface);
   stroke: var(--primary);
   stroke-width: 2;
 }
@@ -1648,7 +1648,7 @@ html:not(.js) .progress {
 }
 
 .nz-svg .nz-badge.is-danger rect {
-  fill: #fee2e2;
+  fill: color-mix(in srgb, var(--c-react) 15%, var(--c-surface));
 }
 
 .nz-svg .nz-badge-t {
@@ -1680,15 +1680,15 @@ html:not(.js) .progress {
 }
 
 .guide-step h3 {
-  font-size: 1.15rem;
+  font-size: var(--fs-lg);
   color: var(--primary-dark);
 }
 
 .check-ok {
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--green-bg);
-  color: #14532d;
+  color: color-mix(in srgb, var(--c-moment) 60%, var(--c-ink));
 }
 
 .st-keo {
@@ -1697,7 +1697,7 @@ html:not(.js) .progress {
 }
 
 .st-nen {
-  color: #b91c1c;
+  color: color-mix(in srgb, var(--c-react) 90%, var(--c-ink));
   font-weight: 700;
 }
 
@@ -1717,7 +1717,7 @@ html:not(.js) .progress {
   gap: 4px 12px;
   padding: 12px;
   border: 2px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .self-row .self-name,
@@ -1747,22 +1747,22 @@ html:not(.js) .progress {
 /* ===== Kéo – nén: ứng suất σz ===== */
 .formula {
   padding: 8px 12px;
-  border-radius: 8px;
-  background: #eef2ff;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
   color: var(--primary-dark);
-  font-size: 1.2rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   text-align: center;
 }
 
 .area-f {
-  fill: #fde68a;
-  stroke: #b45309;
+  fill: color-mix(in srgb, var(--c-warn) 40%, var(--c-surface));
+  stroke: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
   stroke-width: 1.5;
 }
 
 .section-mark-static {
-  stroke: #7c3aed;
+  stroke: var(--c-violet);
   stroke-width: 2.5;
   stroke-dasharray: 5 3;
 }
@@ -1775,7 +1775,7 @@ html:not(.js) .progress {
 }
 
 .nz-svg .nz-danger-bar {
-  fill: rgba(220, 38, 38, 0.3);
+  fill: color-mix(in srgb, var(--c-react) 30%, transparent);
   stroke: var(--red);
   stroke-width: 2;
 }
@@ -1790,14 +1790,14 @@ html:not(.js) .progress {
 .unit-line {
   margin: 0 0 12px;
   padding: 8px 12px;
-  border-radius: 8px;
-  background: #dbeafe;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-load) 15%, var(--c-surface));
   color: var(--primary-dark);
   font-weight: 600;
 }
 
 .stress-table tr.is-danger td {
-  background: #fee2e2;
+  background: color-mix(in srgb, var(--c-react) 15%, var(--c-surface));
   font-weight: 700;
 }
 
@@ -1807,8 +1807,8 @@ html:not(.js) .progress {
   padding: 1px 8px;
   border-radius: 999px;
   background: var(--red);
-  color: #fff;
-  font-size: 0.75rem;
+  color: var(--c-surface);
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 
@@ -1829,7 +1829,7 @@ html:not(.js) .progress {
 }
 
 .nz-svg .section-mark {
-  stroke: #7c3aed;
+  stroke: var(--c-violet);
   stroke-width: 2.5;
   stroke-dasharray: 5 3;
 }
@@ -1839,7 +1839,7 @@ html:not(.js) .progress {
 }
 
 .nz-svg .nz-pt.is-section {
-  fill: #6d28d9;
+  fill: var(--c-violet);
 }
 
 .seg-pill {
@@ -1849,21 +1849,21 @@ html:not(.js) .progress {
   padding: 0 8px;
   border: 2px solid var(--primary);
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
   text-align: center;
 }
 
 .section-key {
-  color: #6d28d9;
+  color: var(--c-violet);
   font-weight: 700;
 }
 
 .section-note {
   padding: 8px 12px;
-  border-left: 4px solid #7c3aed;
-  border-radius: 0 8px 8px 0;
-  background: #f3e8ff;
-  color: #4c1d95;
+  border-left: 4px solid var(--c-violet);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: color-mix(in srgb, var(--c-violet) 10%, var(--c-surface));
+  color: color-mix(in srgb, var(--c-violet) 65%, var(--c-ink));
 }
 
 .f0-field {
@@ -1882,16 +1882,16 @@ html:not(.js) .progress {
   gap: 4px 8px;
   align-items: end;
   padding: 10px;
-  border: 1px solid #ddd6fe;
-  border-radius: 8px;
-  background: #faf5ff;
+  border: 1px solid color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-violet) 5%, var(--c-surface));
 }
 
 .section-row .load-name {
   grid-column: 1 / -1;
   margin: 0;
   font-weight: 700;
-  color: #6d28d9;
+  color: var(--c-violet);
 }
 
 .section-row .field {
@@ -1915,9 +1915,9 @@ html:not(.js) .progress {
 .danger-note {
   padding: 8px 12px;
   border-left: 4px solid var(--red);
-  border-radius: 0 8px 8px 0;
-  background: #fee2e2;
-  color: #7f1d1d;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: color-mix(in srgb, var(--c-react) 15%, var(--c-surface));
+  color: color-mix(in srgb, var(--c-react) 60%, var(--c-ink));
   font-weight: 600;
 }
 
@@ -1934,7 +1934,7 @@ html:not(.js) .progress {
 }
 
 .axis-line {
-  stroke: #0f172a;
+  stroke: var(--c-ink);
   stroke-width: 1.5;
 }
 
@@ -1968,7 +1968,7 @@ html:not(.js) .progress {
 
 .strength-compare {
   margin: 8px 0;
-  font-size: 1.4rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--primary-dark);
   overflow-wrap: anywhere;
@@ -1976,7 +1976,7 @@ html:not(.js) .progress {
 
 .strength-verdict {
   margin: 8px 0 0;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--green);
 }
@@ -2011,7 +2011,7 @@ html:not(.js) .progress {
   .stress-table th,
   .stress-table td {
     padding: 8px 6px;
-    font-size: 0.85rem;
+    font-size: var(--fs-xs);
   }
 }
 
@@ -2019,9 +2019,9 @@ html:not(.js) .progress {
 .site-footer {
   padding: 24px 0;
   background: var(--text);
-  color: #cbd5e1;
+  color: var(--c-line);
   text-align: center;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .site-footer p {
@@ -2060,7 +2060,7 @@ html:not(.js) .progress {
     right: 0;
     display: none;
     background: var(--primary-dark);
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    border-top: 1px solid color-mix(in srgb, var(--c-surface) 15%, transparent);
   }
 
   .main-nav.open {
@@ -2113,18 +2113,18 @@ html:not(.js) .progress {
 /* Sơ đồ trục Xoắn theo kiểu Hình 8.7b / 8.8b: hai nét song song, đường tâm nét chấm gạch,
    mômen ngoại lực vẽ bằng cung có đầu mũi tên, đoạn xiên và đường gióng */
 .nz-svg .mz-shaft {
-  stroke: #334155;
+  stroke: color-mix(in srgb, var(--c-ink) 85%, var(--c-surface));
   stroke-width: 1.8;
 }
 
 .nz-svg .mz-center {
-  stroke: #64748b;
+  stroke: color-mix(in srgb, var(--c-ink) 65%, var(--c-surface));
   stroke-width: 1;
   stroke-dasharray: 12 3 2 3;
 }
 
 .nz-svg .mz-dot {
-  fill: #0f172a;
+  fill: var(--c-ink);
 }
 
 .nz-svg .mz-arc {
@@ -2139,7 +2139,7 @@ html:not(.js) .progress {
 }
 
 .nz-svg .mz-vline {
-  stroke: #475569;
+  stroke: var(--c-muted);
   stroke-width: 1;
 }
 
@@ -2154,7 +2154,7 @@ html:not(.js) .progress {
 
 .nz-svg .is-hl .mz-arc,
 .nz-svg .is-hl .mz-diag {
-  stroke: #b45309;
+  stroke: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
 }
 
 /* Bộ đếm bước của Xoắn có thể dài ("Bước 7 / 8 · mômen tiếp theo 1/2"): cho phép xuống dòng trên màn hình hẹp */
@@ -2168,30 +2168,30 @@ html:not(.js) .progress {
 /* Hình minh họa Xoắn trong thẻ lý thuyết (theo Hình 8.5, 8.6) */
 .mz-shaft-r {
   fill: none;
-  stroke: #334155;
+  stroke: color-mix(in srgb, var(--c-ink) 85%, var(--c-surface));
   stroke-width: 1.5;
 }
 
 .mz-face-r {
-  fill: #e2e8f0;
-  stroke: #334155;
+  fill: color-mix(in srgb, var(--c-line) 50%, var(--c-surface));
+  stroke: color-mix(in srgb, var(--c-ink) 85%, var(--c-surface));
   stroke-width: 1.5;
 }
 
 .mz-center-r {
-  stroke: #64748b;
+  stroke: color-mix(in srgb, var(--c-ink) 65%, var(--c-surface));
   stroke-width: 1;
   stroke-dasharray: 8 3 2 3;
 }
 
 .mz-axis-r {
-  stroke: #0f172a;
+  stroke: var(--c-ink);
   stroke-width: 1.2;
   marker-end: url(#arrow-dark);
 }
 
 .mz-vline-r {
-  stroke: #475569;
+  stroke: var(--c-muted);
   stroke-width: 1;
 }
 
@@ -2213,42 +2213,42 @@ html:not(.js) .progress {
 
 /* ===== Xoắn: Jρ, Wo, ứng suất tiếp τ ===== */
 .dim-arrow {
-  stroke: #0f172a;
+  stroke: var(--c-ink);
   stroke-width: 1.2;
   marker-start: url(#arrow-dark);
   marker-end: url(#arrow-dark);
 }
 
 .mz-hole-r {
-  fill: #f8fafc;
-  stroke: #334155;
+  fill: var(--c-bg);
+  stroke: color-mix(in srgb, var(--c-ink) 85%, var(--c-surface));
   stroke-width: 1.5;
 }
 
 .mz-dot-r {
-  fill: #0f172a;
+  fill: var(--c-ink);
 }
 
 .nz-svg .mz-tau-max {
-  fill: rgba(220, 38, 38, 0.25);
+  fill: color-mix(in srgb, var(--c-react) 25%, transparent);
   stroke: none;
 }
 
 .nz-svg .mz-sec-dac {
-  fill: #64748b;
-  stroke: #334155;
+  fill: color-mix(in srgb, var(--c-ink) 65%, var(--c-surface));
+  stroke: color-mix(in srgb, var(--c-ink) 85%, var(--c-surface));
   stroke-width: 1.2;
 }
 
 .nz-svg .mz-sec-rong {
-  fill: #cbd5e1;
-  stroke: #334155;
+  fill: var(--c-line);
+  stroke: color-mix(in srgb, var(--c-ink) 85%, var(--c-surface));
   stroke-width: 1.2;
 }
 
 .nz-svg .mz-sec-hole {
-  fill: #f8fafc;
-  stroke: #334155;
+  fill: var(--c-bg);
+  stroke: color-mix(in srgb, var(--c-ink) 85%, var(--c-surface));
   stroke-width: 1;
 }
 
@@ -2290,9 +2290,9 @@ html:not(.js) .progress {
 .tb-examples {
   margin: 0 0 16px;
   padding: 12px 14px;
-  border: 1px dashed #93c5fd;
+  border: 1px dashed color-mix(in srgb, var(--c-load) 40%, var(--c-surface));
   border-radius: var(--radius);
-  background: #eff6ff;
+  background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
 }
 
 .tb-examples-title {
@@ -2313,8 +2313,8 @@ html:not(.js) .progress {
   align-items: flex-start;
   gap: 2px;
   padding: 8px 12px;
-  border: 2px solid #bfdbfe;
-  border-radius: 10px;
+  border: 2px solid color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -2328,7 +2328,7 @@ html:not(.js) .progress {
 }
 
 .tb-chip span {
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -2346,9 +2346,9 @@ html:not(.js) .progress {
 /* Khu kiểm tra bền của Xoắn */
 .tau-strength {
   padding: 16px;
-  border: 2px solid #c7d2fe;
+  border: 2px solid color-mix(in srgb, var(--c-primary) 30%, var(--c-surface));
   border-radius: var(--radius);
-  background: linear-gradient(180deg, #eef2ff 0%, var(--surface) 70%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-primary) 10%, var(--c-surface)) 0%, var(--surface) 70%);
 }
 
 #mz-check-out .guide-block {
@@ -2369,7 +2369,7 @@ html:not(.js) .progress {
 /* Đặt sau .strength-verdict để ghi đè cỡ chữ và lề */
 .tau-verdict {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--fs-lg);
 }
 
 .tau-check-icon {
@@ -2381,8 +2381,8 @@ html:not(.js) .progress {
   height: 44px;
   border-radius: 50%;
   background: var(--green);
-  color: #fff;
-  font-size: 1.5rem;
+  color: var(--c-surface);
+  font-size: var(--fs-lg);
   font-weight: 700;
   animation: tau-pop 0.35s ease-out;
 }
@@ -2438,8 +2438,8 @@ html:not(.js) .progress {
 .tau-meter-track {
   position: relative;
   height: 16px;
-  border-radius: 8px;
-  background: #e2e8f0;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-line) 50%, var(--c-surface));
 }
 
 .tau-meter-bar {
@@ -2447,7 +2447,7 @@ html:not(.js) .progress {
   top: 0;
   bottom: 0;
   left: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--green);
   transition: width 0.5s ease-out;
 }
@@ -2457,7 +2457,7 @@ html:not(.js) .progress {
 }
 
 .tau-meter-bar.is-allow {
-  background: #94a3b8;
+  background: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
 }
 
 .tau-meter-limit {
@@ -2466,7 +2466,7 @@ html:not(.js) .progress {
   bottom: -4px;
   width: 3px;
   margin-left: -1px;
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--primary-dark);
 }
 
@@ -2481,14 +2481,14 @@ html:not(.js) .progress {
   margin: 10px 0 0;
   padding: 10px 12px;
   border-left: 4px solid var(--yellow);
-  border-radius: 6px;
-  background: #fefce8;
-  font-size: 0.95rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-warn) 10%, var(--c-surface));
+  font-size: var(--fs-sm);
 }
 
 /* Hình minh họa mục "Điều kiện bền khi xoắn" */
 .rule-svg .kb-track {
-  fill: #e2e8f0;
+  fill: color-mix(in srgb, var(--c-line) 50%, var(--c-surface));
 }
 
 .rule-svg .kb-ok {
@@ -2502,12 +2502,12 @@ html:not(.js) .progress {
 
 .rule-svg .kb-box {
   fill: var(--surface);
-  stroke: #cbd5e1;
+  stroke: var(--c-line);
   stroke-width: 1.5;
 }
 
 .rule-svg .kb-box-on {
-  fill: #dbeafe;
+  fill: color-mix(in srgb, var(--c-load) 15%, var(--c-surface));
   stroke: var(--primary);
   stroke-width: 2;
 }
@@ -2521,19 +2521,19 @@ html:not(.js) .progress {
 }
 
 .rule-svg .kb-step-num {
-  fill: #fff;
+  fill: var(--c-surface);
   font-weight: 700;
 }
 
 .rule-svg .kb-link {
-  stroke: #94a3b8;
+  stroke: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
   stroke-width: 2;
 }
 
 /* ===== Xoắn: góc xoắn φ, θ và kiểm tra cứng [θ] (PR #8) ===== */
 .twist-block {
-  border-color: #a7f3d0;
-  background: linear-gradient(180deg, #ecfdf5 0%, var(--surface) 70%);
+  border-color: color-mix(in srgb, var(--c-moment) 35%, var(--c-surface));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-moment) 5%, var(--c-surface)) 0%, var(--surface) 70%);
 }
 
 .twist-result {
@@ -2542,7 +2542,7 @@ html:not(.js) .progress {
   gap: 14px;
   margin: 12px 0;
   padding: 12px 16px;
-  border: 2px solid #34d399;
+  border: 2px solid color-mix(in srgb, var(--c-moment) 70%, var(--c-surface));
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -2555,7 +2555,7 @@ html:not(.js) .progress {
 }
 
 .twist-icon .tw-face {
-  fill: #e0f2fe;
+  fill: color-mix(in srgb, var(--c-load) 10%, var(--c-surface));
   stroke: var(--primary-dark);
   stroke-width: 2;
 }
@@ -2566,13 +2566,13 @@ html:not(.js) .progress {
 
 .twist-icon .tw-arc {
   fill: none;
-  stroke: #059669;
+  stroke: color-mix(in srgb, var(--c-moment) 85%, var(--c-surface));
   stroke-width: 4;
   stroke-linecap: round;
 }
 
 .twist-icon .tw-head {
-  fill: #059669;
+  fill: color-mix(in srgb, var(--c-moment) 85%, var(--c-surface));
 }
 
 .twist-icon.is-cw,
@@ -2594,7 +2594,7 @@ html:not(.js) .progress {
 
 .twist-value {
   margin: 2px 0;
-  font-size: 1.35rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--primary-dark);
   overflow-wrap: anywhere;
@@ -2605,11 +2605,11 @@ html:not(.js) .progress {
 }
 
 .twist-dir strong {
-  color: #047857;
+  color: color-mix(in srgb, var(--c-moment) 75%, var(--c-ink));
 }
 
 .twist-total {
-  background: #ecfdf5;
+  background: color-mix(in srgb, var(--c-moment) 5%, var(--c-surface));
 }
 
 #mz-twist-out .guide-block,
@@ -2620,7 +2620,7 @@ html:not(.js) .progress {
 .stiff-sub {
   margin-top: 18px;
   padding-top: 14px;
-  border-top: 2px dashed #a7f3d0;
+  border-top: 2px dashed color-mix(in srgb, var(--c-moment) 35%, var(--c-surface));
 }
 
 .stiff-sub h4 {
@@ -2640,13 +2640,13 @@ html:not(.js) .progress {
 
 /* Hình minh họa mục "Góc xoắn và điều kiện cứng" */
 .rule-svg .kb-end {
-  fill: #e0f2fe;
-  stroke: #0f172a;
+  fill: color-mix(in srgb, var(--c-load) 10%, var(--c-surface));
+  stroke: var(--c-ink);
   stroke-width: 1.5;
 }
 
 .rule-svg .kb-fiber-0 {
-  stroke: #94a3b8;
+  stroke: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
   stroke-width: 1.5;
   stroke-dasharray: 4 3;
 }
@@ -2671,31 +2671,31 @@ html:not(.js) .progress {
 }
 
 .rule-svg .kb-cw {
-  stroke: #059669;
+  stroke: color-mix(in srgb, var(--c-moment) 85%, var(--c-surface));
 }
 
 .rule-svg .kb-ccw {
-  stroke: #7c3aed;
+  stroke: var(--c-violet);
 }
 
 .rule-svg .kb-cw-head {
-  fill: #059669;
+  fill: color-mix(in srgb, var(--c-moment) 85%, var(--c-surface));
 }
 
 .rule-svg .kb-ccw-head {
-  fill: #7c3aed;
+  fill: var(--c-violet);
 }
 
 .twist-icon.is-ccw .tw-arc {
-  stroke: #7c3aed;
+  stroke: var(--c-violet);
 }
 
 .twist-icon.is-ccw .tw-head {
-  fill: #7c3aed;
+  fill: var(--c-violet);
 }
 
 .twist-dir .dir-ccw {
-  color: #6d28d9;
+  color: var(--c-violet);
 }
 
 @media (max-width: 480px) {
@@ -2706,7 +2706,7 @@ html:not(.js) .progress {
   }
 
   .twist-value {
-    font-size: 1.15rem;
+    font-size: var(--fs-lg);
   }
 }
 
@@ -2720,31 +2720,31 @@ html:not(.js) .progress {
 
 .elong-fig .el-wall {
   fill: url("#hatch");
-  stroke: #475569;
+  stroke: var(--c-muted);
 }
 
 .elong-fig .el-before {
   fill: none;
-  stroke: #94a3b8;
+  stroke: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
   stroke-width: 1.5;
   stroke-dasharray: 5 3;
 }
 
 .elong-fig .el-after {
-  stroke: #0f172a;
+  stroke: var(--c-ink);
   stroke-width: 1;
 }
 
 .elong-fig .el-keo {
-  fill: #dbeafe;
+  fill: color-mix(in srgb, var(--c-load) 15%, var(--c-surface));
 }
 
 .elong-fig .el-nen {
-  fill: #fee2e2;
+  fill: color-mix(in srgb, var(--c-react) 15%, var(--c-surface));
 }
 
 .elong-fig .el-zero {
-  fill: #e2e8f0;
+  fill: color-mix(in srgb, var(--c-line) 50%, var(--c-surface));
 }
 
 .elong-fig .el-dim {
@@ -2753,7 +2753,7 @@ html:not(.js) .progress {
 }
 
 .elong-fig .el-guide {
-  stroke: #94a3b8;
+  stroke: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
   stroke-dasharray: 3 3;
 }
 
@@ -2772,7 +2772,7 @@ html:not(.js) .progress {
 }
 
 .twist-dir .dir-nen {
-  color: #b91c1c;
+  color: color-mix(in srgb, var(--c-react) 90%, var(--c-ink));
 }
 
 @media (max-width: 700px) {
@@ -2785,18 +2785,18 @@ html:not(.js) .progress {
 /* Hình minh họa mục "Biến dạng dọc và định luật Hooke" */
 .rule-svg .kd-before {
   fill: none;
-  stroke: #94a3b8;
+  stroke: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
   stroke-dasharray: 4 3;
 }
 
 .rule-svg .kd-keo {
-  fill: #dbeafe;
-  stroke: #0f172a;
+  fill: color-mix(in srgb, var(--c-load) 15%, var(--c-surface));
+  stroke: var(--c-ink);
 }
 
 .rule-svg .kd-nen {
-  fill: #fee2e2;
-  stroke: #0f172a;
+  fill: color-mix(in srgb, var(--c-react) 15%, var(--c-surface));
+  stroke: var(--c-ink);
 }
 
 .rule-svg .kd-arrow {
@@ -2811,7 +2811,7 @@ html:not(.js) .progress {
 
 .rule-svg .kd-dim,
 .rule-svg .kd-axis {
-  stroke: #0f172a;
+  stroke: var(--c-ink);
   stroke-width: 1.5;
 }
 
@@ -2859,13 +2859,13 @@ html:not(.js) .progress {
   height: 36px;
   border-radius: 50%;
   background: var(--primary);
-  color: #fff;
+  color: var(--c-surface);
   font-weight: 700;
 }
 
 .lt-tag {
   margin: 2px 0 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -2883,8 +2883,8 @@ html:not(.js) .progress {
 .lt-q {
   padding: 10px 12px;
   border: 2px solid var(--border);
-  border-radius: 10px;
-  background: #f8fafc;
+  border-radius: var(--radius-sm);
+  background: var(--c-bg);
 }
 
 .lt-unit {
@@ -2906,14 +2906,14 @@ html:not(.js) .progress {
 .lt-mark {
   flex: none;
   width: 1.4em;
-  font-size: 1.2rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   text-align: center;
 }
 
 .lt-msg {
   margin: 6px 0 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .lt-msg:empty {
@@ -2955,7 +2955,7 @@ html:not(.js) .progress {
   margin-top: 12px;
   padding: 12px 14px;
   border-left: 4px solid var(--primary);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--bg-alt);
 }
 
@@ -2988,29 +2988,29 @@ html:not(.js) .progress {
 }
 
 .uon-svg .uon-beam {
-  fill: #cbd5e1;
-  stroke: #0f172a;
+  fill: var(--c-line);
+  stroke: var(--c-ink);
   stroke-width: 1.5;
 }
 
 .uon-svg .uon-sup {
-  fill: #fff;
-  stroke: #0f172a;
+  fill: var(--c-surface);
+  stroke: var(--c-ink);
   stroke-width: 1.5;
 }
 
 .uon-svg .uon-hatch {
   fill: url("#hatch");
-  stroke: #475569;
+  stroke: var(--c-muted);
 }
 
 .uon-svg .uon-qband {
-  fill: rgba(37, 99, 235, 0.08);
+  fill: color-mix(in srgb, var(--c-primary) 8%, transparent);
 }
 
 .uon-svg .uon-qline,
 .uon-svg .uon-qarr {
-  stroke: #475569;
+  stroke: var(--c-muted);
   stroke-width: 1.4;
 }
 
@@ -3021,7 +3021,7 @@ html:not(.js) .progress {
 
 .uon-svg .uon-mom {
   fill: none;
-  stroke: #7c3aed;
+  stroke: var(--c-violet);
   stroke-width: 2.4;
 }
 
@@ -3033,19 +3033,19 @@ html:not(.js) .progress {
 
 .uon-svg .uon-lab {
   font: 600 12px system-ui, sans-serif;
-  fill: #0f172a;
+  fill: var(--c-ink);
 }
 
 .uon-svg .uon-lab-f {
-  fill: #b91c1c;
+  fill: color-mix(in srgb, var(--c-react) 90%, var(--c-ink));
 }
 
 .uon-svg .uon-lab-m {
-  fill: #6d28d9;
+  fill: var(--c-violet);
 }
 
 .uon-svg .uon-lab-q {
-  fill: #1e3a8a;
+  fill: color-mix(in srgb, var(--c-primary) 55%, var(--c-ink));
 }
 
 .uon-svg .uon-lab-r {
@@ -3059,11 +3059,11 @@ html:not(.js) .progress {
 
 .uon-svg .uon-pt {
   font: 700 14px system-ui, sans-serif;
-  fill: #0f172a;
+  fill: var(--c-ink);
 }
 
 .uon-svg .uon-dim {
-  stroke: #94a3b8;
+  stroke: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
   stroke-width: 1;
 }
 
@@ -3073,52 +3073,52 @@ html:not(.js) .progress {
 }
 
 .uon-svg .uon-pos {
-  fill: #dbeafe;
+  fill: color-mix(in srgb, var(--c-load) 15%, var(--c-surface));
 }
 
 .uon-svg .uon-neg {
-  fill: #fee2e2;
+  fill: color-mix(in srgb, var(--c-react) 15%, var(--c-surface));
 }
 
 .uon-svg .uon-curve {
   fill: none;
-  stroke: #0f172a;
+  stroke: var(--c-ink);
   stroke-width: 2;
 }
 
 .uon-svg .uon-axis {
-  stroke: #0f172a;
+  stroke: var(--c-ink);
   stroke-width: 1.2;
 }
 
 .uon-svg .uon-sign {
   font: 700 14px system-ui, sans-serif;
-  fill: #334155;
+  fill: color-mix(in srgb, var(--c-ink) 85%, var(--c-surface));
   text-anchor: middle;
 }
 
 .uon-svg .uon-val {
   font: 600 11.5px system-ui, sans-serif;
-  fill: #0f172a;
+  fill: var(--c-ink);
 }
 
 .uon-svg .uon-val-ext {
-  fill: #b45309;
+  fill: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
 }
 
 .uon-svg .uon-zero {
-  stroke: #b45309;
+  stroke: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
   stroke-width: 1.2;
   stroke-dasharray: 4 3;
 }
 
 .uon-svg .uon-zero-dot {
-  fill: #b45309;
+  fill: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
 }
 
 .uon-svg .uon-danger {
   fill: var(--red);
-  stroke: #fff;
+  stroke: var(--c-surface);
   stroke-width: 2;
 }
 
@@ -3126,25 +3126,25 @@ html:not(.js) .progress {
 .rule-svg .ub-beam,
 .rule-svg .ub-line {
   fill: none;
-  stroke: #0f172a;
+  stroke: var(--c-ink);
   stroke-width: 2.4;
 }
 
 .rule-svg .ub-beamline {
-  stroke: #0f172a;
+  stroke: var(--c-ink);
   stroke-width: 6;
 }
 
 .rule-svg .ub-ghost,
 .rule-svg .ub-dash {
   fill: none;
-  stroke: #94a3b8;
+  stroke: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
   stroke-dasharray: 5 4;
 }
 
 .rule-svg .ub-sup {
-  fill: #fff;
-  stroke: #0f172a;
+  fill: var(--c-surface);
+  stroke: var(--c-ink);
   stroke-width: 1.5;
 }
 
@@ -3155,13 +3155,13 @@ html:not(.js) .progress {
 
 .rule-svg .ub-mom {
   fill: none;
-  stroke: #7c3aed;
+  stroke: var(--c-violet);
   stroke-width: 2.4;
 }
 
 .rule-svg .ub-body {
-  fill: #e2e8f0;
-  stroke: #0f172a;
+  fill: color-mix(in srgb, var(--c-line) 50%, var(--c-surface));
+  stroke: var(--c-ink);
 }
 
 .rule-svg .ub-cut {
@@ -3170,41 +3170,41 @@ html:not(.js) .progress {
 }
 
 .rule-svg .ub-axis {
-  stroke: #0f172a;
+  stroke: var(--c-ink);
   stroke-width: 1.2;
 }
 
 .rule-svg .ub-dir {
-  stroke: #475569;
+  stroke: var(--c-muted);
   stroke-width: 1.5;
 }
 
 .rule-svg .ub-pos {
-  fill: #dbeafe;
-  stroke: #0f172a;
+  fill: color-mix(in srgb, var(--c-load) 15%, var(--c-surface));
+  stroke: var(--c-ink);
 }
 
 .rule-svg .ub-neg {
-  fill: #fee2e2;
-  stroke: #0f172a;
+  fill: color-mix(in srgb, var(--c-react) 15%, var(--c-surface));
+  stroke: var(--c-ink);
 }
 
 .rule-svg .ub-s {
   font: 700 14px system-ui, sans-serif;
-  fill: #334155;
+  fill: color-mix(in srgb, var(--c-ink) 85%, var(--c-surface));
 }
 
 .rule-svg .ub-dot {
-  fill: #b45309;
+  fill: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
 }
 
 .rule-svg .ub-qband {
-  fill: rgba(37, 99, 235, 0.08);
-  stroke: #475569;
+  fill: color-mix(in srgb, var(--c-primary) 8%, transparent);
+  stroke: var(--c-muted);
 }
 
 .rule-svg .ub-qarr {
-  stroke: #475569;
+  stroke: var(--c-muted);
   stroke-width: 1.4;
 }
 
@@ -3216,13 +3216,13 @@ html:not(.js) .progress {
 }
 
 .rule-svg .ub-hole {
-  fill: #f8fafc;
-  stroke: #0f172a;
+  fill: var(--c-bg);
+  stroke: var(--c-ink);
 }
 
 .rule-svg .ub-danger {
   fill: var(--red);
-  stroke: #fff;
+  stroke: var(--c-surface);
   stroke-width: 2;
 }
 

@@ -1274,10 +1274,10 @@
     function isHl(m) { return hl.moments || hlMoments.indexOf(m) >= 0; }
 
     var defs = el("defs", {}, svg);
-    [["mz-head", "#008246"], ["mz-head-hl", "#b45309"]].forEach(function (mkr) {
+    [["mz-head", "mz-head-fill"], ["mz-head-hl", "mz-head-fill is-hl-head"]].forEach(function (mkr) {
       var mk = el("marker", { id: mkr[0], viewBox: "0 0 10 7", refX: 8.8, refY: 3.5, markerWidth: 9, markerHeight: 6.3,
         markerUnits: "userSpaceOnUse", orient: "auto" }, defs);
-      el("path", { d: "M10 3.5 L0 0 L3.2 3.5 L0 7 Z", fill: mkr[1] }, mk);
+      el("path", { d: "M10 3.5 L0 0 L3.2 3.5 L0 7 Z", "class": mkr[1] }, mk);
     });
 
     // Mômen xoắn ngoại lực: vòng elip quanh trục như macro \torque của tập bài giảng
