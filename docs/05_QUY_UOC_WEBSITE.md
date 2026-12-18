@@ -445,6 +445,11 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
     kèm ví dụ của bài (ví dụ Y_A = 30 kN hướng xuống; trong phương trình Y_A = −30 kN). Không đổi cách tính.
   - Chữ trong hình ≥ 12 px ở mọi khung từ 360 px: hình trong thẻ quy tắc tràn sát mép thẻ; lưới thẻ quy tắc 3 cột từ 1100 px,
     2 cột từ 700 đến 1099 px, 1 cột dưới 700 px.
+- Bỏ lặp và gộp quy tắc (B4, 18/12/2026):
+  - Không dùng hình chỉ chép lại công thức đã có ngay trong thẻ (bỏ `x-14`, `kn-20`); hình phải cho thấy điều chữ không cho thấy.
+  - Kéo – nén "Quy tắc vẽ nhanh N_z": một hình `hinh/kn-25.svg` đánh số 1–7 và danh sách `ol.nz-rules-list` cùng số
+    (thay 9 thẻ và các hình kn-03 … kn-09, kn-11). Nội dung 9 quy tắc cũ giữ đủ: "trị số bước nhảy = trị số lực" gộp vào quy tắc 3,
+    "dương bên phải, âm bên trái" gộp vào quy tắc 4 và 5, "kết thúc tại trục" là quy tắc 7.
 - Công thức hiển thị kiểu LaTeX bằng KaTeX đặt sẵn trong `vendor/katex/` (link tương đối, không dùng CDN).
   - Thêm `data-tex="..."` vào `<p class="formula">` (công thức một dòng) hoặc `<span class="tex-inline">` (công thức trong câu);
     `js/cong-thuc.js` vẽ lại khi trang mở. Chữ HTML gốc bên trong giữ làm bản dự phòng, phải ghi đúng cùng công thức.

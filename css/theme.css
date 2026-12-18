@@ -2298,16 +2298,6 @@ svg tspan.tz-d {
   white-space: nowrap;
 }
 
-@media (min-width: 861px) {
-  #bieu-do-nz .rule-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-  }
-
-  #bieu-do-nz .rule-grid > .rule-card:nth-child(10):last-child {
-    grid-column: 1 / -1;
-  }
-}
 
 /* ===== Xoắn: công cụ một cột (hình to, dễ đọc), ô chọn dấu đủ rộng ===== */
 .xo-builder {
@@ -2994,4 +2984,42 @@ h4 .sym .katex {
 
 .uon-dir-note[hidden] {
   display: none;
+}
+
+/* B4: quy tắc vẽ nhanh N_z: một hình đánh số 1–7 và danh sách ngắn cùng số */
+.nz-rules {
+  display: grid;
+  gap: 16px 28px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+}
+
+.nz-rules-fig {
+  max-width: 340px;
+  margin-inline: auto;
+}
+
+.nz-rules-list {
+  margin: 0;
+  padding-left: 1.6em;
+}
+
+.nz-rules-list li {
+  margin-bottom: 8px;
+  line-height: 1.55;
+}
+
+.nz-rules-list li::marker {
+  color: var(--c-warn);
+  font-weight: 700;
+}
+
+@media (min-width: 760px) {
+  .nz-rules {
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  }
 }
