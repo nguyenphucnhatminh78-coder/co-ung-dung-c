@@ -2597,3 +2597,8 @@ section[data-fold].is-folded h2 {
   stroke-width: 3px;
   stroke-linejoin: round;
 }
+
+/* A3 Xoắn: hình trục nằm ngang, rộng hơn hình thanh đứng của Kéo – nén; hai hình vẫn nằm cạnh nhau ở 390 px */
+.sign-pick-wide .sign-pick-opt img {
+  width: 104px;
+}

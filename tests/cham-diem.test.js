@@ -37,12 +37,24 @@ expect("6.21 · \"1 0\" ở Y_A bị từ chối", score(u4, ["1 0", "-30", "30"
 
 /* 3. Xoắn · Bài 5 (Hình 8.24): kết luận theo cùng cách tính với góc xoắn φ */
 var x5 = X.buildExerciseXO(find(X.EXERCISES_XO, "8.24"));
-var mz = ["15", "-7", "-26"];
+/* từ A3: mỗi mômen có câu chọn dấu (đọc mũi tên trên hình) đứng trước các câu M_z */
+var signs = find(X.EXERCISES_XO, "8.24").moments.map(function (m) { return m.sign; });
+var nS = signs.length, okS = signs.map(function () { return "1"; }).join("");
+var mz = signs.concat(["15", "-7", "-26"]);
 var phi01 = x5.result.t.phiTotal, phiPi = x5.result.t.phiTotalPi;
-expect("8.24 · φ (0,1D⁴) + Thỏa", score(x5, mz.concat(["ok", String(phi01)])), "11111");
-expect("8.24 · φ (π) + Không thỏa", score(x5, mz.concat(["fail", String(phiPi)])), "11111");
-expect("8.24 · φ (0,1D⁴) + Không thỏa", score(x5, mz.concat(["fail", String(phi01)])), "11101");
-expect("8.24 · φ (π) + Thỏa", score(x5, mz.concat(["ok", String(phiPi)])), "11101");
+expect("8.24 · φ (0,1D⁴) + Thỏa", score(x5, mz.concat(["ok", String(phi01)])), okS + "11111");
+expect("8.24 · φ (π) + Không thỏa", score(x5, mz.concat(["fail", String(phiPi)])), okS + "11111");
+expect("8.24 · φ (0,1D⁴) + Không thỏa", score(x5, mz.concat(["fail", String(phi01)])), okS + "11101");
+expect("8.24 · φ (π) + Thỏa", score(x5, mz.concat(["ok", String(phiPi)])), okS + "11101");
+var flip = signs.map(function (v) { return v === "pos" ? "neg" : "pos"; });
+expect("8.24 · chọn sai dấu mômen bị chấm sai", score(x5, flip.concat(["15", "-7", "-26", "ok", String(phi01)])).slice(0, nS), okS.replace(/1/g, "0"));
+X.EXERCISES_XO.forEach(function (e) {
+  var b = X.buildExerciseXO(e);
+  var hasSign = /\(\+\)|\(−\)/.test(b.text.replace(/<[^>]*>/g, "").replace(/Đề không ghi[^.]*\.|hướng lên ↑ là \(\+\)|hướng xuống ↓ là \(−\)/g, ""));
+  expect(e.title.replace(/ *\(.*/, "") + " · đề không ghi (+)/(−) cạnh mômen", hasSign, false);
+  expect(e.title.replace(/ *\(.*/, "") + " · có " + e.moments.length + " câu chọn dấu ở đầu",
+    b.questions.slice(0, e.moments.length).every(function (q, i) { return q.type === "choice" && q.answer === e.moments[i].sign; }), true);
+});
 
 /* 4. Kéo – nén · Hình 7.18: d_min ghi 3 chữ số thập phân */
 var k18 = K.buildExerciseKN(find(K.EXERCISES_KN, "7.18"));
