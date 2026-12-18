@@ -450,6 +450,8 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Kéo – nén "Quy tắc vẽ nhanh N_z": một hình `hinh/kn-25.svg` đánh số 1–7 và danh sách `ol.nz-rules-list` cùng số
     (thay 9 thẻ và các hình kn-03 … kn-09, kn-11). Nội dung 9 quy tắc cũ giữ đủ: "trị số bước nhảy = trị số lực" gộp vào quy tắc 3,
     "dương bên phải, âm bên trái" gộp vào quy tắc 4 và 5, "kết thúc tại trục" là quy tắc 7.
+- Không dùng biểu tượng cảm xúc (emoji) trong tiêu đề, khung mẹo và thông báo (B5, 18/12/2026): khung mẹo nhận ra bằng viền màu cam,
+  tiêu đề công cụ chỉ có chữ. Dấu ✔ / ✘ trong phần kiểm tra và chấm điểm vẫn giữ, vì đó là dấu đúng/sai chứ không phải trang trí.
 - Công thức hiển thị kiểu LaTeX bằng KaTeX đặt sẵn trong `vendor/katex/` (link tương đối, không dùng CDN).
   - Thêm `data-tex="..."` vào `<p class="formula">` (công thức một dòng) hoặc `<span class="tex-inline">` (công thức trong câu);
     `js/cong-thuc.js` vẽ lại khi trang mở. Chữ HTML gốc bên trong giữ làm bản dự phòng, phải ghi đúng cùng công thức.

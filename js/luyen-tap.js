@@ -241,7 +241,7 @@
           if (r.ok) good++;
         });
         var n = ex.questions.length, all = good === n;
-        score.textContent = all ? "🎉 Đúng " + good + "/" + n + " ô trong bài!" : "Đúng " + good + "/" + n + " ô. Sửa các ô có dấu ✘ rồi kiểm tra lại.";
+        score.textContent = all ? "Đúng " + good + "/" + n + " ô trong bài!" : "Đúng " + good + "/" + n + " ô. Sửa các ô có dấu ✘ rồi kiểm tra lại.";
         score.className = "lt-score " + (all ? "is-ok" : "is-wrong");
         done[card.getAttribute("data-k")] = all;
         updateBar();

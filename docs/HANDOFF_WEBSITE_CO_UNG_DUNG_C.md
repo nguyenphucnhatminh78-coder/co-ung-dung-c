@@ -199,7 +199,7 @@ Mỗi trang module đều có:
   - Hướng dẫn tôi vẽ (8 bước);
   - Tôi tự vẽ (chẩn đoán sai chiều, sai dấu, sai trị số, sai dây chuyền);
   - Tính ứng suất từng đoạn (F ban đầu, điểm đổi tiết diện, bảng σ<sub>z</sub>, hướng dẫn 6 bước, đoạn có |σ<sub>z</sub>| lớn nhất), kèm khu vực **Kiểm tra bền** (nhập [σ], kết luận, "Hướng dẫn tôi kiểm tra bền" 4 bước).
-- Biến dạng (PR #9, docs/05 mục B.4): lý thuyết 4 thẻ (ΔL, công thức, ε, Hooke); khu "📏 Biến dạng dọc" sau Kiểm tra bền: E điền sẵn 20000, thẻ ΔL (giãn/co, hình phóng đại), ε, bảng ΔL từng đoạn, hướng dẫn 4 bước (bước 4 kiểm tra σ = E·ε); nút Ví dụ 5, Ví dụ 4 của giáo trình.
+- Biến dạng (PR #9, docs/05 mục B.4): lý thuyết 4 thẻ (ΔL, công thức, ε, Hooke); khu "Biến dạng dọc" sau Kiểm tra bền: E điền sẵn 20000, thẻ ΔL (giãn/co, hình phóng đại), ε, bảng ΔL từng đoạn, hướng dẫn 4 bước (bước 4 kiểm tra σ = E·ε); nút Ví dụ 5, Ví dụ 4 của giáo trình.
 - Bài tập tự luyện (PR #10, docs/05 mục B.5): 7 bài (giáo trình mục 7.3).
 - **Chưa làm:** điều kiện bền dạng 2 (xác định F) và dạng 3 (tải trọng cho phép); tải phân bố q.
 
