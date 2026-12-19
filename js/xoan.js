@@ -1845,8 +1845,13 @@
           "<p><strong>Yêu cầu:</strong> a. Xác định mômen xoắn lớn nhất để trục thỏa điều kiện bền (M<sub>z</sub> ≤ [τ]·W<sub>o</sub>). b. Tính góc xoắn φ<sub>AB</sub> tương ứng.</p>" +
           "<p class=\"field-note\">Đổi d = 0,8 cm, L = 20 cm. 1 kN·cm = 10 kN·mm.</p>",
         questions: [
-          { label: "M<sub>z,max</sub>", unit: "kN·mm", answer: Mmax * 10, tol: 0.02, alt: [Mpi * 10] },
-          { label: "φ<sub>AB</sub>", unit: "rad", answer: phi8, tol: 0.03 }],
+          { label: "M<sub>z,max</sub>", unit: "kN·mm", answer: Mmax * 10, tol: 0.02, alt: [Mpi * 10],
+            wrongCoef: { ratio: 0.1, msg: "Số của em nhỏ hơn 10 lần. Nguyên nhân thường gặp: em đang ghi theo kN·cm, còn ô này hỏi kN·mm (1 kN·cm = 10 kN·mm)." },
+            hint: "Chưa đúng. M<sub>z</sub> ≤ [τ]·W<sub>o</sub> với W<sub>o</sub> ≈ 0,2d³.",
+            fix: ["Đổi d = 8 mm = 0,8 cm.", "W<sub>o</sub> ≈ 0,2·0,8³ (cm³).", "M<sub>z,max</sub> = [τ]·W<sub>o</sub> (kN·cm), rồi nhân 10 để ra kN·mm."] },
+          { label: "φ<sub>AB</sub>", unit: "rad", answer: phi8, tol: 0.03,
+            hint: "Chưa đúng. φ = M<sub>z</sub>·L / (G·" + JR + ") với " + JR + " ≈ 0,1d⁴.",
+            fix: ["Dùng M<sub>z,max</sub> theo kN·cm (chưa nhân 10), L = 20 cm, d = 0,8 cm.", JR + " ≈ 0,1·0,8⁴ (cm⁴), G = 8·10³ kN/cm².", "φ = M<sub>z</sub>·L / (G·" + JR + ") ra rad."] }],
         solution: "<p><strong>Website:</strong> W<sub>o</sub> ≈ 0,2·0,8³ = " + fmtSig(W08) + " cm³ → M<sub>z,max</sub> = 6 · " + fmtSig(W08) + " = " + fmtSig(Mmax) + " kN·cm = " +
           fmtSig(Mmax * 10) + " kN·mm (tham khảo – chính xác có π: " + fmtSig(Mpi * 10) + " kN·mm). φ = M<sub>z</sub>·L/(G·" + JR + "), " + JR + " ≈ 0,1d⁴ → φ = " + fmtSig(phi8) + " rad.</p>" +
           "<p><strong>Đáp số giáo trình:</strong> a. M<sub>zmax</sub><sup>AB</sup> ≤ 6,144 kN·mm. b. φ<sub>AB</sub> = 0,0375 rad.</p>" },
@@ -1854,16 +1859,26 @@
         text: "<p>Tời quay tay nâng vật nặng W = 12 kN; dây cuốn quanh tang có cánh tay đòn b = 10 cm. Lõi trục tròn đặc d = 2,5 cm chịu xoắn.</p>" +
           "<p><strong>Yêu cầu:</strong> tính mômen xoắn M<sub>z</sub> = W·b và ứng suất tiếp lớn nhất τ<sub>max</sub> = M<sub>z</sub> / W<sub>o</sub> trong lõi trục.</p>",
         questions: [
-          { label: "M<sub>z</sub> = W·b", unit: "kN·cm", answer: 120, abs: 0.01, tol: 0 },
-          { label: "τ<sub>max</sub>", unit: "kN/cm²", answer: tau9, tol: 0.02, alt: [tau9pi] }],
+          { label: "M<sub>z</sub> = W·b", unit: "kN·cm", answer: 120, abs: 0.01, tol: 0,
+            wrongCoef: { ratio: 0.01, msg: "Số của em nhỏ hơn 100 lần. Nguyên nhân thường gặp: em đổi b sang mét nên ra kN·m, còn ô này hỏi kN·cm (b = 10 cm)." },
+            hint: "Chưa đúng. M<sub>z</sub> = W·b với W theo kN, b theo cm." },
+          { label: "τ<sub>max</sub>", unit: "kN/cm²", answer: tau9, tol: 0.02, alt: [tau9pi],
+            wrongCoef: { ratio: 2, msg: "Số của em lớn gấp 2 lần. Nguyên nhân thường gặp: dùng 0,1d³ (của uốn) thay cho W<sub>o</sub> ≈ 0,2d³ của xoắn." },
+            hint: "Chưa đúng. τ<sub>max</sub> = M<sub>z</sub> / W<sub>o</sub> với W<sub>o</sub> ≈ 0,2d³.",
+            fix: ["Dùng M<sub>z</sub> = 120 kN·cm (ô trên).", "W<sub>o</sub> ≈ 0,2·2,5³ (cm³).", "τ<sub>max</sub> = M<sub>z</sub> / W<sub>o</sub> (kN/cm²)."] }],
         solution: "<p><strong>Website:</strong> M<sub>z</sub> = 12 · 10 = 120 kN·cm; W<sub>o</sub> ≈ 0,2·2,5³ = " + fmt3(W25) + " cm³ → τ<sub>max</sub> = " + fmt3(tau9) +
           " kN/cm² (tham khảo – chính xác có π: " + fmt3(tau9pi) + " kN/cm²).</p><p><strong>Đáp số giáo trình:</strong> τ<sub>zmax</sub> = 38,4 kN/cm².</p>" },
       { title: "Bài 11 (Hình 8.30)", tag: "Mômen xoắn · Chọn kích thước",
         text: "<p>Trục truyền động có các bánh răng tại A, B, C, D sinh ra mômen 8 kN·m, 20 kN·m, 5 kN·m, 7 kN·m (A, C, D cùng chiều; B ngược chiều, hệ tự cân bằng). [τ] = 8 kN/cm².</p>" +
           "<p><strong>Yêu cầu:</strong> tìm |M<sub>z</sub>|<sub>max</sub> và đường kính nhỏ nhất d của trục đặc theo điều kiện bền.</p>",
         questions: [
-          { label: "|M<sub>z</sub>|<sub>max</sub>", unit: "kN·m", answer: 12, abs: 0.01, tol: 0 },
-          { label: "d<sub>min</sub> = ∛(M<sub>z</sub> / (0,2[τ]))", unit: "cm", answer: d11, tol: 0.02, alt: [d11pi] }],
+          { label: "|M<sub>z</sub>|<sub>max</sub>", unit: "kN·m", answer: 12, abs: 0.01, tol: 0,
+            wrongCoef: { ratio: 100, msg: "Số của em lớn gấp 100 lần. Nguyên nhân thường gặp: em đang ghi theo kN·cm, còn ô này hỏi kN·m." },
+            hint: "Chưa đúng. Đi từ đầu A, cộng dồn các mômen theo dấu, lấy trị tuyệt đối lớn nhất.",
+            fix: ["Đoạn AB: M<sub>z</sub> = 8 kN·m.", "Qua B (20 kN·m, ngược chiều): 8 − 20 = −12 kN·m.", "Qua C (5 kN·m): −12 + 5 = −7 kN·m.", "Lấy trị tuyệt đối lớn nhất trong ba đoạn."] },
+          { label: "d<sub>min</sub> = ∛(M<sub>z</sub> / (0,2[τ]))", unit: "cm", answer: d11, tol: 0.02, alt: [d11pi], cubeRoot: true,
+            hint: "Chưa đúng. Dùng |M<sub>z</sub>|<sub>max</sub> theo kN·cm.",
+            fix: ["Đổi |M<sub>z</sub>|<sub>max</sub> = 12 kN·m = 1200 kN·cm.", "d ≥ ∛(1200 / (0,2·8)) (cm)."] }],
         solution: "<p><strong>Website:</strong> M<sub>z</sub>: AB = 8, BC = 8 − 20 = −12, CD = −12 + 5 = −7 kN·m → |M<sub>z</sub>|<sub>max</sub> = 12 kN·m = 1200 kN·cm. " +
           "d ≥ ∛(1200/(0,2·8)) = " + fmtSig(d11) + " cm (tham khảo – chính xác có π: ∛(16·1200/(π·8)) = " + fmtSig(d11pi) + " cm).</p>" +
           "<p><strong>Đáp số giáo trình:</strong> b. d ≥ 9,09 cm.</p>",

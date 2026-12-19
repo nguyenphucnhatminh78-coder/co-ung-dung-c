@@ -1140,7 +1140,8 @@
     r.reactions.forEach(function (rc) {
       if (rc.kind === "X") return;
       qs.push({ label: rc.name, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.05, tol: 0.005, signCheck: true,
-        signWhy: rc.kind === "C" ? "Mômen ngàm ngược chiều kim đồng hồ ghi (+)." : "Phản lực hướng lên ghi (+).",
+        signWhy: (rc.kind === "C" ? "Mômen ngàm ngược chiều kim đồng hồ ghi (+)." : "Phản lực hướng lên ghi (+), hướng xuống ghi (−).") +
+          " Đáp số giáo trình thường chỉ ghi độ lớn, nên em xem chiều thật trên hình để thêm dấu.",
         fix: r.model.support.type !== "goi" ? (rc.kind === "C"
           ? ["Lấy mômen tại ngàm: mỗi lực nhân khoảng cách từ ngàm đến lực. Lực làm dầm quay ngược chiều kim đồng hồ ghi (+), cùng chiều ghi (−); mômen tập trung cộng thẳng.",
             "Viết Σm = 0 (có cả " + rc.name + ") rồi giải ra " + rc.name + "."]

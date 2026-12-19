@@ -1092,7 +1092,8 @@
     var r = solve(v.model);
     var reacts = r.reactions.map(function (rc) {
       return { label: rc.html, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.005, tol: 0.005, signCheck: true,
-        signWhy: rc.kind === "X" ? "Lực hướng sang phải ghi (+)." : rc.kind === "C" ? "Mômen ngược chiều kim đồng hồ ghi (+)." : "Lực hướng lên ghi (+).",
+        signWhy: (rc.kind === "X" ? "Lực hướng sang phải ghi (+), sang trái ghi (−)." : rc.kind === "C" ? "Mômen ngược chiều kim đồng hồ ghi (+)." : "Lực hướng lên ghi (+), hướng xuống ghi (−).") +
+          " Đáp số giáo trình thường chỉ ghi độ lớn, nên em xem chiều thật để thêm dấu.",
         fix: rc.kind === "X" ? ["Chiếu mọi lực lên phương ngang: hướng sang phải ghi (+), sang trái ghi (−).", "Viết ΣX = 0, trong đó có " + rc.html + ".", "Giải ra " + rc.html + ". Số âm nghĩa là phản lực thật hướng sang trái."]
           : rc.kind === "C" ? ["Lấy mômen tại ngàm: mỗi lực nhân khoảng cách vuông góc từ ngàm đến giá lực.", "Lực làm vật quay ngược chiều kim đồng hồ ghi (+), cùng chiều ghi (−). Ngẫu lực m cộng thẳng, không nhân khoảng cách.", "Viết Σm = 0 (có cả " + rc.html + ") rồi giải ra " + rc.html + "."]
           : r.type !== "goi" ? ["Chiếu mọi lực lên phương đứng: hướng lên ghi (+), hướng xuống ghi (−).", "Viết ΣY = 0. Với ngàm, phương trình này chỉ còn một ẩn " + rc.html + ".", "Giải ra " + rc.html + ". Số âm nghĩa là phản lực thật hướng xuống."]
