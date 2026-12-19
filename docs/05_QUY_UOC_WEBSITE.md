@@ -485,15 +485,16 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Đầu lộ trình mỗi module có thẻ `.trade-ex` "Gặp ở nghề Nhiệt lạnh": Tĩnh học giá treo dàn nóng, Kéo – nén ty treo dàn lạnh,
     Xoắn trục quạt, Uốn dầm đỡ máy nén. Hình `hinh/nl-*.svg` là hình minh họa vẽ bằng TikZ, không có số liệu, không dùng để tính.
     Chữ trên hình ≥ 12 px: hiện hình đúng cỡ gốc (`width`/`height` = pt × 4/3), không thu nhỏ.
-- Cơ bản và Mở rộng (A7, 18/12/2026): phần Cơ bản (các bước trong lộ trình) đủ để thi; phần Mở rộng gập sẵn trong `details.more-box`,
-  tiêu đề bắt đầu bằng "Mở rộng (không bắt buộc để thi)". Nội dung, công thức, công cụ giữ nguyên, chỉ gập lại.
+- Cơ bản và Mở rộng (A7, 18/12/2026; sửa D4 19/12/2026): phần Cơ bản (các bước trong lộ trình) nên học trước; phần Mở rộng gập sẵn trong `details.more-box`,
+  tiêu đề bắt đầu bằng "Mở rộng (có trong giáo trình)". Mọi phần Mở rộng đều là nội dung giáo trình (q trong kéo nén, uốn; tải trọng cho phép,
+  chọn kích thước, m = 9,55·N/n trong xoắn), nên không ghi "không bắt buộc để thi". Nội dung, công thức, công cụ giữ nguyên, chỉ gập lại.
   - Xoắn: đổi đơn vị (N·m, mm, MPa, N/m²), công suất `m = 9,55·N/n`, chọn kích thước, tải trọng cho phép là Mở rộng.
     Công cụ có mục `#mz-ext`; khi gập, các ô chọn đơn vị và khối "Chọn kích thước · Tải trọng cho phép" (lớp `.ext-only`) bị ẩn,
     công cụ tính theo kN·m, cm, kN/cm² (nhãn ô [τ], G ghi đơn vị đang dùng). Ví dụ giáo trình dùng đơn vị khác hoặc chọn kích thước
     (Ví dụ 4, 5, 7) thì tự mở mục Mở rộng. Không có JS thì mọi ô vẫn hiện.
   - Kéo – nén: quy tắc "đoạn có q" chuyển xuống mục Mở rộng dưới các thẻ quy tắc; các quy tắc còn lại đánh số 1–9.
   - Uốn: phần lực phân bố q trong quy tắc Q<sub>y</sub> số 3 và M<sub>x</sub> số 3 nằm trong mục Mở rộng của thẻ; công cụ vẫn nhập được q
-    (ghi "phần Mở rộng" ở lựa chọn loại tải).
+    (D4: bỏ chữ "phần Mở rộng" ở lựa chọn loại tải).
 - Bảng dấu toàn môn (A8, 18/12/2026): trang chủ có mục `#bang-dau`, bảng 7 dòng (Tĩnh học phương trình cân bằng; Kéo – nén N<sub>z</sub>;
   Xoắn M<sub>z</sub>, góc xoắn φ; Uốn phương trình phản lực, Q<sub>y</sub>, M<sub>x</sub>), ba cột: bài · đại lượng, quy tắc dấu,
   "Quay ↺ ngược chiều kim đồng hồ thì". Hai dòng tô màu là chỗ ngược với Tĩnh học: φ (↺ là âm) và bước nhảy M<sub>x</sub> (↺ nhảy xuống).
@@ -600,3 +601,7 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Nhiều lực P đứng sát nhau (Uốn): hình tự thêm chỗ phía trên dầm cho các hàng tên lực.
   - Nút "Phóng to" ở góc hình công cụ và hình bài tập; bấm vào hình minh họa cũng mở. Hộp thoại có "To hơn", "Nhỏ lại" (1×, 1,5×, 2×, 3×), "Đóng" (hoặc phím Esc).
   - Đã thử dữ liệu bất lợi: lực cách gối 0,1 m (L = 4 m, P = 19,44 kN), bốn tải trong 0,9 m, đoạn 0,2 m cạnh đoạn 4,5 m, ngàm có lực và mômen sát nhau.
+- D4 (rà soát lần 3, trang 4; bố cục, không đổi nội dung):
+  - "Làm thử 1 bài" từ 1100 px: hình bên trái, dính khi cuộn; câu hỏi khởi động (Uốn) và các bước hướng dẫn bên phải, nút Tiếp nằm trong màn hình đầu (1366×768). Câu hỏi khởi động Uốn chuyển ra ngoài khung công cụ (`#uon-warmup` đứng trước `#uon-panel`).
+  - Dưới 1100 px (điện thoại, máy tính bảng): ở chế độ làm thử, ẩn các nút chọn cách học và ghi chú dấu dưới hình để câu hỏi nằm ngay dưới hình; "Đổi dữ kiện" mở lại toàn bộ công cụ.
+  - Nhãn "Mở rộng (không bắt buộc để thi)" đổi thành "Mở rộng (có trong giáo trình)": các phần này đều có trong giáo trình.

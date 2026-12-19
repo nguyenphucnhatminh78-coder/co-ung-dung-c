@@ -1394,7 +1394,7 @@
           : "<option value=\"down\">Hướng xuống ↓</option><option value=\"up\">Hướng lên ↑</option>";
         d.innerHTML = "<p class=\"load-name\">Tải " + (i + 1) + "</p>" +
           "<div class=\"field\"><label for=\"uon-k-" + r.id + "\">Loại</label><select id=\"uon-k-" + r.id + "\" data-k=\"kind\">" +
-          "<option value=\"P\">Lực tập trung P (kN)</option><option value=\"m\">Mômen tập trung m (kN·m)</option><option value=\"q\">Lực phân bố đều q (kN/m), phần Mở rộng</option></select></div>" +
+          "<option value=\"P\">Lực tập trung P (kN)</option><option value=\"m\">Mômen tập trung m (kN·m)</option><option value=\"q\">Lực phân bố đều q (kN/m)</option></select></div>" +
           "<div class=\"field\"><label for=\"uon-x-" + r.id + "\">" + (r.kind === "q" ? "Từ x (m)" : "Vị trí x (m)") + "</label><input id=\"uon-x-" + r.id + "\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" data-k=\"x\"><p class=\"field-error\">" + (e.x || "") + "</p></div>" +
           (r.kind === "q" ? "<div class=\"field\"><label for=\"uon-x2-" + r.id + "\">Đến x (m)</label><input id=\"uon-x2-" + r.id + "\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" data-k=\"x2\"><p class=\"field-error\">" + (e.x2 || "") + "</p></div>" : "") +
           "<div class=\"field\"><label for=\"uon-v-" + r.id + "\">Trị số</label><input id=\"uon-v-" + r.id + "\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" data-k=\"val\"><p class=\"field-error\">" + (e.val || "") + "</p></div>" +

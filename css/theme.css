@@ -3564,3 +3564,52 @@ img.fig-zoomable {
   height: auto;
   margin: 0 auto;
 }
+
+/* D4 (rà soát lần 3, trang 4): "Làm thử 1 bài" gọn trong một màn hình.
+ * Máy tính (từ 1100 px): hình bên trái (dính khi cuộn), câu hỏi và nút Tiếp bên phải.
+ * Điện thoại: ẩn các nút chọn cách học dưới hình để câu hỏi nằm ngay dưới hình; bấm "Đổi dữ kiện" để hiện lại. */
+.builder.is-try .builder-figure > .builder-actions .btn {
+  padding: 6px 12px;
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 1099px) {
+  .builder.is-try .builder-figure > .builder-actions,
+  .builder.is-try .figure-legend {
+    display: none;
+  }
+}
+
+@media (min-width: 1100px) {
+  .container:has(> .builder.is-try) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .container:has(> .builder.is-try) > * {
+    grid-column: 1 / -1;
+  }
+
+  .container:has(> .builder.is-try) > .builder.is-try {
+    grid-column: 1;
+    position: sticky;
+    top: 72px;
+  }
+
+  .container:has(> .builder.is-try) > .nz-panel,
+  .container:has(> .builder.is-try) > .warmup {
+    grid-column: 2;
+    margin-top: 16px;
+  }
+
+  .builder.is-try .builder-figure {
+    max-width: none;
+  }
+
+  .builder.is-try .builder-figure svg {
+    max-height: calc(100vh - 200px);
+  }
+}
