@@ -194,15 +194,22 @@
     opts = opts || {};
     var prefix = opts.prefix || "lt";
     container.innerHTML = list.map(function (ex, k) {
-      var qs = ex.questions.map(function (q, j) {
+      var cells = ex.questions.map(function (q, j) {
         var id = prefix + "-" + k + "-" + j;
         var input = q.type === "choice"
           ? "<select class=\"lt-input\" id=\"" + id + "\"><option value=\"\">— Chọn —</option>" +
             q.choices.map(function (c) { return "<option value=\"" + c.v + "\">" + c.t + "</option>"; }).join("") + "</select>"
           : "<input class=\"lt-input\" id=\"" + id + "\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\">";
         return "<div class=\"field lt-q\" data-j=\"" + j + "\"><label for=\"" + id + "\">" + q.label + (q.unit ? " <span class=\"lt-unit\">(" + q.unit + ")</span>" : "") + "</label>" +
-          "<div class=\"lt-row\">" + input + "<span class=\"lt-mark\" aria-live=\"polite\"></span></div><p class=\"lt-msg\"></p></div>";
-      }).join("");
+          "<div class=\"lt-row\">" + input + "<span class=\"lt-mark\" aria-live=\"polite\"></span></div></div>";
+      });
+      // Rà soát lần 2: ô kết luận đi cặp với ô số mà nó dựa vào (ví dụ σ và "Thỏa/Không thỏa")
+      var qs = "";
+      for (var j = 0; j < cells.length; j++) {
+        var nx = ex.questions[j + 1];
+        if (nx && nx.type === "choice" && nx.link === j) { qs += "<div class=\"lt-pair\">" + cells[j] + cells[j + 1] + "</div>"; j++; }
+        else qs += cells[j];
+      }
       // opts.fold: mỗi bài chỉ hiện tên bài và nút "Làm bài này" (A1: trang ngắn hơn); bấm thì mở đề và ô trả lời
       var bodyId = prefix + "-body-" + k;
       return "<article class=\"lt-card" + (opts.fold ? " is-folded" : "") + "\" data-k=\"" + k + "\">" +
@@ -215,6 +222,7 @@
           "<figcaption>" + (ex.figureCaption || "Sơ đồ đề bài (vẽ theo số liệu của đề)") + "</figcaption></figure>" : "") +
         "<div class=\"lt-text\">" + ex.text + "</div>" +
         "<div class=\"lt-qs\">" + qs + "</div>" +
+        "<ul class=\"lt-feedback\" aria-live=\"polite\" hidden></ul>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn lt-check\">Kiểm tra đáp án</button>" +
         (ex.open ? "<button type=\"button\" class=\"btn btn-outline lt-open\">Mở đề trong công cụ</button>" : "") +
         "<button type=\"button\" class=\"btn btn-outline lt-show\" aria-expanded=\"false\">Xem đáp số</button></div>" +
@@ -256,7 +264,7 @@
 
     container.querySelectorAll(".lt-card").forEach(function (card) {
       var ex = list[Number(card.getAttribute("data-k"))];
-      var score = card.querySelector(".lt-score");
+      var score = card.querySelector(".lt-score"), fb = card.querySelector(".lt-feedback");
       var toggle = card.querySelector(".lt-toggle");
       if (toggle) toggle.addEventListener("click", function () {
         var body = card.querySelector(".lt-body");
@@ -270,8 +278,9 @@
         card.querySelectorAll(".lt-q").forEach(function (qd) {
           qd.classList.remove("is-ok", "is-wrong", "is-pending");
           qd.querySelector(".lt-mark").textContent = "";
-          qd.querySelector(".lt-msg").textContent = "";
         });
+        fb.innerHTML = "";
+        fb.hidden = true;
         score.textContent = "";
         score.className = "lt-score";
         if (done[card.getAttribute("data-k")]) { done[card.getAttribute("data-k")] = false; updateBar(); }
@@ -287,16 +296,21 @@
         var raws = [];
         qds.forEach(function (qd) { raws[Number(qd.getAttribute("data-j"))] = qd.querySelector("input, select").value; });
         var res = checkAll(ex.questions, raws);
-        var good = 0;
+        var good = 0, notes = [];
         qds.forEach(function (qd) {
-          var r = res[Number(qd.getAttribute("data-j"))];
+          var jj = Number(qd.getAttribute("data-j")), r = res[jj];
           qd.classList.toggle("is-ok", r.ok);
           qd.classList.toggle("is-wrong", !r.ok && !r.pending);
           qd.classList.toggle("is-pending", !!r.pending);
           qd.querySelector(".lt-mark").textContent = r.ok ? "✔" : r.pending ? "?" : "✘";
-          qd.querySelector(".lt-msg").innerHTML = r.msg; // lời nhắn do website soạn (có <sub>), số em nhập chỉ hiện qua fmtIn
+          // Lời nhắn đặt chung bên dưới nhóm ô (lời nhắn do website soạn, có <sub>; số em nhập chỉ hiện qua fmtIn)
+          if (r.msg && (!r.ok || r.msg !== "Đúng."))
+            notes.push("<li class=\"" + (r.ok ? "is-ok" : r.pending ? "is-pending" : "is-wrong") + "\"><span class=\"lt-fb-mark\" aria-hidden=\"true\">" +
+              (r.ok ? "✔" : r.pending ? "?" : "✘") + "</span><span><strong>" + ex.questions[jj].label.replace(/\s*=\s*$/, "") + ":</strong> " + r.msg + "</span></li>");
           if (r.ok) good++;
         });
+        fb.innerHTML = notes.join("");
+        fb.hidden = !notes.length;
         var n = ex.questions.length, all = good === n;
         var wait = res.some(function (r) { return r.pending; });
         score.textContent = all ? "Đúng " + good + "/" + n + " ô trong bài!" : "Đúng " + good + "/" + n + " ô. Sửa các ô có dấu ✘" +
