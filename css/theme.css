@@ -3166,7 +3166,8 @@ h4 .sym .katex {
   display: none;
 }
 
-.builder.is-try .builder-figure svg {
+/* Chỉ giới hạn chiều cao thanh kéo nén đặt đứng; hình uốn có biểu đồ Q, M bên dưới thì giữ cỡ chữ */
+.builder.is-try .builder-figure #nz-svg {
   max-height: min(50vh, 460px);
 }
 
