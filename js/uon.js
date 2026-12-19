@@ -1104,7 +1104,9 @@
       size: { kind: "circle", text: "mặt cắt tròn đặc D" }, allow: "14",
       book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 31 kN, Y<sub>C</sub> = 49 kN (giáo trình in N<sub>D</sub>; gối di động ở C), D ≥ 12,9 cm." },
     { title: "Bài 4 (Hình 6.21)", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" }, loads: [L_("m", "1", "20", "cw"), L_("P", "1", "10", "down"), L_("P", "3", "30", "up")] },
-      check: { sec: { kind: "ring", D: "12", d: "7,2" }, text: "tròn rỗng D = 12 cm, d = 0,6D = 7,2 cm" }, allow: "20", acceptBoth: true,
+      check: { sec: { kind: "ring", D: "12", d: "7,2" }, text: "tròn rỗng D = 12 cm, d = 0,6D = 7,2 cm", altSec: { kind: "circle", D: "12" },
+        note: "Giáo trình ghi “tròn đặc D = 12 cm” nhưng lại cho d = 0,6D. Website hiểu là tròn rỗng (vành khăn). Nếu em tính theo tròn đặc thì σ<sub>max</sub> = 17,36 kN/cm², vẫn thỏa như đáp số sách." },
+      allow: "20", acceptBoth: true,
       book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 10 kN, Y<sub>C</sub> = 30 kN. Dầm AD thỏa điều kiện bền." },
     { title: "Bài 5 (Hình 6.22)", data: { L: "4", support: { type: "goi", pin: "0", roller: "3" }, loads: [L_("P", "1", "12", "down"), L_("m", "2", "19", "ccw"), L_("P", "4", "28", "down")] },
       check: { sec: { kind: "circle", D: "9" }, text: "tròn đặc D = 9 cm" }, allow: "20",
@@ -1149,15 +1151,21 @@
       c = checkBend(r, validateSection(ex.check.sec).sec, allow);
       var both = ex.acceptBoth && c.differs;
       var jS = qs.length;
-      qs.push({ label: "σ<sub>max</sub>", unit: "kN/cm²", answer: c.sigma, tol: 0.02, alt: c.sPi !== undefined ? [c.sPi] : [], limit: allow, limitName: "[σ]",
-        altMsg: "Chấp nhận (cách tính chính xác có π). Theo giáo trình (0,1D³): σmax = " + c.sText + " kN/cm²." });
+      var altS = c.sPi !== undefined ? [c.sPi] : [];
+      var cSolid = ex.check.altSec ? checkBend(r, validateSection(ex.check.altSec).sec, allow) : null;
+      if (cSolid) altS.push(cSolid.sigma);
+      qs.push({ label: "σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub>", unit: "kN/cm²", answer: c.sigma, alt: altS, limit: allow, limitName: "[σ]",
+        altMsg: "Đúng nếu em dùng công thức chính xác có π (W<sub>x</sub> = πD³/32). Theo giáo trình (W<sub>x</sub> ≈ 0,1D³): σ<sub>max</sub> = " + c.sText + " kN/cm².",
+        altMsgs: cSolid ? [null, "Đúng nếu hiểu mặt cắt là tròn đặc như chữ trong giáo trình. Website hiểu là tròn rỗng: σ<sub>max</sub> = " + c.sText + " kN/cm²."] : null,
+        hint: "Chưa đúng. Đổi |" + MX + "|<sub>max</sub> sang kN·cm (nhân 100), tính W<sub>x</sub> theo giáo trình rồi chia." });
       qs.push({ label: "Kết luận kiểm tra bền", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }], answer: c.ok ? "ok" : "fail", link: jS,
         mixMsg: "Chưa đúng. Kết luận phải theo cùng cách tính với σmax em đã nhập. Theo giáo trình (0,1D³): σmax = " + c.sText + " " + c.sign + " " + c.aText + " → " + (c.ok ? "thỏa" : "không thỏa") + ".",
-        alt: both ? [c.okPi ? "ok" : "fail"] : [], altMsg: "Chấp nhận theo cách tính chính xác có π (σmax = " + fmtD(c.sPi, 3) + "). Theo giáo trình (0,1D³): σmax = " + c.sText + " " + c.sign + " " + c.aText + ".",
+        alt: both ? [c.okPi ? "ok" : "fail"] : [], altMsg: "Đúng nếu em tính bằng công thức chính xác có π (σmax = " + fmtD(c.sPi, 3) + "). Theo giáo trình (0,1D³): σmax = " + c.sText + " " + c.sign + " " + c.aText + ".",
         hint: "Chưa đúng. So sánh σmax với [σ] = " + ex.allow + " kN/cm²." });
       sol += "<p>W<sub>x</sub> = " + fmt(c.geo.W) + " cm³ → σ<sub>max</sub> = " + fmt(c.Mcm) + " / " + fmt(c.geo.W) + " = " + c.sText + " kN/cm² " + c.sign + " [σ] = " + c.aText + " → " +
         (c.ok ? "thỏa" : "không thỏa") + " điều kiện bền" + (c.sPi !== undefined ? " (tham khảo – chính xác có π: " + fmtD(c.sPi, 3) + " kN/cm²" + (c.differs ? ", kết luận khác vì σ rất gần [σ]" : "") + ")" : "") + ".</p>";
       req += " c. Bỏ qua ảnh hưởng của lực cắt, tính σ<sub>max</sub> và kiểm tra bền.";
+      if (ex.check.note) text += "<p class=\"field-note\">" + ex.check.note + "</p>";
     } else if (ex.size) {
       z = chooseSize(r, allow, ex.size.kind, ex.size.kind === "rect" ? ex.size.k : ex.size.eta);
       if (ex.size.kind === "rect") {

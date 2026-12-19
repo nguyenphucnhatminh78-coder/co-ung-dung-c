@@ -137,9 +137,8 @@ Quy ước triển khai website; giảng viên giao Claude tự hoàn thiện ng
   theo mũi tên ở mặt trước trục (hướng lên ↑ là (+), hướng xuống ↓ là (−)). Mỗi bài có thêm câu chọn dấu từng mômen
   ("Nhìn hình: mômen m₁ tại A là") đặt trước câu M_z; chọn sai thì báo mũi tên hướng về đâu. "Xem đáp số" ghi dấu từng mômen.
   Hình gốc vẽ thanh thẳng đứng hoặc ngàm bên trái được đặt lại theo mô hình website (đầu tự do bên trái, ngàm bên phải).
-- Đáp án do bộ tính của website tính (π chính xác). Câu số chấp nhận sai số tương đối nhỏ và chấp nhận cả đáp số tính tay theo dạng gần đúng
-  của giáo trình (0,1D⁴, 0,2D³) hoặc làm tròn như giáo trình. Nhập sai dấu thì báo "Sai dấu".
-  Khi kết luận chính xác và gần đúng khác nhau (Xoắn Bài 5) thì chấp nhận cả hai và giải thích.
+- Đáp án chính theo công thức của giáo trình (0,1D⁴, 0,2D³, 0,1D³, xem C.6, D.3); giá trị chính xác có π là đáp án thay thế.
+  Nhập sai dấu thì báo "Sai dấu". Cách chấm số từ 19/12/2026 (xem F, mục C1).
 - Mỗi bài có: "Kiểm tra đáp án" (✔/✘ từng câu, điểm), "Mở đề trong công cụ" (nạp đề vào phần Tự tạo bài toán), "Xem đáp số"
   (lời giải của website + đáp số giáo trình).
 - Lỗi in của giáo trình: Xoắn Bài 7 in "φAD = 0024 rad", tính lại ≈ 0,024 rad.
@@ -508,3 +507,20 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
     Đổi tên bài thì bỏ phần đã lưu của bài đó. Thanh trên danh sách ghi số bài đúng trọn và nút "Xóa bài đã làm".
   - Không lưu: công cụ "Tự tạo bài toán", bài tự kiểm tra trong công cụ Uốn, câu "Nhìn hình, chọn dấu".
   - Trình duyệt chặn lưu (chế độ riêng tư) thì mọi thứ chạy như cũ, không hiện thanh lưu.
+- C1 (19/12/2026, rà soát lần 2 và lần 3) — **cách chấm bài tập tự luyện** (`js/luyen-tap.js`, mọi module):
+  - Ô số chấm theo số chữ số em ghi: nhận khi lệch không quá 1 đơn vị ở chữ số cuối em ghi (hoặc 0,2 % do làm tròn giữa chừng),
+    và không vượt giới hạn ngoài của câu. Ghi ít hơn 3 chữ số có nghĩa mà số gần đúng thì ô ở trạng thái **chờ** (dấu ?):
+    "ghi thêm chữ số", không chấm sai. Đúng tuyệt đối (ví dụ 20, 30) thì luôn nhận.
+  - Câu yêu cầu số chữ số thập phân (d<sub>min</sub> Kéo – nén, 3 chữ số): làm tròn cả hai về 3 chữ số rồi so; Hình 7.18 chỉ nhận 1,954
+    (hoặc số chính xác hơn làm tròn về 1,954); 1,95 ở trạng thái chờ; 1,945 và 1,96 không nhận.
+  - Ô kết luận gắn với ô số (σ, τ): ô số trống → chấm theo đáp án giáo trình, kết luận theo π vẫn được nhận kèm lời nhắc nhập số;
+    ô số đang chờ (đúng bằng giới hạn, thiếu chữ số) → kết luận cũng chờ, kèm câu "Nếu ứng suất đúng bằng giới hạn thì vẫn thỏa điều kiện bền";
+    ô số sai nhưng kết luận đúng với số em tính → nhận kết luận, nhắc sửa ô số.
+  - Lời nhận xét khi khớp giá trị có π: "Đúng nếu em dùng công thức chính xác có π. Theo giáo trình: …" (không khẳng định em đã dùng cách nào).
+  - Thêm câu hỏi số trước ô kết luận: Kéo – nén "|σ<sub>z</sub>|<sub>max</sub>" (Bài 1, 3, 5, 6, 6'), Xoắn "τ<sub>max</sub>" (Bài 3–7). Kết luận Xoắn
+    không còn chấm theo ô góc xoắn φ.
+  - Uốn Bài 4 (Hình 6.21): ghi chú giáo trình viết "tròn đặc" nhưng cho d = 0,6D; website hiểu là tròn rỗng, nhận thêm σ = 17,36 (tròn đặc), cùng kết luận thỏa.
+  - Xoắn Bài 2–4: đề ghi mômen m<sub>D</sub> của giáo trình là mômen phản lực tại ngàm (website tự tính). Công cụ Xoắn: nhập mômen tại x = L thì báo
+    "mômen ở đầu phải là mômen phản lực tại ngàm". Bỏ câu "≈ … khi làm tròn như giáo trình" ở bước tính τ<sub>max</sub> (giáo trình ghi 11,85).
+  - Nhận số dạng a·10⁻ⁿ như giáo trình in (2,38.10-3; 2,38·10^-3; 2,38e-3). Số lớn gấp 1000 lần đáp án (kN) thì nhắc đổi N sang kN.
+  - Tĩnh học: nhập sai phản lực đứng ở bài ngàm thì gợi ý viết ΣY = 0.

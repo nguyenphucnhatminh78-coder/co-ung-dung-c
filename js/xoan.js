@@ -351,8 +351,7 @@
         html: "<p>Ứng suất tiếp lớn nhất ở chu vi mặt cắt (ρ = R):</p>" +
           list(function (q) {
             return nm(q) + ": " + TMAX + " = |" + fmtS(q.MzCm) + "| / " + fmt3(q.W) + " = <strong>" + fmt3(q.tau) + " kN/cm²</strong>" +
-              (q.Mz !== 0 ? " ≈ " + (Math.round(q.tau * 10) / 10).toFixed(1).replace(".", ",") + " kN/cm² khi làm tròn như giáo trình" +
-                " <span class=\"approx\">(chính xác có π: " + fmt(Math.abs(q.MzCm)) + " / " + fmt3(q.Wpi) + " = " + fmt3(Math.abs(q.MzCm) / q.Wpi) + " kN/cm²)</span>" : "");
+              (q.Mz !== 0 ? " <span class=\"approx\">(chính xác có π: " + fmt(Math.abs(q.MzCm)) + " / " + fmt3(q.Wpi) + " = " + fmt3(Math.abs(q.MzCm) / q.Wpi) + " kN/cm²)</span>" : "");
           }) + "<p class=\"field-note\">Giá trị có π chênh nhẹ vì giáo trình dùng công thức gần đúng; website kết luận theo cách tính của giáo trình.</p>" },
       { title: "Tìm đoạn có " + TMAX + " lớn nhất",
         html: "<p>So sánh " + TMAX + " giữa các đoạn:</p>" +
@@ -817,6 +816,7 @@
       var M = parseNum(r.M);
       if (isNaN(x)) e.x = notNumber;
       else if (!validL) e.x = "Hãy nhập chiều dài L hợp lệ trước.";
+      else if (validL && Math.abs(x - L) <= EPS) e.x = "Mômen ở đầu phải là mômen phản lực tại ngàm: website tự tính, em không cần nhập. Kiểm tra lại: tổng các mômen phải bằng 0.";
       else if (x < -EPS || x >= L - EPS) e.x = "Vị trí phải nằm trong thanh: 0 ≤ x < L = " + fmt(L) + " m.";
       if (isNaN(M)) e.M = notNumber;
       else if (M <= 0) e.M = "Trị số mômen phải lớn hơn 0.";
@@ -1708,17 +1708,17 @@
    * Bài 2: giáo trình chọn d = 9,5 cm rồi kiểm tra cứng. Bài 3: chọn D = 8, d = 4 cm. Bài 7: giáo trình in "0024 rad", tính lại ≈ 0,024 rad.
    */
   var EXERCISES_XO = [
-    { title: "Bài 2 (Hình 8.21)", lens: [60, 30, 50], L: "1,4",
+    { title: "Bài 2 (Hình 8.21)", mEnd: "m<sub>D</sub> = 8 kN·m", lens: [60, 30, 50], L: "1,4",
       moments: [{ x: "0", M: "6", sign: "pos" }, { x: "0,6", M: "14", sign: "pos" }, { x: "0,9", M: "12", sign: "neg" }],
       s0: { kind: "dac", D: "9,5", d: "" }, changes: [], sec: "tròn đặc D = 9,5 cm (đường kính giáo trình chọn ở câu b)",
       allow: "12", G: "8000", allowTh: "0,1", thUnit: "radm", ask: "stiff",
       book: "b. d ≥ 9,41 cm, chọn d = 9,5 cm. c. θ<sub>max</sub><sup>BC</sup> = 3·10⁻² rad/m ≤ [θ], trục AD thỏa điều kiện cứng." },
-    { title: "Bài 3 (Hình 8.22)", lens: [60, 40, 40], L: "1,4",
+    { title: "Bài 3 (Hình 8.22)", mEnd: "m<sub>D</sub> = 8 kN·m", lens: [60, 40, 40], L: "1,4",
       moments: [{ x: "0", M: "5", sign: "neg" }, { x: "0,6", M: "14", sign: "pos" }, { x: "1", M: "17", sign: "neg" }],
       s0: { kind: "rong", D: "8", d: "4" }, changes: [], sec: "tròn rỗng D = 2d, giáo trình chọn D = 8 cm, d = 4 cm",
       allow: "10", G: "8000", ask: "twist",
       book: "b. D ≥ 7,83 cm, d ≥ 3,914 cm. Chọn D = 8 cm, d = 4 cm. c. φ<sub>AD</sub> = −0,0084 rad." },
-    { title: "Bài 4 (Hình 8.23)", lens: [80, 60, 80], L: "2,2",
+    { title: "Bài 4 (Hình 8.23)", mEnd: "m<sub>D</sub> = 25 kN·m", lens: [80, 60, 80], L: "2,2",
       moments: [{ x: "0", M: "8", sign: "pos" }, { x: "0,8", M: "12", sign: "pos" }, { x: "1,4", M: "45", sign: "neg" }],
       s0: { kind: "dac", D: "9", d: "" }, changes: [], sec: "tròn đặc D = 9 cm",
       allow: "18", G: "8000", ask: "twist",
@@ -1760,8 +1760,10 @@
       return pts[r.points.findIndex(function (pt) { return near(pt.x, parseNum(m.x)); })];
     });
     var text = "<p>Trục " + pts[0] + pts[pts.length - 1] + ": đầu tự do <strong>" + pts[0] + "</strong> (bên trái), đầu phải <strong>" + pts[pts.length - 1] +
-      "</strong>. " + r.rows.map(function (q, i) { return q.name + " = " + ex.lens[i] + " cm"; }).join(", ") + ". Mômen ngoài: " + mText +
+      "</strong> (ngàm). " + r.rows.map(function (q, i) { return q.name + " = " + ex.lens[i] + " cm"; }).join(", ") + ". Mômen ngoài: " + mText +
       ". Tiết diện: " + ex.sec + ". [τ] = " + ex.allow + " kN/cm², G = 8·10³ kN/cm²" + (ex.allowTh ? ", [θ] = " + ex.allowTh + " rad/m" : "") + ".</p>" +
+      (ex.mEnd ? "<p class=\"field-note\">Giáo trình cho thêm " + ex.mEnd + " ở đầu " + pts[pts.length - 1] + ". Trên website, đầu " + pts[pts.length - 1] +
+        " là ngàm nên mômen này chính là mômen phản lực: website tự tính, em không cần nhập. Kiểm tra: tổng các mômen bằng 0.</p>" : "") +
       "<p class=\"field-note\">Đề không ghi mômen nào dương, mômen nào âm: em nhìn hình để chọn dấu. Mũi tên ở mặt trước trục hướng lên ↑ là (+), hướng xuống ↓ là (−). Chiều mômen lấy từ " +
       ex.title.replace(/^.*\(/, "").replace(")", "") + " của giáo trình.</p>";
     // Bước đầu: nhìn hình, chọn dấu từng mômen (trước khi tính M_z)
@@ -1783,6 +1785,7 @@
       var cs = checkStiff(t, parseNum(ex.allowTh), ex.thUnit);
       var jT = qs.length;
       qs.push({ label: THMAX + " = |" + MZ + "|<sub>max</sub> / (G·" + JR + ")", unit: "rad/m", answer: t.thetaMax, tol: 0.03, alt: [t.thetaMaxPi],
+        hint: "Chưa đúng. Với " + MZ + " theo kN·cm, G theo kN/cm², " + JR + " theo cm⁴ thì θ ra rad/cm; nhân 100 để ra rad/m.",
         limit: ex.thUnit === "degm" ? null : parseNum(ex.allowTh), limitName: "[θ]" });
       qs.push({ label: "Kết luận kiểm tra cứng", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }],
         answer: cs.ok ? "ok" : "fail", alt: cs.ok !== cs.okPi ? [cs.okPi ? "ok" : "fail"] : [], link: jT, hint: "Chưa đúng. So sánh θmax với [θ] cùng đơn vị rad/m." });
@@ -1791,18 +1794,22 @@
       text += "<p><strong>Yêu cầu:</strong> a. Nhìn hình, chọn dấu từng mômen, rồi tính " + MZ + " từng đoạn. b. Với D = 9,5 cm, tính " + THMAX + " và kiểm tra cứng.</p>";
     } else {
       var both = ex.acceptBoth && c.differs;
-      // Bài không hỏi τmax: cách tính em dùng được nhận ra từ ô góc xoắn φ (0,1D⁴ hay có π), kết luận phải theo cùng cách đó.
+      // Kết luận bền chỉ phụ thuộc τmax: hỏi τmax rồi chấm kết luận theo đúng số em nhập (rà soát lần 3).
+      var jTau = qs.length;
+      qs.push({ label: TMAX + " = |" + MZ + "|<sub>max</sub> / " + WO, unit: "kN/cm²", answer: c.maxTau, alt: [c.piMax], limit: allow, limitName: "[τ]",
+        hint: "Chưa đúng. Tính " + TMAX + " = |" + MZ + "|·100 / " + WO + " cho từng đoạn (" + MZ + " đổi sang kN·cm, " + WO + " ≈ 0,2D³), lấy số lớn nhất." });
       qs.push({ label: "Kết luận kiểm tra bền", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }],
-        answer: c.ok ? "ok" : "fail", alt: both ? [c.okPi ? "ok" : "fail"] : [], link: qs.length + 1,
-        mixMsg: "Chưa đúng. Kết luận phải theo cùng cách tính với góc xoắn φ em đã nhập. Theo giáo trình (0,2D³, 0,1D⁴): τmax = " + c.maxText + " " + c.sign + " " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + ".",
-        altMsg: "Chấp nhận theo cách tính chính xác có π (τmax = " + c.piText + " " + c.piSign + " " + c.piAllowText + "). Theo giáo trình (0,2D³): τmax = " + c.maxText + " " + c.sign + " " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + ".",
+        answer: c.ok ? "ok" : "fail", alt: both ? [c.okPi ? "ok" : "fail"] : [], link: jTau,
+        mixMsg: "Chưa đúng. Kết luận phải theo cùng cách tính với τmax em đã nhập. Theo giáo trình (0,2D³, 0,1D⁴): τmax = " + c.maxText + " " + c.sign + " " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + ".",
+        altMsg: "Đúng nếu em tính bằng công thức chính xác có π (τmax = " + c.piText + " " + c.piSign + " " + c.piAllowText + "). Theo giáo trình (0,2D³): τmax = " + c.maxText + " " + c.sign + " " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + ".",
         hint: "Chưa đúng. So sánh τmax = " + c.maxText + " kN/cm² với [τ] = " + c.allowText + " kN/cm²." });
-      qs.push({ label: "Góc xoắn φ<sub>" + t.freeName + "</sub> (đầu tự do so với ngàm)", unit: "rad", answer: t.phiTotal, tol: 0.03, alt: [t.phiTotalPi], signCheck: true });
+      qs.push({ label: "Góc xoắn φ<sub>" + t.freeName + "</sub> (đầu tự do so với ngàm)", unit: "rad", answer: t.phiTotal, tol: 0.03, alt: [t.phiTotalPi], signCheck: true,
+        hint: "Chưa đúng. Tính φ từng đoạn = " + MZ + "·l / (G·" + JR + ") (" + MZ + " theo kN·cm, l theo cm, " + JR + " ≈ 0,1D⁴), giữ dấu rồi cộng lại." });
       solution += "<p>τ<sub>max</sub> = " + c.maxText + " kN/cm² " + c.sign + " [τ] = " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + " điều kiện bền" +
         (c.differs ? " (tham khảo – chính xác có π: " + c.piText + " " + c.piSign + " " + c.piAllowText + " → " + (c.okPi ? "thỏa" : "không thỏa") + "; hai cách khác kết luận vì τmax rất gần [τ])" : "") + ".</p>" +
         "<p>φ<sub>" + t.freeName + "</sub> = " + t.rows.map(function (q) { return "(" + fmtSig(q.phi) + ")"; }).join(" + ") + " = <strong>" + fmtSig(t.phiTotal) + " rad</strong>, " +
         dirWord(t.phiTotal) + " (tham khảo – chính xác có π: " + fmtSig(t.phiTotalPi) + " rad).</p>";
-      text += "<p><strong>Yêu cầu:</strong> a. Nhìn hình, chọn dấu từng mômen, rồi tính " + MZ + " từng đoạn. b. Kiểm tra bền. c. Tính góc xoắn φ<sub>" + t.freeName + "</sub>.</p>";
+      text += "<p><strong>Yêu cầu:</strong> a. Nhìn hình, chọn dấu từng mômen, rồi tính " + MZ + " từng đoạn. b. Tính " + TMAX + " và kiểm tra bền. c. Tính góc xoắn φ<sub>" + t.freeName + "</sub>.</p>";
     }
     solution += "<p><strong>Đáp số giáo trình:</strong> " + ex.book + "</p>";
     return { title: ex.title, tag: ex.ask === "stiff" ? "Mômen xoắn · Kiểm tra cứng" : "Mômen xoắn · Kiểm tra bền · Góc xoắn",

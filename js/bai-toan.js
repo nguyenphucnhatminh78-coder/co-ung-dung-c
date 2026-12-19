@@ -1094,6 +1094,7 @@
       return { label: rc.html, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.005, tol: 0.005, signCheck: true,
         hint: rc.kind === "X" ? "Chưa đúng. Viết ΣX = 0 (sang phải: dấu +)."
           : rc.kind === "C" ? "Chưa đúng. Viết Σm tại ngàm (ngược chiều kim đồng hồ: dấu +)."
+          : r.type !== "goi" ? "Chưa đúng. Với ngàm, viết ΣY = 0: chỉ còn một ẩn " + rc.html + " (lực hướng lên: dấu +)."
           : "Chưa đúng. Dùng phương trình mômen tại một liên kết (ngược chiều kim đồng hồ: dấu +), rồi ΣY = 0." };
     });
     var text = "<p>" + ex.intro + "</p>" + (ex.convert ? "<p>" + ex.convert + "</p>" : "") +

@@ -2938,6 +2938,15 @@ html:not(.js) .progress {
   color: var(--red);
 }
 
+.lt-q.is-pending {
+  border-color: color-mix(in srgb, var(--c-warn) 70%, var(--c-surface));
+  background: color-mix(in srgb, var(--c-warn) 6%, var(--c-surface));
+}
+
+.lt-q.is-pending .lt-mark {
+  color: var(--c-warn);
+}
+
 .lt-score {
   margin: 10px 0 0;
   font-weight: 700;

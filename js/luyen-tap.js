@@ -1,26 +1,34 @@
 /* Cơ ứng dụng C – Bài tập tự luyện (dùng chung cho các module)
  * Mỗi bài: đề (lấy từ phần Bài tập của giáo trình, đổi về mô hình của website), các câu hỏi nhập số hoặc chọn,
  * nút "Kiểm tra đáp án", "Mở đề trong công cụ" (nạp đề vào phần Tự tạo bài toán) và "Xem đáp số".
- * Đáp án do bộ tính của module tính ra; câu hỏi số chấp nhận sai số tương đối nhỏ (tol) để
- * chấp nhận cả đáp số tính tay theo dạng gần đúng của giáo trình (alt).
+ * Đáp án chính theo công thức của giáo trình; câu hỏi số chấm theo số chữ số em ghi (lệch tối đa 1 đơn vị
+ * ở chữ số cuối), đáp án thay thế (alt) là cách tính chính xác có π.
  */
 (function () {
   "use strict";
 
   var MAX_ABS = 1e9;
 
-  // Đọc ô nhập: chỉ bỏ khoảng trắng hai đầu; chấp nhận dấu trừ "−" và dấu phẩy thập phân.
-  // Trả về { x } hoặc { err } (lời nhắc cho sinh viên).
+  // Đọc ô nhập: chỉ bỏ khoảng trắng hai đầu; chấp nhận dấu trừ "−", dấu phẩy thập phân
+  // và dạng a·10⁻ⁿ như giáo trình in (2,38.10-3; 2,38·10^-3; 2,38e-3).
+  // Trả về { x, dec, sig } (dec: số chữ số thập phân em ghi, sig: số chữ số có nghĩa) hoặc { err }.
   function parseInput(text) {
     var s = String(text).replace(/^\s+|\s+$/g, "").replace(/[\u2212\u2013]/g, "-");
     if (s === "") return { empty: true, err: "Hãy nhập một số." };
+    var exp = 0;
+    var m = s.match(/^([+-]?[\d.,]+)\s*(?:[eE]|[·*×x.]\s*10\s*\^?)\s*([+-]?\d{1,3})$/);
+    if (m && /\d/.test(m[1])) { s = m[1]; exp = Number(m[2]); }
     if (/\s/.test(s)) return { err: "Số không được có khoảng trắng ở giữa (ví dụ: 10, không viết 1 0)." };
     if ((s.match(/,/g) || []).length + (s.match(/\./g) || []).length > 1) return { err: "Chỉ dùng một dấu phẩy thập phân (ví dụ: −0,0048)." };
     s = s.replace(",", ".");
-    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return { err: "Hãy nhập một số (ví dụ: 12 hoặc −0,0048)." };
-    var x = Number(s);
+    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return { err: "Hãy nhập một số (ví dụ: 12; −0,0048 hoặc 2,38·10⁻³)." };
+    var x = Number(s + (exp ? "e" + exp : ""));
     if (!Number.isFinite(x) || Math.abs(x) > MAX_ABS) return { err: "Số quá lớn. Kiểm tra lại đơn vị." };
-    return { x: x };
+    var digits = s.replace(/^[+-]/, "");
+    var dot = digits.indexOf(".");
+    var dec = (dot < 0 ? 0 : digits.length - dot - 1) - exp;
+    var sig = digits.replace(".", "").replace(/^0+/, "").length;
+    return { x: x, dec: dec, sig: sig };
   }
 
   function parseNum(text) {
@@ -28,20 +36,44 @@
     return r.err ? NaN : r.x;
   }
 
+  // Giới hạn ngoài (tol tương đối hoặc abs): số ở xa hơn chắc chắn là sai.
   function within(x, target, q) {
     var tol = q.tol === undefined ? 0.02 : q.tol;
     var abs = q.abs === undefined ? 1e-9 : q.abs;
     return Math.abs(x - target) <= Math.max(abs, tol * Math.abs(target));
   }
 
+  function round(v, d) { var k = Math.pow(10, d); return Math.round(v * k) / k; }
+
+  // Chấm theo đúng số chữ số em ghi (rà soát lần 2):
+  // - đúng tuyệt đối: nhận;
+  // - câu yêu cầu số chữ số thập phân (q.dec): làm tròn cả hai về q.dec chữ số rồi so;
+  // - còn lại: lệch không quá 1 đơn vị ở chữ số cuối em ghi (hoặc 0,2 % do làm tròn giữa chừng)
+  //   và không vượt giới hạn ngoài (tol/abs).
+  // Trả về "ok", "digits" (gần đúng nhưng ghi quá ít chữ số) hoặc "" (không khớp).
+  function match(p, c, q) {
+    var x = p.x;
+    if (Math.abs(x - c) <= 1e-9 * Math.max(1, Math.abs(c))) return "ok";
+    if (!within(x, c, q)) return "";
+    if (q.dec !== undefined) {
+      if (p.dec < q.dec) return "digits";
+      return Math.abs(round(x, q.dec) - round(c, q.dec)) < 0.5 * Math.pow(10, -q.dec) ? "ok" : "";
+    }
+    if (p.sig < (q.minSig === undefined ? 3 : q.minSig) && Math.abs(c) >= Math.pow(10, -p.dec)) return "digits";
+    var slack = Math.max(q.abs === undefined ? 0 : q.abs, Math.pow(10, -p.dec), (q.slack === undefined ? 0.002 : q.slack) * Math.abs(c));
+    return Math.abs(x - c) <= slack ? "ok" : "";
+  }
+
   function atLimit(x, q) {
     return Math.abs(x - q.limit) <= 1e-9 * Math.max(1, Math.abs(q.limit));
   }
 
+  function unitText(q) { return q.unit ? " " + q.unit : ""; }
+
   // Ô số. Đáp án chính (giáo trình) là cách 0, các đáp án thay thế (alt) là cách 1, 2…
-  // Nếu ô có giới hạn (limit, ví dụ [σ]), số nhập chỉ khớp một cách khi nằm cùng phía giới hạn với số đúng của cách đó:
-  // sai số cho phép không được làm đổi kết luận bền.
-  // Trả về { ok, msg, x, method } với method = cách khớp (−1 nếu không khớp).
+  // Nếu ô có giới hạn (limit, ví dụ [σ]), số nhập chỉ khớp một cách khi nằm cùng phía giới hạn với số đúng của cách đó.
+  // Trả về { ok, msg, x, method, pending } với method = cách khớp (−1 nếu không khớp);
+  // pending: chưa chấm được vì số ghi quá ít chữ số hoặc đúng bằng giới hạn (ô kết luận đi kèm cũng chờ).
   function checkNum(q, raw) {
     var p = parseInput(raw);
     if (p.err) return { ok: false, empty: !!p.empty, msg: p.err, method: -1 };
@@ -49,20 +81,33 @@
     var cands = [q.answer].concat(q.alt || []);
     var hasLimit = typeof q.limit === "number" && isFinite(q.limit);
     function side(v) { return v <= q.limit; }
+    var marks = cands.map(function (c) { return match(p, c, q); });
     var near = cands.map(function (c, i) { return { i: i, c: c, d: Math.abs(x - c) }; })
-      .filter(function (o) { return within(x, o.c, q); });
+      .filter(function (o) { return marks[o.i] === "ok"; });
     if (hasLimit && near.length) {
       var sides = near.map(function (o) { return side(o.c); });
       if (atLimit(x, q) && sides.indexOf(true) >= 0 && sides.indexOf(false) >= 0)
-        return { ok: false, x: x, method: -1, msg: "Số này đúng bằng giới hạn " + fmtIn(q.limit) + " nên chưa kết luận được. Hãy ghi thêm chữ số (ví dụ 3 chữ số thập phân)." };
+        return { ok: false, pending: true, x: x, method: -1, msg: "Số này đúng bằng giới hạn " + fmtIn(q.limit) + unitText(q) +
+          ". Số của em có thể đã bị làm tròn. Hãy nhập thêm chữ số (ví dụ 3 chữ số thập phân)." };
       near = near.filter(function (o) { return side(o.c) === side(x); });
     }
     near.sort(function (a, b) { return a.d - b.d; });
     if (near.length) {
-      var m = near[0].i;
-      return { ok: true, x: x, method: m, msg: m === 0 ? "Đúng." : (q.altMsg || "Đúng (theo cách tính gần đúng của giáo trình).") };
+      var mth = near[0].i;
+      return { ok: true, x: x, method: mth, msg: mth === 0 ? (q.okMsg || "Đúng.") :
+        ((q.altMsgs && q.altMsgs[mth - 1]) || q.altMsg || "Đúng nếu em dùng công thức chính xác có π. Theo công thức gần đúng của giáo trình: " + fmtIn(q.answer) + unitText(q) + ".") };
     }
-    if (q.signCheck && within(-x, q.answer, q)) return { ok: false, x: x, method: -1, msg: "Sai dấu. Trị số đúng nhưng dấu phải ngược lại." };
+    if (hasLimit && atLimit(x, q) && marks.indexOf("digits") >= 0)
+      return { ok: false, pending: true, x: x, method: -1, msg: "Số này đúng bằng giới hạn " + fmtIn(q.limit) + unitText(q) +
+        ". Số của em có thể đã bị làm tròn. Hãy nhập thêm chữ số (ví dụ 3 chữ số thập phân)." };
+    if (marks.indexOf("digits") >= 0)
+      return { ok: false, pending: true, x: x, method: -1, msg: q.dec !== undefined
+        ? "Câu này yêu cầu ghi " + q.dec + " chữ số thập phân. Hãy ghi đủ rồi kiểm tra lại."
+        : "Số của em gần đúng nhưng ghi quá ít chữ số nên chưa chấm được. Hãy ghi ít nhất 3 chữ số có nghĩa." };
+    if (q.signCheck && cands.some(function (c) { return match({ x: -x, dec: p.dec, sig: p.sig }, c, q) === "ok"; }))
+      return { ok: false, x: x, method: -1, msg: "Sai dấu. Trị số đúng nhưng dấu phải ngược lại." };
+    if (/^kN/.test(q.unit || "") && Math.abs(q.answer) > 1e-9 && within(Math.abs(x), 1000 * Math.abs(q.answer), { tol: 0.01 }))
+      return { ok: false, x: x, method: -1, msg: "Số của em lớn gấp 1000 lần. Có thể em đang ghi theo N. Hãy đổi sang " + q.unit + " (1 kN = 1000 N)." };
     return { ok: false, x: x, method: -1, msg: q.hint || "Chưa đúng. Xem lại đề hoặc mở đề trong công cụ." };
   }
 
@@ -78,8 +123,19 @@
       return { ok: false, msg: q.hint || "Chưa đúng. Xem lại đề hoặc mở đề trong công cụ." };
     }
     var lq = linked.q, lr = linked.r;
+    if (lr.empty) {
+      if (raw === q.answer) return { ok: true, msg: q.okMsg || "Đúng." };
+      if ((q.alt || []).indexOf(raw) >= 0)
+        return { ok: true, msg: q.altEmptyMsg || "Chấp nhận nếu em tính bằng công thức chính xác có π. Hãy nhập số ở ô trên để chấm chắc chắn." };
+      return { ok: false, msg: q.hint || "Chưa đúng. Xem lại đề hoặc mở đề trong công cụ." };
+    }
+    if (lr.pending)
+      return { ok: false, pending: true, msg: "Chưa chấm kết luận: số ở ô " + plainTitle(lq.label).replace(/ =.*$/, "") + " cần ghi thêm chữ số. Nếu ứng suất đúng bằng giới hạn thì vẫn thỏa điều kiện bền." };
     if (typeof lq.limit === "number" && typeof lr.x === "number" && !atLimit(lr.x, lq)) {
       var expect = lr.x <= lq.limit ? "ok" : "fail";
+      // Ô số sai nhưng kết luận đúng với số em tính: chấm đúng kết luận (lỗi đã trừ ở ô số), nhắc sửa ô số.
+      if (!lr.ok && raw === expect)
+        return { ok: true, msg: "Kết luận đúng với số em đã tính. Hãy sửa ô " + plainTitle(lq.label).replace(/ =.*$/, "") + " trước." };
       if (raw !== expect)
         return { ok: false, msg: "Em đã tính được " + fmtIn(lr.x) + (lq.unit ? " " + lq.unit : "") + ". Giá trị này " +
           (expect === "ok" ? "không lớn hơn" : "lớn hơn") + " " + (lq.limitName || "giới hạn") + " = " + fmtIn(lq.limit) + (lq.unit ? " " + lq.unit : "") +
@@ -212,7 +268,7 @@
       // Sửa bất kỳ ô nào thì bỏ kết quả chấm cũ của cả bài (các ô có thể liên quan nhau)
       function clearMarks() {
         card.querySelectorAll(".lt-q").forEach(function (qd) {
-          qd.classList.remove("is-ok", "is-wrong");
+          qd.classList.remove("is-ok", "is-wrong", "is-pending");
           qd.querySelector(".lt-mark").textContent = "";
           qd.querySelector(".lt-msg").textContent = "";
         });
@@ -235,13 +291,16 @@
         qds.forEach(function (qd) {
           var r = res[Number(qd.getAttribute("data-j"))];
           qd.classList.toggle("is-ok", r.ok);
-          qd.classList.toggle("is-wrong", !r.ok);
-          qd.querySelector(".lt-mark").textContent = r.ok ? "✔" : "✘";
-          qd.querySelector(".lt-msg").textContent = r.msg;
+          qd.classList.toggle("is-wrong", !r.ok && !r.pending);
+          qd.classList.toggle("is-pending", !!r.pending);
+          qd.querySelector(".lt-mark").textContent = r.ok ? "✔" : r.pending ? "?" : "✘";
+          qd.querySelector(".lt-msg").innerHTML = r.msg; // lời nhắn do website soạn (có <sub>), số em nhập chỉ hiện qua fmtIn
           if (r.ok) good++;
         });
         var n = ex.questions.length, all = good === n;
-        score.textContent = all ? "Đúng " + good + "/" + n + " ô trong bài!" : "Đúng " + good + "/" + n + " ô. Sửa các ô có dấu ✘ rồi kiểm tra lại.";
+        var wait = res.some(function (r) { return r.pending; });
+        score.textContent = all ? "Đúng " + good + "/" + n + " ô trong bài!" : "Đúng " + good + "/" + n + " ô. Sửa các ô có dấu ✘" +
+          (wait ? ", ghi thêm chữ số ở ô có dấu ?" : "") + " rồi kiểm tra lại.";
         score.className = "lt-score " + (all ? "is-ok" : "is-wrong");
         done[card.getAttribute("data-k")] = all;
         updateBar();

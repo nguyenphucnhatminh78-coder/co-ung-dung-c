@@ -17,10 +17,10 @@ function find(list, title) { return list.filter(function (e) { return e.title.in
 function score(ex, raws) { return LT.checkAll(ex.questions, raws).map(function (r) { return r.ok ? 1 : 0; }).join(""); }
 
 /* 1. Đọc số */
-[["−0,03", -0.03], ["-0.03", -0.03], [" 10 ", 10], ["+2,5", 2.5]].forEach(function (c) {
+[["−0,03", -0.03], ["-0.03", -0.03], [" 10 ", 10], ["+2,5", 2.5], ["2,38.10-3", 0.00238], ["2,38·10^-3", 0.00238], ["2,38e-3", 0.00238]].forEach(function (c) {
   expect("đọc \"" + c[0] + "\"", LT.parseNum(c[0]), c[1]);
 });
-["1 0", "", "1,2,3", "1,2.3", "99999999999", "abc", "1e3"].forEach(function (c) {
+["1 0", "", "1,2,3", "1,2.3", "99999999999", "abc", "1e"].forEach(function (c) {
   expect("báo lỗi \"" + c + "\"", isNaN(LT.parseNum(c)), true);
 });
 
@@ -31,9 +31,14 @@ expect("6.21 · 19,946 + Thỏa", score(u4, base.concat(["19,946", "ok"])), "111
 expect("6.21 · 19,946 + Không thỏa", score(u4, base.concat(["19,946", "fail"])), "11110");
 expect("6.21 · 20,317 + Thỏa", score(u4, base.concat(["20,317", "ok"])), "11110");
 expect("6.21 · 20,317 + Không thỏa", score(u4, base.concat(["20,317", "fail"])), "11111");
-expect("6.21 · 20 (đúng bằng [σ]) cần thêm chữ số", score(u4, base.concat(["20", "ok"])).charAt(3), "0");
+expect("6.21 · 20 (đúng bằng [σ]) σ chờ thêm chữ số", LT.checkAll(u4.questions, base.concat(["20", "ok"]))[3].pending, true);
+expect("6.21 · 20 thì kết luận cũng chờ", LT.checkAll(u4.questions, base.concat(["20", "ok"]))[4].pending, true);
 expect("6.21 · σ bỏ trống + Thỏa (theo giáo trình)", score(u4, base.concat(["", "ok"])), "11101");
 expect("6.21 · \"1 0\" ở Y_A bị từ chối", score(u4, ["1 0", "-30", "30", "19,946", "ok"]).charAt(0), "0");
+["19,6", "20,1", "20,01"].forEach(function (v) { expect("6.21 · σ = " + v + " không còn được nhận", score(u4, base.concat([v, "fail"])).charAt(3), "0"); });
+expect("6.21 · σ = 20,01 + Không thỏa: kết luận đúng theo số em tính", score(u4, base.concat(["20,01", "fail"])), "11101");
+["19,95", "19,9", "19,946"].forEach(function (v) { expect("6.21 · σ = " + v + " được nhận", score(u4, base.concat([v, "ok"])), "11111"); });
+expect("6.21 · σ = 17,36 (hiểu là tròn đặc) được nhận", score(u4, base.concat(["17,36", "ok"])), "11111");
 
 /* 3. Xoắn · Bài 5 (Hình 8.24): kết luận theo cùng cách tính với góc xoắn φ */
 var x5 = X.buildExerciseXO(find(X.EXERCISES_XO, "8.24"));
@@ -42,10 +47,12 @@ var signs = find(X.EXERCISES_XO, "8.24").moments.map(function (m) { return m.sig
 var nS = signs.length, okS = signs.map(function () { return "1"; }).join("");
 var mz = signs.concat(["15", "-7", "-26"]);
 var phi01 = x5.result.t.phiTotal, phiPi = x5.result.t.phiTotalPi;
-expect("8.24 · φ (0,1D⁴) + Thỏa", score(x5, mz.concat(["ok", String(phi01)])), okS + "11111");
-expect("8.24 · φ (π) + Không thỏa", score(x5, mz.concat(["fail", String(phiPi)])), okS + "11111");
-expect("8.24 · φ (0,1D⁴) + Không thỏa", score(x5, mz.concat(["fail", String(phi01)])), okS + "11101");
-expect("8.24 · φ (π) + Thỏa", score(x5, mz.concat(["ok", String(phiPi)])), okS + "11101");
+var tau01 = x5.result.c.maxTau, tauPi = x5.result.c.piMax;
+expect("8.24 · τ (0,2D³) + Thỏa", score(x5, mz.concat([String(tau01), "ok", String(phi01)])), okS + "111111");
+expect("8.24 · τ (π) + Không thỏa", score(x5, mz.concat([String(tauPi), "fail", String(phiPi)])), okS + "111111");
+expect("8.24 · τ (0,2D³) + Không thỏa", score(x5, mz.concat([String(tau01), "fail", String(phi01)])), okS + "111101");
+expect("8.24 · φ tính có π không làm sai kết luận Thỏa", score(x5, mz.concat([String(tau01), "ok", String(phiPi)])), okS + "111111");
+expect("8.24 · τ bỏ trống + Thỏa (giáo trình)", score(x5, mz.concat(["", "ok", String(phi01)])), okS + "111011");
 var flip = signs.map(function (v) { return v === "pos" ? "neg" : "pos"; });
 expect("8.24 · chọn sai dấu mômen bị chấm sai", score(x5, flip.concat(["15", "-7", "-26", "ok", String(phi01)])).slice(0, nS), okS.replace(/1/g, "0"));
 X.EXERCISES_XO.forEach(function (e) {
@@ -59,8 +66,9 @@ X.EXERCISES_XO.forEach(function (e) {
 /* 4. Kéo – nén · Hình 7.18: d_min ghi 3 chữ số thập phân */
 var k18 = K.buildExerciseKN(find(K.EXERCISES_KN, "7.18"));
 var jd = k18.questions.findIndex(function (q) { return /d<sub>min<\/sub>/.test(q.label); });
-["1,954", "1,95", "1,96"].forEach(function (v) { expect("7.18 · d_min " + v + " được nhận", LT.checkOne(k18.questions[jd], v).ok, true); });
-["1,92", "2"].forEach(function (v) { expect("7.18 · d_min " + v + " bị từ chối", LT.checkOne(k18.questions[jd], v).ok, false); });
+["1,954", "1,9544", "1,95441"].forEach(function (v) { expect("7.18 · d_min " + v + " được nhận", LT.checkOne(k18.questions[jd], v).ok, true); });
+["1,945", "1,92", "1,955", "1,96", "2"].forEach(function (v) { expect("7.18 · d_min " + v + " bị từ chối", LT.checkOne(k18.questions[jd], v).ok, false); });
+["1,95"].forEach(function (v) { expect("7.18 · d_min " + v + " chờ ghi đủ 3 chữ số", !!LT.checkOne(k18.questions[jd], v).pending, true); });
 expect("7.18 · lời giải nói chọn 1,96 cm", /d = 1,96 cm/.test(k18.solution), true);
 
 if (fails) { console.log(fails + " kiểm thử SAI"); process.exit(1); }
