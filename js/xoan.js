@@ -403,18 +403,25 @@
     return (x < 0 ? "−" : "") + s.replace(".", ",");
   }
 
+  // So sánh với giới hạn cho phép: a ≤ b. Chỉ bỏ sai số biểu diễn số thực của máy (tương đối 10⁻¹²),
+  // ví dụ 972/108 = 9,000000000000002 vẫn là 9 (rà soát lần 3). Không phải dung sai kỹ thuật.
+  function leqLimit(a, b) {
+    return a <= b || Math.abs(a - b) <= 1e-12 * Math.max(Math.abs(a), Math.abs(b));
+  }
+  function sameNum(a, b) { return a === b || Math.abs(a - b) <= 1e-12 * Math.max(Math.abs(a), Math.abs(b)); }
+
   function fmtPair(a, b) {
     var d = 3;
-    while (d < 15 && a !== b && fmtD(a, d) === fmtD(b, d)) d++;
+    while (d < 15 && !sameNum(a, b) && fmtD(a, d) === fmtD(b, d)) d++;
     return { a: fmtD(a, d), b: fmtD(b, d), digits: d, extra: d > 3 };
   }
 
   function checkTau(r, allow) {
     var maxTau = r.maxTau;
-    var ok = maxTau <= allow;
+    var ok = leqLimit(maxTau, allow);
     var shown = fmtPair(maxTau, allow);
     var piMax = r.rows.reduce(function (m, q) { return Math.max(m, Math.abs(q.MzCm) / q.Wpi); }, 0);
-    var okPi = piMax <= allow;
+    var okPi = leqLimit(piMax, allow);
     var shownA = fmtPair(piMax, allow);
     return { maxTau: maxTau, allow: allow, ok: ok, sign: ok ? "≤" : ">",
       maxText: shown.a, allowText: shown.b, digits: shown.digits, extraDigits: shown.extra,
@@ -434,6 +441,7 @@
 
   function tauCompareText(c) {
     return "<p class=\"strength-compare\">" + TMAX + " = " + c.maxText + " " + c.sign + " " + ALLOW_T + " = " + c.allowText + "</p>" +
+      "<p class=\"field-note\">Kết luận theo công thức gần đúng của giáo trình, W<sub>o</sub> ≈ 0,2D³. Nếu tính chính xác có π: " + TMAX + " = " + c.piText + " kN/cm².</p>" +
       (c.extraDigits ? "<p class=\"field-note\">Hai số rất gần nhau nên hiển thị thêm chữ số để thấy rõ sự khác biệt. " +
         "Kết luận dựa trên giá trị tính đầy đủ, không dựa trên số đã làm tròn.</p>" : "");
   }
@@ -547,7 +555,7 @@
 
   function fmtSigPair(a, b) {
     var n = 4;
-    while (n < 15 && a !== b && fmtSig(a, n) === fmtSig(b, n)) n++;
+    while (n < 15 && !sameNum(a, b) && fmtSig(a, n) === fmtSig(b, n)) n++;
     return { a: fmtSig(a, n), b: fmtSig(b, n), sig: n, extra: n > 4 };
   }
 
@@ -582,8 +590,8 @@
     var f = unit === "degm" ? DEG : 1;
     var maxV = t.thetaMax * f;
     var apx = t.thetaMaxPi * f;
-    var ok = maxV <= allow;
-    var okPi = apx <= allow;
+    var ok = leqLimit(maxV, allow);
+    var okPi = leqLimit(apx, allow);
     var shown = fmtSigPair(maxV, allow);
     var shownA = fmtSigPair(apx, allow);
     return { unit: unit, unitText: unit === "degm" ? "độ/m" : "rad/m", maxV: maxV, allow: allow, ok: ok, sign: ok ? "≤" : ">",
@@ -626,6 +634,7 @@
 
   function stiffCompare(c) {
     return "<p class=\"strength-compare\">" + THMAX + " = " + c.maxText + " " + c.sign + " " + ALLOW_TH + " = " + c.allowText + " " + c.unitText + "</p>" +
+      "<p class=\"field-note\">Kết luận theo công thức gần đúng của giáo trình, J<sub>ρ</sub> ≈ 0,1D⁴. Nếu tính chính xác có π: " + THMAX + " = " + c.piText + " " + c.unitText + ".</p>" +
       (c.extra ? "<p class=\"field-note\">Hai số rất gần nhau nên hiển thị thêm chữ số để thấy rõ sự khác biệt. " +
         "Kết luận dựa trên giá trị tính đầy đủ, không dựa trên số đã làm tròn.</p>" : "");
   }
@@ -754,7 +763,7 @@
       var b = allowTau ? allowTau * q.W / 100 : null;
       var c = G && thCm ? thCm * G * q.J / 100 : null;
       var lim = b !== null && c !== null ? Math.min(b, c) : b !== null ? b : c;
-      return { name: q.name, Mz: q.Mz, ben: b, cung: c, lim: lim, ok: lim === null ? null : Math.abs(q.Mz) <= lim };
+      return { name: q.name, Mz: q.Mz, ben: b, cung: c, lim: lim, ok: lim === null ? null : leqLimit(Math.abs(q.Mz), lim) };
     });
   }
 

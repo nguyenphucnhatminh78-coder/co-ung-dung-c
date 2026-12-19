@@ -562,9 +562,16 @@
     return (x < 0 ? "−" : "") + s.replace(".", ",");
   }
 
+  // So sánh với giới hạn cho phép: a ≤ b. Chỉ bỏ sai số biểu diễn số thực của máy (tương đối 10⁻¹²),
+  // ví dụ 972/108 = 9,000000000000002 vẫn là 9 (rà soát lần 3). Không phải dung sai kỹ thuật.
+  function leqLimit(a, b) {
+    return a <= b || Math.abs(a - b) <= 1e-12 * Math.max(Math.abs(a), Math.abs(b));
+  }
+  function sameNum(a, b) { return a === b || Math.abs(a - b) <= 1e-12 * Math.max(Math.abs(a), Math.abs(b)); }
+
   function fmtPair(a, b) {
     var d = 3;
-    while (d < 15 && a !== b && fmtD(a, d) === fmtD(b, d)) d++;
+    while (d < 15 && !sameNum(a, b) && fmtD(a, d) === fmtD(b, d)) d++;
     return { a: fmtD(a, d), b: fmtD(b, d), extra: d > 3 };
   }
 
@@ -573,13 +580,13 @@
     var g = sectionWx(sec);
     var Mcm = r.Mmax * 100;
     var sigma = Mcm / g.W;
-    var ok = sigma <= allow;
+    var ok = leqLimit(sigma, allow);
     var sh = fmtPair(sigma, allow);
     var res = { sec: sec, geo: g, M: r.Mmax, Mcm: Mcm, sigma: sigma, allow: allow, ok: ok, sign: ok ? "≤" : ">", sText: sh.a, aText: sh.b, extra: sh.extra,
       where: r.MmaxAt.map(function (w) { return w.at; }).join(", ") };
     if (g.Wpi) {
       res.sPi = Mcm / g.Wpi;
-      res.okPi = res.sPi <= allow;
+      res.okPi = leqLimit(res.sPi, allow);
       res.differs = res.okPi !== ok;
     }
     return res;
@@ -596,6 +603,8 @@
       "<p class=\"strength-line\">Mặt cắt nguy hiểm: <strong>" + (c.where || "—") + "</strong>, |" + MX + "|<sub>max</sub> = " + fmt(c.M) + " kN·m = " + fmt(c.Mcm) + " kN·cm</p>" +
       "<p class=\"strength-line\">W<sub>x</sub> = " + fmt(c.geo.W) + " cm³ → σ<sub>max</sub> = <strong>" + c.sText + "</strong> kN/cm² · [σ] = <strong>" + c.aText + "</strong> kN/cm²</p>" +
       "<p class=\"strength-compare\">σ<sub>max</sub> = " + c.sText + " " + c.sign + " [σ] = " + c.aText + "</p>" +
+      (c.sPi !== undefined ? "<p class=\"field-note\">Kết luận theo công thức gần đúng của giáo trình, W<sub>x</sub> ≈ 0,1D³" + (c.sec.kind === "ring" ? "(1 − η⁴)" : "") +
+        ". Nếu tính chính xác có π: σ<sub>max</sub> = " + fmtD(c.sPi, 3) + " kN/cm².</p>" : "") +
       "<div class=\"tau-meter\" aria-hidden=\"true\"><div class=\"tau-meter-row\"><span class=\"tau-meter-name\">σ<sub>max</sub></span><span class=\"tau-meter-track\">" +
       "<span class=\"tau-meter-bar " + (c.ok ? "is-ok" : "is-fail") + "\" style=\"width:" + pct(c.sigma) + "%\"></span><span class=\"tau-meter-limit\" style=\"left:" + pct(c.allow) + "%\"></span></span>" +
       "<span class=\"tau-meter-val\">" + c.sText + "</span></div><div class=\"tau-meter-row\"><span class=\"tau-meter-name\">[σ]</span><span class=\"tau-meter-track\">" +
@@ -1254,6 +1263,7 @@
     function markStale() {
       if (!current) return;
       current = null;
+      if (ben.res) { ben.res = null; ben.mode = null; ben.step = 0; ben.wasRes = true; }
       setMode(null);
       modeButtons.forEach(function (b) { b.disabled = true; });
       svg.classList.add("is-stale");
@@ -1338,6 +1348,8 @@
         return false;
       }
       current = solve(v.model);
+      // Rà soát lần 3: đổi dữ kiện thì kết quả bền cũ không còn đúng. Giữ tiết diện và [σ], xóa kết quả.
+      if (ben.res) { ben.res = null; ben.mode = null; ben.step = 0; ben.wasRes = true; }
       placeholder.hidden = true;
       stale.hidden = true;
       svg.classList.remove("is-stale");
@@ -1589,6 +1601,11 @@
       document.getElementById("uon-ben-go").addEventListener("click", function () { run("result"); });
       document.getElementById("uon-ben-guide").addEventListener("click", function () { run("guide"); });
       if (ben.res) renderBen();
+      else if (ben.wasRes) {
+        bm.textContent = "Đã đổi dữ kiện. Bấm Kiểm tra bền để tính lại.";
+        bm.className = "form-message is-info";
+        ben.wasRes = false;
+      }
       // Chọn kích thước
       var zk = document.getElementById("uon-zk"), zp = document.getElementById("uon-zp"), zl = document.getElementById("uon-zp-l"), zf = document.getElementById("uon-zp-f");
       var zm = document.getElementById("uon-size-msg"), zo = document.getElementById("uon-size-out");

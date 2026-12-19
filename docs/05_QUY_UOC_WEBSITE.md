@@ -100,7 +100,7 @@ Công thức lấy từ `02_KEO_NEN.md`, mục 7.
   - `|σ_z|_max ≤ [σ]`: "Thanh thỏa điều kiện bền."
   - `|σ_z|_max > [σ]`: "Thanh không thỏa điều kiện bền."
   - Trường hợp bằng nhau vẫn thỏa điều kiện bền.
-- Phép so sánh dùng giá trị tính đầy đủ, không dùng số đã làm tròn để hiển thị. Không dùng dung sai tự đặt.
+- Phép so sánh dùng giá trị tính đầy đủ, không dùng số đã làm tròn để hiển thị. Không dùng dung sai kỹ thuật; chỉ bỏ sai số biểu diễn số thực của máy (tương đối 10⁻¹², hàm `leqLimit`).
   Nếu hai số làm tròn ra giống nhau nhưng thực tế khác nhau, website hiển thị thêm chữ số để thấy rõ khác biệt.
 - Cách trình bày: giữ nguyên bảng ứng suất (không thêm cột so sánh từng đoạn).
   Sau bảng là khu vực "Kiểm tra bền" ghi: đoạn nguy hiểm, `|σ_z|_max`, `[σ]`, phép so sánh bằng `≤` hoặc `>`, kết luận.
@@ -239,7 +239,7 @@ Nguồn công thức: Giáo trình 2025, mục 8.3.1.1, chép trong `03_XOAN_REF
   - `τmax ≤ [τ]`: "Trục thỏa điều kiện bền."
   - `τmax > [τ]`: "Trục không thỏa điều kiện bền."
   - Trường hợp bằng nhau vẫn thỏa điều kiện bền.
-- Phép so sánh dùng giá trị tính đầy đủ, không dùng số đã làm tròn, không dùng dung sai tự đặt;
+- Phép so sánh dùng giá trị tính đầy đủ, không dùng số đã làm tròn, không dùng dung sai kỹ thuật (chỉ bỏ sai số biểu diễn số thực, `leqLimit`);
   nếu hai số làm tròn ra giống nhau nhưng thực tế khác nhau thì hiển thị thêm chữ số.
 - **Tính chính xác và tính gần đúng:** website kết luận theo giá trị chính xác có π. Nếu kết luận tính theo dạng gần đúng của giáo trình
   (`Wo ≈ 0,2D³(1 − η⁴)`) khác kết luận chính xác (ví dụ Ví dụ 8 của giáo trình: 11,85 ≤ 12 nhưng chính xác 12,072 > 12),
@@ -266,7 +266,7 @@ Nguồn công thức: Giáo trình 2025, mục 8.1.3.2 và 8.3.1.2, chép trong 
   Hình nhỏ cạnh kết quả có mũi tên cung (xanh lá: theo chiều KĐH; tím: ngược chiều KĐH) chỉ để minh họa câu chữ.
 - Số rất nhỏ hiển thị 4 chữ số có nghĩa; `|x| < 0,001` viết dạng `a·10⁻ⁿ` (như giáo trình `−5,5·10⁻⁴ rad`).
 - Kiểm tra cứng chỉ làm dạng **kiểm tra cứng**. `[θ] > 0`, sinh viên chọn đơn vị **rad/m** hoặc **độ/m** (giáo trình dùng cả hai);
-  website đổi `θmax` về đơn vị của `[θ]` rồi so sánh. Bằng nhau vẫn thỏa; không dung sai; hai số gần nhau thì hiển thị thêm chữ số.
+  website đổi `θmax` về đơn vị của `[θ]` rồi so sánh. Bằng nhau vẫn thỏa; không dung sai kỹ thuật (chỉ bỏ sai số biểu diễn số thực, `leqLimit`); hai số gần nhau thì hiển thị thêm chữ số.
   Câu kết luận: "Trục thỏa điều kiện cứng." / "Trục không thỏa điều kiện cứng." Đoạn có `|θ|` lớn nhất ghi là "Đoạn có |θ| lớn nhất"
   (không gọi "đoạn nguy hiểm" để khỏi lẫn với điều kiện bền).
 - Giữ công thức chính xác có π. Bước giải nêu thêm kết quả tính tay với `Jρ ≈ 0,1D⁴(1 − η⁴)`; nếu kết luận cứng theo dạng gần đúng khác
@@ -583,3 +583,8 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Bài tập: khi sai, sau lời nhắc có "Cách sửa từng bước" (trường `fix` của từng ô). Nhận ra và gọi tên nguyên nhân thường gặp: sai dấu (kèm quy ước dấu của đại lượng), ghi dấu trừ ở ô trị tuyệt đối, quên đổi kN·m → kN·cm (σ, τ nhỏ 100 lần; D nhỏ ∛100 lần), F theo mm², dùng 0,1D³ cho xoắn hoặc 0,2D³ cho uốn. Chỉ gọi tên khi số em nhập khớp đúng hệ số đó (sai lệch ≤ 1 %); đáp án đúng không đổi.
   - Kết luận bền so |số em nhập| với giới hạn (em có thể ghi dấu trừ cho ứng suất nén). Ô số sai mà kết luận khớp đáp số nhưng ngược với số em tính: chưa chấm (dấu ?), nhắc sửa ô số trước. Phản lực sai dấu: nhắc thêm rằng đáp số giáo trình thường chỉ ghi độ lớn. Xoắn Bài 8, 9, 11 có cách sửa và nhận ra nhầm đơn vị (kN·cm/kN·mm, kN·m/kN·cm).
 - C9 (thẩm mỹ, không đổi nội dung): từ 1600 px (màn hình lớn, máy chiếu) chữ lớn hơn 12,5 %, khung rộng 1280 px, hình công cụ ở chế độ "Làm thử" rộng tới 1000 px (chữ trên hình lớn theo). Nút "Tính τ · Bền · Góc xoắn · Cứng" của Xoắn không còn dính chữ "Tínhτ". Hình mômen của lực (Tĩnh học, hinh/th-06.svg): nhãn O đặt sát điểm O.
+- D1 (rà soát lần 3, trang 2–3 và 5; không đổi đáp số):
+  - Uốn: vẽ lại sơ đồ (đổi tải, vị trí, gối, chiều dài) thì xóa kết quả kiểm tra bền cũ, giữ tiết diện và [σ], nhắc "Đã đổi dữ kiện. Bấm Kiểm tra bền để tính lại." Kéo nén và Xoắn vốn tạo lại toàn bộ phần ứng suất khi vẽ lại.
+  - So sánh với giới hạn (σ uốn, τ, θ, σ kéo nén, tải trọng cho phép xoắn) dùng `leqLimit`: 972/108 = 9,000000000000002 được coi là 9, nên thỏa tại dấu bằng; vượt thật (ví dụ 9,00001 > 9) vẫn hiện thêm chữ số. Kiểm thử ba mức ở tests/gioi-han.test.js.
+  - Thước so sánh hai thanh: cột tên và cột giá trị rộng cố định, hai thanh chung một vùng vẽ.
+  - Cạnh kết luận ghi rõ công thức gần đúng của giáo trình đang dùng (0,1D³ uốn, 0,2D³ và 0,1D⁴ xoắn) và giá trị nếu tính chính xác có π.
