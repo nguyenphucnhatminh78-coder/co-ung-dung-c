@@ -635,3 +635,7 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Ba mức gợi ý cho mỗi câu: nguyên lý → làm bước nào (cắt ở đâu, phần giữ lại có những lực nào) → phép tính. Chọn sai: chỉ nói nguyên nhân khi dữ liệu xác định được (chọn 0 khi phần đang xét có lực); còn lại gợi ý tự kiểm tra dấu từng lực.
   - Thanh "Bài mở đầu": "Nhìn hình, rồi làm từng bước ở phần hướng dẫn" (trước ghi "bên dưới" trong khi hướng dẫn ở bên phải).
   - Ghi chú dưới hình Kéo – nén: hai mũi tên hai bên thanh tại một điểm là một lực P (vẽ tách đôi để không che thanh).
+- E4 (hình vẽ và trình chiếu; yêu cầu 19/12 mục VI, X; không đổi số liệu):
+  - Mômen tập trung sát đầu dầm (Tĩnh học, Uốn): nửa vòng không vượt ra ngoài đầu dầm. Còn chỗ thì thu nhỏ bán kính để hai chân cung nằm trên dầm; sát hẳn đầu dầm (dưới 9 px trên hình) thì vẽ nửa vòng đứng phía ngoài đầu dầm, như mômen ở ngàm, cùng chiều quay. Tên điểm ở đầu đó đặt dưới dầm phía trong.
+  - Nút "Trình chiếu" trên thanh đầu trang (từ 1024 px): chữ lớn 125 %, khung rộng tới 1600 px, ẩn thanh mục lục, chân trang và đường dẫn; nhớ trong phiên làm việc của trình duyệt. Bấm lại để thoát.
+  - Phím ← / → chuyển bước của khung hướng dẫn đang thấy trên màn hình (Trước / Tiếp). Không chạy khi đang gõ vào ô nhập hoặc chọn trong danh sách, khi đang mở hộp thoại phóng to, và không tự "Làm lại" ở bước cuối.

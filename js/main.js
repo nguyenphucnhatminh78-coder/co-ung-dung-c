@@ -682,3 +682,70 @@ window.Predict = (function () {
   }
   return { html: html, bind: bind };
 })();
+
+/* Chế độ trình chiếu (yêu cầu 19/12 mục X): chữ và hình lớn hơn, gập thanh mục lục và chân trang.
+ * Phím ← / → chuyển bước hướng dẫn đang thấy trên màn hình; không chạy khi đang gõ vào ô nhập. */
+(function () {
+  "use strict";
+  var KEY = "cudc-v1:trinh-chieu";
+  function store() { try { return window.sessionStorage; } catch (e) { return null; } }
+  function setPresent(on, btn) {
+    document.documentElement.classList.toggle("is-present", on);
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(on));
+      btn.textContent = on ? "Thoát trình chiếu" : "Trình chiếu";
+    }
+    var st = store();
+    if (st) { try { if (on) st.setItem(KEY, "1"); else st.removeItem(KEY); } catch (e) { /* bỏ qua */ } }
+  }
+  function isTyping(t) {
+    if (!t) return false;
+    var tag = (t.tagName || "").toLowerCase();
+    return tag === "input" || tag === "textarea" || tag === "select" || t.isContentEditable;
+  }
+  function visibleControls() {
+    var list = document.querySelectorAll(".step-controls");
+    var best = null, bestD = Infinity, mid = window.innerHeight / 2;
+    Array.prototype.forEach.call(list, function (c) {
+      if (!c.offsetParent) return;
+      var r = c.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      var d = Math.abs((r.top + r.bottom) / 2 - mid);
+      if (d < bestD) { bestD = d; best = c; }
+    });
+    return best;
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var head = document.querySelector(".header-inner");
+    if (head) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "present-toggle";
+      btn.setAttribute("aria-pressed", "false");
+      btn.textContent = "Trình chiếu";
+      btn.title = "Chữ và hình lớn hơn để chiếu lên lớp. Dùng phím ← → để chuyển bước.";
+      head.appendChild(btn);
+      btn.addEventListener("click", function () { setPresent(!document.documentElement.classList.contains("is-present"), btn); });
+      var st = store();
+      if (st && st.getItem(KEY) === "1") setPresent(true, btn);
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || isTyping(e.target)) return;
+      if (document.querySelector("dialog[open]")) return;
+      var c = visibleControls();
+      if (!c) return;
+      var btns = c.querySelectorAll("button");
+      if (!btns.length) return;
+      var b = e.key === "ArrowRight" ? btns[btns.length - 1] : btns[0];
+      if (!b || b.disabled || /Làm lại/.test(b.textContent)) return;
+      e.preventDefault();
+      b.click();
+      var nc = visibleControls() || c;
+      if (nc && nc.querySelector("button")) {
+        var keep = e.key === "ArrowRight" ? nc.querySelectorAll("button")[nc.querySelectorAll("button").length - 1] : nc.querySelector("button");
+        if (keep && keep.focus) keep.focus({ preventScroll: true });
+      }
+    });
+  });
+})();

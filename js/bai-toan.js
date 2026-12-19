@@ -666,30 +666,51 @@
       var xm = X(ld.x);
       var below = momBelow[i];
       var dy = BEAM_H / 2 + 0.5;
-      var dx = Math.sqrt(MOM_R * MOM_R - dy * dy);
+      var R = MOM_R;
+      var dx = Math.sqrt(R * R - dy * dy);
       var ccw = ld.dir === "ccw";
       var path;
-      if (!below) {
+      // Sát đầu dầm (E4): cung không được vượt ra ngoài đầu dầm. Còn chỗ thì thu nhỏ bán kính để hai chân cung
+      // nằm trên dầm; sát hẳn đầu dầm (< 9 px) thì vẽ nửa vòng đứng ở phía ngoài đầu dầm, như mômen ở ngàm.
+      var dEnd = Math.min(xm - X0, X1 - xm);
+      var endSide = dEnd < 9 ? (xm - X0 < X1 - xm ? "left" : "right") : "";
+      if (!endSide && dEnd < dx + 2) {
+        dx = Math.max(6, dEnd - 2);
+        R = Math.sqrt(dx * dx + dy * dy);
+      }
+      if (endSide) {
+        R = MOM_R * 0.8;
+        path = window.TikzVe.momSemiD(endSide === "left" ? X0 : X1, BY, R, !ccw, endSide);
+      } else if (!below) {
         var y0 = BY - dy;
-        path = ccw ? "M " + (xm + dx) + " " + y0 + " A " + MOM_R + " " + MOM_R + " 0 0 0 " + (xm - dx) + " " + y0
-          : "M " + (xm - dx) + " " + y0 + " A " + MOM_R + " " + MOM_R + " 0 0 1 " + (xm + dx) + " " + y0;
+        path = ccw ? "M " + (xm + dx) + " " + y0 + " A " + R + " " + R + " 0 0 0 " + (xm - dx) + " " + y0
+          : "M " + (xm - dx) + " " + y0 + " A " + R + " " + R + " 0 0 1 " + (xm + dx) + " " + y0;
       } else {
         var y1 = BY + dy;
-        path = ccw ? "M " + (xm - dx) + " " + y1 + " A " + MOM_R + " " + MOM_R + " 0 0 0 " + (xm + dx) + " " + y1
-          : "M " + (xm + dx) + " " + y1 + " A " + MOM_R + " " + MOM_R + " 0 0 1 " + (xm - dx) + " " + y1;
+        path = ccw ? "M " + (xm - dx) + " " + y1 + " A " + R + " " + R + " 0 0 0 " + (xm + dx) + " " + y1
+          : "M " + (xm + dx) + " " + y1 + " A " + R + " " + R + " 0 0 1 " + (xm - dx) + " " + y1;
       }
       el("path", { d: path, "class": "force-blue moment-arc" }, g);
       if (!isSup(ld.x)) el("circle", { cx: xm, cy: BY, r: 2.6, "class": "mom-point" }, g);
       var parts = nameParts(sym("m", loadSub(model, i)), " = " + fmtV(ld.val) + " kN·m");
       var w = textW(parts, 16);
       var cx = Math.min(Math.max(xm, w / 2 + 4), W - w / 2 - 4);
-      var my = below ? BY + MOM_R + 18 : BY - MOM_R - 8;
+      var my = below ? BY + R + 18 : BY - R - 8;
       var ms = below ? 18 : -18;
       // Cung mômen là vật cản cho nhãn khác; nhãn mômen thử dưới (trên) cung, rồi sát hai đầu cung
-      obst.push({ x0: xm - MOM_R - 2, x1: xm + MOM_R + 2, y0: below ? BY : BY - MOM_R - 2, y1: below ? BY + MOM_R + 2 : BY });
-      var sy = below ? BY + MOM_R + 2 : BY - MOM_R + 8;
-      want(g, parts, "lbl-green", [[cx, my, "middle", ms], [xm + MOM_R, my + (below ? 0 : 4), "start", ms],
-        [xm - MOM_R, my + (below ? 0 : 4), "end", ms], [xm + MOM_R + 5, sy, "start", 0], [xm - MOM_R - 5, sy, "end", 0]], 3);
+      if (endSide) {
+        // Nửa vòng đứng ngoài đầu dầm: vật cản bên ngoài đầu dầm, nhãn đặt phía trên, lệch vào trong dầm
+        var ex = endSide === "left" ? X0 : X1, sg = endSide === "left" ? -1 : 1;
+        obst.push({ x0: Math.min(ex, ex + sg * (R + 2)), x1: Math.max(ex, ex + sg * (R + 2)), y0: BY - R - 2, y1: BY + R + 2 });
+        want(g, parts, "lbl-green", [[ex - sg * 4, BY - R - 6, endSide === "left" ? "start" : "end", -18],
+          [ex + sg * (R + 4), BY - R - 6, endSide === "left" ? "end" : "start", -18],
+          [ex - sg * 4, BY + R + 18, endSide === "left" ? "start" : "end", 18]], 3);
+        return;
+      }
+      obst.push({ x0: xm - R - 2, x1: xm + R + 2, y0: below ? BY : BY - R - 2, y1: below ? BY + R + 2 : BY });
+      var sy = below ? BY + R + 2 : BY - R + 8;
+      want(g, parts, "lbl-green", [[cx, my, "middle", ms], [xm + R, my + (below ? 0 : 4), "start", ms],
+        [xm - R, my + (below ? 0 : 4), "end", ms], [xm + R + 5, sy, "start", 0], [xm - R - 5, sy, "end", 0]], 3);
     });
 
     // Phản lực (hiện khi giải phóng liên kết). Chiều giả định: X sang phải, Y hướng lên, m ngàm ngược chiều kim đồng hồ
@@ -744,7 +765,12 @@
       if (near(p[0], 0) || near(p[0], L)) {
         var left = near(p[0], 0);
         if (wallHere) fixed(svg, left ? x + 7 : x - 7, BY - 13, [[p[1]]], "", left ? "start" : "end");
-        else if (momHere) fixed(svg, left ? x - 10 : x + 10, BY + 26, [[p[1]]], "", left ? "end" : "start");
+        else if (momHere) {
+          // Mômen ở đầu dầm vẽ nửa vòng đứng phía ngoài (E4): tên điểm đặt dưới dầm phía trong, hoặc thấp hơn cung
+          var ai = left ? "start" : "end", ao = left ? "end" : "start", sgn = left ? 1 : -1;
+          want(svg, [[p[1]]], "", [[x + sgn * 6, BY + 22, ai, 0], [x - sgn * 4, BY + MOM_R + 12, ao, 0],
+            [x + sgn * 6, BY - 12, ai, 0]], 0.5);
+        }
         else {
           // Tên ở đầu dầm: ngoài đầu dầm, phía trên; vướng cung mômen hay mũi tên gần đầu dầm thì thử thấp hơn hoặc cao hơn
           var an = left ? "end" : "start";
