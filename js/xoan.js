@@ -1567,6 +1567,39 @@
 
   var GUIDE_TOTAL = 8;
 
+  /* Câu hỏi dự đoán trong "Học từng bước" (yêu cầu 19/12 mục V): dấu của Mz trên đoạn ngay sau một mômen.
+   * Không bắt buộc trả lời; ba mức gợi ý. Dấu của từng mômen ngoài là dấu em đã gán ở bước 3. */
+  function predictSegX(res, pts, sg) {
+    var nm = segName(pts, sg.x0, sg.x1);
+    var first = pts[0] ? pts[0].name : "đầu trái";
+    var inside = res.points.filter(function (f) { return f.x < sg.x1 - EPS; });
+    var outside = res.points.filter(function (f) { return f.x > sg.x1 - EPS; });
+    var at = function (x) { var q = pts.filter(function (pp) { return near(pp.x, x); })[0]; return q ? q.name : "x = " + fmt(x) + " m"; };
+    var terms = inside.map(function (f, k) { return (f.sign > 0 ? (k ? " + " : "") : (k ? " − " : "−")) + fmt(f.M); }).join("");
+    var sgn = Math.abs(sg.m) < 1e-9 ? "zero" : sg.m > 0 ? "pos" : "neg";
+    var word = sgn === "pos" ? "dương" : sgn === "neg" ? "âm" : "bằng 0";
+    var calc = MZ + " = " + (inside.length > 1 ? terms + " = " : "") + fmtS(sg.m) + " " + UNIT + " → " + word;
+    var outText = outside.length ? " " + outside.map(function (f) { return f.name + " = " + fmt(f.M) + " " + UNIT + " ở " + at(f.x); }).join(", ") + " nằm ngoài phần đang xét." : "";
+    var opts = [{ v: "pos", t: "Dương (+)" }, { v: "neg", t: "Âm (−)" }, { v: "zero", t: "Bằng 0" }];
+    return {
+      q: MZ + " trên đoạn " + nm + " mang dấu gì?",
+      opts: opts.map(function (o) {
+        var fb;
+        if (o.v === sgn) fb = "Đúng. " + calc + "." + outText;
+        else if (o.v === "zero") fb = "Chưa đúng. Phần từ " + first + " tới mặt cắt có mômen, hãy cộng các mômen này rồi xem tổng có khác 0 không.";
+        else if (sgn === "zero") fb = "Chưa đúng. Cộng các mômen trên phần đang xét theo dấu đã gán ở bước 3: tổng bằng 0.";
+        else fb = "Chưa đúng. Kiểm tra lại dấu đã gán cho từng mômen ở bước 3, rồi cộng lại.";
+        return { t: o.t, ok: o.v === sgn, fb: fb };
+      }),
+      hints: [
+        MZ + " trên một đoạn bằng tổng đại số các mômen ngoài nằm trên phần đang xét, mỗi mômen mang dấu đã gán ở bước 3.",
+        "Cắt ngang đoạn " + nm + ", giữ phần từ " + first + " tới mặt cắt. Phần này có " +
+          (inside.length ? inside.map(function (f) { return f.name + " = " + fmt(f.M) + " " + UNIT + " (" + (f.sign > 0 ? "+" : "−") + ")"; }).join(", ") : "không có mômen nào") + ".",
+        calc + "." + outText
+      ]
+    };
+  }
+
   function buildGuide(res, pts) {
     pts = pts || specialPoints(res);
     var steps = [];
@@ -1629,6 +1662,7 @@
     steps.push({
       no: 6, title: "Giữa hai mômen → " + MZ + " giữ nguyên",
       html: runText(run0, pts),
+      ask: run0.length ? predictSegX(res, pts, run0[0]) : null,
       view: { diagram: true, upto: firstJ + 1 + run0.length, labels: true, hl: { segs: idxs(run0) } }
     });
 
@@ -1645,6 +1679,7 @@
         steps.push({
           no: 7, sub: j, subTotal: jumps.length - 1, title: "Tiếp tục đến ngàm",
           html: "<p>" + jumpText(jumps[j]) + "</p>" + runText(run, pts),
+          ask: run.length ? predictSegX(res, pts, run[0]) : null,
           view: { diagram: true, upto: ji + 1 + run.length, labels: true, hl: { jump: j, segs: idxs(run) } }
         });
       }
@@ -2071,7 +2106,10 @@
           badgeSegs: tr ? tr.rows.map(function (q) { return { x0: q.x0, x1: q.x1, name: q.name }; }) : [],
           danger: tr ? tr.danger.map(function (i) { return tr.rows[i]; }) : [] };
       }
-      else if (mode === "guide") view = guide.steps[guide.i].view;
+      else if (mode === "guide") {
+        var gs = guide.steps[guide.i];
+        view = gs.ask && !guide.seen[guide.i] && guide.i > 0 ? guide.steps[guide.i - 1].view : gs.view;
+      }
       else if (mode === "self") {
         var names = segNames();
         view = { diagram: true, upto: 0, student: self.values, wrong: self.checked ? self.wrong : null,
@@ -2126,7 +2164,7 @@
       legend.hidden = false;
       svg.classList.remove("is-stale");
       modeButtons.forEach(function (b) { b.disabled = false; });
-      setMessage("Đã vẽ sơ đồ trục. Chọn <strong>Vẽ biểu đồ M<sub>z</sub></strong>, <strong>Hướng dẫn tôi vẽ</strong> hoặc <strong>Tôi tự vẽ</strong>.", "ok");
+      setMessage("Đã vẽ sơ đồ trục. Chọn <strong>Học từng bước</strong>, <strong>Tự luyện</strong> hoặc <strong>Xem lời giải đầy đủ</strong>.", "ok");
       setMode(null);
       return true;
     }
@@ -2188,7 +2226,8 @@
       panel.innerHTML =
         "<div class=\"solution-block guide-block\">" +
         "<div class=\"progress\" aria-hidden=\"true\"><div class=\"progress-bar\" style=\"width:" + Math.round((guide.i + 1) / guide.steps.length * 100) + "%\"></div></div>" +
-        "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + st.no + ". " + st.title + "</h3>" + st.html + "</div>" +
+        "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + st.no + ". " + st.title + "</h3>" +
+        (st.ask ? window.Predict.html(st.ask, "mz-pd") + "<div class=\"predict-reveal\"" + (guide.seen[guide.i] ? "" : " hidden") + ">" + st.html + "</div>" : st.html) + "</div>" +
         "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"mz-g-prev\"" + (guide.i === 0 ? " disabled" : "") + ">← Trước</button>" +
         "<span class=\"step-counter\">" + counter + "</span>" +
         "<button type=\"button\" class=\"btn\" id=\"mz-g-next\">" + (guide.i === guide.steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div>" +
@@ -2196,6 +2235,7 @@
         (guide.i === guide.steps.length - 1 ? "<p class=\"guide-next\">Đã vẽ xong biểu đồ. Phần tiếp theo: <button type=\"button\" class=\"btn btn-outline btn-small\" data-go=\"mz-btn-tau\"><span>Tính τ · Bền · Góc xoắn · Cứng →</span></button></p>" : "") +
         "</div>";
       panel.hidden = false;
+      if (st.ask) window.Predict.bind(panel.querySelector(".predict"), st.ask, guide.seen[guide.i], function () { if (!guide.seen[guide.i]) { guide.seen[guide.i] = true; render(); } });
       document.getElementById("mz-g-prev").addEventListener("click", function () {
         guide.i = Math.max(0, guide.i - 1);
         render();
@@ -2223,7 +2263,7 @@
           "<p class=\"self-result\" aria-live=\"polite\"></p></div>";
       }).join("");
       panel.innerHTML =
-        "<div class=\"solution-block\"><h3>Tôi tự vẽ biểu đồ " + MZ + "</h3>" +
+        "<div class=\"solution-block\"><h3>Tự luyện: em tự vẽ biểu đồ " + MZ + "</h3>" +
         "<p class=\"hint\">Vẽ từ trái sang phải. Với mỗi đoạn (tên đoạn ghi dưới biểu đồ), chọn dấu và nhập trị số " + MZ + ". " +
         "Hình sẽ vẽ thử theo lựa chọn của bạn (nét đứt).</p>" +
         "<div class=\"self-list\">" + rowsHtml + "</div>" +
@@ -2866,7 +2906,7 @@
     btnFull.addEventListener("click", function () { if (current) { setMode("full"); showFull(); } });
     btnGuide.addEventListener("click", function () {
       if (!current) return;
-      guide = { steps: buildGuide(curRes(), curPts()), i: 0 };
+      guide = { steps: buildGuide(curRes(), curPts()), i: 0, seen: {} };
       setMode("guide");
       showGuide();
     });

@@ -387,7 +387,7 @@
     if (on && !bar) {
       bar = document.createElement("div");
       bar.className = "try-bar";
-      bar.innerHTML = "<p class=\"try-bar-text\"><strong>Bài mở đầu.</strong> Nhìn hình, rồi làm từng bước bên dưới.</p>" +
+      bar.innerHTML = "<p class=\"try-bar-text\"><strong>Bài mở đầu.</strong> Nhìn hình, rồi làm từng bước ở phần hướng dẫn.</p>" +
         "<button type=\"button\" class=\"btn btn-outline btn-small try-edit\" aria-expanded=\"false\">Đổi dữ kiện</button>";
       builder.parentNode.insertBefore(bar, builder);
       bar.querySelector(".try-edit").addEventListener("click", function () {
@@ -459,8 +459,26 @@
     box.hidden = false;
   }
 
+  /* Ba cách học thống nhất (yêu cầu 19/12 mục V): Học từng bước / Tự luyện / Xem lời giải đầy đủ.
+   * Đang ở chế độ Học từng bước thì nút chế độ thành nhãn "Đang học từng bước" (không phải nút xanh thứ hai cạnh nút Tiếp). */
+  function initModeLabel() {
+    Array.prototype.forEach.call(document.querySelectorAll("[id$='-btn-guide']"), function (b) {
+      if (b.closest && b.closest("form")) return;
+      var off = b.textContent;
+      var sync = function () {
+        var on = b.getAttribute("aria-pressed") === "true";
+        var t = on ? "Đang học từng bước" : off;
+        if (b.textContent !== t) b.textContent = t;
+        b.classList.toggle("is-current", on);
+      };
+      sync();
+      if (window.MutationObserver) new MutationObserver(sync).observe(b, { attributes: true, attributeFilter: ["aria-pressed"] });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initContinue();
+    initModeLabel();
     initNav();
     initSupportCards();
     initQuiz();
@@ -603,4 +621,64 @@ document.addEventListener("click", function (e) {
       open(e.target, capOf(e.target));
     }
   });
+})();
+
+/* Câu hỏi dự đoán dùng chung (yêu cầu 19/12 mục V, VIII): ask = { q, opts: [{ t, ok, fb }], hints: [3 mức] }.
+ * Chọn một đáp án: hiện nhận xét, tô đáp án đúng, mở phần giải thích của bước. Không bắt buộc trả lời. */
+window.Predict = (function () {
+  "use strict";
+  function html(ask, id) {
+    return "<div class=\"predict\" role=\"group\" aria-labelledby=\"" + id + "-q\">" +
+      "<p class=\"predict-label\">Em đoán trước</p>" +
+      "<p class=\"predict-q\" id=\"" + id + "-q\">" + ask.q + "</p>" +
+      "<div class=\"predict-opts\">" + ask.opts.map(function (o, i) {
+        return "<button type=\"button\" class=\"predict-opt\" data-i=\"" + i + "\">" + o.t + "</button>";
+      }).join("") + "</div>" +
+      "<p class=\"predict-fb\" aria-live=\"polite\"></p>" +
+      "<div class=\"predict-tools\">" +
+      (ask.hints && ask.hints.length ? "<button type=\"button\" class=\"btn btn-outline btn-small predict-hint\">Gợi ý</button>" : "") +
+      "<button type=\"button\" class=\"btn btn-outline btn-small predict-skip\">Bỏ qua, xem giải thích</button></div>" +
+      "<ol class=\"predict-hints\" hidden></ol></div>";
+  }
+  function bind(box, ask, seen, onSeen) {
+    if (!box) return;
+    var fb = box.querySelector(".predict-fb");
+    var reveal = box.parentNode.querySelector(".predict-reveal");
+    var skip = box.querySelector(".predict-skip");
+    var opts = box.querySelectorAll(".predict-opt");
+    var hintBtn = box.querySelector(".predict-hint"), hintList = box.querySelector(".predict-hints");
+    var level = 0;
+    function open() {
+      if (reveal) reveal.hidden = false;
+      if (skip) skip.hidden = true;
+      onSeen();
+    }
+    if (seen) open();
+    Array.prototype.forEach.call(opts, function (b) {
+      b.addEventListener("click", function () {
+        var o = ask.opts[Number(b.getAttribute("data-i"))];
+        Array.prototype.forEach.call(opts, function (x) {
+          var xo = ask.opts[Number(x.getAttribute("data-i"))];
+          x.classList.remove("is-ok", "is-bad");
+          if (xo.ok && o.ok) x.classList.add("is-ok");
+        });
+        if (!o.ok) b.classList.add("is-bad");
+        fb.innerHTML = (o.ok ? "✔ " : "✘ ") + o.fb;
+        fb.className = "predict-fb " + (o.ok ? "is-ok" : "is-bad");
+        if (o.ok) open();
+      });
+    });
+    if (skip) skip.addEventListener("click", open);
+    if (hintBtn) hintBtn.addEventListener("click", function () {
+      if (level >= ask.hints.length) return;
+      var li = document.createElement("li");
+      li.innerHTML = "<strong>Gợi ý " + (level + 1) + ":</strong> " + ask.hints[level];
+      hintList.appendChild(li);
+      hintList.hidden = false;
+      level += 1;
+      hintBtn.textContent = level >= ask.hints.length ? "Đã hiện hết gợi ý" : "Gợi ý tiếp (" + (level + 1) + "/" + ask.hints.length + ")";
+      hintBtn.disabled = level >= ask.hints.length;
+    });
+  }
+  return { html: html, bind: bind };
 })();
