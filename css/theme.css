@@ -3121,6 +3121,14 @@ h4 .sym .katex {
   font-size: var(--fs-sm);
 }
 
+.tier-example > p {
+  margin: 0 0 6px;
+}
+
+.tier-example > p:last-child {
+  margin-bottom: 0;
+}
+
 .tier-why > summary {
   font-weight: 700;
   color: var(--c-muted);
