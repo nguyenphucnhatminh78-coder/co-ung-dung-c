@@ -31,14 +31,14 @@
    * đã kiểm tra lại bằng đáp số của giáo trình. Vị trí vẽ mômen m chỉ để vẽ hình (không đổi kết quả). */
   var EXERCISES = [
     { title: "Ví dụ 1 (Hình 4.4)",
-      data: { L: "8", support: { type: "goi", pin: "0", roller: "8" }, names: { pin: "A", roller: "C" },
+      data: { L: "8", support: { type: "goi", pin: "0", roller: "8" }, names: { pin: "A", roller: "C", pts: [[5, "B"]] },
         loads: [{ kind: "q", x: "0", x2: "8", val: "0,54936", dir: "down" }, { kind: "P", x: "5", val: "0,7848", dir: "down" }] },
       intro: "Thanh đồng chất AC dài 8 m, khối lượng 56 kg trên một mét chiều dài, giữ nằm ngang nhờ bản lề A (gối cố định) và gối C. " +
         "Đặt vật nặng 80 kg lên thanh tại B, cách A 5 m. Lấy g = 9,81 m/s².",
       convert: "Trọng lượng thanh là lực phân bố đều q = 56·9,81 = 549,36 N/m = 0,54936 kN/m; vật nặng P = 80·9,81 = 784,8 N = 0,7848 kN.",
-      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 2492 N, N<sub>C</sub> = 2688 N (website ghi Y<sub>C</sub>, đơn vị kN: 2,492 kN và 2,688 kN)." },
+      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 2492 N, N<sub>C</sub> = 2688 N (website ghi Y<sub>C</sub>, đơn vị kN: ≈ 2,492 kN và ≈ 2,688 kN)." },
     { title: "Ví dụ 2 (Hình 4.5)",
-      data: { L: "4", support: { type: "goi", pin: "0", roller: "4" },
+      data: { L: "4", support: { type: "goi", pin: "0", roller: "4" }, names: { pin: "A", roller: "B", pts: [[2, "C"]] },
         loads: [{ kind: "q", x: "0", x2: "2", val: "3", dir: "down" }, { kind: "P", x: "2", val: "4", dir: "dr", ang: "30" },
           { kind: "m", x: "3", val: "10", dir: "cw" }] },
       intro: "Dầm AB dài 4 m nằm ngang, A là gối cố định, B là gối di động. Lực phân bố q = 3 kN/m trên đoạn AC = 2 m. " +
@@ -52,7 +52,7 @@
         "Ngẫu lực m = 20 kN·m cùng chiều kim đồng hồ. Tại đầu D có lực P = 12 kN thẳng đứng hướng lên.",
       book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 4 kN, N<sub>C</sub> = 0 (website ghi Y<sub>C</sub>)." },
     { title: "Ví dụ 5 (Hình 4.8)",
-      data: { L: "3", support: { type: "ngam-trai" }, names: { right: "D" },
+      data: { L: "3", support: { type: "ngam-trai" }, names: { right: "D", pts: [[1, "B"]] },
         loads: [{ kind: "P", x: "1", val: "20", dir: "dr", ang: "60" }, { kind: "q", x: "1", x2: "3", val: "10", dir: "down" },
           { kind: "m", x: "2", val: "8", dir: "cw" }] },
       intro: "Thanh AD dài 3 m nằm ngang, ngàm tại A. Tại B cách A 1 m có lực P = 20 kN xiên xuống sang phải, hợp với phương ngang góc 60°. " +
@@ -75,6 +75,12 @@
     var r = Math.round(x * 1000) / 1000;
     if (r === 0) r = 0; // bỏ "-0"
     return String(r).replace(".", ",").replace("-", "−");
+  }
+
+  // Dấu "=" khi số in ra đúng bằng giá trị tính, "≈" khi đã làm tròn (rà soát lần 3, trang 4)
+  function eq(x) {
+    if (Math.abs(x) < EPS) return " = ";
+    return Math.abs(Math.round(x * 1000) / 1000 - x) > 1e-9 * Math.max(1, Math.abs(x)) ? " ≈ " : " = ";
   }
 
   // Số liệu đề (nhập vào): giữ tới 5 chữ số thập phân để không làm tròn số của đề
@@ -237,6 +243,8 @@
     });
     // Ngàm: đầu tự do (dùng để kiểm tra Σm)
     if (s.type !== "goi") { out.free = s.type === "ngam-trai" ? out.right : out.left; out.xFree = s.type === "ngam-trai" ? L : 0; }
+    // Tên điểm đặt tải ở giữa dầm theo giáo trình (ví dụ B tại x = 5 m ở Hình 4.4)
+    out.pts = (n.pts || []).filter(function (p) { return p[0] > EPS && p[0] < L - EPS; });
     return out;
   }
 
@@ -678,6 +686,9 @@
         if (!near(p[0], 0) && !near(p[0], L)) names.push(p);
       });
     }
+    (nm.pts || []).forEach(function (p) {
+      if (!names.some(function (q) { return near(q[0], p[0]); })) names.push(p);
+    });
     names.forEach(function (p) {
       var x = X(p[0]);
       var momHere = model.loads.some(function (o) { return o.kind === "m" && near(o.x, p[0]); });
@@ -688,7 +699,8 @@
         else if (momHere) fixed(svg, left ? x - 10 : x + 10, BY + 26, [[p[1]]], "", left ? "end" : "start");
         else fixed(svg, left ? x - 8 : x + 8, BY - 13, [[p[1]]], "", left ? "end" : "start");
       } else {
-        fixed(svg, x + 22, BY + 28, [[p[1]]], "", "middle");
+        // Tên điểm giữa dầm: thử bên phải rồi bên trái dưới dầm, tránh mũi tên lực xiên và đường gióng
+        want(svg, [[p[1]]], "", [[x + 16, BY + 28, "middle", 14], [x - 16, BY + 28, "middle", 14]], 1);
       }
     });
 
@@ -965,7 +977,7 @@
         body: fyIntro +
           "<p class=\"eq-line\">ΣY = 0: " + joinTerms(fySym) + " = 0 ⇔ " + joinTerms(fyNum) + " = 0</p>" +
           "<p>Ngàm chỉ có một phản lực thẳng đứng nên phương trình này chỉ có <strong>1 ẩn</strong>.</p>" +
-          "<p class=\"eq-line\">→ " + YA + " = " + (fyLoadsNum.length > 1 ? joinTerms(flip(fyLoadsNum)) + " = " : "") + "<strong>" + fmt(r.Y) + " kN</strong></p>"
+          "<p class=\"eq-line\">→ " + YA + " = " + (fyLoadsNum.length > 1 ? joinTerms(flip(fyLoadsNum)) + eq(r.Y) : "") + "<strong>" + fmt(r.Y) + " kN</strong></p>"
       });
     }
 
@@ -986,15 +998,15 @@
           "<ul>" + mItems.join("") + "</ul>" +
           "<p class=\"eq-line\">Σm<sub>" + A + "</sub> = 0: " + joinTerms(maNum) + " = 0</p>" +
           "<p class=\"eq-line\">Chuyển vế: " + YB + "·" + dAbsT + " = " + joinTerms(moved) +
-          (moved.length > 1 ? " = " + fmt(rhs) : "") + "</p>" +
-          "<p class=\"eq-line\">→ " + YB + " = " + paren(rhs) + " / " + dAbsT + " = <strong>" + fmt(r.Y2) + " kN</strong></p>"
+          (moved.length > 1 ? eq(rhs) + fmt(rhs) : "") + "</p>" +
+          "<p class=\"eq-line\">→ " + YB + " = " + paren(rhs) + " / " + dAbsT + eq(r.Y2) + "<strong>" + fmt(r.Y2) + " kN</strong></p>"
       });
 
       steps.push({
         title: "Thay " + YB + " vào ΣY = 0 để tìm " + YA,
         body: "<p class=\"eq-line\">Từ " + joinTerms(fySym) + " = 0 → " + YA + " = " + joinTerms(flip(fyLoadsSym).concat([{ sign: -1, text: YB }])) + "</p>" +
           "<p class=\"eq-line\">" + YA + " = " + joinTerms(flip(fyLoadsNum).concat([{ sign: -1, text: paren(r.Y2) }])) +
-          " = <strong>" + fmt(r.Y) + " kN</strong></p>"
+          eq(r.Y) + "<strong>" + fmt(r.Y) + " kN</strong></p>"
       });
     } else {
       mItems = ["<li>" + XA + " và " + YA + " đi qua " + A + " → cánh tay đòn bằng 0 → mômen bằng 0.</li>",
@@ -1005,7 +1017,7 @@
         body: "<p>Lấy mômen tại ngàm " + A + " vì " + XA + " và " + YA + " đi qua " + A + ", nên phương trình chỉ còn một ẩn là " + MA + ".</p>" +
           "<ul>" + mItems.join("") + "</ul>" +
           "<p class=\"eq-line\">Σm<sub>" + A + "</sub> = 0: " + joinTerms(maNum) + " = 0</p>" +
-          "<p class=\"eq-line\">→ " + MA + " = " + joinTerms(flip(rest)) + " = <strong>" + fmt(r.mA) + " kN·m</strong></p>"
+          "<p class=\"eq-line\">→ " + MA + " = " + joinTerms(flip(rest)) + eq(r.mA) + "<strong>" + fmt(r.mA) + " kN·m</strong></p>"
       });
     }
 
@@ -1065,12 +1077,12 @@
     // Kết luận
     var up = "dương → hướng lên, đúng chiều giả định.";
     var down = "âm → chiều thực hướng xuống, ngược chiều giả định.";
-    var items = ["<li><strong>" + XA + " = " + fmt(r.X) + (Math.abs(r.X) < 5e-4 ? "" : " kN") + "</strong>" +
+    var items = ["<li><strong>" + XA + eq(r.X) + fmt(r.X) + (Math.abs(r.X) < 5e-4 ? "" : " kN") + "</strong>" +
       (Math.abs(r.X) < 5e-4 ? (noH ? " – không có lực nằm ngang nên liên kết không chịu lực theo phương ngang."
         : " – tổng thành phần ngang của các lực chủ động bằng 0 nên liên kết không chịu lực theo phương ngang.") : " – " + direction(r.X, "dương → hướng sang phải, đúng chiều giả định.", "âm → chiều thực hướng sang trái, ngược chiều giả định.")) + "</li>",
-      "<li><strong>" + YA + " = " + fmt(r.Y) + " kN</strong> – " + direction(r.Y, up, down) + "</li>"];
-    if (goi) items.push("<li><strong>" + YB + " = " + fmt(r.Y2) + " kN</strong> – " + direction(r.Y2, up, down) + "</li>");
-    else items.push("<li><strong>" + MA + " = " + fmt(r.mA) + " kN·m</strong> – " +
+      "<li><strong>" + YA + eq(r.Y) + fmt(r.Y) + " kN</strong> – " + direction(r.Y, up, down) + "</li>"];
+    if (goi) items.push("<li><strong>" + YB + eq(r.Y2) + fmt(r.Y2) + " kN</strong> – " + direction(r.Y2, up, down) + "</li>");
+    else items.push("<li><strong>" + MA + eq(r.mA) + fmt(r.mA) + " kN·m</strong> – " +
       direction(r.mA, "dương → quay ngược chiều kim đồng hồ, đúng chiều giả định.", "âm → chiều thực quay cùng chiều kim đồng hồ, ngược chiều giả định.") + "</li>");
     var negY = (r.Y < -5e-4) || (goi && r.Y2 < -5e-4);
     var negNote = negY
@@ -1112,7 +1124,7 @@
       (r.type === "goi" ? "" : ", mômen ngàm ngược chiều kim đồng hồ (+)") + ". Kết quả âm thì nhập dấu trừ. " +
       "Kích thước và chiều tải lấy theo lời giải của giáo trình.</p>";
     var sol = "<p><strong>Website:</strong> " + r.reactions.map(function (rc) {
-      return rc.html + " = " + fmt(rc.value) + (rc.kind === "C" ? " kN·m" : " kN") + (rc.value < -5e-4 ? " (ngược chiều giả định)" : "");
+      return rc.html + eq(rc.value) + fmt(rc.value) + (rc.kind === "C" ? " kN·m" : " kN") + (rc.value < -5e-4 ? " (ngược chiều giả định)" : "");
     }).join("; ") + ".</p><p><strong>Đáp số giáo trình:</strong> " + ex.book + "</p>" +
       "<p>Bấm <strong>Mở đề trong công cụ</strong> rồi <strong>Giải phóng liên kết</strong> để xem lời giải từng bước.</p>";
     return { title: ex.title, tag: r.type === "goi" ? "Hai gối · phản lực" : "Ngàm · phản lực", text: text, questions: reacts, solution: sol,
@@ -1295,12 +1307,23 @@
       if (last) last.focus();
     });
 
+    // Nhãn ô nhập theo tên điểm của đề đang mở (ví dụ Hình 4.4: gối di động là C), mặc định A và B
+    function setNameLabels() {
+      var pin = (names && names.pin) || "A", rol = (names && names.roller) || "B";
+      var lp = document.querySelector("label[for=in-pin]"), lr = document.querySelector("label[for=in-roller]");
+      if (lp) lp.textContent = "Gối cố định " + pin + ": vị trí x (m)";
+      if (lr) lr.textContent = "Gối di động " + rol + ": vị trí x (m)";
+      var opt = supType.querySelector("option[value=goi]");
+      if (opt) opt.textContent = "Hai gối: gối cố định " + pin + " và gối di động " + rol;
+    }
+
     function fill(p) {
       inL.value = p.L;
       supType.value = p.support.type;
       inPin.value = p.support.pin || "";
       inRol.value = p.support.roller || "";
       names = p.names || null;
+      setNameLabels();
       showGoi();
       rows = p.loads.map(function (l) {
         return { id: nextId++, kind: l.kind, x: l.x, x2: l.x2 || "", val: l.val, dir: l.dir, ang: l.ang || "" };
