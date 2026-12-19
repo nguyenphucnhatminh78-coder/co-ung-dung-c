@@ -3349,7 +3349,7 @@ h4 .sym .katex {
   font-size: var(--fs-sm);
 }
 
-.lt-feedback li {
+.lt-feedback > li {
   display: flex;
   gap: 8px;
   align-items: baseline;
@@ -3359,15 +3359,15 @@ h4 .sym .katex {
   background: var(--c-surface);
 }
 
-.lt-feedback li.is-ok {
+.lt-feedback > li.is-ok {
   border-left-color: var(--green);
 }
 
-.lt-feedback li.is-wrong {
+.lt-feedback > li.is-wrong {
   border-left-color: var(--red);
 }
 
-.lt-feedback li.is-pending {
+.lt-feedback > li.is-pending {
   border-left-color: var(--c-warn);
 }
 
@@ -3376,15 +3376,15 @@ h4 .sym .katex {
   font-weight: 700;
 }
 
-.lt-feedback li.is-ok .lt-fb-mark {
+.lt-feedback > li.is-ok .lt-fb-mark {
   color: var(--green);
 }
 
-.lt-feedback li.is-wrong .lt-fb-mark {
+.lt-feedback > li.is-wrong .lt-fb-mark {
   color: var(--red);
 }
 
-.lt-feedback li.is-pending .lt-fb-mark {
+.lt-feedback > li.is-pending .lt-fb-mark {
   color: var(--c-warn);
 }
 
@@ -3406,6 +3406,10 @@ h4 .sym .katex {
   padding-left: 1.4em;
 }
 
-.lt-fix li + li {
+.lt-fix > li {
+  display: list-item;
+}
+
+.lt-fix > li + li {
   margin-top: 2px;
 }
