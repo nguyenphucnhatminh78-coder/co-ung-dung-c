@@ -27,7 +27,7 @@
 
   function clean(x) {
     var r = Math.round(x * 1e9) / 1e9;
-    return Math.abs(r) < EPS ? 0 : r;
+    return Math.abs(r) <= 1e-6 ? 0 : r;
   }
 
   function fmt(x) {
@@ -510,7 +510,7 @@
    */
   var SECTION_KINDS = [
     { v: "rect", t: "Chữ nhật b × h", fields: [["b", "b (cm)"], ["h", "h (cm)"]] },
-    { v: "box", t: "Chữ nhật rỗng b₁ × h₁ bỏ đi b₂ × h₂", fields: [["b1", "b₁ (cm)"], ["h1", "h₁ (cm)"], ["b2", "b₂ (cm)"], ["h2", "h₂ (cm)"]] },
+    { v: "box", t: "Chữ nhật rỗng b₁ × h₁ bỏ đi b₂ × h₂ (lỗ ở giữa, đối xứng)", fields: [["b1", "b₁ (cm)"], ["h1", "h₁ (cm)"], ["b2", "b₂ (cm)"], ["h2", "h₂ (cm)"]] },
     { v: "circle", t: "Tròn đặc D", fields: [["D", "D (cm)"]] },
     { v: "ring", t: "Tròn rỗng (vành khăn) D, d", fields: [["D", "D (cm)"], ["d", "d (cm)"]] },
     { v: "wx", t: "Thép định hình: nhập Wx (bảng tra)", fields: [["W", "W<sub>x</sub> (cm³)"]] }
@@ -1110,18 +1110,18 @@
       book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 10 kN, Y<sub>C</sub> = 30 kN. Dầm AD thỏa điều kiện bền." },
     { title: "Bài 5 (Hình 6.22)", data: { L: "4", support: { type: "goi", pin: "0", roller: "3" }, loads: [L_("P", "1", "12", "down"), L_("m", "2", "19", "ccw"), L_("P", "4", "28", "down")] },
       check: { sec: { kind: "circle", D: "9" }, text: "tròn đặc D = 9 cm" }, allow: "20",
-      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 5 kN, Y<sub>D</sub> = 35 kN." },
+      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 5 kN, Y<sub>D</sub> = 35 kN. Giáo trình không cho đáp số câu c (kết luận bền ở trên do website tính)." },
     { title: "Bài 6 (Hình 6.23)", data: { L: "6", support: { type: "goi", pin: "0", roller: "4" }, loads: [L_("q", "0", "5", "down", "4"), L_("P", "2", "10", "down"), L_("P", "6", "4", "down")] },
       size: { kind: "ring", eta: 0.6, text: "mặt cắt tròn rỗng d = 0,6D" }, allow: "12",
       book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 13 kN, Y<sub>C</sub> = 21 kN." },
     { title: "Bài 7 (Hình 6.24)", data: { L: "6", support: { type: "ngam-phai" }, loads: [L_("q", "0", "4", "down", "3"), L_("P", "4,5", "6", "down")] },
       check: { sec: { kind: "rect", b: "5", h: "7" }, text: "chữ nhật b = 5 cm, h = 7 cm" }, allow: "12",
-      book: "X<sub>D</sub> = 0, Y<sub>D</sub> = 18 kN, m<sub>D</sub> = 63 kN·m." },
+      book: "X<sub>D</sub> = 0, Y<sub>D</sub> = 18 kN, m<sub>D</sub> = 63 kN·m. Giáo trình không cho đáp số câu c (kết luận bền ở trên do website tính)." },
     { title: "Bài 8 (Hình 6.25)", data: { L: "6", support: { type: "goi", pin: "2", roller: "6" }, loads: [L_("q", "0", "10", "down", "2"), L_("P", "4", "8", "down"), L_("m", "6", "12", "ccw")] },
       book: "X<sub>B</sub> = 0, Y<sub>B</sub> = 32 kN, Y<sub>D</sub> = 4 kN." },
     { title: "Bài 9 (Hình 6.26)", data: { L: "6", support: { type: "ngam-phai" }, loads: [L_("P", "0", "6", "up"), L_("m", "2", "10", "ccw"), L_("q", "2", "4", "down", "6")] },
       check: { sec: { kind: "box", b1: "5", h1: "9", b2: "3", h2: "6" }, text: "chữ nhật rỗng b₁ = 5, h₁ = 9, b₂ = 3, h₂ = 6 cm" }, allow: "12",
-      book: "X<sub>C</sub> = 0, Y<sub>C</sub> = 10 kN, m<sub>C</sub> = 6 kN·m." },
+      book: "X<sub>C</sub> = 0, Y<sub>C</sub> = 10 kN, m<sub>C</sub> = 6 kN·m. Giáo trình không cho đáp số câu c (kết luận bền ở trên do website tính)." },
     { title: "Bài 10 (Hình 6.27)", data: { L: "4", support: { type: "goi", pin: "1", roller: "4" }, loads: [L_("q", "0", "20", "down", "2"), L_("m", "2", "30", "cw"), L_("P", "2", "10", "up"), L_("P", "3", "20", "down")] },
       check: { sec: { kind: "circle", D: "12" }, text: "tròn đặc D = 12 cm" }, allow: "12",
       book: "X<sub>B</sub> = 0, Y<sub>B</sub> = 30 kN, Y<sub>E</sub> = 20 kN, dầm AE thỏa điều kiện bền." }
@@ -1413,7 +1413,7 @@
     function showBen() {
       var kindOpts = SECTION_KINDS.map(function (k) { return "<option value=\"" + k.v + "\">" + k.t + "</option>"; }).join("");
       panel.innerHTML = "<div class=\"solution-block\"><h3>Ứng suất uốn và điều kiện bền</h3>" +
-        "<p class=\"unit-line\">σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub> ≤ [σ] · " + MX + " (kN·m → kN·cm) · W<sub>x</sub> (cm³) · σ (kN/cm²) · bỏ qua ảnh hưởng của lực cắt</p>" +
+        "<p class=\"unit-line\">σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub> ≤ [σ] · " + MX + " (kN·m → kN·cm) · W<sub>x</sub> (cm³) · σ (kN/cm²) · chỉ kiểm tra ứng suất pháp, bỏ qua ảnh hưởng của lực cắt · áp dụng cho dầm một tiết diện, vật liệu dẻo ([σ]<sub>k</sub> = [σ]<sub>n</sub> = [σ])</p>" +
         "<p class=\"danger-note\">|" + MX + "|<sub>max</sub> = " + fmt(current.Mmax) + " kN·m" + (current.MmaxAt.length ? " tại " + current.MmaxAt.map(function (w) { return w.at; }).join(", ") : "") + " (mặt cắt nguy hiểm).</p>" +
         "<div class=\"strength-block tau-strength\"><h3>Kiểm tra bền</h3>" +
         "<div class=\"field\"><label for=\"uon-sk\">Dạng mặt cắt</label><select id=\"uon-sk\">" + kindOpts + "</select></div>" +
@@ -1556,8 +1556,8 @@
       }
     });
     r.points.forEach(function (p, i) {
-      if (i === 0 && p.MR === 0) return;
-      if (i === r.points.length - 1 && p.ML === 0) return;
+      if (i === 0 && Math.abs(p.MR) < 1e-6) return;
+      if (i === r.points.length - 1 && Math.abs(p.ML) < 1e-6) return;
       if (near(p.ML, p.MR)) qs.push({ label: MX + " tại " + p.name, unit: "kN·m", answer: p.ML, abs: 0.01, tol: 0.005, signCheck: true });
       else {
         if (i > 0) qs.push({ label: MX + " ngay bên trái " + p.name, unit: "kN·m", answer: p.ML, abs: 0.01, tol: 0.005, signCheck: true });
