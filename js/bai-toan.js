@@ -1092,13 +1092,22 @@
     var r = solve(v.model);
     var reacts = r.reactions.map(function (rc) {
       return { label: rc.html, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.005, tol: 0.005, signCheck: true,
+        signWhy: (rc.kind === "X" ? "Lực hướng sang phải ghi (+), sang trái ghi (−)." : rc.kind === "C" ? "Mômen ngược chiều kim đồng hồ ghi (+)." : "Lực hướng lên ghi (+), hướng xuống ghi (−).") +
+          " Đáp số giáo trình thường chỉ ghi độ lớn, nên em xem chiều thật để thêm dấu.",
+        fix: rc.kind === "X" ? ["Chiếu mọi lực lên phương ngang: hướng sang phải ghi (+), sang trái ghi (−).", "Viết ΣX = 0, trong đó có " + rc.html + ".", "Giải ra " + rc.html + ". Số âm nghĩa là phản lực thật hướng sang trái."]
+          : rc.kind === "C" ? ["Lấy mômen tại ngàm: mỗi lực nhân khoảng cách vuông góc từ ngàm đến giá lực.", "Lực làm vật quay ngược chiều kim đồng hồ ghi (+), cùng chiều ghi (−). Ngẫu lực m cộng thẳng, không nhân khoảng cách.", "Viết Σm = 0 (có cả " + rc.html + ") rồi giải ra " + rc.html + "."]
+          : r.type !== "goi" ? ["Chiếu mọi lực lên phương đứng: hướng lên ghi (+), hướng xuống ghi (−).", "Viết ΣY = 0. Với ngàm, phương trình này chỉ còn một ẩn " + rc.html + ".", "Giải ra " + rc.html + ". Số âm nghĩa là phản lực thật hướng xuống."]
+          : ["Vẽ phản lực tại mỗi liên kết, giả định hướng lên (mômen ngàm: ngược chiều kim đồng hồ).",
+          "Lấy mômen tại liên kết còn lại để phương trình chỉ còn một ẩn. Mỗi lực: F × khoảng cách vuông góc đến giá lực; ngược chiều kim đồng hồ ghi (+), cùng chiều ghi (−); mômen tập trung cộng thẳng.",
+          "Giải ra phản lực. Số âm nghĩa là phản lực thật ngược chiều giả định: vẫn ghi số âm.",
+          "Kiểm tra lại bằng ΣY = 0."],
         hint: rc.kind === "X" ? "Chưa đúng. Viết ΣX = 0 (sang phải: dấu +)."
           : rc.kind === "C" ? "Chưa đúng. Viết Σm tại ngàm (ngược chiều kim đồng hồ: dấu +)."
           : r.type !== "goi" ? "Chưa đúng. Với ngàm, viết ΣY = 0: chỉ còn một ẩn " + rc.html + " (lực hướng lên: dấu +)."
           : "Chưa đúng. Dùng phương trình mômen tại một liên kết (ngược chiều kim đồng hồ: dấu +), rồi ΣY = 0." };
     });
     var text = "<p>" + ex.intro + "</p>" + (ex.convert ? "<p>" + ex.convert + "</p>" : "") +
-      "<p><strong>Yêu cầu:</strong> Xác định phản lực liên kết. Bỏ qua trọng lượng dầm" + (ex.convert ? " (trừ trọng lượng đã cho)" : "") + ".</p>" +
+      "<p><strong>Yêu cầu:</strong> Xác định phản lực liên kết." + (ex.convert ? " Trọng lượng thanh đã đổi thành lực phân bố q ở trên; ngoài ra không có lực nào khác." : " Bỏ qua trọng lượng dầm.") + "</p>" +
       "<p class=\"field-note\">Nhập phản lực <strong>có dấu</strong> theo chiều giả định: X sang phải (+), Y hướng lên (+)" +
       (r.type === "goi" ? "" : ", mômen ngàm ngược chiều kim đồng hồ (+)") + ". Kết quả âm thì nhập dấu trừ. " +
       "Kích thước và chiều tải lấy theo lời giải của giáo trình.</p>";

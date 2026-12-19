@@ -1328,22 +1328,33 @@
           " ở trên), nên " + name + " là lực " + (keo ? "kéo (+)" : "nén (−)") + "." };
     }).concat(r.rows.map(function (q) {
       return { label: NZ + " đoạn " + q.name, unit: "kN", answer: q.N, abs: 0.01, tol: 0, signCheck: true,
-        hint: "Chưa đúng. Đi từ đầu tự do " + pts[0] + ", cộng dồn: kéo (+), nén (−)." };
+        hint: "Chưa đúng. Đi từ đầu tự do " + pts[0] + ", cộng dồn: kéo (+), nén (−).",
+        signWhy: "Đoạn chịu kéo thì " + NZ + " dương, chịu nén thì âm.",
+        fix: ["Kiểm tra lại dấu từng lực ở các ô chọn phía trên (kéo +, nén −).", "Cắt trong đoạn " + q.name + ", giữ phần chứa đầu tự do " + pts[0] + ".",
+          NZ + " đoạn " + q.name + " = tổng các lực trên phần giữ lại, mỗi lực mang dấu đã chọn."] };
     }));
     var Nmax = r.rows.reduce(function (m, q) { return Math.max(m, Math.abs(q.N)); }, 0);
     var dmin = Math.sqrt(4 * Nmax / (Math.PI * allow));
     if (ex.ask === "dmin") {
       qs.push({ label: "Đường kính nhỏ nhất d<sub>min</sub> = √(4·|" + NZ + "|<sub>max</sub> / (π·[σ]))", unit: "cm", answer: dmin, dec: 3, tol: 0.02,
-        hint: "Chưa đúng. Câu này hỏi d<sub>min</sub> tính ra (không phải đường kính chọn theo bước 0,01 cm). Dùng |" + NZ + "|<sub>max</sub> theo trị tuyệt đối, ghi 3 chữ số thập phân." });
-      qs.push({ label: "ΔL<sub>" + t.name + "</sub> khi chọn d = " + ex.dChosen + " cm", unit: "cm", answer: t.dL, tol: 0.04, signCheck: true });
+        hint: "Chưa đúng. Câu này hỏi d<sub>min</sub> tính ra (không phải đường kính chọn theo bước 0,01 cm). Dùng |" + NZ + "|<sub>max</sub> theo trị tuyệt đối, ghi 3 chữ số thập phân.",
+        fix: ["Lấy |" + NZ + "|<sub>max</sub> (trị tuyệt đối, kN).", "F<sub>min</sub> = |" + NZ + "|<sub>max</sub> / [σ] (cm²).", "d<sub>min</sub> = √(4·F<sub>min</sub> / π), ghi 3 chữ số thập phân."] });
+      qs.push({ label: "ΔL<sub>" + t.name + "</sub> khi chọn d = " + ex.dChosen + " cm", unit: "cm", answer: t.dL, tol: 0.04, signCheck: true,
+        hint: "Chưa đúng. Tính ΔL từng đoạn rồi cộng lại, giữ dấu " + NZ + ".", signWhy: "Thanh dãn ra thì ΔL dương, co lại thì âm.",
+        fix: ["Mỗi đoạn: ΔL<sub>i</sub> = " + NZ + "·L<sub>i</sub> / (E·F<sub>i</sub>), " + NZ + " theo kN (giữ dấu), L<sub>i</sub> theo cm, E theo kN/cm², F<sub>i</sub> theo cm².",
+          "Cộng ΔL của các đoạn, giữ nguyên dấu."] });
       text += "<p><strong>Yêu cầu:</strong> a. Nhìn hình, chọn dấu từng lực, rồi tính " + NZ + " từng đoạn. b. Tìm d nhỏ nhất theo điều kiện bền (ghi 3 chữ số thập phân). c. Chọn d = " + ex.dChosen + " cm, tính ΔL<sub>" + t.name + "</sub>.</p>";
     } else {
       var jSig = qs.length;
       qs.push({ label: "|σ<sub>z</sub>|<sub>max</sub> = |" + NZ + "/F| lớn nhất", unit: "kN/cm²", answer: c.maxAbs, limit: allow, limitName: "[σ]",
-        hint: "Chưa đúng. Tính σ<sub>z</sub> = " + NZ + " / F cho từng đoạn (F của đúng đoạn đó), lấy trị tuyệt đối lớn nhất." });
+        hint: "Chưa đúng. Tính σ<sub>z</sub> = " + NZ + " / F cho từng đoạn (F của đúng đoạn đó), lấy trị tuyệt đối lớn nhất.",
+        fix: ["Tính F của từng đoạn theo cm² (tròn đặc: πd²/4).", "σ<sub>z</sub> = " + NZ + " / F cho từng đoạn (kN/cm²).", "Bỏ dấu, lấy số lớn nhất."] });
       qs.push({ label: "Kết luận kiểm tra bền", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }],
         answer: c.ok ? "ok" : "fail", link: jSig, hint: "Chưa đúng. So sánh |σz|max = " + c.maxText + " kN/cm² với [σ] = " + c.allowText + " kN/cm²." });
-      qs.push({ label: "ΔL<sub>" + t.name + "</sub>", unit: "cm", answer: t.dL, tol: 0.04, signCheck: true });
+      qs.push({ label: "ΔL<sub>" + t.name + "</sub>", unit: "cm", answer: t.dL, tol: 0.04, signCheck: true,
+        hint: "Chưa đúng. Tính ΔL từng đoạn rồi cộng lại, giữ dấu " + NZ + ".", signWhy: "Thanh dãn ra thì ΔL dương, co lại thì âm.",
+        fix: ["Mỗi đoạn: ΔL<sub>i</sub> = " + NZ + "·L<sub>i</sub> / (E·F<sub>i</sub>), " + NZ + " theo kN (giữ dấu), L<sub>i</sub> theo cm, E theo kN/cm², F<sub>i</sub> theo cm².",
+          "Cộng ΔL của các đoạn, giữ nguyên dấu."] });
       text += "<p><strong>Yêu cầu:</strong> a. Nhìn hình, chọn dấu từng lực, rồi tính " + NZ + " từng đoạn. b. Tính |σ<sub>z</sub>|<sub>max</sub> và kiểm tra bền. c. Tính biến dạng dọc tuyệt đối ΔL<sub>" + t.name + "</sub>.</p>";
     }
     var solution = "<p><strong>Dấu các lực (đọc trên hình):</strong> " + ex.loads.map(function (ld, i) {

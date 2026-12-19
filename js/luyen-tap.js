@@ -70,6 +70,13 @@
 
   function unitText(q) { return q.unit ? " " + q.unit : ""; }
 
+  // Cách sửa từng bước (q.fix: mảng câu do website soạn), nối sau lời nhắn khi em trả lời sai
+  function fixList(q) {
+    return q.fix && q.fix.length ? "<span class=\"lt-fix-title\">Cách sửa từng bước:</span><ol class=\"lt-fix\">" +
+      q.fix.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ol>" : "";
+  }
+  function nearRel(a, b, tol) { return Math.abs(b) > 1e-12 && Math.abs(a - b) <= tol * Math.abs(b); }
+
   // Ô số. Đáp án chính (giáo trình) là cách 0, các đáp án thay thế (alt) là cách 1, 2…
   // Nếu ô có giới hạn (limit, ví dụ [σ]), số nhập chỉ khớp một cách khi nằm cùng phía giới hạn với số đúng của cách đó.
   // Trả về { ok, msg, x, method, pending } với method = cách khớp (−1 nếu không khớp);
@@ -104,11 +111,25 @@
       return { ok: false, pending: true, x: x, method: -1, msg: q.dec !== undefined
         ? "Câu này yêu cầu ghi " + q.dec + " chữ số thập phân. Hãy ghi đủ rồi kiểm tra lại."
         : "Số của em gần đúng nhưng ghi quá ít chữ số nên chưa chấm được. Hãy ghi ít nhất 3 chữ số có nghĩa." };
-    if (q.signCheck && cands.some(function (c) { return match({ x: -x, dec: p.dec, sig: p.sig }, c, q) === "ok"; }))
-      return { ok: false, x: x, method: -1, msg: "Sai dấu. Trị số đúng nhưng dấu phải ngược lại." };
+    var flipped = cands.some(function (c) { return match({ x: -x, dec: p.dec, sig: p.sig }, c, q) === "ok"; });
+    if (flipped && x < 0 && /\||max/.test(plainTitle(q.label).split("=")[0]))
+      return { ok: false, x: x, method: -1, msg: "Trị số đúng, nhưng ô này hỏi <strong>trị tuyệt đối</strong> (có dấu | |) nên không ghi dấu trừ." };
+    if (q.signCheck && flipped)
+      return { ok: false, x: x, method: -1, msg: "Sai dấu. Trị số đúng nhưng dấu phải ngược lại." + (q.signWhy ? " " + q.signWhy : "") + fixList(q) };
+    // Nguyên nhân thường gặp khi đổi đơn vị (chỉ nêu khi số em nhập khớp đúng hệ số đó)
+    var a = Math.abs(q.answer), ax = Math.abs(x);
+    if (q.unit === "kN/cm²" && a > 1e-9 && nearRel(ax * 100, a, 0.01))
+      return { ok: false, x: x, method: -1, msg: "Số của em nhỏ hơn đáp số đúng 100 lần. " + (!/N/.test(plainTitle(q.label))
+        ? "Nguyên nhân thường gặp: chưa đổi mômen từ kN·m sang kN·cm (1 kN·m = 100 kN·cm)."
+        : "Nguyên nhân thường gặp: tính diện tích F theo mm² thay vì cm² (1 cm² = 100 mm²).") + fixList(q) };
+    if (q.unit === "cm" && q.cubeRoot && a > 1e-9 && nearRel(ax * Math.cbrt(100), a, 0.01))
+      return { ok: false, x: x, method: -1, msg: "Số của em nhỏ hơn đáp số đúng khoảng 4,64 lần (= ∛100). Nguyên nhân thường gặp: chưa đổi mômen từ kN·m sang kN·cm trước khi lấy căn bậc ba." + fixList(q) };
+    var wrongs = q.wrongCoef ? [].concat(q.wrongCoef) : [];
+    for (var w = 0; w < wrongs.length; w++)
+      if (a > 1e-9 && nearRel(ax, a * wrongs[w].ratio, 0.01)) return { ok: false, x: x, method: -1, msg: wrongs[w].msg + fixList(q) };
     if (/^kN/.test(q.unit || "") && Math.abs(q.answer) > 1e-9 && within(Math.abs(x), 1000 * Math.abs(q.answer), { tol: 0.01 }))
       return { ok: false, x: x, method: -1, msg: "Số của em lớn gấp 1000 lần. Có thể em đang ghi theo N. Hãy đổi sang " + q.unit + " (1 kN = 1000 N)." };
-    return { ok: false, x: x, method: -1, msg: q.hint || "Chưa đúng. Xem lại đề hoặc mở đề trong công cụ." };
+    return { ok: false, x: x, method: -1, msg: (q.hint || "Chưa đúng. Xem lại đề hoặc mở đề trong công cụ.") + fixList(q) };
   }
 
   // Ô chọn. Nếu có link (chỉ số ô số cùng bài), lựa chọn phải nhất quán với ô số đó:
@@ -131,13 +152,19 @@
     }
     if (lr.pending)
       return { ok: false, pending: true, msg: "Chưa chấm kết luận: số ở ô " + plainTitle(lq.label).replace(/ =.*$/, "") + " cần ghi thêm chữ số. Nếu ứng suất đúng bằng giới hạn thì vẫn thỏa điều kiện bền." };
-    if (typeof lq.limit === "number" && typeof lr.x === "number" && !atLimit(lr.x, lq)) {
-      var expect = lr.x <= lq.limit ? "ok" : "fail";
+    // Ứng suất so với giới hạn theo trị tuyệt đối (em có thể ghi dấu trừ cho ứng suất nén)
+    var lx = typeof lr.x === "number" ? Math.abs(lr.x) : lr.x;
+    if (typeof lq.limit === "number" && typeof lx === "number" && !atLimit(lx, lq)) {
+      var expect = lx <= lq.limit ? "ok" : "fail";
+      var cell = plainTitle(lq.label).replace(/ =.*$/, "");
       // Ô số sai nhưng kết luận đúng với số em tính: chấm đúng kết luận (lỗi đã trừ ở ô số), nhắc sửa ô số.
       if (!lr.ok && raw === expect)
-        return { ok: true, msg: "Kết luận đúng với số em đã tính. Hãy sửa ô " + plainTitle(lq.label).replace(/ =.*$/, "") + " trước." };
+        return { ok: true, msg: "Kết luận đúng với số em đã tính. Hãy sửa ô " + cell + " trước." };
+      // Ô số sai, kết luận đúng với đáp số nhưng ngược với số em tính: chưa chấm, sửa ô số trước.
+      if (!lr.ok && raw !== expect && answers.indexOf(raw) >= 0)
+        return { ok: false, pending: true, msg: "Kết luận này khớp với đáp số, nhưng không khớp với số em tính ở ô " + cell + ". Hãy sửa ô " + cell + " trước rồi kiểm tra lại." };
       if (raw !== expect)
-        return { ok: false, msg: "Em đã tính được " + fmtIn(lr.x) + (lq.unit ? " " + lq.unit : "") + ". Giá trị này " +
+        return { ok: false, msg: "Em đã tính được " + fmtIn(lx) + (lq.unit ? " " + lq.unit : "") + ". Giá trị này " +
           (expect === "ok" ? "không lớn hơn" : "lớn hơn") + " " + (lq.limitName || "giới hạn") + " = " + fmtIn(lq.limit) + (lq.unit ? " " + lq.unit : "") +
           ". Hãy kiểm tra lại lựa chọn của em." };
     }
@@ -296,7 +323,7 @@
         var raws = [];
         qds.forEach(function (qd) { raws[Number(qd.getAttribute("data-j"))] = qd.querySelector("input, select").value; });
         var res = checkAll(ex.questions, raws);
-        var good = 0, notes = [];
+        var good = 0, notes = [], blanks = 0;
         qds.forEach(function (qd) {
           var jj = Number(qd.getAttribute("data-j")), r = res[jj];
           qd.classList.toggle("is-ok", r.ok);
@@ -304,17 +331,20 @@
           qd.classList.toggle("is-pending", !!r.pending);
           qd.querySelector(".lt-mark").textContent = r.ok ? "✔" : r.pending ? "?" : "✘";
           // Lời nhắn đặt chung bên dưới nhóm ô (lời nhắn do website soạn, có <sub>; số em nhập chỉ hiện qua fmtIn)
-          if (r.msg && (!r.ok || r.msg !== "Đúng."))
+          if (r.empty) blanks++;
+          else if (r.msg && (!r.ok || r.msg !== "Đúng."))
             notes.push("<li class=\"" + (r.ok ? "is-ok" : r.pending ? "is-pending" : "is-wrong") + "\"><span class=\"lt-fb-mark\" aria-hidden=\"true\">" +
               (r.ok ? "✔" : r.pending ? "?" : "✘") + "</span><span><strong>" + ex.questions[jj].label.replace(/\s*=\s*$/, "") + ":</strong> " + r.msg + "</span></li>");
           if (r.ok) good++;
         });
+        // Ô bỏ trống: gộp thành một dòng thay cho nhiều dòng "Hãy nhập một số"
+        if (blanks) notes.push("<li class=\"is-wrong\"><span class=\"lt-fb-mark\" aria-hidden=\"true\">✘</span><span>Còn " + blanks + " ô chưa nhập hoặc chưa chọn.</span></li>");
         fb.innerHTML = notes.join("");
         fb.hidden = !notes.length;
         var n = ex.questions.length, all = good === n;
         var wait = res.some(function (r) { return r.pending; });
         score.textContent = all ? "Đúng " + good + "/" + n + " ô trong bài!" : "Đúng " + good + "/" + n + " ô. Sửa các ô có dấu ✘" +
-          (wait ? ", ghi thêm chữ số ở ô có dấu ?" : "") + " rồi kiểm tra lại.";
+          (wait ? ", đọc lời nhắc ở ô có dấu ?" : "") + " rồi kiểm tra lại.";
         score.className = "lt-score " + (all ? "is-ok" : "is-wrong");
         done[card.getAttribute("data-k")] = all;
         updateBar();
