@@ -148,13 +148,13 @@
             <ul>
               <li>N<sub>z</sub> &gt; 0: kéo (thanh dãn ra). N<sub>z</sub> &lt; 0: nén (thanh co lại).</li>
               <li>Vẽ từ đầu tự do đến ngàm: lực kéo (+) nhảy sang phải, lực nén (−) nhảy sang trái.</li>
-              <li>Trên hình: mũi tên hướng ra xa ngàm là kéo, hướng về phía ngàm là nén.</li>
+              <li>Trên hình, ngoại lực có mũi tên hướng ra xa ngàm là lực kéo (+), hướng về phía ngàm là lực nén (−). Đoạn thanh kéo hay nén thì xem dấu của N<sub>z</sub> đoạn đó.</li>
             </ul>
             <p class="sign-row-title">Dòng của bài này trong <a href="index.html#bang-dau">Bảng dấu toàn môn</a>:</p>
             <div class="sign-table-wrap"><table class="sign-table sign-table-mini">
               <thead><tr><th scope="col">Bài · đại lượng</th><th scope="col">Quy tắc dấu</th><th scope="col">Quay ↺ ngược chiều kim đồng hồ thì</th></tr></thead>
               <tbody>
-                <tr><th scope="row" data-label="Bài · đại lượng"><span class="sign-mod">Kéo – nén</span> Nội lực N<sub>z</sub></th><td data-label="Quy tắc dấu">Kéo (+): thanh dãn ra, mũi tên hướng ra xa ngàm. Nén (−): mũi tên hướng về phía ngàm.</td><td data-label="Quay ↺ ngược chiều kim đồng hồ thì"><span class="sign-na">không dùng</span></td></tr>
+                <tr><th scope="row" data-label="Bài · đại lượng"><span class="sign-mod">Kéo – nén</span> Nội lực N<sub>z</sub></th><td data-label="Quy tắc dấu">N<sub>z</sub> &gt; 0: đoạn chịu kéo (dãn ra). N<sub>z</sub> &lt; 0: đoạn chịu nén (co lại). Ngoại lực: mũi tên ra xa ngàm là bước nhảy (+), về phía ngàm là bước nhảy (−).</td><td data-label="Quay ↺ ngược chiều kim đồng hồ thì"><span class="sign-na">không dùng</span></td></tr>
               </tbody>
             </table></div>
           </div>
@@ -221,7 +221,9 @@
             <img class="rule-svg tikz-fig" src="hinh/kn-01.svg" width="253" height="132" alt="Mặt cắt ngang chỉ có lực dọc N z, phần thanh phía dưới chịu lực P" loading="lazy" decoding="async">
             <h3>2. Nội lực N<sub>z</sub> là gì?</h3>
             <p>Thanh chịu kéo (nén) đúng tâm khi trên mặt cắt ngang <strong>chỉ có duy nhất một thành phần nội lực</strong> là <strong>lực dọc N<sub>z</sub></strong>.</p>
-            <p>N<sub>z</sub> là lực bên trong thanh, nằm dọc theo trục thanh. Cách tìm: cắt thanh, giữ một phần, cộng các lực trên phần đó.</p>
+            <p>N<sub>z</sub> là lực bên trong thanh, nằm dọc theo trục thanh. Cách tìm: cắt thanh, <strong>giữ phần có đầu tự do</strong> (phần này không có phản lực ngàm chưa biết).
+              N<sub>z</sub> = <strong>tổng đại số</strong> các lực trên phần đó: lực hướng ra xa mặt cắt mang dấu (+), hướng vào mặt cắt mang dấu (−).</p>
+            <p class="card-note">Ví dụ: phần dưới mặt cắt có lực kéo 60 kN và lực nén 30 kN thì N<sub>z</sub> = +60 − 30 = +30 kN (không phải 90 kN).</p>
           </article>
 
           <article class="rule-card">
@@ -247,8 +249,8 @@
         <div class="nz-rules">
           <img class="tikz-fig nz-rules-fig" src="hinh/kn-25.svg" width="257" height="259" alt="Thanh đứng, ngàm ở trên, đầu tự do ở dưới; lực P1 kéo hướng xuống, lực P2 nén hướng lên. Biểu đồ N z vẽ từ dưới lên: bắt đầu tại trục, nhảy sang phải một đoạn P1 (dương), nhảy sang trái một đoạn P2 (âm), không đổi giữa các lực, đến ngàm trở về trục. Các số 1 đến 7 đánh dấu 7 quy tắc." loading="lazy" decoding="async">
           <ol class="nz-rules-list">
-            <li><strong>Vẽ từ đầu tự do đến ngàm:</strong> bắt đầu ở đầu tự do (ở dưới), đi dần lên ngàm (ở trên).</li>
-            <li><strong>Bắt đầu tại trục:</strong> ở đầu tự do <span class="no-wrap">(<span class="tex-inline" data-tex="N_z = 0">N<sub>z</sub> = 0</span>)</span>.</li>
+            <li><strong>Vẽ từ đầu tự do đến ngàm:</strong> trên website đầu tự do luôn ở dưới, ngàm ở trên. Trong đề, đầu tự do có thể ở trên: hãy tìm đầu <strong>không</strong> gắn ngàm và bắt đầu từ đó.</li>
+            <li><strong>Bắt đầu tại trục</strong> (giá trị 0) ngay tại mút tự do. Nếu có lực đặt tại mút thì biểu đồ nhảy ngay tại đó.</li>
             <li><strong>Lực tập trung tạo bước nhảy:</strong> trị số bước nhảy bằng trị số lực.</li>
             <li><strong>Lực kéo (hướng ra xa ngàm): dấu (+)</strong>, nhảy sang phải; vùng N<sub>z</sub> &gt; 0 vẽ bên phải trục.</li>
             <li><strong>Lực nén (hướng về phía ngàm): dấu (−)</strong>, nhảy sang trái; vùng N<sub>z</sub> &lt; 0 vẽ bên trái trục.</li>
@@ -261,7 +263,7 @@
           <div class="ext-box-body">
             <img class="rule-svg tikz-fig" src="hinh/kn-10.svg" width="174" height="151" alt="Đoạn có q: biểu đồ là đường thẳng xiên, hàm bậc nhất" loading="lazy" decoding="async">
             <div>
-              <p>Trên đoạn <strong>có lực phân bố q</strong>, N<sub>z</sub> là <strong>đường thẳng xiên</strong> (hàm bậc nhất).</p>
+              <p>Trên đoạn có lực dọc <strong>phân bố đều q</strong> (khác 0), N<sub>z</sub> là <strong>đường thẳng xiên</strong> (hàm bậc nhất) nối giữa hai lực tập trung.</p>
               <p class="card-note">Công cụ bên dưới chưa hỗ trợ q.</p>
             </div>
           </div>
@@ -278,12 +280,14 @@
           <article class="rule-card">
             <img class="rule-svg tikz-fig" src="hinh/kn-12.svg" width="253" height="121" alt="Lực dọc N z trên mặt cắt ngang có diện tích F" loading="lazy" decoding="async">
             <h3>1. Công thức</h3>
-            <p>Ứng suất trên mặt cắt ngang là ứng suất pháp σ<sub>z</sub>:</p>
+            <p><strong>Ứng suất</strong> là nội lực phân bố tại mọi điểm trên mặt cắt ngang, tức nội lực trên một đơn vị diện tích.
+              Trong thanh kéo (nén) đúng tâm, đó là ứng suất pháp σ<sub>z</sub>:</p>
             <p class="formula" data-tex="\sigma_z = \dfrac{N_z}{F}">σ<sub>z</sub> = N<sub>z</sub> / F</p>
             <ul class="sign-list">
               <li><strong>N<sub>z</sub></strong>: lực dọc (nội lực dọc trên đoạn).</li>
-              <li><span class="tex-inline" data-tex="F">F</span>: diện tích mặt cắt ngang.</li>
+              <li><span class="tex-inline" data-tex="F">F</span>: diện tích mặt cắt ngang. Chữ nhật cạnh a, b: <span class="tex-inline" data-tex="F = a\times b">F = a × b</span>. Tròn đặc đường kính d: <span class="tex-inline" data-tex="F = \dfrac{\pi d^2}{4}">F = πd²/4</span>.</li>
             </ul>
+            <p class="card-note">Nhớ đổi d sang cm (20 mm = 2 cm). Website dùng π đầy đủ; ví dụ trong sách đôi khi lấy π ≈ 3,14 nên chữ số cuối có thể chênh một chút.</p>
           </article>
 
           <article class="rule-card">
@@ -348,8 +352,28 @@
               <li><span class="tex-inline" data-tex="\left|\sigma_z\right|_{\max} &gt; [\sigma]">|σ<sub>z</sub>|<sub>max</sub> &gt; [σ]</span>: <strong>Thanh không thỏa điều kiện bền.</strong></li>
             </ul>
             <p>Nếu <span class="tex-inline" data-tex="\left|\sigma_z\right|_{\max} = [\sigma]">|σ<sub>z</sub>|<sub>max</sub> = [σ]</span> thì thanh <strong>vẫn thỏa</strong> điều kiện bền.</p>
-            <p class="card-note">Ở đây bạn luyện dạng <strong>kiểm tra bền</strong>. Thực hành ở phần <a href="#tu-tao-nz">Tự tạo bài toán</a>: tính ứng suất từng đoạn, rồi nhập [σ].</p>
+            <p class="card-note">Thực hành kiểm tra bền ở phần <a href="#tu-tao-nz">Tự tạo bài toán</a>: tính ứng suất từng đoạn, rồi nhập [σ].</p>
           </article>
+        </div>
+        <div class="tiers">
+          <section class="tier tier-remember" aria-labelledby="kn-tier-1">
+            <h4 class="tier-title" id="kn-tier-1">Em cần nhớ: ba bài toán theo điều kiện bền</h4>
+            <ul>
+              <li><strong>Bài toán 1 · Kiểm tra bền:</strong> <span class="tex-inline" data-tex="\left|\sigma_z\right|_{\max} = \left|\dfrac{N_z}{F}\right|_{\max} \le [\sigma]">|σ<sub>z</sub>|<sub>max</sub> ≤ [σ]</span>.</li>
+              <li><strong>Bài toán 2 · Chọn kích thước:</strong> <span class="tex-inline" data-tex="F \ge \dfrac{\left|N_z\right|_{\max}}{[\sigma]}">F ≥ |N<sub>z</sub>|<sub>max</sub> / [σ]</span>, rồi suy ra kích thước.</li>
+              <li><strong>Bài toán 3 · Tải trọng cho phép:</strong> <span class="tex-inline" data-tex="\left|N_z\right|_{\max} \le F\cdot[\sigma]">|N<sub>z</sub>|<sub>max</sub> ≤ F·[σ]</span>, rồi suy ra tải trọng.</li>
+              <li>Áp dụng cho vật liệu dẻo: [σ]<sub>k</sub> = [σ]<sub>n</sub> = [σ].</li>
+            </ul>
+          </section>
+          <section class="tier tier-do" aria-labelledby="kn-tier-2">
+            <h4 class="tier-title" id="kn-tier-2">Em làm theo: tìm d nhỏ nhất (tròn đặc)</h4>
+            <ol>
+              <li>Vẽ biểu đồ N<sub>z</sub>, lấy |N<sub>z</sub>|<sub>max</sub> (trị tuyệt đối).</li>
+              <li>Tính <span class="tex-inline" data-tex="F_{\min} = \dfrac{\left|N_z\right|_{\max}}{[\sigma]}">F<sub>min</sub> = |N<sub>z</sub>|<sub>max</sub> / [σ]</span>.</li>
+              <li>Từ <span class="tex-inline" data-tex="F = \dfrac{\pi d^2}{4}">F = πd²/4</span> suy ra <span class="tex-inline" data-tex="d_{\min} = \sqrt{\dfrac{4F_{\min}}{\pi}}">d<sub>min</sub> = √(4F<sub>min</sub>/π)</span>.</li>
+              <li>Khi <strong>chọn</strong> đường kính, làm tròn <strong>lên</strong> (không làm tròn xuống, vì d nhỏ hơn d<sub>min</sub> làm σ vượt [σ]).</li>
+            </ol>
+          </section>
         </div>
       </div>
     </section>
@@ -369,14 +393,14 @@
 
           <article class="rule-card">
             <h3>2. Công thức tính ΔL</h3>
-            <p><strong>Cách chính:</strong> tính từng đoạn có N<sub>z</sub> không đổi, giữ dấu N<sub>z</sub>, rồi cộng các đoạn lại.</p>
+            <p><strong>Cách chính:</strong> chia thanh thành các đoạn có N<sub>z</sub>, E và F <strong>cùng không đổi</strong>; tính từng đoạn, giữ dấu N<sub>z</sub>, rồi cộng các đoạn lại.</p>
             <p class="formula" data-tex="\Delta L_i = \dfrac{N_{zi} \cdot L_i}{E \cdot F_i}">ΔL<sub>i</sub> = N<sub>zi</sub> · L<sub>i</sub> / (E · F<sub>i</sub>)</p>
             <p><strong>Cách thứ hai:</strong> dùng diện tích biểu đồ N<sub>z</sub>.</p>
             <p class="formula" data-tex="\Delta L = \sum \dfrac{S_{N_{zi}}}{E \cdot F_i}">ΔL = Σ S<sub>Nzi</sub> / (E · F<sub>i</sub>)</p>
             <ul class="sign-list">
               <li>S<sub>Nzi</sub>: diện tích biểu đồ N<sub>z</sub> trên từng đoạn; E: môđun đàn hồi; F<sub>i</sub>: diện tích mặt cắt.</li>
             </ul>
-            <p class="card-note">Đơn vị trên website: N<sub>z</sub> (kN), L (cm), E (kN/cm²), F (cm²) → ΔL (cm). Nhớ đổi chiều dài từ m sang cm.</p>
+            <p class="card-note">Đơn vị trên website: N<sub>z</sub> (kN), L<sub>i</sub> (cm), E (kN/cm²), F (cm²) → ΔL (cm). Nhớ đổi chiều dài từ m sang cm.</p>
           </article>
 
           <article class="rule-card">
@@ -384,13 +408,13 @@
             <h3>3. Biến dạng dọc tương đối ε</h3>
             <p>Là biến dạng dọc tuyệt đối trên <strong>một đơn vị chiều dài</strong> của trục thanh:</p>
             <p class="formula" data-tex="\varepsilon = \dfrac{\Delta L}{L}">ε = ΔL / L</p>
-            <p class="card-note">ε không có đơn vị (ΔL và L cùng đơn vị cm).</p>
+            <p class="card-note">ε không có đơn vị (ΔL và L cùng đơn vị cm). Với thanh nhiều đoạn, ΔL/L của cả thanh chỉ là biến dạng <strong>trung bình</strong>; mỗi đoạn có ε<sub>i</sub> = ΔL<sub>i</sub>/L<sub>i</sub> riêng.</p>
           </article>
 
           <article class="rule-card">
             <img class="rule-svg tikz-fig" src="hinh/kn-22.svg" width="253" height="97" alt="Đồ thị đường thẳng: sigma tỷ lệ thuận với epsilon, sigma bằng E nhân epsilon" loading="lazy" decoding="async">
             <h3>4. Định luật Hooke</h3>
-            <p>Thanh chịu kéo (nén) đúng tâm thì ứng suất pháp σ <strong>tỷ lệ thuận</strong> với biến dạng dọc tương đối ε:</p>
+            <p>Trong miền đàn hồi tuyến tính (lực chưa vượt giới hạn, giáo trình mục 5.2.2–5.2.3), thanh chịu kéo (nén) đúng tâm có ứng suất pháp σ <strong>tỷ lệ thuận</strong> với biến dạng dọc tương đối ε, áp dụng cho <strong>từng đoạn</strong>:</p>
             <p class="formula" data-tex="\sigma_z = E \cdot \varepsilon_z">σ<sub>z</sub> = E · ε<sub>z</sub></p>
             <p class="card-note">Đồ thị σ – ε: Hình 7.10 trong giáo trình. Các ví dụ thép của giáo trình dùng <span class="tex-inline" data-tex="E = 2 \cdot 10^{4}">E = 2·10⁴</span> kN/cm². Thực hành ở phần <a href="#tu-tao-nz">Tự tạo bài toán</a> (sau khi tính ứng suất).</p>
           </article>
@@ -432,7 +456,8 @@
             <fieldset class="field-group">
               <legend>Lực tập trung dọc trục</legend>
               <p class="field-note">Với mỗi lực, chọn rõ <strong>Kéo (+)</strong> hoặc <strong>Nén (−)</strong>. Dấu của tải dùng trong bài được xác định theo lựa chọn này.</p>
-              <p class="field-note">Lực kéo làm đoạn thanh dãn ra, lực nén làm co lại. Trên hình: mũi tên hướng ra xa ngàm là kéo, hướng về ngàm là nén.</p>
+              <p class="field-note">Mũi tên cho biết chiều của lực đặt vào thanh: hướng ra xa ngàm là lực kéo (+), hướng về ngàm là lực nén (−). Muốn biết một đoạn đang kéo hay nén, hãy cắt qua đoạn đó và tính nội lực N<sub>z</sub>.
+                Lực đặt giữa thanh được vẽ bằng hai mũi tên song song hai bên thanh: cả hai cùng biểu diễn <strong>một</strong> lực P.</p>
               <div id="nz-loads" class="load-list"></div>
               <button type="button" class="btn btn-outline btn-small" id="nz-add">+ Thêm lực</button>
               <p class="field-error" id="nz-err-loads"></p>
