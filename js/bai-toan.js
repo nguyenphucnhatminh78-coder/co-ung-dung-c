@@ -965,7 +965,7 @@
         body: fyIntro +
           "<p class=\"eq-line\">ΣY = 0: " + joinTerms(fySym) + " = 0 ⇔ " + joinTerms(fyNum) + " = 0</p>" +
           "<p>Ngàm chỉ có một phản lực thẳng đứng nên phương trình này chỉ có <strong>1 ẩn</strong>.</p>" +
-          "<p class=\"eq-line\">→ " + YA + " = " + joinTerms(flip(fyLoadsNum)) + " = <strong>" + fmt(r.Y) + " kN</strong></p>"
+          "<p class=\"eq-line\">→ " + YA + " = " + (fyLoadsNum.length > 1 ? joinTerms(flip(fyLoadsNum)) + " = " : "") + "<strong>" + fmt(r.Y) + " kN</strong></p>"
       });
     }
 
@@ -1037,7 +1037,7 @@
     var scale = Math.max(1, r.forces.reduce(function (s, f) { return s + Math.abs(f.Fy) * r.L; }, 0) +
       r.moms.reduce(function (s, m) { return s + Math.abs(m.M); }, 0));
     var ok = Math.abs(r.check) < 1e-6 * scale;
-    var exact = Math.abs(shown) < 1e-9 * scale;
+    var exact = Math.abs(shown) < 1e-9 * scale || fmt(shown) === "0" || fmt(shown) === "−0";
     var checkLine = "<p class=\"eq-line\">Σm<sub>" + B + "</sub> = " + joinTerms(chk) + " = " +
       (!ok ? fmt(r.check) + " ✘" : exact ? "0 ✔" : fmt(shown) + " ≈ 0 ✔") + "</p>";
     var fracNote = "";
@@ -1066,7 +1066,8 @@
     var up = "dương → hướng lên, đúng chiều giả định.";
     var down = "âm → chiều thực hướng xuống, ngược chiều giả định.";
     var items = ["<li><strong>" + XA + " = " + fmt(r.X) + (Math.abs(r.X) < 5e-4 ? "" : " kN") + "</strong>" +
-      (Math.abs(r.X) < 5e-4 ? " – không có lực nằm ngang nên liên kết không chịu lực theo phương ngang." : " – " + direction(r.X, "dương → hướng sang phải, đúng chiều giả định.", "âm → chiều thực hướng sang trái, ngược chiều giả định.")) + "</li>",
+      (Math.abs(r.X) < 5e-4 ? (noH ? " – không có lực nằm ngang nên liên kết không chịu lực theo phương ngang."
+        : " – tổng thành phần ngang của các lực chủ động bằng 0 nên liên kết không chịu lực theo phương ngang.") : " – " + direction(r.X, "dương → hướng sang phải, đúng chiều giả định.", "âm → chiều thực hướng sang trái, ngược chiều giả định.")) + "</li>",
       "<li><strong>" + YA + " = " + fmt(r.Y) + " kN</strong> – " + direction(r.Y, up, down) + "</li>"];
     if (goi) items.push("<li><strong>" + YB + " = " + fmt(r.Y2) + " kN</strong> – " + direction(r.Y2, up, down) + "</li>");
     else items.push("<li><strong>" + MA + " = " + fmt(r.mA) + " kN·m</strong> – " +
@@ -1074,8 +1075,7 @@
     var negY = (r.Y < -5e-4) || (goi && r.Y2 < -5e-4);
     var negNote = negY
       ? "<p class=\"field-note\">Phản lực thẳng đứng âm nghĩa là liên kết phải <strong>kéo dầm xuống</strong>. Kết quả này đúng với liên kết giữ được cả hai chiều " +
-        "(bản lề, gối có neo). Nếu gối chỉ tựa một phía, không có neo, thì dầm có thể bị nhấc khỏi gối (mất tiếp xúc), cần kiểm tra lại. " +
-        "Dây mềm chỉ chịu kéo.</p>"
+        "(bản lề, gối có neo). Nếu gối chỉ tựa một phía, không có neo, thì dầm có thể bị nhấc khỏi gối (mất tiếp xúc), cần kiểm tra lại.</p>"
       : "";
     steps.push({
       title: "Kết luận",
@@ -1374,7 +1374,10 @@
     if (continueBtn) {
       continueBtn.addEventListener("click", function () {
         fill(GUIDED);
-        if (submit()) setReleased(true);
+        if (submit()) {
+          setReleased(true);
+          setMessage("Đã hiện phản lực. Xem cách lập phương trình bên dưới.", "ok");
+        }
       });
     }
 

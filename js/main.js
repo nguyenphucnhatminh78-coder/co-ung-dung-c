@@ -67,8 +67,8 @@
       q: "Ngàm phẳng có những phản lực nào?",
       options: [
         "Chỉ có X và Y",
-        "X, Y và mômen M",
-        "Chỉ có mômen M",
+        "X, Y và mômen m",
+        "Chỉ có mômen m",
         "Chỉ có một lực N"
       ],
       answer: 1,
