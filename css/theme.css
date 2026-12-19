@@ -3453,3 +3453,14 @@ h4 .sym .katex {
   padding-top: 12px;
   border-top: 1px solid var(--c-line);
 }
+
+/* Thước so sánh (σ, τ, θ với giới hạn): hai thanh dùng chung một vùng vẽ (rà soát lần 3, trang 4).
+   Cột tên và cột giá trị có bề rộng cố định nên hai giá trị bằng nhau thì hai đầu thanh và vạch giới hạn thẳng hàng. */
+.tau-meter-row {
+  grid-template-columns: 4.2em minmax(0, 1fr) 8em;
+}
+
+.tau-meter-val {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

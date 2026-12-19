@@ -276,9 +276,16 @@
     return (x < 0 ? "−" : "") + s.replace(".", ",");
   }
 
+  // So sánh với giới hạn cho phép: a ≤ b. Chỉ bỏ sai số biểu diễn số thực của máy (tương đối 10⁻¹²),
+  // ví dụ 972/108 = 9,000000000000002 vẫn là 9 (rà soát lần 3). Không phải dung sai kỹ thuật.
+  function leqLimit(a, b) {
+    return a <= b || Math.abs(a - b) <= 1e-12 * Math.max(Math.abs(a), Math.abs(b));
+  }
+  function sameNum(a, b) { return a === b || Math.abs(a - b) <= 1e-12 * Math.max(Math.abs(a), Math.abs(b)); }
+
   function fmtPair(a, b) {
     var d = 3;
-    while (d < 15 && a !== b && fmtD(a, d) === fmtD(b, d)) d++;
+    while (d < 15 && !sameNum(a, b) && fmtD(a, d) === fmtD(b, d)) d++;
     return { a: fmtD(a, d), b: fmtD(b, d), digits: d, extra: d > 3 };
   }
 
@@ -288,7 +295,7 @@
    */
   function checkStrength(stressResult, allow) {
     var maxAbs = stressResult.maxAbs;
-    var ok = maxAbs <= allow;
+    var ok = leqLimit(maxAbs, allow);
     var shown = fmtPair(maxAbs, allow);
     return { maxAbs: maxAbs, allow: allow, ok: ok, sign: ok ? "≤" : ">",
       maxText: shown.a, allowText: shown.b, digits: shown.digits, extraDigits: shown.extra,
