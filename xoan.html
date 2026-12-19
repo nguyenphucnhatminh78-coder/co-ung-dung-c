@@ -132,7 +132,7 @@
           </div>
           <p class="path-title">Học theo 5 bước</p>
           <ol class="path-steps">
-            <li><a class="path-step" href="#momen-xoan"><span class="path-num">1</span><span class="path-body"><strong>Tìm mômen xoắn M<sub>z</sub></strong><span>Dùng mặt cắt: M<sub>z</sub> = tổng đại số các mômen xoắn ở phần đang xét.</span></span></a></li>
+            <li><a class="path-step" href="#momen-xoan"><span class="path-num">1</span><span class="path-body"><strong>Tìm mômen xoắn M<sub>z</sub></strong><span>Dùng mặt cắt, xét phần bên trái: M<sub>z</sub> = tổng đại số các mômen xoắn ở phần đó.</span></span></a></li>
             <li><a class="path-step" href="#bieu-do-momen-xoan"><span class="path-num">2</span><span class="path-body"><strong>Vẽ biểu đồ M<sub>z</sub></strong><span>Đi từ trái sang phải; mômen tập trung tạo bước nhảy.</span></span></a></li>
             <li><a class="path-step" href="#ung-suat-tiep"><span class="path-num">3</span><span class="path-body"><strong>Tính ứng suất tiếp</strong><span><span class="tex-inline" data-tex="\tau_{\max} = \dfrac{|M_z|}{W_o}">τ<sub>max</sub> = |M<sub>z</sub>| / W<sub>o</sub></span>.</span></span></a></li>
             <li><a class="path-step" href="#dieu-kien-ben"><span class="path-num">4</span><span class="path-body"><strong>Kiểm tra bền</strong><span><span class="tex-inline" data-tex="\tau_{\max} \le [\tau]">τ<sub>max</sub> ≤ [τ]</span>.</span></span></a></li>
@@ -146,13 +146,14 @@
               <li>Vẽ từ trái sang phải: mômen (+) nhảy lên, (−) nhảy xuống; đến ngàm biểu đồ trở về trục.</li>
               <li>Góc xoắn φ dương: mặt cắt xoay theo chiều kim đồng hồ (cách ghi của giáo trình).</li>
               <li>Mẹo đọc hình của website: mũi tên mômen ở mặt trước trục hướng lên ↑ là (+), hướng xuống ↓ là (−).</li>
+              <li>Kiểm tra bền và cứng dùng độ lớn |M<sub>z</sub>| của từng đoạn. Tính góc xoắn tổng thì giữ dấu M<sub>z</sub>.</li>
             </ul>
             <p class="sign-row-title">Dòng của bài này trong <a href="index.html#bang-dau">Bảng dấu toàn môn</a>:</p>
             <div class="sign-table-wrap"><table class="sign-table sign-table-mini">
               <thead><tr><th scope="col">Bài · đại lượng</th><th scope="col">Quy tắc dấu</th><th scope="col">Quay ↺ ngược chiều kim đồng hồ thì</th></tr></thead>
               <tbody>
                 <tr><th scope="row" data-label="Bài · đại lượng"><span class="sign-mod">Xoắn</span> Mômen xoắn M<sub>z</sub></th><td data-label="Quy tắc dấu">Nhìn vào mặt cắt thấy mômen quay ↺ là (+). Mẹo đọc hình: mũi tên ở mặt trước trục hướng lên ↑ là (+).</td><td data-label="Quay ↺ ngược chiều kim đồng hồ thì"><strong>(+)</strong></td></tr>
-                <tr class="sign-flip"><th scope="row" data-label="Bài · đại lượng"><span class="sign-mod">Xoắn</span> Góc xoắn φ</th><td data-label="Quy tắc dấu">φ &gt; 0: mặt cắt xoay theo chiều kim đồng hồ ↻ (cách ghi của giáo trình).</td><td data-label="Quay ↺ ngược chiều kim đồng hồ thì"><strong>(−), ngược với M<sub>z</sub></strong></td></tr>
+                <tr class="sign-flip"><th scope="row" data-label="Bài · đại lượng"><span class="sign-mod">Xoắn</span> Góc xoắn φ</th><td data-label="Quy tắc dấu">φ &gt; 0: mặt cắt xoay theo chiều kim đồng hồ ↻ (cách ghi của giáo trình).</td><td data-label="Quay ↺ ngược chiều kim đồng hồ thì"><strong>(−)</strong> (cách ghi của giáo trình; khác quy ước dấu M<sub>z</sub> vì đây là cách đọc chiều xoay của kết quả)</td></tr>
               </tbody>
             </table></div>
           </div>
@@ -214,7 +215,7 @@
             <h3>1. Nội lực trong xoắn</h3>
             <p>Trong phần đang xét, nội lực đặc trưng là <strong>mômen xoắn M<sub>z</sub></strong>.</p>
             <p>Mômen xoắn nội lực tại một mặt cắt bằng <strong>tổng đại số các mômen xoắn</strong> tác dụng lên phần thanh đang xét.</p>
-            <p class="term-note"><span class="term-word">Tổng đại số</span> là cộng có kể dấu: mômen (+) thì cộng vào, mômen (−) thì trừ đi.</p>
+            <p class="term-note"><span class="term-word">Tổng đại số</span> là cộng có kể dấu. Trên website, xét <strong>phần bên trái</strong> mặt cắt (đi từ đầu tự do bên trái): mômen (+) thì cộng vào, mômen (−) thì trừ đi.</p>
           </article>
 
           <article class="rule-card" id="momen-xoan">
@@ -388,8 +389,8 @@
             </ul>
             <details class="more-box"><summary>Mở rộng (không bắt buộc để thi): tải trọng cho phép, chọn kích thước</summary>
             <ul class="sign-list">
-              <li><strong>Xác định tải trọng cho phép:</strong> <span class="tex-inline" data-tex="M_z \le [\tau] \cdot W_o">M<sub>z</sub> ≤ [τ] · W<sub>o</sub></span>.</li>
-              <li><strong>Chọn kích thước mặt cắt:</strong> <span class="tex-inline" data-tex="W_o \ge \dfrac{M_z}{[\tau]}">W<sub>o</sub> ≥ M<sub>z</sub> / [τ]</span> ⇒ tròn đặc <span class="tex-inline" data-tex="D \ge \sqrt[3]{\dfrac{M_z}{0{,}2[\tau]}}">D ≥ ∛(M<sub>z</sub> / (0,2[τ]))</span>; tròn rỗng <span class="tex-inline" data-tex="D \ge \sqrt[3]{\dfrac{M_z}{0{,}2(1 - \eta^{4})[\tau]}}">D ≥ ∛(M<sub>z</sub> / (0,2(1 − η⁴)[τ]))</span>.</li>
+              <li><strong>Xác định tải trọng cho phép:</strong> <span class="tex-inline" data-tex="|M_z| \le [\tau] \cdot W_o">|M<sub>z</sub>| ≤ [τ] · W<sub>o</sub></span> cho từng đoạn.</li>
+              <li><strong>Chọn kích thước mặt cắt:</strong> <span class="tex-inline" data-tex="W_o \ge \dfrac{|M_z|}{[\tau]}">W<sub>o</sub> ≥ |M<sub>z</sub>| / [τ]</span> ⇒ tròn đặc <span class="tex-inline" data-tex="D \ge \sqrt[3]{\dfrac{|M_z|}{0{,}2[\tau]}}">D ≥ ∛(|M<sub>z</sub>| / (0,2[τ]))</span>; tròn rỗng (η = d/D cho trước) <span class="tex-inline" data-tex="D \ge \sqrt[3]{\dfrac{|M_z|}{0{,}2(1 - \eta^{4})[\tau]}}">D ≥ ∛(|M<sub>z</sub>| / (0,2(1 − η⁴)[τ]))</span>, rồi d = η·D.</li>
             </ul>
             </details>
             <p class="card-note">Công cụ bên dưới làm được cả 3 dạng. <strong>Chọn kích thước</strong> và <strong>tải trọng cho phép</strong> hiện khi em mở mục Mở rộng của công cụ.</p>
@@ -435,6 +436,7 @@
             <p>Khi trục tròn chịu xoắn, mặt cắt ngang <strong>xoay</strong> quanh trục. Góc xoay giữa hai mặt cắt gọi là <strong>góc xoắn</strong> của đoạn trục đó.</p>
             <p class="formula" data-tex="\varphi = \dfrac{M_z \cdot l}{G \cdot J_\rho}\quad (\text{rad})">φ = M<sub>z</sub> · l / (G · J<sub>ρ</sub>)  (rad)</p>
             <p>Đổi sang độ: nhân <span class="tex-inline" data-tex="\dfrac{180^\circ}{\pi}">180°/π</span> (<span class="tex-inline" data-tex="1\ \text{rad} \approx 57{,}3^\circ">1 rad ≈ 57,3°</span>).</p>
+            <p class="card-note">Áp dụng trên đoạn có M<sub>z</sub>, G và J<sub>ρ</sub> <strong>cùng không đổi</strong> (giáo trình mục 8.1.3.2). Vì vậy phải chia đoạn tại mômen tập trung và tại chỗ đổi tiết diện.</p>
             <p class="card-note">Đơn vị trên website: M<sub>z</sub> (kN·cm), l (cm), G (kN/cm²), J<sub>ρ</sub> (cm⁴) → φ (rad).</p>
           </article>
 
@@ -458,7 +460,7 @@
             <p class="formula" data-tex="\theta = \dfrac{M_z}{G \cdot J_\rho}">θ = M<sub>z</sub> / (G · J<sub>ρ</sub>)</p>
             <ul class="sign-list">
               <li>G: môđun đàn hồi khi trượt. Tích <strong>G·J<sub>ρ</sub></strong> gọi là <strong>độ cứng xoắn</strong>.</li>
-              <li>Đơn vị: rad/cm hay rad/m; đổi ra độ/m thì nhân <span class="tex-inline" data-tex="\dfrac{180^\circ}{\pi}">180°/π</span>.</li>
+              <li>Đơn vị: với M<sub>z</sub> (kN·cm), G (kN/cm²), J<sub>ρ</sub> (cm⁴) thì θ ra <strong>rad/cm</strong>. Nhân 100 được rad/m; nhân tiếp <span class="tex-inline" data-tex="\dfrac{180^\circ}{\pi}">180°/π</span> được độ/m.</li>
             </ul>
             <p class="card-note">Các ví dụ của giáo trình thường dùng <span class="tex-inline" data-tex="G = 8 \cdot 10^{3}">G = 8·10³</span> kN/cm².</p>
           </article>
@@ -470,7 +472,8 @@
             <p class="formula" data-tex="\theta_{\max} = \dfrac{|M_z|}{G \cdot J_\rho} \le [\theta]">θ<sub>max</sub> = |M<sub>z</sub>| / (G · J<sub>ρ</sub>) ≤ [θ]</p>
             <ul class="sign-list">
               <li>[θ] cho trong sổ tay kỹ thuật; thường <span class="tex-inline" data-tex="[\theta] = 0{,}15">[θ] = 0,15</span> độ/m.</li>
-              <li>Ba dạng: kiểm tra cứng; tải trọng cho phép <span class="tex-inline" data-tex="M_z \le [\theta] \cdot G \cdot J_\rho">M<sub>z</sub> ≤ [θ]·G·J<sub>ρ</sub></span>; chọn kích thước <span class="tex-inline" data-tex="D \ge \sqrt[4]{\dfrac{M_z}{0{,}1 \cdot G \cdot [\theta]}}">D ≥ ∜(M<sub>z</sub> / (0,1·G·[θ]))</span>.</li>
+              <li>Ba dạng: kiểm tra cứng; tải trọng cho phép <span class="tex-inline" data-tex="|M_z| \le [\theta] \cdot G \cdot J_\rho">|M<sub>z</sub>| ≤ [θ]·G·J<sub>ρ</sub></span> cho từng đoạn; chọn kích thước trục <strong>đặc</strong> <span class="tex-inline" data-tex="D \ge \sqrt[4]{\dfrac{|M_z|}{0{,}1 \cdot G \cdot [\theta]}}">D ≥ ∜(|M<sub>z</sub>| / (0,1·G·[θ]))</span>; trục <strong>rỗng</strong> <span class="tex-inline" data-tex="D \ge \sqrt[4]{\dfrac{|M_z|}{0{,}1 \cdot G \cdot [\theta](1-\eta^4)}}">D ≥ ∜(|M<sub>z</sub>| / (0,1·G·[θ]·(1 − η⁴)))</span>.</li>
+              <li>Trong công thức chọn D, [θ] phải đổi sang <strong>rad/cm</strong> khi M<sub>z</sub> tính bằng kN·cm và G bằng kN/cm² (độ/m × π/180 ÷ 100).</li>
             </ul>
             <p class="card-note">Công cụ bên dưới làm được cả 3 dạng: <strong>kiểm tra cứng</strong>, <strong>chọn kích thước</strong> (đường kính D), <strong>tìm tải trọng cho phép</strong> (từng đoạn). Nhớ đổi θ và [θ] về <strong>cùng đơn vị</strong> trước khi so sánh.</p>
           </article>
@@ -481,6 +484,7 @@
             <li>1 kN·m = 100 kN·cm</li>
             <li>rad/cm × 100 = rad/m</li>
             <li>rad × 57,3 = độ</li>
+            <li>rad/cm × 100 × 57,3 = độ/m</li>
           </ul>
         </div>
       </div>
