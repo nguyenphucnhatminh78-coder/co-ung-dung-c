@@ -550,4 +550,13 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
     Ghi chú ô lực: mũi tên cho biết chiều lực đặt vào thanh, muốn biết đoạn kéo hay nén thì tính N<sub>z</sub>; hai mũi tên song song cùng biểu diễn một lực P.
   - Lời giải Bài 4 (Hình 7.18): "d<sub>min</sub> = 1,954 cm (sách làm tròn ghi 1,95 cm). Khi chọn đường kính phải làm tròn lên…".
   - Ghi chú: docs/02 mục 8 điểm 8 ghi vùng dương "phía trên trục" (thanh nằm ngang); website vẽ thanh đứng nên vùng dương ở **bên phải** trục (A8/B4).
+- C4 (19/12/2026, rà soát lần 2 mục 5.04 và lần 3 Xoắn):
+  - Kiểm tra bền, cứng dùng |M<sub>z</sub>| từng đoạn (giáo trình τ<sub>max</sub> = |M<sub>z</sub>|/W<sub>o</sub>); tải trọng cho phép |M<sub>z</sub>| ≤ [τ]W<sub>o</sub>, |M<sub>z</sub>| ≤ [θ]GJ<sub>ρ</sub>;
+    tính góc xoắn tổng thì giữ dấu. Không đặt ký hiệu mới T (giáo trình dùng |M<sub>z</sub>|).
+  - Chọn D theo điều kiện cứng: ghi rõ công thức trục đặc và trục rỗng (×(1 − η⁴)), [θ] đổi sang rad/cm khi dùng kN·cm, kN/cm².
+  - "Tổng đại số": xét phần bên trái mặt cắt (đi từ đầu tự do bên trái).
+  - φ = M<sub>z</sub>·l/(G·J<sub>ρ</sub>) dùng trên đoạn M<sub>z</sub>, G, J<sub>ρ</sub> không đổi (giáo trình 8.1.3.2). θ ra rad/cm; ×100 → rad/m; ×180/π → độ/m.
+  - Bảng dấu φ: bỏ cụm "ngược với M<sub>z</sub>", ghi "(cách ghi của giáo trình; … cách đọc chiều xoay của kết quả)". Hướng nhìn của φ
+    (từ ngàm về đầu tự do) ngoài giáo trình, chưa thêm — chờ giảng viên quyết.
+  - Ví dụ 5, Ví dụ 7 (nút ví dụ giáo trình): hiện bảng đối chiếu tên điểm website ↔ giáo trình sau khi nạp.
 

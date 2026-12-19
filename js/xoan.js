@@ -1686,12 +1686,14 @@
       moments: [{ x: "0", M: "150", sign: "pos" }, { x: "0,5", M: "325", sign: "neg" }, { x: "0,9", M: "75", sign: "neg" }],
       s0: { kind: "dac", D: "50", d: "" }, changes: [], allow: "140000000", dUnit: "mm", sUnit: "Nm2" },
     { label: "Ví dụ 5", note: "Hình 8.15 · N·m, chọn d theo bền, [τ] = 14", L: "1,2", mUnit: "Nm",
+      map: "Tên điểm: A, B, C, D trên website ứng với A, C, D, E trong giáo trình (đoạn AB, BC, CD ứng với AC, CD, DE).",
       moments: [{ x: "0", M: "150", sign: "pos" }, { x: "0,4", M: "280", sign: "neg" }, { x: "0,7", M: "40", sign: "neg" }],
       s0: { kind: "dac", D: "2", d: "" }, changes: [], allow: "14", design: "ben" },
     { label: "Ví dụ 6", note: "Hình 8.16 · trục bậc d₁ = 5, d₂ = 6 · [τ] = 10 · góc xoắn", L: "0,65",
       moments: [{ x: "0", M: "1", sign: "pos" }, { x: "0,2", M: "2,5", sign: "neg" }, { x: "0,5", M: "3,5", sign: "pos" }],
       s0: { kind: "dac", D: "5", d: "" }, changes: [{ x: "0,4", kind: "dac", D: "6", d: "" }], allow: "10", G: "8000" },
     { label: "Ví dụ 7", note: "Hình 8.17 · ngàm A đặt bên phải (đổi chiều trục) · G = 1,15·10⁴", L: "0,8", mUnit: "Nm",
+      map: "Giáo trình đặt ngàm A bên trái; website quay trục 180° để ngàm ở bên phải. A trên website là C trong giáo trình, C trên website là A trong giáo trình; φ<sub>A</sub> trên website là φ<sub>C</sub> của giáo trình. Vì quay trục, chiều mũi tên các mômen trên hình đổi, nhưng M<sub>z</sub> từng đoạn giữ nguyên.",
       moments: [{ x: "0", M: "450", sign: "pos" }, { x: "0,5", M: "250", sign: "neg" }],
       s0: { kind: "dac", D: "3", d: "" }, changes: [{ x: "0,5", kind: "dac", D: "5", d: "" }], allow: "", G: "11500" },
     { label: "Ví dụ 8", note: "Hình 8.18 · d = 75 mm · [τ] = 12 · [θ] = 0,1 rad/m", L: "0,8",
@@ -2763,6 +2765,8 @@
       if (tau.twist && ex.allowTh) document.getElementById("mz-stiff-go").click();
       if (tau.result && ex.design === "ben") document.getElementById("mz-dz-ben").click();
       var blk = document.getElementById("mz-strength");
+      var tmsg = document.getElementById("mz-tau-msg");
+      if (tmsg && ex.map) { tmsg.innerHTML = ex.map; tmsg.className = "form-message is-info"; }
       if (blk && blk.scrollIntoView) blk.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
