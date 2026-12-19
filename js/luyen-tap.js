@@ -70,6 +70,13 @@
 
   function unitText(q) { return q.unit ? " " + q.unit : ""; }
 
+  // Cách sửa từng bước (q.fix: mảng câu do website soạn), nối sau lời nhắn khi em trả lời sai
+  function fixList(q) {
+    return q.fix && q.fix.length ? "<span class=\"lt-fix-title\">Cách sửa từng bước:</span><ol class=\"lt-fix\">" +
+      q.fix.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ol>" : "";
+  }
+  function nearRel(a, b, tol) { return Math.abs(b) > 1e-12 && Math.abs(a - b) <= tol * Math.abs(b); }
+
   // Ô số. Đáp án chính (giáo trình) là cách 0, các đáp án thay thế (alt) là cách 1, 2…
   // Nếu ô có giới hạn (limit, ví dụ [σ]), số nhập chỉ khớp một cách khi nằm cùng phía giới hạn với số đúng của cách đó.
   // Trả về { ok, msg, x, method, pending } với method = cách khớp (−1 nếu không khớp);
@@ -104,11 +111,24 @@
       return { ok: false, pending: true, x: x, method: -1, msg: q.dec !== undefined
         ? "Câu này yêu cầu ghi " + q.dec + " chữ số thập phân. Hãy ghi đủ rồi kiểm tra lại."
         : "Số của em gần đúng nhưng ghi quá ít chữ số nên chưa chấm được. Hãy ghi ít nhất 3 chữ số có nghĩa." };
-    if (q.signCheck && cands.some(function (c) { return match({ x: -x, dec: p.dec, sig: p.sig }, c, q) === "ok"; }))
-      return { ok: false, x: x, method: -1, msg: "Sai dấu. Trị số đúng nhưng dấu phải ngược lại." };
+    var flipped = cands.some(function (c) { return match({ x: -x, dec: p.dec, sig: p.sig }, c, q) === "ok"; });
+    if (flipped && x < 0 && /\|/.test(q.label))
+      return { ok: false, x: x, method: -1, msg: "Trị số đúng, nhưng ô này hỏi <strong>trị tuyệt đối</strong> (có dấu | |) nên không ghi dấu trừ." };
+    if (q.signCheck && flipped)
+      return { ok: false, x: x, method: -1, msg: "Sai dấu. Trị số đúng nhưng dấu phải ngược lại." + (q.signWhy ? " " + q.signWhy : "") + fixList(q) };
+    // Nguyên nhân thường gặp khi đổi đơn vị (chỉ nêu khi số em nhập khớp đúng hệ số đó)
+    var a = Math.abs(q.answer), ax = Math.abs(x);
+    if (q.unit === "kN/cm²" && a > 1e-9 && nearRel(ax * 100, a, 0.01))
+      return { ok: false, x: x, method: -1, msg: "Số của em nhỏ hơn đáp số đúng 100 lần. " + (/M/.test(q.label.replace(/<[^>]*>/g, ""))
+        ? "Nguyên nhân thường gặp: chưa đổi mômen từ kN·m sang kN·cm (1 kN·m = 100 kN·cm)."
+        : "Nguyên nhân thường gặp: tính diện tích F theo mm² thay vì cm² (1 cm² = 100 mm²).") + fixList(q) };
+    if (q.unit === "cm" && q.cubeRoot && a > 1e-9 && nearRel(ax * Math.cbrt(100), a, 0.01))
+      return { ok: false, x: x, method: -1, msg: "Số của em nhỏ hơn đáp số đúng khoảng 4,64 lần (= ∛100). Nguyên nhân thường gặp: chưa đổi mômen từ kN·m sang kN·cm trước khi lấy căn bậc ba." + fixList(q) };
+    if (q.wrongCoef && a > 1e-9 && nearRel(ax, a * q.wrongCoef.ratio, 0.01))
+      return { ok: false, x: x, method: -1, msg: q.wrongCoef.msg + fixList(q) };
     if (/^kN/.test(q.unit || "") && Math.abs(q.answer) > 1e-9 && within(Math.abs(x), 1000 * Math.abs(q.answer), { tol: 0.01 }))
       return { ok: false, x: x, method: -1, msg: "Số của em lớn gấp 1000 lần. Có thể em đang ghi theo N. Hãy đổi sang " + q.unit + " (1 kN = 1000 N)." };
-    return { ok: false, x: x, method: -1, msg: q.hint || "Chưa đúng. Xem lại đề hoặc mở đề trong công cụ." };
+    return { ok: false, x: x, method: -1, msg: (q.hint || "Chưa đúng. Xem lại đề hoặc mở đề trong công cụ.") + fixList(q) };
   }
 
   // Ô chọn. Nếu có link (chỉ số ô số cùng bài), lựa chọn phải nhất quán với ô số đó:

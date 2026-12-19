@@ -1140,9 +1140,21 @@
     r.reactions.forEach(function (rc) {
       if (rc.kind === "X") return;
       qs.push({ label: rc.name, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.05, tol: 0.005, signCheck: true,
+        signWhy: rc.kind === "C" ? "Mômen ngàm ngược chiều kim đồng hồ ghi (+)." : "Phản lực hướng lên ghi (+).",
+        fix: r.model.support.type !== "goi" ? (rc.kind === "C"
+          ? ["Lấy mômen tại ngàm: mỗi lực nhân khoảng cách từ ngàm đến lực. Lực làm dầm quay ngược chiều kim đồng hồ ghi (+), cùng chiều ghi (−); mômen tập trung cộng thẳng.",
+            "Viết Σm = 0 (có cả " + rc.name + ") rồi giải ra " + rc.name + "."]
+          : ["Chiếu mọi lực lên phương đứng: hướng lên ghi (+), hướng xuống ghi (−).", "Viết ΣY = 0. Với ngàm, phương trình này chỉ còn một ẩn " + rc.name + ".",
+            "Giải ra " + rc.name + ". Số âm nghĩa là phản lực thật hướng xuống."]) : ["Vẽ phản lực tại mỗi liên kết, giả định hướng lên (mômen ngàm: ngược chiều kim đồng hồ).",
+          "Lấy mômen tại liên kết còn lại để phương trình chỉ còn một ẩn. Mỗi lực: F × khoảng cách vuông góc đến giá lực; ngược chiều kim đồng hồ ghi (+), cùng chiều ghi (−); mômen tập trung cộng thẳng.",
+          "Giải ra phản lực. Số âm nghĩa là phản lực thật ngược chiều giả định: vẫn ghi số âm.",
+          "Kiểm tra lại bằng ΣY = 0."],
         hint: "Chưa đúng. Lập phương trình mômen tại gối/ngàm (ngược chiều kim đồng hồ dương)." });
     });
-    qs.push({ label: "|" + MX + "|<sub>max</sub>", unit: "kN·m", answer: r.Mmax, abs: 0.05, tol: 0.005, hint: "Chưa đúng. Vẽ " + QY + " rồi " + MX + " (biến thiên = diện tích " + QY + ")." });
+    qs.push({ label: "|" + MX + "|<sub>max</sub>", unit: "kN·m", answer: r.Mmax, abs: 0.05, tol: 0.005, hint: "Chưa đúng. Vẽ " + QY + " rồi " + MX + " (biến thiên = diện tích " + QY + ").",
+      fix: ["Kiểm tra lại phản lực ở các ô trên trước.", "Vẽ " + QY + " từ trái sang phải: tại lực tập trung, " + QY + " nhảy một bước bằng trị số lực.",
+        MX + " tại điểm sau = " + MX + " tại điểm trước + diện tích biểu đồ " + QY + " giữa hai điểm. Tại mômen tập trung, " + MX + " nhảy một bước.",
+        "Ghi " + MX + " ở mọi điểm (cả hai bên bước nhảy), lấy số có trị tuyệt đối lớn nhất."] });
     var sol = "<p><strong>Website:</strong> " + r.reactions.filter(function (rc) { return rc.kind !== "X"; }).map(function (rc) { return reactionLine(rc); }).join("; ") +
       ". |" + MX + "|<sub>max</sub> = " + fmt(r.Mmax) + " kN·m tại " + r.MmaxAt.map(function (w) { return w.at; }).join(", ") + ".</p>";
     var req = "a. Xác định phản lực liên kết. b. Vẽ biểu đồ " + QY + ", " + MX + " (tìm |" + MX + "|<sub>max</sub>).";
@@ -1157,7 +1169,9 @@
       qs.push({ label: "σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub>", unit: "kN/cm²", answer: c.sigma, alt: altS, limit: allow, limitName: "[σ]",
         altMsg: "Đúng nếu em dùng công thức chính xác có π (W<sub>x</sub> = πD³/32). Theo giáo trình (W<sub>x</sub> ≈ 0,1D³): σ<sub>max</sub> = " + c.sText + " kN/cm².",
         altMsgs: cSolid ? [null, "Đúng nếu hiểu mặt cắt là tròn đặc như chữ trong giáo trình. Website hiểu là tròn rỗng: σ<sub>max</sub> = " + c.sText + " kN/cm²."] : null,
-        hint: "Chưa đúng. Đổi |" + MX + "|<sub>max</sub> sang kN·cm (nhân 100), tính W<sub>x</sub> theo giáo trình rồi chia." });
+        hint: "Chưa đúng. Đổi |" + MX + "|<sub>max</sub> sang kN·cm (nhân 100), tính W<sub>x</sub> theo giáo trình rồi chia.",
+        fix: ["Đổi |" + MX + "|<sub>max</sub> sang kN·cm (nhân 100).", "Tính W<sub>x</sub> (cm³): tròn đặc ≈ 0,1D³; vành khăn ≈ 0,1D³(1 − η⁴); chữ nhật = b·h²/6.",
+          "σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub> (kN/cm²)."] });
       qs.push({ label: "Kết luận kiểm tra bền", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }], answer: c.ok ? "ok" : "fail", link: jS,
         mixMsg: "Chưa đúng. Kết luận phải theo cùng cách tính với σmax em đã nhập. Theo giáo trình (0,1D³): σmax = " + c.sText + " " + c.sign + " " + c.aText + " → " + (c.ok ? "thỏa" : "không thỏa") + ".",
         alt: both ? [c.okPi ? "ok" : "fail"] : [], altMsg: "Đúng nếu em tính bằng công thức chính xác có π (σmax = " + fmtD(c.sPi, 3) + "). Theo giáo trình (0,1D³): σmax = " + c.sText + " " + c.sign + " " + c.aText + ".",
@@ -1169,10 +1183,17 @@
     } else if (ex.size) {
       z = chooseSize(r, allow, ex.size.kind, ex.size.kind === "rect" ? ex.size.k : ex.size.eta);
       if (ex.size.kind === "rect") {
-        qs.push({ label: "h<sub>min</sub>", unit: "cm", answer: z.h, tol: 0.02 });
-        qs.push({ label: "b<sub>min</sub>", unit: "cm", answer: z.b, tol: 0.02 });
+        qs.push({ label: "h<sub>min</sub>", unit: "cm", answer: z.h, tol: 0.02, cubeRoot: true,
+          hint: "Chưa đúng. Thay b = k·h vào W<sub>x</sub> = b·h²/6 rồi giải bất phương trình theo h.",
+          fix: ["Đổi |" + MX + "|<sub>max</sub> sang kN·cm (nhân 100).", "W<sub>x</sub> = b·h²/6 với b = k·h, nên W<sub>x</sub> = k·h³/6.",
+            "Từ k·h³/6 ≥ |" + MX + "|<sub>max</sub> / [σ] suy ra h ≥ ∛(6·|" + MX + "|<sub>max</sub> / (k·[σ]))."] });
+        qs.push({ label: "b<sub>min</sub>", unit: "cm", answer: z.b, tol: 0.02, hint: "Chưa đúng. b<sub>min</sub> = k·h<sub>min</sub> (dùng h<sub>min</sub> tính ra, chưa làm tròn)." });
       } else {
-        qs.push({ label: "D<sub>min</sub>", unit: "cm", answer: z.D, tol: 0.02, alt: [z.Dpi] });
+        qs.push({ label: "D<sub>min</sub>", unit: "cm", answer: z.D, tol: 0.02, alt: [z.Dpi], cubeRoot: true,
+          wrongCoef: { ratio: Math.cbrt(0.5), msg: "Số của em nhỏ hơn khoảng 1,26 lần (= ∛2). Nguyên nhân thường gặp: dùng 0,2D³ (W<sub>o</sub> của xoắn) thay cho W<sub>x</sub> ≈ 0,1D³ của uốn." },
+          hint: "Chưa đúng. Từ W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] với W<sub>x</sub> ≈ 0,1D³" + (ex.size.kind === "ring" ? "(1 − η⁴)" : "") + ", giải theo D.",
+          fix: ["Đổi |" + MX + "|<sub>max</sub> sang kN·cm (nhân 100).",
+            "D ≥ ∛(|" + MX + "|<sub>max</sub> / (0,1" + (ex.size.kind === "ring" ? "·(1 − η⁴)" : "") + "·[σ]))."] });
       }
       sol += chooseText(z);
       req += " c. Tính kích thước mặt cắt theo điều kiện bền.";

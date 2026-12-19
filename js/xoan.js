@@ -1777,7 +1777,10 @@
           ", nên " + mName(i + 1) + " là mômen " + (pos ? "dương (+)" : "âm (−)") + "." };
     }).concat(r.rows.map(function (q) {
       return { label: MZ + " đoạn " + q.name, unit: "kN·m", answer: q.Mz, abs: 0.01, tol: 0, signCheck: true,
-        hint: "Chưa đúng. Đi từ đầu tự do " + pts[0] + ": mômen (+) nhảy lên, mômen (−) nhảy xuống." };
+        hint: "Chưa đúng. Đi từ đầu tự do " + pts[0] + ": mômen (+) nhảy lên, mômen (−) nhảy xuống.",
+        fix: ["Kiểm tra lại dấu từng mômen ngoài ở các ô chọn phía trên.", "Bắt đầu từ đầu tự do " + pts[0] + " với " + MZ + " = 0.",
+          "Đi qua mỗi mômen ngoài: mômen (+) thì " + MZ + " nhảy lên đúng bằng trị số của nó, mômen (−) thì nhảy xuống.",
+          "Giá trị sau bước nhảy là " + MZ + " của cả đoạn tiếp theo (không đổi đến mômen kế tiếp)."] };
     }));
     var solution = "<p><strong>Dấu các mômen (đọc trên hình):</strong> " + ex.moments.map(function (m, i) {
         return mName(i + 1) + " " + (m.sign === "pos" ? "dương (+)" : "âm (−)");
@@ -1788,6 +1791,7 @@
       var jT = qs.length;
       qs.push({ label: THMAX + " = |" + MZ + "|<sub>max</sub> / (G·" + JR + ")", unit: "rad/m", answer: t.thetaMax, tol: 0.03, alt: [t.thetaMaxPi],
         hint: "Chưa đúng. Với " + MZ + " theo kN·cm, G theo kN/cm², " + JR + " theo cm⁴ thì θ ra rad/cm; nhân 100 để ra rad/m.",
+        fix: ["Lấy |" + MZ + "|<sub>max</sub>, đổi sang kN·cm (nhân 100).", JR + " ≈ 0,1D⁴ (cm⁴).", THMAX + " = |" + MZ + "|<sub>max</sub> / (G·" + JR + ") ra rad/cm.", "Nhân 100 để ra rad/m."],
         limit: ex.thUnit === "degm" ? null : parseNum(ex.allowTh), limitName: "[θ]" });
       qs.push({ label: "Kết luận kiểm tra cứng", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }],
         answer: cs.ok ? "ok" : "fail", alt: cs.ok !== cs.okPi ? [cs.okPi ? "ok" : "fail"] : [], link: jT, hint: "Chưa đúng. So sánh θmax với [θ] cùng đơn vị rad/m." });
@@ -1799,14 +1803,20 @@
       // Kết luận bền chỉ phụ thuộc τmax: hỏi τmax rồi chấm kết luận theo đúng số em nhập (rà soát lần 3).
       var jTau = qs.length;
       qs.push({ label: TMAX + " = |" + MZ + "|<sub>max</sub> / " + WO, unit: "kN/cm²", answer: c.maxTau, alt: [c.piMax], limit: allow, limitName: "[τ]",
-        hint: "Chưa đúng. Tính " + TMAX + " = |" + MZ + "|·100 / " + WO + " cho từng đoạn (" + MZ + " đổi sang kN·cm, " + WO + " ≈ 0,2D³), lấy số lớn nhất." });
+        hint: "Chưa đúng. Tính " + TMAX + " = |" + MZ + "|·100 / " + WO + " cho từng đoạn (" + MZ + " đổi sang kN·cm, " + WO + " ≈ 0,2D³), lấy số lớn nhất.",
+        wrongCoef: { ratio: 2, msg: "Số của em lớn gấp 2 lần. Nguyên nhân thường gặp: dùng 0,1D³ (của uốn) thay cho " + WO + " ≈ 0,2D³ của xoắn." },
+        fix: ["Đổi |" + MZ + "| từng đoạn sang kN·cm (nhân 100).", "Tính " + WO + " ≈ 0,2D³ (vành khăn: 0,2D³(1 − η⁴)) bằng đường kính của đúng đoạn đó.",
+          TMAX + " = |" + MZ + "| / " + WO + " cho từng đoạn, rồi lấy số lớn nhất."] });
       qs.push({ label: "Kết luận kiểm tra bền", type: "choice", choices: [{ v: "ok", t: "Thỏa" }, { v: "fail", t: "Không thỏa" }],
         answer: c.ok ? "ok" : "fail", alt: both ? [c.okPi ? "ok" : "fail"] : [], link: jTau,
         mixMsg: "Chưa đúng. Kết luận phải theo cùng cách tính với τmax em đã nhập. Theo giáo trình (0,2D³, 0,1D⁴): τmax = " + c.maxText + " " + c.sign + " " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + ".",
         altMsg: "Đúng nếu em tính bằng công thức chính xác có π (τmax = " + c.piText + " " + c.piSign + " " + c.piAllowText + "). Theo giáo trình (0,2D³): τmax = " + c.maxText + " " + c.sign + " " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + ".",
         hint: "Chưa đúng. So sánh τmax = " + c.maxText + " kN/cm² với [τ] = " + c.allowText + " kN/cm²." });
       qs.push({ label: "Góc xoắn φ<sub>" + t.freeName + "</sub> (đầu tự do so với ngàm)", unit: "rad", answer: t.phiTotal, tol: 0.03, alt: [t.phiTotalPi], signCheck: true,
-        hint: "Chưa đúng. Tính φ từng đoạn = " + MZ + "·l / (G·" + JR + ") (" + MZ + " theo kN·cm, l theo cm, " + JR + " ≈ 0,1D⁴), giữ dấu rồi cộng lại." });
+        hint: "Chưa đúng. Tính φ từng đoạn = " + MZ + "·l / (G·" + JR + ") (" + MZ + " theo kN·cm, l theo cm, " + JR + " ≈ 0,1D⁴), giữ dấu rồi cộng lại.",
+        signWhy: "Góc xoắn giữ dấu của " + MZ + " từng đoạn khi cộng.",
+        fix: ["Mỗi đoạn: φ = " + MZ + "·l / (G·" + JR + "), với " + MZ + " theo kN·cm (giữ dấu), l theo cm, " + JR + " ≈ 0,1D⁴ (cm⁴).",
+          "Cộng các φ của từng đoạn, giữ nguyên dấu.", "Kết quả có đơn vị rad."] });
       solution += "<p>τ<sub>max</sub> = " + c.maxText + " kN/cm² " + c.sign + " [τ] = " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + " điều kiện bền" +
         (c.differs ? " (tham khảo – chính xác có π: " + c.piText + " " + c.piSign + " " + c.piAllowText + " → " + (c.okPi ? "thỏa" : "không thỏa") + "; hai cách khác kết luận vì τmax rất gần [τ])" : "") + ".</p>" +
         "<p>φ<sub>" + t.freeName + "</sub> = " + t.rows.map(function (q) { return "(" + fmtSig(q.phi) + ")"; }).join(" + ") + " = <strong>" + fmtSig(t.phiTotal) + " rad</strong>, " +

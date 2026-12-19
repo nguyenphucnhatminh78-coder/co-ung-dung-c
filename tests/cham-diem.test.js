@@ -71,5 +71,16 @@ var jd = k18.questions.findIndex(function (q) { return /d<sub>min<\/sub>/.test(q
 ["1,95"].forEach(function (v) { expect("7.18 · d_min " + v + " chờ ghi đủ 3 chữ số", !!LT.checkOne(k18.questions[jd], v).pending, true); });
 expect("7.18 · lời giải nói chọn 1,96 cm", /d = 1,96 cm/.test(k18.solution), true);
 
+/* 5. Khi sai: gọi đúng tên nguyên nhân thường gặp, có "Cách sửa từng bước", và không đổi đáp án đúng */
+var u3 = U.buildExerciseUon(find(U.EXERCISES_UON, "Hình 6.20"));
+var jD = u3.questions.findIndex(function (q) { return /D<sub>min<\/sub>/.test(q.label); });
+expect("6.20 · D quên nhân 100 → nêu ∛100", /∛100/.test(LT.checkOne(u3.questions[jD], "2,778").msg), true);
+expect("6.20 · D dùng 0,2D³ → nêu W của xoắn", /0,2D³/.test(LT.checkOne(u3.questions[jD], "10,233").msg), true);
+expect("6.20 · D = 12,89 vẫn đúng", LT.checkOne(u3.questions[jD], "12,89").ok, true);
+expect("6.20 · Y_A = 31 → sai dấu, có cách sửa", /Sai dấu[\s\S]*Cách sửa/.test(LT.checkOne(u3.questions[0], "31").msg), true);
+expect("6.21 · σ nhỏ 100 lần → nêu đổi kN·m", /kN·cm/.test(LT.checkOne(u4.questions[3], "0,19946").msg), true);
+expect("6.21 · σ ghi âm → nêu trị tuyệt đối", /trị tuyệt đối/.test(LT.checkOne(u4.questions[3], "-19,946").msg), true);
+expect("6.21 · σ sai hẳn → có cách sửa từng bước", /Cách sửa từng bước/.test(LT.checkOne(u4.questions[3], "5").msg), true);
+
 if (fails) { console.log(fails + " kiểm thử SAI"); process.exit(1); }
 console.log("Tất cả kiểm thử đều đúng.");

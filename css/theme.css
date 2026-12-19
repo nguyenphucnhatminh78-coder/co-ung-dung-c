@@ -3393,3 +3393,19 @@ h4 .sym .katex {
     grid-column: 1 / -1;
   }
 }
+
+/* Cách sửa từng bước khi trả lời sai */
+.lt-fix-title {
+  display: block;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.lt-fix {
+  margin: 4px 0 0;
+  padding-left: 1.4em;
+}
+
+.lt-fix li + li {
+  margin-top: 2px;
+}

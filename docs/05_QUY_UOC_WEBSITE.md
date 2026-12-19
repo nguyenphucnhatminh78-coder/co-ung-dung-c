@@ -574,7 +574,9 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - "Làm thử 1 bài" (Kéo nén, Xoắn, Uốn): hiện thanh "Bài mở đầu" và nút "Đổi dữ kiện"; phần nhập chiều dài, gối, tải thu gọn đến khi bấm nút; hình giới hạn chiều cao để thấy cả hình và bước 1.
   - Uốn: câu hỏi khởi động sau "Làm thử 1 bài" (ba lựa chọn, phản hồi ngay, ô số có sẵn kN, "Vì sao?" kiểm tra bằng phương trình, bài chuyển tiếp dời lực đến cách A 1 m: Y<sub>A</sub> = 15 kN, Y<sub>C</sub> = 5 kN). Chọn sai thì tô đậm các kích thước trên hình; nhập đúng thì hình hiện hai phản lực rồi mới sang biểu đồ.
   - Bài tập: lời nhắn của từng ô đặt chung bên dưới nhóm ô (ô không còn cao theo lời nhắn dài); ô kết luận đi cặp với ô số mà nó dựa vào (ví dụ σ<sub>max</sub> và kết luận bền ở Hình 6.21).
-- C7 (yêu cầu 19/12: ba tầng "Em cần nhớ / Em làm theo / Vì sao đúng?" chỉ dùng nội dung giáo trình):
+- C7 (yêu cầu 19/12: ba tầng "Em cần nhớ / Em làm theo / Vì sao đúng?"; chỉ dùng nội dung giáo trình):
   - Kéo nén: thêm "Vì sao đúng?" ([σ] = σ<sub>o</sub>/n, giáo trình 7.2.1; σ<sub>z</sub> không đổi trên đoạn, Ví dụ 2 cách 2).
   - Xoắn: mục mới "Chọn đường kính theo điều kiện bền, rồi kiểm tra cứng" (thứ tự như Bài 2 chương 8; ví dụ θ<sub>max</sub> của Ví dụ 8 = 0,000395 rad/cm). "Vì sao đúng?" dựa trên τ<sub>ρ</sub> = M<sub>z</sub>·ρ/J<sub>ρ</sub>.
   - Uốn: mục mới "Chọn đường kính dầm tròn đặc theo điều kiện bền" (ví dụ Bài 3 Hình 6.20: |M<sub>x</sub>|<sub>max</sub> = 30 kN·m, D ≥ 12,9 cm). "Vì sao đúng?" dựa trên σ<sub>z</sub> = M<sub>x</sub>·y/J<sub>x</sub>.
+- C8 (yêu cầu 19/12: giải thích khi trả lời sai):
+  - Bài tập: khi sai, sau lời nhắc có "Cách sửa từng bước" (trường `fix` của từng ô). Nhận ra và gọi tên nguyên nhân thường gặp: sai dấu (kèm quy ước dấu của đại lượng), ghi dấu trừ ở ô trị tuyệt đối, quên đổi kN·m → kN·cm (σ, τ nhỏ 100 lần; D nhỏ ∛100 lần), F theo mm², dùng 0,1D³ cho xoắn hoặc 0,2D³ cho uốn. Chỉ gọi tên khi số em nhập khớp đúng hệ số đó (sai lệch ≤ 1 %); đáp án đúng không đổi.
