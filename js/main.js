@@ -373,7 +373,7 @@
         // Rà soát lần 2: "Làm thử 1 bài" chỉ hiện hình và bước đầu tiên; phần nhập dữ kiện gập vào nút "Đổi dữ kiện".
         var builder = show && show.closest ? show.closest(".builder") : null;
         if (builder) setTryMode(builder, true);
-        if (show) {
+        if (show && !a.hasAttribute("data-noscroll")) {
           openFoldFor(show);
           var target = builder ? builder.previousElementSibling || show : show;
           target.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -387,22 +387,27 @@
     if (on && !bar) {
       bar = document.createElement("div");
       bar.className = "try-bar";
-      bar.innerHTML = "<p class=\"try-bar-text\"><strong>Bài mở đầu.</strong> Nhìn hình, rồi làm từng bước ở phần hướng dẫn.</p>" +
-        "<button type=\"button\" class=\"btn btn-outline btn-small try-edit\" aria-expanded=\"false\">Đổi dữ kiện</button>";
+      var khung = !!document.querySelector(".khung");
+      bar.innerHTML = (khung ? "<p class=\"try-bar-text\">Muốn thử với số liệu khác?</p>"
+        : "<p class=\"try-bar-text\"><strong>Bài mở đầu.</strong> Nhìn hình, rồi làm từng bước ở phần hướng dẫn.</p>") +
+        "<button type=\"button\" class=\"btn btn-outline btn-small try-edit\" aria-expanded=\"false\">" + (khung ? "Đổi số liệu" : "Đổi dữ kiện") + "</button>";
       builder.parentNode.insertBefore(bar, builder);
       bar.querySelector(".try-edit").addEventListener("click", function () {
         var open = builder.classList.toggle("is-try");
         this.setAttribute("aria-expanded", String(!open));
-        this.textContent = open ? "Đổi dữ kiện" : "Gập phần nhập dữ kiện";
+        this.textContent = open ? (khung ? "Đổi số liệu" : "Đổi dữ kiện") : (khung ? "Gập số liệu" : "Gập phần nhập dữ kiện");
       });
     }
     builder.classList.toggle("is-try", on);
     if (bar) {
       var b = bar.querySelector(".try-edit");
+      var kh = !!document.querySelector(".khung");
       b.setAttribute("aria-expanded", String(!on));
-      b.textContent = on ? "Đổi dữ kiện" : "Gập phần nhập dữ kiện";
+      b.textContent = on ? (kh ? "Đổi số liệu" : "Đổi dữ kiện") : (kh ? "Gập số liệu" : "Gập phần nhập dữ kiện");
     }
   }
+
+  window.TryMode = { set: setTryMode };
 
   // "Nhìn hình, chọn dấu": bấm sai thì giải thích vì sao, bấm đúng thì mở câu tiếp theo
   function initSignPick() {
@@ -640,11 +645,12 @@ window.Predict = (function () {
       "<button type=\"button\" class=\"btn btn-outline btn-small predict-skip\">Bỏ qua, xem giải thích</button></div>" +
       "<ol class=\"predict-hints\" hidden></ol></div>";
   }
-  function bind(box, ask, seen, onSeen) {
+  function bind(box, ask, seen, onSeen, opt) {
     if (!box) return;
     var fb = box.querySelector(".predict-fb");
     var reveal = box.parentNode.querySelector(".predict-reveal");
     var skip = box.querySelector(".predict-skip");
+    if (opt && opt.noSkip && skip) { skip.parentNode.removeChild(skip); skip = null; }
     var opts = box.querySelectorAll(".predict-opt");
     var hintBtn = box.querySelector(".predict-hint"), hintList = box.querySelector(".predict-hints");
     var level = 0;
@@ -746,6 +752,28 @@ window.Predict = (function () {
         var keep = e.key === "ArrowRight" ? nc.querySelectorAll("button")[nc.querySelectorAll("button").length - 1] : nc.querySelector("button");
         if (keep && keep.focus) keep.focus({ preventScroll: true });
       }
+    });
+  });
+})();
+
+/* Sửa lỗi (20/12): thanh mục lục vuốt ngang bị cắt chữ ở mép phải mà không có dấu hiệu. Khi còn mục ở bên phải,
+ * thanh mờ dần ở mép phải và hiện mũi tên "›"; vuốt tới cuối thì hết mờ. */
+(function () {
+  "use strict";
+  function sync(nav, bar) {
+    var more = nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 4;
+    var less = nav.scrollLeft > 4;
+    bar.classList.toggle("has-more", more);
+    bar.classList.toggle("has-less", less);
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    Array.prototype.forEach.call(document.querySelectorAll(".subnav-bar"), function (bar) {
+      var nav = bar.querySelector(".subnav ul");
+      if (!nav) return;
+      var f = function () { sync(nav, bar); };
+      nav.addEventListener("scroll", f, { passive: true });
+      window.addEventListener("resize", f);
+      f();
     });
   });
 })();

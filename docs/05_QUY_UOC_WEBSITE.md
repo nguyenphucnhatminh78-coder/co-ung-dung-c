@@ -640,3 +640,12 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Nút "Trình chiếu" trên thanh đầu trang (từ 1024 px): chữ lớn 125 %, khung rộng tới 1600 px, ẩn thanh mục lục, chân trang và đường dẫn; nhớ trong phiên làm việc của trình duyệt. Bấm lại để thoát.
   - Phím ← / → chuyển bước của khung hướng dẫn đang thấy trên màn hình (Trước / Tiếp). Không chạy khi đang gõ vào ô nhập hoặc chọn trong danh sách, khi đang mở hộp thoại phóng to, và không tự "Làm lại" ở bước cuối.
 - E5 (kiểm thử 9 cỡ màn hình 320–1920 px; bố cục, không đổi nội dung): khung hướng dẫn Tĩnh học không tràn ngang ở 320 px; dưới 1100 px thanh Trước / Tiếp của khung hướng dẫn dính ở đáy màn hình; nút "Xóa" tải cao 36 px, nút "Phóng to" tối thiểu 32 px (40 px trên màn hình cảm ứng); tiêu đề hình chừa chỗ cho nút "Phóng to".
+- Khung mới (nhánh `khung-moi`, 20/12/2026; **mới áp cho trang Uốn, chờ giảng viên duyệt** trước khi áp cho 3 chương còn lại và trang chủ):
+  - Trang chương có `<main class="khung">`, 3 tab **Học · Làm bài · Tra cứu** (`js/khung.js`, `css/khung.css`). Bỏ thẻ "Học theo N bước" và thanh mục lục neo.
+  - Một khối công cụ duy nhất (`#uon-tool`) được chuyển giữa tab Học và tab Làm bài; dùng các nút sẵn có của công cụ nên lời giải, đáp số không đổi.
+  - Tab Học: bài mở đầu (câu khởi động, rồi các bước học từng bước). Mỗi bước là một thẻ: một quy tắc ngắn và một câu hỏi bấm chọn (`stepCard` trong js/uon.js, chỉ là chữ hướng dẫn); làm đúng mới mở nút Tiếp và phần "Xem cách làm trên bài này"; gợi ý mức 3 nêu đáp án.
+  - Tab Làm bài: đề mẫu vẽ sẵn kèm lời giải; phần nhập số gập vào nút "Đổi số liệu"; công tắc "Tự làm / Xem giải"; ô "Chọn đề khác" thay 8 nút đề; nút "Kiểm tra bền · chọn kích thước"; bài tập tự luyện hiện từng bài qua ô "Chọn bài".
+  - Tab Tra cứu: 5 công thức đóng khung, dấu cần nhớ, ký hiệu, nút "Bảng dấu toàn môn" (trang riêng `bang-dau.html`), lý thuyết đầy đủ gập sẵn.
+  - Cỡ chữ trong khung: 14 / 16 / 18 / 24 px; nút, ô chọn, ô nhập cao tối thiểu 44 px. Nút "Vẽ sơ đồ tĩnh" đổi thành "Vẽ sơ đồ".
+  - Địa chỉ `#lam-bai`, `#tra-cuu` mở thẳng tab; địa chỉ của một mục trong tab (ví dụ `#bai-tap`) mở tab chứa mục đó.
+  - Sửa lỗi chung cho mọi trang: menu điện thoại nền đặc, phần trang phía dưới tối đi; thanh mục lục vuốt ngang mờ dần ở mép và có mũi tên › khi còn mục bên phải.

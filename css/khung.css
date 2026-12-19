@@ -1,0 +1,339 @@
+/* ===== Khung trang chương mới (nhánh khung-moi, 20/12/2026) =====
+ * Chỉ áp cho trang có <main class="khung">. Bốn cỡ chữ 14 / 16 / 18 / 24 px; nút và ô bấm cao tối thiểu 44 px;
+ * một màu nhấn (--c-primary). Không đổi hình, số liệu hay lời giải. */
+.khung {
+  --fs-xs: 0.875rem;  /* 14 px */
+  --fs-sm: 0.875rem;  /* 14 px */
+  --fs-md: 1rem;      /* 16 px */
+  --fs-lg: 1.125rem;  /* 18 px */
+  --fs-xl: 1.5rem;    /* 24 px */
+  --fs-2xl: 1.5rem;   /* 24 px */
+
+  font-size: var(--fs-md);
+}
+
+.khung h1,
+.khung h2,
+.khung .tab-h2 {
+  font-size: var(--fs-xl);
+  line-height: 1.25;
+}
+
+.khung h3 {
+  font-size: var(--fs-lg);
+  line-height: 1.35;
+}
+
+.khung h4 {
+  font-size: var(--fs-md);
+}
+
+.khung small,
+.khung .field-note,
+.khung .field-error,
+.khung .figure-legend,
+.khung .section-note,
+.khung .step-counter,
+.khung .lt-tag,
+.khung .card-note {
+  font-size: var(--fs-sm);
+}
+
+.khung .btn,
+.khung .btn-small,
+.khung button,
+.khung select,
+.khung input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: 44px;
+}
+
+/* Đầu trang chương: một dòng số chương, tên chương, câu hỏi của chương */
+.chap-head {
+  padding: 16px 0 8px;
+  background: var(--c-surface);
+}
+
+.chap-num {
+  margin: 0;
+  color: var(--c-navy);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chap-head h1 {
+  margin: 0;
+  color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
+  font-weight: 700;
+}
+
+.chap-q {
+  margin: 4px 0 0;
+  color: var(--c-ink);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+/* Thanh 3 tab: dính dưới thanh đầu trang, ba tab chia đều nên không bao giờ bị cắt chữ */
+.tabbar-wrap {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 20;
+  border-bottom: 1px solid var(--border);
+  background: var(--c-surface);
+}
+
+.tabbar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 560px;
+}
+
+.tab {
+  min-height: 48px;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--c-muted);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  border-bottom-color: var(--c-primary);
+  color: var(--c-primary);
+}
+
+.tab:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
+}
+
+.tab-panel {
+  padding: 16px 0 40px;
+}
+
+.tab-h2 {
+  margin: 24px 0 8px;
+}
+
+.tab-lead,
+.tab-note {
+  margin: 0 0 16px;
+  color: var(--c-muted);
+}
+
+/* Công cụ ở chế độ khung: ẩn hàng nút chế độ dưới hình (tab và công tắc thay cho chúng) */
+.khung .builder-figure > .builder-actions,
+.khung .tool-howto,
+.khung .note-scope,
+.khung .builder.is-try .figure-legend {
+  display: none;
+}
+
+.khung .try-bar {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+}
+
+.khung .try-bar-text {
+  font-size: var(--fs-sm);
+}
+
+/* Tab Học: hình rồi thẻ câu hỏi; nút chế độ ẩn */
+.step-rule {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--c-primary);
+  background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.step-detail {
+  margin-top: 12px;
+}
+
+.step-detail > summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--c-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Tab Làm bài: công tắc Tự làm / Xem giải */
+.mode-switch {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 0 12px;
+  padding: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+}
+
+.mode-opt {
+  min-width: 112px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--c-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-opt[aria-pressed="true"] {
+  background: var(--c-primary);
+  color: var(--c-surface);
+}
+
+.mode-opt:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.lam-next {
+  margin: 16px 0 8px;
+}
+
+/* Tab Tra cứu: công thức đóng khung */
+.formula-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.fbox {
+  padding: 12px 16px;
+  border: 1.5px solid var(--c-navy);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+}
+
+.fbox-name {
+  margin: 0 0 4px;
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.fbox-tex {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.tra .sign-box {
+  margin: 0;
+}
+
+.tra-link {
+  margin: 16px 0 0;
+}
+
+.tra-theory .section {
+  padding: 16px 0;
+}
+
+.tra-theory .section-tag {
+  display: none;
+}
+
+/* Trên điện thoại: chữ hướng dẫn ngắn, khối gọn */
+@media (max-width: 600px) {
+  .chap-head {
+    padding-top: 12px;
+  }
+
+  .tab-panel {
+    padding-top: 12px;
+  }
+
+  .khung .container {
+    padding-inline: 16px;
+  }
+}
+
+/* Ô chọn đề (Làm bài) và ô chọn bài tập */
+.tb-pick,
+.lt-pick {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 16px;
+}
+
+.tb-pick label,
+.lt-pick label {
+  font-weight: 600;
+}
+
+.tb-pick select,
+.lt-pick select {
+  width: 100%;
+  max-width: 560px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+  font: inherit;
+}
+
+.khung .lt-card[hidden] {
+  display: none;
+}
+
+/* Thanh đề mẫu: chữ và nút "Đổi số liệu" trên một hàng */
+.khung .try-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.khung .try-bar-text {
+  margin: 0;
+}
+
+.khung .try-bar .try-edit {
+  flex: none;
+}
+
+/* Từ 1100 px: hình bên trái (dính khi cuộn), thẻ học hoặc lời giải bên phải */
+@media (min-width: 1100px) {
+  .khung .tool {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .khung .tool > .try-bar {
+    grid-column: 1 / -1;
+  }
+
+  .khung .tool > .builder {
+    position: sticky;
+    top: calc(var(--header-h) + 64px);
+    grid-column: 1;
+    grid-row: span 3;
+  }
+
+  .khung .tool > .warmup,
+  .khung .tool > .nz-panel {
+    grid-column: 2;
+    margin-top: 0;
+  }
+
+  .khung .tool > .builder .builder-figure svg {
+    max-height: calc(100vh - 220px);
+  }
+}

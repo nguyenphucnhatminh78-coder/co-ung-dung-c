@@ -372,3 +372,11 @@ Trình tự mỗi bước, giữ như các phiên trước:
 - Ở 320–360 px, nhãn trên hình 5,9 m của Uốn ("F" sát cung mômen) còn chạm nhẹ.
 - Bảng đối chiếu hai công thức mới áp dụng cho kiểm tra bền; dòng "Tham khảo" của chọn kích thước vẫn là một dòng chữ.
 - Thẻ "Em trả lời bằng" ở trang chủ nói chương trả lời câu hỏi bằng gì; chưa có ô "Trả lời câu hỏi của chương" ở cuối mỗi chương (cần giảng viên duyệt nội dung).
+
+## 13. Khung trang mới (nhánh `khung-moi`, 20/12/2026, đang chờ duyệt)
+
+- Vòng E đã lên `main` (c4299a6) ngày 20/12. Nhánh `khung-moi` tách từ đó; **không đẩy lên main**.
+- Đã làm: trang Uốn theo khung 3 tab (docs/05 mục "Khung mới"), trang `bang-dau.html`, sửa menu điện thoại và thanh mục lục (mọi trang).
+- Đo ở 390 px: tab Học cao 1,7 màn hình; hình đầu tiên bắt đầu ở 398 px; chỗ bấm trong tab: Học 5, Làm bài 10, Tra cứu 7 (thấy trên màn hình kể cả thanh đầu trang: 10, 10, 6); không chữ dưới 14 px ngoài hình và chỉ số công thức; không nút thấp hơn 44 px; không cuộn ngang; không lỗi console; kiểm thử đạt; đáp số 39 bài không đổi.
+- Chưa làm (chờ duyệt Uốn): Tĩnh học, Kéo – nén, Xoắn theo khung; trang chủ ("Học tiếp", 4 thẻ có thanh tiến độ, nút Bảng dấu, bỏ hình dầm; bỏ bảng dấu khỏi trang chủ).
+- Giới hạn còn lại: chữ trên hình vẽ (SVG) theo bề rộng hình, ở 390 px có chữ khoảng 11–12 px; phản lực trên hình vẽ màu đỏ theo kiểu tập bài giảng, trong khi yêu cầu mới là đỏ chỉ dùng cho (−); câu khởi động của Uốn có câu dài hơn 2 dòng trên điện thoại.

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bảng dấu toàn môn Cơ ứng dụng C: quy tắc dấu của Tĩnh học, Kéo – nén, Xoắn, Uốn trên một trang.">
+  <title>Bảng dấu toàn môn – Cơ ứng dụng C</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/khung.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#112054">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <a class="skip-link" href="#noi-dung">Bỏ qua menu</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html"><img class="brand-mark" src="favicon.svg" alt="" width="30" height="30">Cơ ứng dụng C</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
+        <span class="nav-toggle-bar"></span>
+        <span class="visually-hidden">Mở menu</span>
+      </button>
+      <nav id="main-nav" class="main-nav" aria-label="Điều hướng chính">
+        <ul>
+          <li><a href="index.html">Trang chủ</a></li>
+          <li><a href="tinh-hoc.html">Tĩnh học</a></li>
+          <li><a href="keo-nen.html">Kéo – nén</a></li>
+          <li><a href="xoan.html">Xoắn</a></li>
+          <li><a href="uon.html">Uốn</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="noi-dung" class="khung">
+    <div class="chap-head">
+      <div class="container">
+        <p class="chap-num">Dùng chung cho 4 chương</p>
+        <h1 id="bang-dau-title">Bảng dấu toàn môn</h1>
+      </div>
+    </div>
+    <section id="bang-dau" class="tab-panel" aria-labelledby="bang-dau-title">
+      <div class="container">
+                        <p class="hint">Mỗi bài có quy tắc dấu riêng. Dễ lẫn nhất là chiều kim đồng hồ: cột cuối cho biết khi quay ↺ ngược chiều kim đồng hồ thì mang dấu gì ở từng bài. Hai dòng tô màu là chỗ ngược với Tĩnh học.</p>
+        <div class="sign-table-wrap"><table class="sign-table">
+          <thead><tr><th scope="col">Bài · đại lượng</th><th scope="col">Quy tắc dấu</th><th scope="col">Quay ↺ ngược chiều kim đồng hồ thì</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" data-label="Bài · đại lượng"><span class="sign-mod">Tĩnh học</span> Phương trình cân bằng ΣX, ΣY, Σm</th><td data-label="Quy tắc dấu">Lực sang phải (+), lực hướng lên (+). Chiều phản lực là giả định; tính ra âm thì chiều thật ngược lại.</td><td data-label="Quay ↺ ngược chiều kim đồng hồ thì"><strong>(+)</strong></td></tr>
+            <tr><th scope="row" data-label="Bài · đại lượng"><span class="sign-mod">Kéo – nén</span> Nội lực N<sub>z</sub></th><td data-label="Quy tắc dấu">N<sub>z</sub> &gt; 0: đoạn chịu kéo (dãn ra). N<sub>z</sub> &lt; 0: đoạn chịu nén (co lại). Ngoại lực: mũi tên ra xa ngàm là bước nhảy (+), về phía ngàm là bước nhảy (−).</td><td data-label="Quay ↺ ngược chiều kim đồng hồ thì"><span class="sign-na">không dùng</span></td></tr>
+            <tr><th scope="row" data-label="Bài · đại lượng"><span class="sign-mod">Xoắn</span> Mômen xoắn M<sub>z</sub></th><td data-label="Quy tắc dấu">Nhìn vào mặt cắt thấy mômen quay ↺ là (+). Mẹo đọc hình: mũi tên ở mặt trước trục hướng lên ↑ là (+).</td><td data-label="Quay ↺ ngược chiều kim đồng hồ thì"><strong>(+)</strong></td></tr>
+            <tr class="sign-flip"><th scope="row" data-label="Bài · đại lượng"><span class="sign-mod">Xoắn</span> Góc xoắn φ</th><td data-label="Quy tắc dấu">φ &gt; 0: mặt cắt xoay theo chiều kim đồng hồ ↻ (cách ghi của giáo trình).</td><td data-label="Quay ↺ ngược chiều kim đồng hồ thì"><strong>(−)</strong> (cách ghi của giáo trình; khác quy ước dấu M<sub>z</sub> vì đây là cách đọc chiều xoay của kết quả)</td></tr>
+            <tr><th scope="row" data-label="Bài · đại lượng"><span class="sign-mod">Uốn</span> Phương trình tìm phản lực</th><td data-label="Quy tắc dấu">Giống Tĩnh học. Phản lực nhập dấu (+) nếu hướng lên.</td><td data-label="Quay ↺ ngược chiều kim đồng hồ thì"><strong>(+)</strong></td></tr>
+            <tr><th scope="row" data-label="Bài · đại lượng"><span class="sign-mod">Uốn</span> Biểu đồ Q<sub>y</sub></th><td data-label="Quy tắc dấu">Vẽ từ trái sang phải: lực hướng lên → nhảy lên. Giá trị dương vẽ phía trên trục.</td><td data-label="Quay ↺ ngược chiều kim đồng hồ thì"><span class="sign-na">không dùng</span></td></tr>
+            <tr class="sign-flip"><th scope="row" data-label="Bài · đại lượng"><span class="sign-mod">Uốn</span> Biểu đồ M<sub>x</sub></th><td data-label="Quy tắc dấu">Vẽ từ trái sang phải: mômen tập trung ↻ cùng chiều kim đồng hồ → nhảy lên (+). Giá trị dương vẽ phía trên trục.</td><td data-label="Quay ↺ ngược chiều kim đồng hồ thì"><strong>nhảy xuống (−), ngược với lúc lập phương trình</strong></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <nav class="footer-nav" aria-label="Các chương">
+        <ul>
+          <li><a href="index.html">Trang chủ</a></li>
+          <li><a href="tinh-hoc.html">Tĩnh học</a></li>
+          <li><a href="keo-nen.html">Kéo – nén</a></li>
+          <li><a href="xoan.html">Xoắn</a></li>
+          <li><a href="uon.html">Uốn</a></li>
+        </ul>
+      </nav>
+      <p>Cơ ứng dụng C – Học từ căn bản · Tài liệu học tập dành cho sinh viên.</p>
+    </div>
+  </footer>
+
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/giao-dien.js"></script>
+  <script src="js/ky-hieu.js"></script>
+</body>
+</html>
