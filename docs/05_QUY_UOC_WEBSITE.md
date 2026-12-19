@@ -559,4 +559,13 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Bảng dấu φ: bỏ cụm "ngược với M<sub>z</sub>", ghi "(cách ghi của giáo trình; … cách đọc chiều xoay của kết quả)". Hướng nhìn của φ
     (từ ngàm về đầu tự do) ngoài giáo trình, chưa thêm — chờ giảng viên quyết.
   - Ví dụ 5, Ví dụ 7 (nút ví dụ giáo trình): hiện bảng đối chiếu tên điểm website ↔ giáo trình sau khi nạp.
+- C5 (19/12/2026, rà soát lần 2 mục 5.05–5.06 và lần 3 Uốn):
+  - Định nghĩa uốn ngang phẳng: Q<sub>y</sub>, M<sub>x</sub> nằm trong mặt phẳng đối xứng của mặt cắt (giáo trình 6.1.1).
+  - Thớ kéo theo dấu M<sub>x</sub> (quy ước của bài: M<sub>x</sub> > 0 làm căng thớ dưới, < 0 làm căng thớ trên; khớp hình u-09 "dầm võng xuống: trên nén,
+    dưới kéo"); σ = M<sub>x</sub>y/J<sub>x</sub> với kéo dương thì y hướng xuống; bài chỉ kiểm tra ứng suất pháp.
+  - Mặt cắt nguy hiểm: W<sub>x</sub>, [σ] như nhau → |M<sub>x</sub>| lớn nhất; W<sub>x</sub> thay đổi → so sánh |M<sub>x</sub>|/W<sub>x</sub> từng đoạn.
+  - Biến thiên M<sub>x</sub> = diện tích Q<sub>y</sub>, cộng bước nhảy tại mômen tập trung (Hình 6.21 tại B: 10 → 30 kN·m).
+  - Công cụ Ứng suất · Bền: "chỉ kiểm tra ứng suất pháp … dầm một tiết diện, vật liệu dẻo". Chữ nhật rỗng: lỗ ở giữa, đối xứng.
+  - "Tôi tự làm": không còn hỏi M<sub>x</sub> = 1·10⁻⁹ tại đầu dầm (làm tròn về 0).
+  - Bài 5, 7, 9: ghi "Giáo trình không cho đáp số câu c". Hình 6.22 (Bài 5) cần giảng viên đối chiếu lại vị trí P₂, tên đầu dầm.
 
