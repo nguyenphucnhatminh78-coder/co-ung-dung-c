@@ -3136,3 +3136,272 @@ h4 .sym .katex {
 .tier-why ul {
   font-size: var(--fs-sm);
 }
+
+/* ===== Làm thử 1 bài: chỉ hình và bước đầu (rà soát lần 2) ===== */
+.try-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
+}
+
+.try-bar-text {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.builder.is-try,
+.builder.is-try:has(:is(#uon-form, #nz-form, #mz-form, form)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.builder.is-try .builder-form,
+.builder.is-try #mz-form {
+  display: none;
+}
+
+/* Chỉ giới hạn chiều cao thanh kéo nén đặt đứng; hình uốn có biểu đồ Q, M bên dưới thì giữ cỡ chữ */
+.builder.is-try .builder-figure #nz-svg {
+  max-height: min(50vh, 460px);
+}
+
+.builder.is-try .builder-figure {
+  max-width: 820px;
+  margin-inline: auto;
+  width: 100%;
+}
+
+/* Câu hỏi khởi động (Uốn): một câu, ba lựa chọn, phản hồi ngay */
+.warmup {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--c-line);
+  border-left: 4px solid var(--c-navy);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+}
+
+.warmup-step {
+  margin: 0 0 4px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.warmup-q {
+  margin: 0;
+  font-size: var(--fs-lg);
+  color: var(--c-ink);
+}
+
+.warmup-sub {
+  margin: 4px 0 10px;
+  font-size: var(--fs-sm);
+  color: var(--c-muted);
+}
+
+.warmup-opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.warmup-opt {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.warmup-opt:hover {
+  border-color: var(--c-primary);
+}
+
+.warmup-opt.is-ok {
+  border-color: var(--c-moment);
+  background: color-mix(in srgb, var(--c-moment) 10%, var(--c-surface));
+}
+
+.warmup-opt.is-bad {
+  border-color: var(--c-react);
+  background: color-mix(in srgb, var(--c-react) 7%, var(--c-surface));
+}
+
+.warmup-hint {
+  margin: 10px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--c-muted);
+}
+
+.warmup-msg {
+  margin: 10px 0 0;
+  font-weight: 600;
+}
+
+.warmup-msg.is-ok {
+  color: var(--c-moment);
+}
+
+.warmup-msg.is-bad {
+  color: var(--c-react);
+}
+
+.warmup-num {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.warmup-num input {
+  flex: 0 0 7em;
+  width: 7em;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font: inherit;
+}
+
+.warmup .tier-why {
+  margin-top: 12px;
+}
+
+.nz-panel.warmup-wait {
+  display: none;
+}
+
+/* Trang chủ: nút bắt đầu ở hero và một dòng chung cho bốn chương */
+.hero-start {
+  margin: 0;
+}
+
+.btn.btn-start {
+  min-height: 48px;
+  padding: 10px 26px;
+  border-color: var(--c-surface);
+  background: var(--c-surface);
+  color: var(--c-navy);
+  font-size: var(--fs-lg);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--c-ink) 22%, transparent);
+}
+
+.btn.btn-start:hover,
+.btn.btn-start:focus-visible {
+  border-color: color-mix(in srgb, var(--c-surface) 85%, var(--c-load));
+  background: color-mix(in srgb, var(--c-surface) 88%, var(--c-load));
+  color: var(--c-navy);
+}
+
+.module-common {
+  margin: 0 0 20px;
+  color: var(--c-muted);
+}
+
+/* Câu khởi động chọn sai: tô đậm các kích thước trên hình để em so sánh */
+.uon-svg.warm-dims .uon-lab-dim {
+  fill: var(--c-load);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.uon-svg.warm-dims .uon-dim {
+  stroke: var(--c-load);
+  stroke-width: 1.6;
+}
+
+/* Bài tập: ô không giãn theo lời nhắn; kết luận đi cặp với ô số; lời nhắn chung bên dưới nhóm ô */
+.lt-qs {
+  align-items: start;
+}
+
+.lt-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-column: span 2;
+  gap: 10px 16px;
+  padding: 6px;
+  margin: -6px;
+  border: 1px dashed var(--c-line);
+  border-radius: var(--radius-sm);
+}
+
+.lt-feedback {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+
+.lt-feedback li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 8px 12px;
+  border-left: 3px solid var(--c-line);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--c-surface);
+}
+
+.lt-feedback li.is-ok {
+  border-left-color: var(--green);
+}
+
+.lt-feedback li.is-wrong {
+  border-left-color: var(--red);
+}
+
+.lt-feedback li.is-pending {
+  border-left-color: var(--c-warn);
+}
+
+.lt-fb-mark {
+  flex: none;
+  font-weight: 700;
+}
+
+.lt-feedback li.is-ok .lt-fb-mark {
+  color: var(--green);
+}
+
+.lt-feedback li.is-wrong .lt-fb-mark {
+  color: var(--red);
+}
+
+.lt-feedback li.is-pending .lt-fb-mark {
+  color: var(--c-warn);
+}
+
+@media (max-width: 480px) {
+  .lt-pair {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Bước cuối hướng dẫn: chỉ đường sang phần tính tiếp */
+.guide-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-line);
+}

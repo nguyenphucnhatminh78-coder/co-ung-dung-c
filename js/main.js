@@ -354,12 +354,38 @@
         if (!clicks.length && !show) return;
         e.preventDefault();
         clicks.forEach(function (sel) { var el = document.querySelector(sel); if (el && !el.disabled) el.click(); });
+        // Rà soát lần 2: "Làm thử 1 bài" chỉ hiện hình và bước đầu tiên; phần nhập dữ kiện gập vào nút "Đổi dữ kiện".
+        var builder = show && show.closest ? show.closest(".builder") : null;
+        if (builder) setTryMode(builder, true);
         if (show) {
           openFoldFor(show);
-          show.scrollIntoView({ behavior: "smooth", block: "start" });
+          var target = builder ? builder.previousElementSibling || show : show;
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       });
     });
+  }
+
+  function setTryMode(builder, on) {
+    var bar = builder.previousElementSibling && builder.previousElementSibling.classList.contains("try-bar") ? builder.previousElementSibling : null;
+    if (on && !bar) {
+      bar = document.createElement("div");
+      bar.className = "try-bar";
+      bar.innerHTML = "<p class=\"try-bar-text\"><strong>Bài mở đầu.</strong> Nhìn hình, rồi làm từng bước bên dưới.</p>" +
+        "<button type=\"button\" class=\"btn btn-outline btn-small try-edit\" aria-expanded=\"false\">Đổi dữ kiện</button>";
+      builder.parentNode.insertBefore(bar, builder);
+      bar.querySelector(".try-edit").addEventListener("click", function () {
+        var open = builder.classList.toggle("is-try");
+        this.setAttribute("aria-expanded", String(!open));
+        this.textContent = open ? "Đổi dữ kiện" : "Gập phần nhập dữ kiện";
+      });
+    }
+    builder.classList.toggle("is-try", on);
+    if (bar) {
+      var b = bar.querySelector(".try-edit");
+      b.setAttribute("aria-expanded", String(!on));
+      b.textContent = on ? "Đổi dữ kiện" : "Gập phần nhập dữ kiện";
+    }
   }
 
   // "Nhìn hình, chọn dấu": bấm sai thì giải thích vì sao, bấm đúng thì mở câu tiếp theo
@@ -395,3 +421,14 @@
     initTry();
   });
 })();
+
+/* Nút "Phần tiếp theo" ở bước cuối hướng dẫn: bấm nút công cụ tương ứng rồi cuộn tới phần vừa mở */
+document.addEventListener("click", function (e) {
+  var go = e.target.closest ? e.target.closest("[data-go]") : null;
+  if (!go) return;
+  var target = document.getElementById(go.getAttribute("data-go"));
+  if (!target || target.disabled) return;
+  target.click();
+  var panel = go.closest(".nz-panel");
+  if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+});

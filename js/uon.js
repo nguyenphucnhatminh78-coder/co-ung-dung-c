@@ -1365,7 +1365,10 @@
         "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + (guide.i + 1) + ". " + st.title + "</h3>" + st.html + "</div>" +
         "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"uon-g-prev\"" + (guide.i === 0 ? " disabled" : "") + ">← Trước</button>" +
         "<span class=\"step-counter\">Bước " + (guide.i + 1) + " / " + guide.steps.length + "</span>" +
-        "<button type=\"button\" class=\"btn\" id=\"uon-g-next\">" + (guide.i === guide.steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div></div>";
+        "<button type=\"button\" class=\"btn\" id=\"uon-g-next\">" + (guide.i === guide.steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div>" +
+        // Bước cuối: chỉ đường sang phần tính tiếp (không để em dừng ở biểu đồ)
+        (guide.i === guide.steps.length - 1 ? "<p class=\"guide-next\">Đã vẽ xong biểu đồ. Phần tiếp theo: <button type=\"button\" class=\"btn btn-outline btn-small\" data-go=\"uon-btn-ben\"><span>Ứng suất · Bền →</span></button></p>" : "") +
+        "</div>";
       panel.hidden = false;
       document.getElementById("uon-g-prev").addEventListener("click", function () { guide.i = Math.max(0, guide.i - 1); render(); showGuide(); });
       document.getElementById("uon-g-next").addEventListener("click", function () {
@@ -1403,6 +1406,92 @@
       if (fig && fig.scrollIntoView) fig.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     window.UonTool = { load: loadProblem };
+
+    /* ----- Câu hỏi khởi động khi bấm "Làm thử 1 bài" (rà soát lần 2, trang 2): một câu hỏi, ba lựa chọn, phản hồi ngay ----- */
+    var WARMUP = [
+      { data: EXAMPLE, step: "Câu khởi động 1 · Bài mở đầu",
+        q: "Hai gối chia nhau tải trọng thế nào?", sub: "Bỏ qua trọng lượng dầm. Chỉ có một lực 20 kN đặt chính giữa.",
+        opts: ["A đỡ nhiều hơn", "Hai gối bằng nhau", "C đỡ nhiều hơn"], ok: 1, hint: "So sánh khoảng cách từ B đến hai gối.",
+        bad: "AB và BC đều dài 2 m. Lực nằm chính giữa. Em thử chọn lại nhé.",
+        good: "Đúng. Tổng lực đỡ là 20 kN. Mỗi gối đỡ bao nhiêu?", ask: "Mỗi gối đỡ", ans: 10,
+        done: "Đúng: Y<sub>A</sub> = Y<sub>C</sub> = 10 kN. Giờ vẽ biểu đồ theo các bước bên dưới.",
+        why: "<p>Lấy mômen tại A: 4·Y<sub>C</sub> − 20·2 = 0, suy ra Y<sub>C</sub> = 10 kN. Cân bằng lực đứng: Y<sub>A</sub> = 20 − 10 = 10 kN.</p>" +
+          "<p>Nếu dời tải khỏi giữa nhịp, hai phản lực sẽ khác nhau.</p>",
+        next: "Thử dời lực đến cách A 1 m" },
+      { data: { L: "4", support: { type: "goi", pin: "0", roller: "4" }, loads: [L_("P", "1", "20", "down")] }, step: "Câu khởi động 2 · Dời lực",
+        q: "Lực dời đến cách A 1 m. Gối nào đỡ nhiều hơn?", sub: "Lực vẫn là 20 kN, hướng xuống. Lực cách A 1 m, cách C 3 m.",
+        opts: ["A đỡ nhiều hơn", "Hai gối bằng nhau", "C đỡ nhiều hơn"], ok: 0, hint: "Gối nào ở gần lực hơn thì đỡ nhiều hơn.",
+        bad: "Lực cách A 1 m nhưng cách C 3 m, tức là gần A hơn. Em thử chọn lại nhé.",
+        good: "Đúng. A gần lực hơn nên đỡ nhiều hơn. Y<sub>A</sub> bằng bao nhiêu?", ask: "Y<sub>A</sub> =", ans: 15,
+        done: "Đúng: Y<sub>A</sub> = 15 kN, Y<sub>C</sub> = 20 − 15 = 5 kN. Giờ vẽ biểu đồ theo các bước bên dưới.",
+        why: "<p>Lấy mômen tại A: 4·Y<sub>C</sub> − 20·1 = 0, suy ra Y<sub>C</sub> = 5 kN. Cân bằng lực đứng: Y<sub>A</sub> = 20 − 5 = 15 kN.</p>" }
+    ];
+    var warmBox = document.getElementById("uon-warmup");
+    function warmup(k) {
+      var w = WARMUP[k], panelEl = document.getElementById("uon-panel"), figSvg = document.getElementById("uon-svg");
+      if (!warmBox || !w) return;
+      if (k > 0) loadProblem(w.data, "guide");
+      figSvg.classList.remove("warm-dims");
+      panelEl.classList.add("warmup-wait");
+      warmBox.hidden = false;
+      warmBox.innerHTML = "<p class=\"warmup-step\">" + w.step + "</p><h3 class=\"warmup-q\">" + w.q + "</h3><p class=\"warmup-sub\">" + w.sub + "</p>" +
+        "<div class=\"warmup-opts\" role=\"group\" aria-label=\"" + w.q + "\">" + w.opts.map(function (o, i) {
+          return "<button type=\"button\" class=\"warmup-opt\" data-i=\"" + i + "\" aria-pressed=\"false\">" + o + "</button>"; }).join("") + "</div>" +
+        "<p class=\"warmup-hint\"><strong>Gợi ý:</strong> " + w.hint + "</p>" +
+        "<p class=\"warmup-msg\" role=\"status\"></p><div class=\"warmup-more\"></div>";
+      var msg = warmBox.querySelector(".warmup-msg"), more = warmBox.querySelector(".warmup-more");
+      warmBox.querySelectorAll(".warmup-opt").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var ok = Number(b.getAttribute("data-i")) === w.ok;
+          warmBox.querySelectorAll(".warmup-opt").forEach(function (o) { o.classList.remove("is-ok", "is-bad"); o.setAttribute("aria-pressed", "false"); });
+          b.classList.add(ok ? "is-ok" : "is-bad");
+          b.setAttribute("aria-pressed", "true");
+          msg.innerHTML = ok ? w.good : w.bad;
+          msg.className = "warmup-msg " + (ok ? "is-ok" : "is-bad");
+          figSvg.classList.toggle("warm-dims", !ok);
+          if (!ok) { more.innerHTML = ""; return; }
+          more.innerHTML = "<div class=\"warmup-num\"><label for=\"uon-warm-in\">" + w.ask + "</label>" +
+            "<input id=\"uon-warm-in\" class=\"lt-input\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\"> kN " +
+            "<button type=\"button\" class=\"btn btn-small\" id=\"uon-warm-go\">Kiểm tra</button></div><p class=\"warmup-msg\" id=\"uon-warm-res\" role=\"status\"></p>";
+          var inp = document.getElementById("uon-warm-in"), res = document.getElementById("uon-warm-res");
+          inp.focus();
+          function check() {
+            var v = window.LuyenTap ? window.LuyenTap.parseNum(inp.value) : parseNum(inp.value);
+            if (isNaN(v)) { res.textContent = "Hãy nhập một số (ví dụ 10)."; res.className = "warmup-msg is-bad"; return; }
+            if (Math.abs(v - w.ans) > 1e-6) {
+              res.innerHTML = Math.abs(v + w.ans) < 1e-6 ? "Phản lực hướng lên nên mang dấu (+). Em thử lại nhé."
+                : Math.abs(v - (20 - w.ans)) < 1e-6 && Math.abs(w.ans - 10) > 1e-6 ? "Đó là phản lực tại C. Gối A ở gần lực hơn nên đỡ phần lớn hơn. Em thử lại nhé."
+                : "Chưa đúng. Tổng hai phản lực phải bằng 20 kN. Em thử lại nhé.";
+              res.className = "warmup-msg is-bad"; return;
+            }
+            res.innerHTML = w.done;
+            res.className = "warmup-msg is-ok";
+            panelEl.classList.remove("warmup-wait");
+            // Đáp đúng: hiện hai phản lực trên hình (bước 2 của hướng dẫn), rồi mới sang biểu đồ
+            if (mode === "guide" && guide && guide.i === 0) { guide.i = 1; render(); showGuide(); }
+            if (!res.nextSibling) {
+              var extra = document.createElement("div");
+              extra.innerHTML = "<details class=\"tier tier-why\"><summary>Vì sao? Kiểm tra bằng phương trình</summary>" + w.why + "</details>" +
+                (w.next ? "<div class=\"builder-actions\"><button type=\"button\" class=\"btn btn-outline btn-small\" id=\"uon-warm-next\">" + w.next + "</button></div>" : "");
+              res.parentNode.appendChild(extra);
+              var nx = document.getElementById("uon-warm-next");
+              if (nx) nx.addEventListener("click", function () { warmup(k + 1); });
+            }
+          }
+          document.getElementById("uon-warm-go").addEventListener("click", check);
+          inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); check(); } });
+        });
+      });
+    }
+    function endWarmup() {
+      document.getElementById("uon-panel").classList.remove("warmup-wait");
+      document.getElementById("uon-svg").classList.remove("warm-dims");
+    }
+    [btnFull, btnGuide, btnSelf, btnBen].forEach(function (b) { b.addEventListener("click", endWarmup); });
+    document.getElementById("uon-form").addEventListener("submit", function () { endWarmup(); if (warmBox) warmBox.hidden = true; });
+    document.querySelectorAll("a.btn-try").forEach(function (a) {
+      a.addEventListener("click", function () { setTimeout(function () { warmup(0); }, 0); });
+    });
 
     btnFull.addEventListener("click", function () { if (current) { setMode("full"); showFull(); } });
     btnGuide.addEventListener("click", function () { if (current) { guide = { steps: buildGuide(current), i: 0 }; setMode("guide"); showGuide(); } });

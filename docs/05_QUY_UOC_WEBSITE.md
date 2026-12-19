@@ -569,3 +569,9 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - "Tôi tự làm": không còn hỏi M<sub>x</sub> = 1·10⁻⁹ tại đầu dầm (làm tròn về 0).
   - Bài 5, 7, 9: ghi "Giáo trình không cho đáp số câu c". Hình 6.22 (Bài 5) cần giảng viên đối chiếu lại vị trí P₂, tên đầu dầm.
 
+- C6 (rà soát lần 2, trải nghiệm sinh viên yếu; không đổi công thức hay đáp số):
+  - Trang chủ: nút "Bắt đầu với Tĩnh học" trên nền xanh; bốn nhãn giống nhau thay bằng một dòng chung; chữ hiển thị dùng "chương" thay cho "module" ở cả năm trang (tên lớp CSS, `data-module` giữ nguyên).
+  - "Làm thử 1 bài" (Kéo nén, Xoắn, Uốn): hiện thanh "Bài mở đầu" và nút "Đổi dữ kiện"; phần nhập chiều dài, gối, tải thu gọn đến khi bấm nút; hình giới hạn chiều cao để thấy cả hình và bước 1.
+  - Uốn: câu hỏi khởi động sau "Làm thử 1 bài" (ba lựa chọn, phản hồi ngay, ô số có sẵn kN, "Vì sao?" kiểm tra bằng phương trình, bài chuyển tiếp dời lực đến cách A 1 m: Y<sub>A</sub> = 15 kN, Y<sub>C</sub> = 5 kN). Chọn sai thì tô đậm các kích thước trên hình; nhập đúng thì hình hiện hai phản lực rồi mới sang biểu đồ.
+  - Bước cuối của "Hướng dẫn tôi vẽ" (Kéo nén, Xoắn, Uốn) có nút sang phần tính tiếp (ứng suất, bền), không dừng ở biểu đồ. Câu khởi động Uốn ghi "Câu khởi động 1, 2"; nhập nhầm phản lực của gối kia thì được nhắc đúng gối.
+  - Bài tập: lời nhắn của từng ô đặt chung bên dưới nhóm ô (ô không còn cao theo lời nhắn dài); ô kết luận đi cặp với ô số mà nó dựa vào (ví dụ σ<sub>max</sub> và kết luận bền ở Hình 6.21).
