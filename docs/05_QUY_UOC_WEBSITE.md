@@ -605,3 +605,8 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - "Làm thử 1 bài" từ 1100 px: hình bên trái, dính khi cuộn; câu hỏi khởi động (Uốn) và các bước hướng dẫn bên phải, nút Tiếp nằm trong màn hình đầu (1366×768). Câu hỏi khởi động Uốn chuyển ra ngoài khung công cụ (`#uon-warmup` đứng trước `#uon-panel`).
   - Dưới 1100 px (điện thoại, máy tính bảng): ở chế độ làm thử, ẩn các nút chọn cách học và ghi chú dấu dưới hình để câu hỏi nằm ngay dưới hình; "Đổi dữ kiện" mở lại toàn bộ công cụ.
   - Nhãn "Mở rộng (không bắt buộc để thi)" đổi thành "Mở rộng (có trong giáo trình)": các phần này đều có trong giáo trình.
+- D5 (thẩm mỹ chung, không đổi nội dung):
+  - Một màu nhấn cho cả 4 chương (`--mod-1` … `--mod-4` = `--c-primary`). Lý do: xanh lá, cam, tím đã mang nghĩa trên hình (mômen, cảnh báo, mặt cắt); bốn màu chương làm trang sặc sỡ và dễ nhầm nghĩa.
+  - Hero các trang: nền xanh đậm phẳng (`--c-navy`), lưới giấy kỹ thuật mờ, bỏ quầng sáng và bóng chữ.
+  - Trang chủ: tiêu đề "Cơ ứng dụng C" chữ thường, dòng phụ "Học từ căn bản"; hình máy nén trên dầm (hinh/nl-uon.svg) như tờ bản vẽ bên phải (ẩn dưới 560 px). Thẻ chương có hình thiết bị Nhiệt lạnh của chương (hinh/nl-*.svg), nút "Vào học" luôn ở đáy thẻ; 2 cột, 4 cột từ 1600 px.
+  - Lộ trình 5 bước: thẻ không tràn khung; công thức trong thẻ nhỏ hơn một chút.

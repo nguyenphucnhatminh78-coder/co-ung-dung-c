@@ -3613,3 +3613,166 @@ img.fig-zoomable {
     max-height: calc(100vh - 200px);
   }
 }
+
+/* ===== D5 (19/12/2026): thẩm mỹ chung =====
+ * Một màu nhấn cho cả bốn chương (không dùng bốn màu khác nhau: xanh lá, cam, tím đã mang nghĩa mômen, cảnh báo,
+ * mặt cắt trên hình). Hero nền xanh đậm phẳng, lưới giấy kỹ thuật mờ, không quầng sáng. Trang chủ: hình
+ * thiết bị Nhiệt lạnh của từng chương (hình TikZ có sẵn) trên thẻ chương. */
+:root {
+  --mod-1: var(--c-primary);
+  --mod-2: var(--c-primary);
+  --mod-3: var(--c-primary);
+  --mod-4: var(--c-primary);
+}
+
+.hero {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c-navy) 88%, var(--c-ink)) 0%, var(--c-navy) 100%);
+}
+
+.hero h1 {
+  text-shadow: none;
+}
+
+.hero-module::after {
+  height: 3px;
+  background: color-mix(in srgb, var(--c-surface) 35%, transparent);
+}
+
+/* Trang chủ: chữ bên trái, hình bên phải như một tờ bản vẽ */
+.hero-home {
+  padding: 48px 0 52px;
+  text-align: left;
+}
+
+.hero-home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.hero-kicker {
+  margin: 0 0 10px;
+  color: color-mix(in srgb, var(--c-surface) 78%, transparent);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.hero-home h1 {
+  margin: 0;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  line-height: 1.15;
+}
+
+.hero-sub {
+  margin: 4px 0 14px;
+  color: color-mix(in srgb, var(--c-surface) 92%, transparent);
+  font-size: var(--fs-xl);
+  font-weight: 500;
+}
+
+.hero-home .hero-lead {
+  max-width: 34em;
+  margin: 0 0 22px;
+}
+
+.hero-sheet {
+  margin: 0;
+  padding: 18px 20px 12px;
+  border: 1px solid color-mix(in srgb, var(--c-surface) 30%, transparent);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--c-ink) 28%, transparent);
+}
+
+.hero-sheet img {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.hero-sheet figcaption {
+  margin-top: 8px;
+  color: var(--c-muted);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+@media (min-width: 860px) {
+  .hero-home {
+    padding: 64px 0 68px;
+  }
+
+  .hero-home-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+
+@media (max-width: 559px) {
+  .hero-sheet {
+    display: none;
+  }
+}
+
+/* Thẻ chương: hình thiết bị, tên chương, mô tả, danh sách; nút "Vào học" luôn ở đáy thẻ */
+.module-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 22px;
+}
+
+.module-card::before {
+  display: none;
+}
+
+.module-card > :not(.module-card-fig) {
+  margin-inline: 22px;
+}
+
+.module-card-fig {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 168px;
+  margin: 0 0 18px;
+  padding: 14px;
+  border-bottom: 1px solid var(--c-line);
+  background: color-mix(in srgb, var(--c-primary) 4%, var(--c-surface));
+}
+
+.module-card-fig img {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+}
+
+.module-card-btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.module-card-list {
+  margin-bottom: 18px;
+}
+
+@media (min-width: 1600px) {
+  .module-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+/* Lộ trình 5 bước: thẻ không tràn khung khi có công thức (bước "Kiểm tra bền" của Uốn) */
+.path-step,
+.path-body {
+  min-width: 0;
+}
+
+.path-body .tex-inline {
+  font-size: 0.84em;
+  white-space: nowrap;
+}
