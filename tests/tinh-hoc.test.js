@@ -66,5 +66,35 @@ expect("VD5 sai dấu X_A", sc(ex5, ["10", "37,32", "65,32"]), "011");
 var ex2 = T.buildExercise(find("Ví dụ 2"));
 expect("VD2 −2√3 ≈ −3,46", sc(ex2, ["-3,46", "3", "5"]), "111");
 
+/* 7. Tên điểm (rà soát lần 4, trang 5): không hai điểm khác nhau cùng một tên khi dời gối hoặc tải */
+function names(data) {
+  var v = T.validate(data); var n = T.pointNames(v.model);
+  var pts = [[0, n.left], [Number(data.L), n.right], [n.xFix, n.fix]].concat(n.pts);
+  if (data.support.type === "goi") pts.push([n.xRol, n.rol]);
+  return pts;
+}
+function dupName(pts) {
+  for (var i = 0; i < pts.length; i++) for (var j = 0; j < pts.length; j++)
+    if (i !== j && pts[i][1] === pts[j][1] && Math.abs(pts[i][0] - pts[j][0]) > 1e-9) return pts[i][1] + " tại " + pts[i][0] + " và " + pts[j][0];
+  return "";
+}
+function nameAt(pts, x) { var p = pts.filter(function (q) { return Math.abs(q[0] - x) < 1e-9; })[0]; return p ? p[1] : "—"; }
+var vd1 = JSON.parse(JSON.stringify(find("Ví dụ 1").data));
+expect("VD1 gốc: B tại 5 m, C tại 8 m", nameAt(names(vd1), 5) + nameAt(names(vd1), 8), "BC");
+var mA = JSON.parse(JSON.stringify(vd1)); mA.support.pin = "1";
+expect("VD1 dời gối A tới 1 m: không trùng tên", dupName(names(mA)), "");
+var mP = JSON.parse(JSON.stringify(vd1)); mP.loads[1].x = "2";
+expect("VD1 dời P tới 2 m: bỏ nhãn B ở 5 m", nameAt(names(mP), 5), "—");
+expect("VD1 dời P tới 2 m: không trùng tên", dupName(names(mP)), "");
+expect("Ví dụ hướng dẫn: C tại vị trí P", nameAt(names(T.GUIDED), 3), "C");
+T.EXERCISES.forEach(function (ex) {
+  [0, 0.5, 1, 2, 3, 5].forEach(function (x) {
+    var d = JSON.parse(JSON.stringify(ex.data));
+    if (d.support.type === "goi" && x < Number(d.L) && Math.abs(x - Number(d.support.roller)) > 1e-9) d.support.pin = String(x);
+    d.loads.forEach(function (l) { if (l.kind !== "q" && x <= Number(d.L)) l.x = String(x); });
+    expect(ex.title + " · dời gối/tải về x = " + x + ": không trùng tên", dupName(names(d)), "");
+  });
+});
+
 if (fails) { console.log("\n" + fails + " kiểm thử SAI"); process.exit(1); }
 console.log("\nTất cả kiểm thử đều đúng.");

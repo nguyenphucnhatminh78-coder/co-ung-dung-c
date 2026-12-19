@@ -3776,3 +3776,72 @@ img.fig-zoomable {
   font-size: 0.84em;
   white-space: nowrap;
 }
+
+/* ===== E1 · Bảng đối chiếu hai cách tính (rà soát lần 4, trang 6) =====
+ * Khi công thức giáo trình và công thức có π cho hai kết luận khác nhau, khung kết luận chỉ mang kết luận theo giáo trình;
+ * bảng này đứng ngay dưới, nền trắng, mỗi dòng có chữ "Thỏa"/"Không thỏa" kèm ký hiệu, không dựa vào màu. */
+.formula-compare {
+  margin: 8px 0 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+}
+
+.formula-compare > p {
+  margin: 8px 0 0;
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.fc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-table th,
+.fc-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.fc-table th {
+  color: var(--c-muted);
+  font-weight: 600;
+}
+
+.fc-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.fc-table td.fc-ok {
+  color: var(--c-moment);
+  font-weight: 600;
+}
+
+.fc-table td.fc-fail {
+  color: var(--c-react);
+  font-weight: 600;
+}
+
+/* Kích thước chọn theo bước 0,001 cm và nút nhập lại để kiểm tra (rà soát lần 4, trang 2–3) */
+.size-pick {
+  padding: 8px 12px;
+  border-left: 3px solid var(--c-primary);
+  background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
+}
+
+.unfold-steps {
+  margin: 0 0 8px;
+}
+
+.formula-compare > p.fc-head {
+  margin: 0 0 8px;
+  color: var(--c-ink);
+  font-weight: 600;
+}

@@ -592,27 +592,53 @@
     return res;
   }
 
-  function bendVerdict(c) { return c.ok ? "Dầm thỏa điều kiện bền." : "Dầm không thỏa điều kiện bền."; }
+  function bendVerdict(c) {
+    var v = c.ok ? "thỏa điều kiện bền." : "không thỏa điều kiện bền.";
+    return c.sPi !== undefined ? "Theo công thức giáo trình (" + wName(c, false) + "): dầm " + v : "Dầm " + v;
+  }
+
+  // Tên công thức W của mặt cắt tròn, viết cạnh kết luận
+  function wName(c, pi) {
+    var ring = c.sec.kind === "ring" ? (pi ? " · (1 − η⁴)" : "(1 − η⁴)") : "";
+    return pi ? "W<sub>x</sub> = πD³/32" + ring : "W<sub>x</sub> ≈ 0,1D³" + ring;
+  }
+
+  /* Hai công thức cho hai kết luận khác nhau (rà soát lần 4, trang 6): bảng đối chiếu nằm NGOÀI khung kết luận,
+   * mỗi dòng ghi tên công thức, giá trị, giới hạn in cùng số chữ số, và kết luận riêng. */
+  function formulaCompare(rows, what) {
+    return "<div class=\"formula-compare\" role=\"note\"><p class=\"fc-head\">Hai công thức cho hai kết luận khác nhau vì " + what + " rất gần giới hạn</p>" +
+      "<div class=\"table-wrap\"><table class=\"fc-table\"><thead><tr><th scope=\"col\"></th><th scope=\"col\">Công thức</th><th scope=\"col\">Giá trị</th><th scope=\"col\">Kết luận</th></tr></thead><tbody>" +
+      rows.map(function (r) {
+        return "<tr><th scope=\"row\">" + r.label + "</th><td>" + r.formula + "</td><td>" + r.value + "</td><td class=\"" + (r.ok ? "fc-ok" : "fc-fail") + "\">" + (r.ok ? "✔ Thỏa" : "✘ Không thỏa") + "</td></tr>";
+      }).join("") + "</tbody></table></div>" +
+      "<p class=\"field-note\">Website kết luận theo công thức của giáo trình, giống cách làm bài. Dòng đối chiếu chỉ để tham khảo.</p></div>";
+  }
 
   function bendResult(c) {
     var top = Math.max(c.sigma, c.allow) * 1.12;
-    var pct = function (v) { return Math.max(1.5, Math.round(v / top * 1000) / 10); };
+    var pct = function (v) { return v > 0 ? Math.max(1.5, Math.round(v / top * 1000) / 10) : 0; };
+    var cmp = "";
+    if (c.differs) {
+      var pp = fmtPair(c.sPi, c.allow), pg = fmtPair(c.sigma, c.allow);
+      var dg = Math.max(pp.a.split(",")[1] ? pp.a.split(",")[1].length : 0, pg.a.split(",")[1] ? pg.a.split(",")[1].length : 0, 3);
+      cmp = formulaCompare([
+        { label: "Giáo trình", formula: wName(c, false), value: "σ<sub>max</sub> = " + fmtD(c.sigma, dg) + " " + (c.ok ? "≤" : ">") + " " + fmtD(c.allow, dg), ok: c.ok },
+        { label: "Đối chiếu", formula: wName(c, true), value: "σ<sub>max</sub> = " + fmtD(c.sPi, dg) + " " + (c.okPi ? "≤" : ">") + " " + fmtD(c.allow, dg), ok: c.okPi }
+      ], "σ<sub>max</sub>");
+    }
+    var zeroNote = c.M === 0 ? "<p class=\"field-note\">|" + MX + "|<sub>max</sub> = 0: tải truyền thẳng vào gối nên σ<sub>max</sub> = 0. Kết luận đúng cho mô hình dầm này, nhưng không cho biết mặt cắt cần lớn bao nhiêu.</p>" : "";
     return "<div class=\"strength-result tau-check " + (c.ok ? "is-ok" : "is-fail") + "\" role=\"status\">" +
       "<div class=\"tau-check-head\"><span class=\"tau-check-icon\" aria-hidden=\"true\">" + (c.ok ? "✔" : "✘") + "</span>" +
       "<p class=\"strength-verdict tau-verdict\">" + bendVerdict(c) + "</p></div>" +
       "<p class=\"strength-line\">Mặt cắt nguy hiểm: <strong>" + (c.where || "—") + "</strong>, |" + MX + "|<sub>max</sub> = " + fmt(c.M) + " kN·m = " + fmt(c.Mcm) + " kN·cm</p>" +
-      "<p class=\"strength-line\">W<sub>x</sub> = " + fmt(c.geo.W) + " cm³ → σ<sub>max</sub> = <strong>" + c.sText + "</strong> kN/cm² · [σ] = <strong>" + c.aText + "</strong> kN/cm²</p>" +
-      "<p class=\"strength-compare\">σ<sub>max</sub> = " + c.sText + " " + c.sign + " [σ] = " + c.aText + "</p>" +
-      (c.sPi !== undefined ? "<p class=\"field-note\">Kết luận theo công thức gần đúng của giáo trình, W<sub>x</sub> ≈ 0,1D³" + (c.sec.kind === "ring" ? "(1 − η⁴)" : "") +
-        ". Nếu tính chính xác có π: σ<sub>max</sub> = " + fmtD(c.sPi, 3) + " kN/cm².</p>" : "") +
+      "<p class=\"strength-line\">" + (c.sPi !== undefined ? wName(c, false) : "W<sub>x</sub>") + " = " + fmt(c.geo.W) + " cm³ → σ<sub>max</sub> = <strong>" + c.sText + "</strong> kN/cm² · [σ] = <strong>" + c.aText + "</strong> kN/cm²</p>" +
+      "<p class=\"strength-compare\">σ<sub>max</sub> = " + c.sText + " " + c.sign + " [σ] = " + c.aText + "</p>" + zeroNote +
+      (c.sPi !== undefined && !c.differs ? "<p class=\"field-note\">Đối chiếu công thức chính xác " + wName(c, true) + ": σ<sub>max</sub> = " + fmtD(c.sPi, 3) + " kN/cm², cùng kết luận.</p>" : "") +
       "<div class=\"tau-meter\" aria-hidden=\"true\"><div class=\"tau-meter-row\"><span class=\"tau-meter-name\">σ<sub>max</sub></span><span class=\"tau-meter-track\">" +
       "<span class=\"tau-meter-bar " + (c.ok ? "is-ok" : "is-fail") + "\" style=\"width:" + pct(c.sigma) + "%\"></span><span class=\"tau-meter-limit\" style=\"left:" + pct(c.allow) + "%\"></span></span>" +
       "<span class=\"tau-meter-val\">" + c.sText + "</span></div><div class=\"tau-meter-row\"><span class=\"tau-meter-name\">[σ]</span><span class=\"tau-meter-track\">" +
       "<span class=\"tau-meter-bar is-allow\" style=\"width:" + pct(c.allow) + "%\"></span><span class=\"tau-meter-limit\" style=\"left:" + pct(c.allow) + "%\"></span></span>" +
-      "<span class=\"tau-meter-val\">" + c.aText + "</span></div></div>" +
-      (c.differs ? "<p class=\"approx-warn\"><strong>Tham khảo:</strong> nếu tính chính xác có π (W<sub>x</sub> = πD³/32" + (c.sec.kind === "ring" ? "·(1 − η⁴)" : "") +
-        "), σ<sub>max</sub> = " + fmtD(c.sPi, 3) + " kN/cm² → " + (c.okPi ? "thỏa" : "không thỏa") + " điều kiện bền. Hai cách khác kết luận vì σ<sub>max</sub> rất gần [σ]; " +
-        "website kết luận theo công thức của giáo trình (W<sub>x</sub> ≈ 0,1D³), giống cách làm bài.</p>" : "") + "</div>";
+      "<span class=\"tau-meter-val\">" + c.aText + "</span></div></div></div>" + cmp;
   }
 
   // "Hướng dẫn tôi kiểm tra bền" (4 bước)
@@ -637,19 +663,61 @@
   // Chọn kích thước theo điều kiện bền: Wx ≥ |Mx|max / [σ]
   function chooseSize(r, allow, kind, param) {
     var Wmin = r.Mmax * 100 / allow;
-    var out = { Wmin: Wmin, kind: kind };
+    var out = { Wmin: Wmin, kind: kind, zero: !(r.Mmax > 1e-9) };
     if (kind === "circle") { out.D = Math.cbrt(Wmin / 0.1); out.Dpi = Math.cbrt(32 * Wmin / Math.PI); }
     else if (kind === "ring") { var k = 1 - Math.pow(param, 4); out.D = Math.cbrt(Wmin / (0.1 * k)); out.Dpi = Math.cbrt(32 * Wmin / (Math.PI * k)); out.d = out.D * param; out.eta = param; }
     else if (kind === "rect") { out.b = Math.cbrt(6 * Wmin / (param * param)); out.h = out.b * param; out.k = param; }
+    if (!out.zero) out.pick = pickSize(out);
     return out;
   }
 
+  /* Kích thước chọn theo bước 0,001 cm (rà soát lần 4, trang 2–4): làm tròn LÊN rồi tính lại W bằng đúng công thức
+   * của bài để chắc chắn thỏa. Tròn đặc: D lên. Chữ nhật: b lên, h = k·b rồi lên. Vành khăn: D lên, d = η·D làm tròn
+   * XUỐNG (ống dày hơn nên bền hơn), η thực tế ghi lại. Trả về cả W kiểm lại. */
+  function pickSize(o) {
+    var up = function (x) { return Math.ceil(x * 1000 - 1e-6) / 1000; };
+    var down = function (x) { return Math.floor(x * 1000 + 1e-6) / 1000; };
+    var p = {};
+    if (o.kind === "circle") { p.D = up(o.D); p.W = 0.1 * Math.pow(p.D, 3); }
+    else if (o.kind === "ring") {
+      p.D = up(o.D); p.d = down(o.eta * p.D);
+      p.W = 0.1 * (Math.pow(p.D, 4) - Math.pow(p.d, 4)) / p.D;
+      while (p.W < o.Wmin) { p.D = Math.round((p.D + 0.001) * 1000) / 1000; p.d = down(o.eta * p.D); p.W = 0.1 * (Math.pow(p.D, 4) - Math.pow(p.d, 4)) / p.D; }
+    } else if (o.kind === "rect") {
+      p.b = up(o.b); p.h = up(o.k * p.b); p.W = p.b * p.h * p.h / 6;
+      while (p.W < o.Wmin) { p.b = Math.round((p.b + 0.001) * 1000) / 1000; p.h = up(o.k * p.b); p.W = p.b * p.h * p.h / 6; }
+    }
+    return p;
+  }
+
+  // Số tối thiểu in 6 chữ số thập phân (đủ thấy 10,000333), dấu ≈ vì đã làm tròn
+  function fmtMin(x) { return fmtD(x, 6); }
+
   function chooseText(o) {
-    var s = "<p>W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] = <strong>" + fmt(o.Wmin) + " cm³</strong>.</p>";
-    if (o.kind === "circle") s += "<p>Tròn đặc: 0,1D³ ≥ W<sub>x</sub> ⇒ <strong>D ≥ ∛(W<sub>x</sub>/0,1) = " + fmt(o.D) + " cm</strong> <span class=\"approx\">(tham khảo – chính xác có π: D ≥ " + fmt(o.Dpi) + " cm)</span>.</p>";
-    if (o.kind === "ring") s += "<p>Vành khăn η = " + fmt(o.eta) + ": 0,1D³(1 − η⁴) ≥ W<sub>x</sub> ⇒ <strong>D ≥ " + fmt(o.D) + " cm, d = ηD ≥ " + fmt(o.d) + " cm</strong> <span class=\"approx\">(tham khảo – chính xác có π: D ≥ " + fmt(o.Dpi) + " cm)</span>.</p>";
-    if (o.kind === "rect") s += "<p>Chữ nhật h = " + fmt(o.k) + "·b: W<sub>x</sub> = b·h²/6 = " + fmt(o.k * o.k) + "·b³/6 ⇒ <strong>b ≥ " + fmt(o.b) + " cm, h ≥ " + fmt(o.h) + " cm</strong>.</p>";
-    return s + "<p class=\"field-note\">Chọn kích thước thực tế làm tròn <strong>lên</strong>.</p>";
+    if (o.zero) {
+      return "<p>|" + MX + "|<sub>max</sub> = 0: tải truyền trực tiếp vào gối, dầm không bị uốn trong mô hình này.</p>" +
+        "<p class=\"field-note\">Điều kiện bền uốn trong mô hình này chưa đủ để chọn kích thước mặt cắt (W<sub>x</sub> ≥ 0 đúng với mọi mặt cắt).</p>";
+    }
+    var s = "<p>W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] = " + fmtMin(o.Wmin) + " cm³.</p>";
+    var p = o.pick;
+    if (o.kind === "circle") {
+      s += "<p>Tròn đặc, giáo trình W<sub>x</sub> ≈ 0,1D³: 0,1D³ ≥ W<sub>x</sub> ⇒ D<sub>min</sub> = ∛(W<sub>x</sub>/0,1) ≈ " + fmtMin(o.D) + " cm.</p>" +
+        "<p class=\"size-pick\">Chọn theo bước 0,001 cm (làm tròn lên): <strong>D = " + fmt(p.D) + " cm</strong>. Kiểm lại: W<sub>x</sub> = 0,1 · " + fmt(p.D) + "³ = " + fmtMin(p.W) + " cm³ ≥ " + fmtMin(o.Wmin) + " cm³.</p>" +
+        "<p class=\"approx\">Tham khảo – tính chính xác có π (W<sub>x</sub> = πD³/32): D<sub>min</sub> ≈ " + fmtMin(o.Dpi) + " cm.</p>";
+    }
+    if (o.kind === "ring") {
+      s += "<p>Vành khăn η = " + fmt(o.eta) + ", giáo trình W<sub>x</sub> ≈ 0,1D³(1 − η⁴): 0,1D³(1 − η⁴) ≥ W<sub>x</sub> ⇒ D<sub>min</sub> = ∛(W<sub>x</sub> / (0,1(1 − η⁴))) ≈ " + fmtMin(o.D) + " cm, d = ηD ≈ " + fmtMin(o.d) + " cm.</p>" +
+        "<p class=\"size-pick\">Chọn theo bước 0,001 cm: <strong>D = " + fmt(p.D) + " cm</strong> (làm tròn lên), <strong>d = " + fmt(p.d) + " cm</strong> (làm tròn xuống: lỗ nhỏ hơn, ống dày hơn nên bền hơn; d/D = " + fmtD(p.d / p.D, 5) + "). " +
+        "Kiểm lại: W<sub>x</sub> = 0,1(D⁴ − d⁴)/D = " + fmtMin(p.W) + " cm³ ≥ " + fmtMin(o.Wmin) + " cm³.</p>" +
+        "<p class=\"field-note\">Giữ D cố định mà tăng d thì thành ống mỏng đi, khả năng chịu uốn giảm. Không tăng riêng d để đạt bền.</p>" +
+        "<p class=\"approx\">Tham khảo – tính chính xác có π (W<sub>x</sub> = πD³/32 · (1 − η⁴)): D<sub>min</sub> ≈ " + fmtMin(o.Dpi) + " cm.</p>";
+    }
+    if (o.kind === "rect") {
+      s += "<p>Chữ nhật h = " + fmt(o.k) + "·b: W<sub>x</sub> = b·h²/6 = " + fmt(o.k * o.k) + "·b³/6 ≥ W<sub>x</sub> ⇒ b<sub>min</sub> ≈ " + fmtMin(o.b) + " cm, h = " + fmt(o.k) + "·b ≈ " + fmtMin(o.h) + " cm.</p>" +
+        "<p class=\"size-pick\">Chọn theo bước 0,001 cm: <strong>b = " + fmt(p.b) + " cm</strong> (làm tròn lên), <strong>h = " + fmt(o.k) + " · b = " + fmt(p.h) + " cm</strong> (tính từ b đã chọn, làm tròn lên). " +
+        "Kiểm lại: W<sub>x</sub> = b·h²/6 = " + fmtMin(p.W) + " cm³ ≥ " + fmtMin(o.Wmin) + " cm³.</p>";
+    }
+    return s + "<p class=\"field-note\">Bước 0,001 cm chỉ là ví dụ học tập; thực tế chọn kích thước tròn số lớn hơn rồi kiểm tra lại.</p>";
   }
 
   /* ===================== Vẽ hình ===================== */
@@ -1286,7 +1354,7 @@
       var cSolid = ex.check.altSec ? checkBend(r, validateSection(ex.check.altSec).sec, allow) : null;
       if (cSolid) altS.push(cSolid.sigma);
       qs.push({ label: "σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub>", unit: "kN/cm²", answer: c.sigma, alt: altS, limit: allow, limitName: "[σ]",
-        altMsg: "Đúng nếu em dùng công thức chính xác có π (W<sub>x</sub> = πD³/32). Theo giáo trình (W<sub>x</sub> ≈ 0,1D³): σ<sub>max</sub> = " + c.sText + " kN/cm².",
+        altMsg: "Đúng nếu em dùng công thức chính xác có π (" + wName(c, true) + "). Theo giáo trình (" + wName(c, false) + "): σ<sub>max</sub> = " + c.sText + " kN/cm².",
         altMsgs: cSolid ? [null, "Đúng nếu hiểu mặt cắt là tròn đặc như chữ trong giáo trình. Website hiểu là tròn rỗng: σ<sub>max</sub> = " + c.sText + " kN/cm²."] : null,
         hint: "Chưa đúng. Đổi |" + MX + "|<sub>max</sub> sang kN·cm (nhân 100), tính W<sub>x</sub> theo giáo trình rồi chia.",
         fix: ["Đổi |" + MX + "|<sub>max</sub> sang kN·cm (nhân 100).", "Tính W<sub>x</sub> (cm³): tròn đặc ≈ 0,1D³; vành khăn ≈ 0,1D³(1 − η⁴); chữ nhật = b·h²/6.",
@@ -1735,7 +1803,20 @@
           zk.value === "rect" && !(p > 0) ? "Hãy nhập k = h/b lớn hơn 0." : "";
         if (err) { zm.textContent = err; zm.className = "form-message is-error"; zo.innerHTML = ""; return; }
         zm.textContent = ""; zm.className = "form-message";
-        zo.innerHTML = "<div class=\"guide-block\">" + chooseText(chooseSize(current, a, zk.value, p)) + "</div>";
+        var zz = chooseSize(current, a, zk.value, p);
+        zo.innerHTML = "<div class=\"guide-block\">" + chooseText(zz) +
+          (zz.pick ? "<div class=\"builder-actions\"><button type=\"button\" class=\"btn btn-outline btn-small\" id=\"uon-size-use\">Dùng kích thước này để kiểm tra</button></div>" : "") + "</div>";
+        var use = document.getElementById("uon-size-use");
+        if (use) use.addEventListener("click", function () {
+          var q = zz.pick;
+          ben.sec = zz.kind === "circle" ? { kind: "circle", D: fmt(q.D) } : zz.kind === "ring" ? { kind: "ring", D: fmt(q.D), d: fmt(q.d) } : { kind: "rect", b: fmt(q.b), h: fmt(q.h) };
+          sk.value = ben.sec.kind;
+          renderFields();
+          clearRes();
+          document.getElementById("uon-ben-go").click();
+          var blk = document.getElementById("uon-ben-out");
+          if (blk && blk.scrollIntoView) blk.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
       });
     }
 

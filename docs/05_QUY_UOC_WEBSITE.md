@@ -610,3 +610,14 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Hero các trang: nền xanh đậm phẳng (`--c-navy`), lưới giấy kỹ thuật mờ, bỏ quầng sáng và bóng chữ.
   - Trang chủ: tiêu đề "Cơ ứng dụng C" chữ thường, dòng phụ "Học từ căn bản"; hình máy nén trên dầm (hinh/nl-uon.svg) như tờ bản vẽ bên phải (ẩn dưới 560 px). Thẻ chương có hình thiết bị Nhiệt lạnh của chương (hinh/nl-*.svg), nút "Vào học" luôn ở đáy thẻ; 2 cột, 4 cột từ 1600 px.
   - Lộ trình 5 bước: thẻ không tràn khung; công thức trong thẻ nhỏ hơn một chút.
+- E1 (rà soát lần 4, trang 2–6; độ chính xác khoa học, không đổi công thức, hệ số hay đáp số giáo trình):
+  - Chọn kích thước (Uốn, Xoắn): kích thước tối thiểu in 6 chữ số thập phân (ví dụ D<sub>min</sub> ≈ 10,000333 cm), không in số đã làm tròn xuống như một kết luận "D ≥ …". Kích thước chọn theo bước 0,001 cm, làm tròn LÊN, rồi tính lại W (hoặc W<sub>ρ</sub>, J<sub>ρ</sub>) bằng chính công thức của bài để chắc chắn thỏa. Chữ nhật h = k·b: chọn b trước, h tính từ b đã chọn. Vành khăn: D làm tròn lên, d = η·D làm tròn xuống (ống dày hơn nên bền hơn), ghi tỉ số d/D thực tế; ghi chú "giữ D cố định mà tăng d thì thành ống mỏng đi, khả năng chịu uốn giảm".
+  - Nút "Dùng kích thước này để kiểm tra" (Uốn) nhập kích thước đã chọn vào ô kiểm tra bền và chạy kiểm tra.
+  - Dòng "Tham khảo – tính chính xác có π" của vành khăn có thừa số (1 − η⁴).
+  - Tải [Mz] cho phép làm tròn XUỐNG khi in, để không vượt giới hạn.
+  - |M<sub>x</sub>|<sub>max</sub> = 0 (tải đặt ngay tại gối): không in "D ≥ 0"; ghi "tải truyền trực tiếp vào gối, dầm không bị uốn trong mô hình này; điều kiện bền uốn chưa đủ để chọn kích thước". Thanh so sánh ở 0 %.
+  - Kết luận theo công thức giáo trình ghi rõ tên công thức ("Theo công thức giáo trình (W<sub>x</sub> ≈ 0,1D³): …"). Khi công thức có π cho kết luận khác, khung màu chỉ mang kết luận theo giáo trình; bảng đối chiếu hai dòng (Giáo trình / Đối chiếu, mỗi dòng có "✔ Thỏa" hoặc "✘ Không thỏa") đứng ngay dưới, ngoài khung. Hai số đem so sánh in cùng số chữ số (0,022001 không in thành 0,022).
+  - Xoắn: ô đơn vị của [θ] ghi "Đơn vị của số em nhập ở ô [θ]"; đổi đơn vị không tự đổi số đã nhập (0,022 rad/m ≈ 1,26051 độ/m).
+  - Tĩnh học: tên điểm giữa dầm của đề (trường `pts`) chỉ giữ khi tại đó vẫn có tải và không trùng gối; tên đã dùng không cấp lại cho điểm khác. Dời gối A tới 1 m ở Ví dụ 1: đầu trái thành D, B vẫn ở 5 m. Dời P khỏi 5 m: bỏ nhãn B (không để nhãn ở chỗ không còn tải).
+  - Ví dụ hướng dẫn từng bước: điểm đặt P = 14 kN là C (AC = 3 m). Nút "Giải tiếp ví dụ này" mở lời giải ở bước 6 "Đếm số ẩn"; nút "Xem lại 5 bước nhận dạng" mở lại các bước đã làm. Lời giới thiệu công cụ không gọi sẵn gối di động là B.
+  - Kiểm thử chống tái phát: tests/gioi-han.test.js (kích thước chọn nhập lại đều thỏa cho tròn, ống η 0,5 / 0,6 / 0,75, chữ nhật k 1,5 / 2 / 3; trường hợp M = 0; bảng đối chiếu Xoắn), tests/tinh-hoc.test.js (không trùng tên khi dời gối, tải trong cả 4 ví dụ).

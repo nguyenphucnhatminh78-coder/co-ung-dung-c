@@ -36,6 +36,11 @@
   }
 
   // Có dấu: "+15", "−10", "0"
+  // Giá trị tối thiểu (D ≥, W ≥) làm tròn LÊN, giá trị tối đa ([M] ≤) làm tròn XUỐNG ở 3 chữ số thập phân,
+  // để số hiển thị vẫn thỏa điều kiện (rà soát lần 4: "D ≥ 12,899" mà cần 12,8993 thì 12,899 không đủ)
+  function fmtUp(x) { var c = clean(x); var r = Math.ceil(c * 1000 - 1e-6) / 1000; return fmt(r); }
+  function fmtDown(x) { var c = clean(x); var r = Math.floor(c * 1000 + 1e-6) / 1000; return fmt(r); }
+
   function fmtS(x) {
     var c = clean(x);
     return c > 0 ? "+" + fmt(c) : fmt(c);
@@ -426,12 +431,27 @@
     return { maxTau: maxTau, allow: allow, ok: ok, sign: ok ? "≤" : ">",
       maxText: shown.a, allowText: shown.b, digits: shown.digits, extraDigits: shown.extra,
       danger: r.danger.map(function (i) { return r.rows[i]; }),
-      piMax: piMax, okPi: okPi, piText: shownA.a, piAllowText: shownA.b,
-      piSign: okPi ? "≤" : ">", differs: ok !== okPi };
+      piMax: piMax, okPi: okPi, piText: fmtD(piMax, Math.max(shown.digits, shownA.digits)), piAllowText: fmtD(allow, Math.max(shown.digits, shownA.digits)),
+      cmpText: fmtD(maxTau, Math.max(shown.digits, shownA.digits)),
+      piSign: okPi ? "≤" : ">", differs: ok !== okPi, hollow: r.rows.some(function (q) { return q.kind === "rong"; }) };
   }
 
+  // Tên công thức đặt cạnh kết luận (rà soát lần 4, trang 6)
+  function woName(c, pi) { return pi ? WO + " = πD³/16" + (c.hollow ? " · (1 − η⁴)" : "") : WO + " ≈ 0,2D³" + (c.hollow ? "(1 − η⁴)" : ""); }
+  function jrName(c, pi) { return pi ? JR + " = πD⁴/32" + (c.hollow ? " · (1 − η⁴)" : "") : JR + " ≈ 0,1D⁴" + (c.hollow ? "(1 − η⁴)" : ""); }
+
   function tauVerdict(c) {
-    return c.ok ? "Trục thỏa điều kiện bền." : "Trục không thỏa điều kiện bền.";
+    return "Theo công thức giáo trình (" + woName(c, false) + "): trục " + (c.ok ? "thỏa" : "không thỏa") + " điều kiện bền.";
+  }
+
+  /* Hai công thức cho hai kết luận khác nhau: bảng đối chiếu nằm ngoài khung kết luận */
+  function formulaCompare(rows, what) {
+    return "<div class=\"formula-compare\" role=\"note\"><p class=\"fc-head\">Hai công thức cho hai kết luận khác nhau vì " + what + " rất gần giới hạn</p>" +
+      "<div class=\"table-wrap\"><table class=\"fc-table\"><thead><tr><th scope=\"col\"></th><th scope=\"col\">Công thức</th><th scope=\"col\">Giá trị</th><th scope=\"col\">Kết luận</th></tr></thead><tbody>" +
+      rows.map(function (r) {
+        return "<tr><th scope=\"row\">" + r.label + "</th><td>" + r.formula + "</td><td>" + r.value + "</td><td class=\"" + (r.ok ? "fc-ok" : "fc-fail") + "\">" + (r.ok ? "✔ Thỏa" : "✘ Không thỏa") + "</td></tr>";
+      }).join("") + "</tbody></table></div>" +
+      "<p class=\"field-note\">Website kết luận theo công thức của giáo trình, giống cách làm bài. Dòng đối chiếu chỉ để tham khảo.</p></div>";
   }
 
   function tauDangerText(c) {
@@ -441,24 +461,24 @@
 
   function tauCompareText(c) {
     return "<p class=\"strength-compare\">" + TMAX + " = " + c.maxText + " " + c.sign + " " + ALLOW_T + " = " + c.allowText + "</p>" +
-      "<p class=\"field-note\">Kết luận theo công thức gần đúng của giáo trình, W<sub>o</sub> ≈ 0,2D³. Nếu tính chính xác có π: " + TMAX + " = " + c.piText + " kN/cm².</p>" +
+      (c.differs ? "" : "<p class=\"field-note\">Đối chiếu công thức chính xác " + woName(c, true) + ": " + TMAX + " = " + c.piText + " kN/cm², cùng kết luận.</p>") +
       (c.extraDigits ? "<p class=\"field-note\">Hai số rất gần nhau nên hiển thị thêm chữ số để thấy rõ sự khác biệt. " +
         "Kết luận dựa trên giá trị tính đầy đủ, không dựa trên số đã làm tròn.</p>" : "");
   }
 
-  // Ghi chú tham khảo khi tính chính xác có π cho kết luận khác công thức của giáo trình (ví dụ Ví dụ 8 của giáo trình)
+  // Hai công thức khác kết luận (ví dụ Ví dụ 8 của giáo trình): bảng đối chiếu ngoài khung
   function tauApproxNote(c) {
     if (!c.differs) return "";
-    return "<p class=\"approx-warn\"><strong>Tham khảo:</strong> nếu tính chính xác có π (" + WO + " = πD³/16), " +
-      TMAX + " = " + c.piText + " kN/cm² " + c.piSign + " " + ALLOW_T + " = " + c.piAllowText + " → " +
-      (c.okPi ? "thỏa" : "không thỏa") + " điều kiện bền. Hai cách cho kết luận khác nhau vì " + TMAX + " rất gần " + ALLOW_T +
-      "; website kết luận theo công thức của giáo trình (" + WO + " ≈ 0,2D³), giống cách làm bài.</p>";
+    return formulaCompare([
+      { label: "Giáo trình", formula: woName(c, false), value: TMAX + " = " + c.cmpText + " " + c.sign + " " + c.piAllowText, ok: c.ok },
+      { label: "Đối chiếu", formula: woName(c, true), value: TMAX + " = " + c.piText + " " + c.piSign + " " + c.piAllowText, ok: c.okPi }
+    ], TMAX);
   }
 
   // Thanh so sánh trực quan τmax và [τ] (chỉ minh họa; số liệu đã ghi bằng chữ)
   function tauMeter(c) {
     var top = Math.max(c.maxTau, c.allow) * 1.12;
-    var pct = function (v) { return Math.max(1.5, Math.round(v / top * 1000) / 10); };
+    var pct = function (v) { return v > 0 ? Math.max(1.5, Math.round(v / top * 1000) / 10) : 0; };
     return "<div class=\"tau-meter\" aria-hidden=\"true\">" +
       "<div class=\"tau-meter-row\"><span class=\"tau-meter-name\">" + TMAX + "</span><span class=\"tau-meter-track\">" +
       "<span class=\"tau-meter-bar " + (c.ok ? "is-ok" : "is-fail") + "\" style=\"width:" + pct(c.maxTau) + "%\"></span>" +
@@ -475,7 +495,7 @@
       "<p class=\"strength-verdict tau-verdict\">" + tauVerdict(c) + "</p></div>" +
       "<p class=\"strength-line\">" + (c.danger.length > 1 ? "Các đoạn nguy hiểm" : "Đoạn nguy hiểm") + ": " + tauDangerText(c) + "</p>" +
       "<p class=\"strength-line\">" + TMAX + " = <strong>" + c.maxText + "</strong> kN/cm² · " + ALLOW_T + " = <strong>" + c.allowText + "</strong> kN/cm²</p>" +
-      tauCompareText(c) + tauMeter(c) + tauApproxNote(c) + "</div>";
+      tauCompareText(c) + tauMeter(c) + "</div>" + tauApproxNote(c);
   }
 
   // Các bước "Hướng dẫn tôi kiểm tra bền" (hàm thuần, kiểm thử được bằng Node)
@@ -498,7 +518,7 @@
       { title: "So sánh " + TMAX + " với " + ALLOW_T,
         html: "<p>" + TMAX + " = " + c.maxText + " kN/cm²</p><p>" + ALLOW_T + " = " + c.allowText + " kN/cm²</p>" + tauCompareText(c) +
           "<p>" + (c.ok ? (c.maxTau === c.allow ? TMAX + " bằng " + ALLOW_T + "." : TMAX + " nhỏ hơn " + ALLOW_T + ".") : TMAX + " lớn hơn " + ALLOW_T + ".") + "</p>" +
-          "<p class=\"approx\">Tham khảo – tính chính xác có π (" + WO + " = πD³/16): " + TMAX + " = " + c.piText + " kN/cm² " +
+          "<p class=\"approx\">Đối chiếu – tính chính xác (" + woName(c, true) + "): " + TMAX + " = " + c.piText + " kN/cm² " +
           c.piSign + " " + c.piAllowText + ".</p>" },
       { title: "Kết luận",
         html: tauCheckResult(c) +
@@ -597,8 +617,9 @@
     return { unit: unit, unitText: unit === "degm" ? "độ/m" : "rad/m", maxV: maxV, allow: allow, ok: ok, sign: ok ? "≤" : ">",
       maxText: shown.a, allowText: shown.b, extra: shown.extra,
       danger: t.danger.map(function (i) { return t.rows[i]; }),
-      piV: apx, okPi: okPi, piText: shownA.a, piAllowText: shownA.b, piSign: okPi ? "≤" : ">",
-      differs: ok !== okPi };
+      piV: apx, okPi: okPi, piText: fmtSig(apx, Math.max(shown.sig, shownA.sig)), piAllowText: fmtSig(allow, Math.max(shown.sig, shownA.sig)), piSign: okPi ? "≤" : ">",
+      cmpText: fmtSig(maxV, Math.max(shown.sig, shownA.sig)),
+      differs: ok !== okPi, hollow: t.rows.some(function (q) { return q.kind === "rong"; }) };
   }
 
   // Hình nhỏ: mặt cắt đầu tự do và mũi tên chiều xoay (chỉ minh họa cho câu chữ "theo/ngược chiều kim đồng hồ")
@@ -629,12 +650,12 @@
   }
 
   function stiffVerdict(c) {
-    return c.ok ? "Trục thỏa điều kiện cứng." : "Trục không thỏa điều kiện cứng.";
+    return "Theo công thức giáo trình (" + jrName(c, false) + "): trục " + (c.ok ? "thỏa" : "không thỏa") + " điều kiện cứng.";
   }
 
   function stiffCompare(c) {
     return "<p class=\"strength-compare\">" + THMAX + " = " + c.maxText + " " + c.sign + " " + ALLOW_TH + " = " + c.allowText + " " + c.unitText + "</p>" +
-      "<p class=\"field-note\">Kết luận theo công thức gần đúng của giáo trình, J<sub>ρ</sub> ≈ 0,1D⁴. Nếu tính chính xác có π: " + THMAX + " = " + c.piText + " " + c.unitText + ".</p>" +
+      (c.differs ? "" : "<p class=\"field-note\">Đối chiếu công thức chính xác " + jrName(c, true) + ": " + THMAX + " = " + c.piText + " " + c.unitText + ", cùng kết luận.</p>") +
       (c.extra ? "<p class=\"field-note\">Hai số rất gần nhau nên hiển thị thêm chữ số để thấy rõ sự khác biệt. " +
         "Kết luận dựa trên giá trị tính đầy đủ, không dựa trên số đã làm tròn.</p>" : "");
   }
@@ -648,16 +669,16 @@
     var dn = c.danger.length
       ? c.danger.map(function (q) { return "<strong>" + q.name + "</strong>"; }).join(", ")
       : "không có (mọi đoạn đều có " + TH + " = 0)";
-    var approx = c.differs
-      ? "<p class=\"approx-warn\"><strong>Tham khảo:</strong> nếu tính chính xác có π (" + JR + " = πD⁴/32), " + THMAX + " = " +
-        c.piText + " " + c.unitText + " " + c.piSign + " " + c.piAllowText + " → " + (c.okPi ? "thỏa" : "không thỏa") +
-        " điều kiện cứng. Website kết luận theo công thức của giáo trình (" + JR + " ≈ 0,1D⁴), giống cách làm bài.</p>" : "";
+    var approx = c.differs ? formulaCompare([
+      { label: "Giáo trình", formula: jrName(c, false), value: THMAX + " = " + c.cmpText + " " + c.sign + " " + c.piAllowText + " " + c.unitText, ok: c.ok },
+      { label: "Đối chiếu", formula: jrName(c, true), value: THMAX + " = " + c.piText + " " + c.piSign + " " + c.piAllowText + " " + c.unitText, ok: c.okPi }
+    ], THMAX) : "";
     return "<div class=\"strength-result tau-check " + (c.ok ? "is-ok" : "is-fail") + "\" role=\"status\">" +
       "<div class=\"tau-check-head\"><span class=\"tau-check-icon\" aria-hidden=\"true\">" + (c.ok ? "✔" : "✘") + "</span>" +
       "<p class=\"strength-verdict tau-verdict\">" + stiffVerdict(c) + "</p></div>" +
       "<p class=\"strength-line\">Đoạn có |" + TH + "| lớn nhất: " + dn + "</p>" +
       "<p class=\"strength-line\">" + THMAX + " = <strong>" + c.maxText + "</strong> " + c.unitText + " · " + ALLOW_TH + " = <strong>" + c.allowText + "</strong> " + c.unitText + "</p>" +
-      stiffCompare(c) + stiffMeter(c) + approx + "</div>";
+      stiffCompare(c) + stiffMeter(c) + "</div>" + approx;
   }
 
   // "Hướng dẫn tôi tính góc xoắn" (4 bước)
@@ -707,7 +728,7 @@
           "<p class=\"field-note\">Trục bậc: đoạn có |" + MZ + "| lớn nhất chưa chắc có " + TH + " lớn nhất, vì " + JR + " của từng đoạn khác nhau.</p>" },
       { title: "So sánh " + THMAX + " với " + ALLOW_TH + " (cùng đơn vị " + c.unitText + ")",
         html: stiffCompare(c) +
-          "<p class=\"approx\">Tham khảo – tính chính xác có π (" + JR + " = πD⁴/32): " + THMAX + " = " + c.piText + " " + c.unitText + " " + c.piSign + " " + c.piAllowText + ".</p>" },
+          "<p class=\"approx\">Đối chiếu – tính chính xác (" + jrName(c, true) + "): " + THMAX + " = " + c.piText + " " + c.unitText + " " + c.piSign + " " + c.piAllowText + ".</p>" },
       { title: "Kết luận",
         html: stiffResult(c) + "<p class=\"field-note\">Điều kiện cứng: " + THMAX + " = |" + MZ + "| / (G·" + JR + ") ≤ " + ALLOW_TH +
           ". Nếu " + THMAX + " = " + ALLOW_TH + " thì trục vẫn thỏa điều kiện cứng.</p>" }
@@ -769,19 +790,21 @@
 
   function designTextTau(o, allowTau) {
     var hollow = o.eta > 0;
-    return "<p>|" + MZ + "|<sub>max</sub> = " + fmt(o.M) + " kN·cm; [τ] = " + fmt(allowTau) + " kN/cm² ⇒ " + WO + " ≥ |" + MZ + "|<sub>max</sub>/[τ] = " + fmt(o.Wmin) + " cm³.</p>" +
+    return "<p>|" + MZ + "|<sub>max</sub> = " + fmt(o.M) + " kN·cm; [τ] = " + fmt(allowTau) + " kN/cm² ⇒ " + WO + " ≥ |" + MZ + "|<sub>max</sub>/[τ] = " + fmtUp(o.Wmin) + " cm³.</p>" +
       "<p>" + (hollow ? "Tròn rỗng η = " + fmt(o.eta) + ": 0,2D³(1 − η⁴) ≥ " + WO : "Tròn đặc: 0,2D³ ≥ " + WO) + " ⇒ <strong>D ≥ ∛(" + MZ + " / (0,2" + (hollow ? "(1 − η⁴)" : "") +
-      "[τ])) = " + fmt(o.D) + " cm</strong>" + (hollow ? ", <strong>d = ηD ≥ " + fmt(o.d) + " cm</strong>" : "") + ".</p>" +
-      "<p class=\"approx\">Tham khảo – tính chính xác có π (πD³/16): D ≥ " + fmt(o.Dpi) + " cm" + (hollow ? ", d ≥ " + fmt(o.dPi) + " cm" : "") + ".</p>";
+      "[τ])) = " + fmtUp(o.D) + " cm</strong>" + (hollow ? ", <strong>d = ηD ≥ " + fmtUp(o.d) + " cm</strong>" : "") + ".</p>" +
+      "<p class=\"approx\">Tham khảo – tính chính xác có π (πD³/16" + (hollow ? "·(1 − η⁴)" : "") + "): D ≥ " + fmtUp(o.Dpi) + " cm" + (hollow ? ", d ≥ " + fmtUp(o.dPi) + " cm" : "") + ".</p>" +
+      "<p class=\"field-note\">Số đã làm tròn <strong>lên</strong> để vẫn thỏa điều kiện; chọn kích thước thực tế làm tròn lên tiếp (ví dụ theo dãy số tròn).</p>";
   }
 
   function designTextTheta(o, G, thVal, thUnit) {
     var hollow = o.eta > 0;
     return "<p>[θ] = " + fmt(thVal) + " " + (thUnit === "degm" ? "độ/m" : "rad/m") + " = " + fmtSig(thetaPerCm(thVal, thUnit)) + " rad/cm; G = " + fmt(G) + " kN/cm² ⇒ " + JR + " ≥ |" + MZ +
-      "|<sub>max</sub>/(G·[θ]) = " + fmt(o.Jmin) + " cm⁴.</p>" +
+      "|<sub>max</sub>/(G·[θ]) = " + fmtUp(o.Jmin) + " cm⁴.</p>" +
       "<p>" + (hollow ? "Tròn rỗng η = " + fmt(o.eta) + ": 0,1D⁴(1 − η⁴) ≥ " + JR : "Tròn đặc: 0,1D⁴ ≥ " + JR) + " ⇒ <strong>D ≥ ⁴√(" + MZ + " / (0,1·G" + (hollow ? "(1 − η⁴)" : "") +
-      "[θ])) = " + fmt(o.D) + " cm</strong>" + (hollow ? ", <strong>d = ηD ≥ " + fmt(o.d) + " cm</strong>" : "") + ".</p>" +
-      "<p class=\"approx\">Tham khảo – tính chính xác có π (πD⁴/32): D ≥ " + fmt(o.Dpi) + " cm.</p>";
+      "[θ])) = " + fmtUp(o.D) + " cm</strong>" + (hollow ? ", <strong>d = ηD ≥ " + fmtUp(o.d) + " cm</strong>" : "") + ".</p>" +
+      "<p class=\"approx\">Tham khảo – tính chính xác có π (πD⁴/32" + (hollow ? "·(1 − η⁴)" : "") + "): D ≥ " + fmtUp(o.Dpi) + " cm.</p>" +
+      "<p class=\"field-note\">Số đã làm tròn <strong>lên</strong> để vẫn thỏa điều kiện; chọn kích thước thực tế làm tròn lên tiếp.</p>";
   }
 
   /* ===================== Công suất – tốc độ quay – mômen xoắn (giáo trình mục 8.3.1.1) =====================
@@ -2363,9 +2386,9 @@
         "<div class=\"stiff-fields\"><div class=\"field\"><label for=\"mz-allowth\">Góc xoắn tỷ đối cho phép [θ]</label>" +
         "<input id=\"mz-allowth\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"mz-allowth-err\">" +
         "<p class=\"field-error\" id=\"mz-allowth-err\"></p></div>" +
-        "<div class=\"field\"><label for=\"mz-thunit\">Đơn vị của [θ]</label>" +
+        "<div class=\"field\"><label for=\"mz-thunit\">Đơn vị của số em nhập ở ô [θ]</label>" +
         "<select id=\"mz-thunit\"><option value=\"radm\">rad/m</option><option value=\"degm\">độ/m</option></select></div></div>" +
-        "<p class=\"field-note\">Giáo trình: thường [θ] = 0,15 độ/m (ô này điền sẵn); Ví dụ 8 cho [θ] = 0,1 rad/m. Chọn đúng đơn vị theo đề.</p>" +
+        "<p class=\"field-note\">Giáo trình: thường [θ] = 0,15 độ/m (ô này điền sẵn); Ví dụ 8 cho [θ] = 0,1 rad/m. Chọn đúng đơn vị theo đề. Đổi đơn vị ở đây <strong>không</strong> đổi số đã nhập (ví dụ 0,022 rad/m ≈ 1,26051 độ/m).</p>" +
         "<p class=\"form-message\" id=\"mz-stiff-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-stiff-go\">Kiểm tra cứng</button>" +
         "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-stiff-guide\">Hướng dẫn tôi kiểm tra cứng</button></div>" +
@@ -2460,10 +2483,10 @@
           "<div class=\"table-wrap\"><table class=\"summary-table nz-table stress-table tau-table\"><thead><tr><th scope=\"col\">Đoạn</th><th scope=\"col\">|" + MZ + "| (kN·m)</th>" +
           "<th scope=\"col\">[" + MZ + "] bền = [τ]·" + WO + "</th><th scope=\"col\">[" + MZ + "] cứng = [θ]·G·" + JR + "</th><th scope=\"col\">Đạt?</th></tr></thead><tbody>" +
           rowsL.map(function (q) {
-            return "<tr><td><strong>" + q.name + "</strong></td><td>" + fmt(Math.abs(q.Mz)) + "</td><td>" + (q.ben === null ? "—" : fmt(q.ben)) + "</td><td>" + (q.cung === null ? "—" : fmt(q.cung)) +
+            return "<tr><td><strong>" + q.name + "</strong></td><td>" + fmt(Math.abs(q.Mz)) + "</td><td>" + (q.ben === null ? "—" : fmtDown(q.ben)) + "</td><td>" + (q.cung === null ? "—" : fmtDown(q.cung)) +
               "</td><td>" + (q.ok === null ? "—" : q.ok ? "<span class=\"st-keo\">đạt</span>" : "<span class=\"st-nen\">vượt</span>") + "</td></tr>";
           }).join("") + "</tbody></table></div>" +
-          "<p class=\"field-note\">Mỗi đoạn: |" + MZ + "| phải ≤ [" + MZ + "] (lấy giá trị nhỏ hơn khi xét cả bền và cứng). Đơn vị kN·m.</p></div>";
+          "<p class=\"field-note\">Mỗi đoạn: |" + MZ + "| phải ≤ [" + MZ + "] (lấy giá trị nhỏ hơn khi xét cả bền và cứng). Đơn vị kN·m; [" + MZ + "] đã làm tròn <strong>xuống</strong> để không vượt giới hạn.</p></div>";
       });
 
       function clearStiff() {

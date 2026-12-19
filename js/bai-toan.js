@@ -24,7 +24,8 @@
    * chọn L = 7 m, AC = 3 m (đúng tỉ lệ AC/AB trên hình minh họa), P = 14 kN
    * (P = 14 cho số tròn: YB = 6 kN, YA = 8 kN). */
   var GUIDED = { L: "7", support: { type: "goi", pin: "0", roller: "7" },
-    loads: [{ kind: "P", x: "3", val: "14", dir: "down" }] };
+    loads: [{ kind: "P", x: "3", val: "14", dir: "down" }],
+    names: { pin: "A", roller: "B", pts: [[3, "C"]] } };
 
   /* Bài tập tự luyện: các Ví dụ của giáo trình Chương 4 (mục 4.3.3).
    * Hình 4.4–4.8 không có trong bản chữ của giáo trình: kích thước và chiều tải đọc từ phương trình trong lời giải,
@@ -234,17 +235,33 @@
       used[out.fix] = true;
     }
     ["left", "right"].forEach(function (k) { if (n[k]) used[n[k]] = true; });
+    // Tên điểm giữa dầm của đề gốc (ví dụ B tại x = 5 m ở Hình 4.4) chỉ giữ khi tại đó vẫn còn tải và không trùng gối,
+    // không trùng tên đã dùng (rà soát lần 4, trang 5: sửa đề xong không còn hai điểm cùng tên B)
+    var hasLoad = function (x) {
+      return model.loads.some(function (ld) { return near(ld.x, x) || (ld.kind === "q" && near(ld.x2, x)); });
+    };
+    var isSup = function (x) { return near(x, out.xFix) || (s.type === "goi" && near(x, out.xRol)); };
+    // taken: tên đã gắn với một điểm cụ thể (gối, điểm đặt tải); used: thêm cả tên đầu dầm do đề đặt, để không bốc trùng
+    var taken = {};
+    taken[out.fix] = true;
+    if (s.type === "goi") taken[out.rol] = true;
+    out.pts = (n.pts || []).filter(function (p) {
+      return p[0] > -EPS && p[0] < L + EPS && hasLoad(p[0]) && !isSup(p[0]) && !taken[p[1]];
+    });
+    out.pts.forEach(function (p) { used[p[1]] = taken[p[1]] = true; });
     var pool = "ABCDEFGH".split("").filter(function (c) { return !used[c]; });
     [["left", 0], ["right", L]].forEach(function (e) {
       var x = e[1];
+      var pt = out.pts.filter(function (p) { return near(p[0], x); })[0];
       if (near(x, out.xFix)) out[e[0]] = out.fix;
       else if (s.type === "goi" && near(x, out.xRol)) out[e[0]] = out.rol;
-      else out[e[0]] = n[e[0]] || pool.shift();
+      else if (pt) out[e[0]] = pt[1];
+      else out[e[0]] = n[e[0]] && !taken[n[e[0]]] ? n[e[0]] : pool.shift();
+      used[out[e[0]]] = taken[out[e[0]]] = true;
     });
+    out.pts = out.pts.filter(function (p) { return p[0] > EPS && p[0] < L - EPS; });
     // Ngàm: đầu tự do (dùng để kiểm tra Σm)
     if (s.type !== "goi") { out.free = s.type === "ngam-trai" ? out.right : out.left; out.xFree = s.type === "ngam-trai" ? L : 0; }
-    // Tên điểm đặt tải ở giữa dầm theo giáo trình (ví dụ B tại x = 5 m ở Hình 4.4)
-    out.pts = (n.pts || []).filter(function (p) { return p[0] > EPS && p[0] < L - EPS; });
     return out;
   }
 
@@ -1221,6 +1238,9 @@
     var names = null;     // tên điểm theo giáo trình khi mở đề bài tập
     var current = null;   // kết quả solve
     var shownSteps = 0;
+    // Số bước nhận dạng đang thu gọn (khi đi tiếp từ mục Hướng dẫn từng bước, người học đã làm xong các bước này)
+    var folded = 0;
+    var startAtSolve = false;
 
     function svgWidth() {
       var w = svg.getBoundingClientRect().width;
@@ -1255,7 +1275,9 @@
 
     function updateStepButtons() {
       var items = stepList.children;
-      for (var i = 0; i < items.length; i++) items[i].hidden = i >= shownSteps;
+      for (var i = 0; i < items.length; i++) items[i].hidden = i >= shownSteps || i < folded;
+      var fb = document.getElementById("btn-unfold-steps");
+      if (fb) fb.hidden = !folded;
       var done = shownSteps >= items.length;
       nextBtn.disabled = done;
       allBtn.disabled = done;
@@ -1276,6 +1298,23 @@
           "<h4>Bước " + (i + 1) + ". " + s.title + "</h4>" + s.body + "</li>";
       }).join("");
       shownSteps = 1;
+      folded = 0;
+      if (startAtSolve && sol.firstSolveStep > 0) {
+        // Rà soát lần 4: "Giải tiếp ví dụ này" đưa người học tới bước "Đếm số ẩn", vẫn mở lại được các bước trước
+        folded = sol.firstSolveStep;
+        shownSteps = sol.firstSolveStep + 1;
+        var fb = document.getElementById("btn-unfold-steps");
+        if (!fb) {
+          fb = document.createElement("button");
+          fb.type = "button";
+          fb.id = "btn-unfold-steps";
+          fb.className = "btn btn-outline btn-small unfold-steps";
+          fb.addEventListener("click", function () { folded = 0; updateStepButtons(); });
+          stepList.parentNode.insertBefore(fb, stepList);
+        }
+        fb.textContent = "Xem lại " + sol.firstSolveStep + " bước nhận dạng (đã làm ở trên)";
+      }
+      startAtSolve = false;
       updateStepButtons();
     }
 
@@ -1466,6 +1505,7 @@
       continueBtn.addEventListener("click", function () {
         fill(GUIDED);
         if (submit()) {
+          startAtSolve = true;
           setReleased(true);
           setMessage("Đã hiện phản lực. Xem cách lập phương trình bên dưới.", "ok");
         }
@@ -1511,7 +1551,7 @@
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { parseNum: parseNum, fmt: fmt, validate: validate, solve: solve, buildSolution: buildSolution,
-      buildExercise: buildExercise, EXERCISES: EXERCISES, EXAMPLE: EXAMPLE, GUIDED: GUIDED };
+      buildExercise: buildExercise, pointNames: pointNames, EXERCISES: EXERCISES, EXAMPLE: EXAMPLE, GUIDED: GUIDED };
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

@@ -48,5 +48,53 @@ var kn = { maxAbs: 2.1 / 0.3, rows: [], danger: [] };
   expect("Kéo nén · [σ] = " + c[0] + " → " + (c[1] ? "thỏa" : "không thỏa"), K.checkStrength(kn, c[0]).ok, c[1]);
 });
 
+/* Rà soát lần 4 (trang 2–4): kích thước chọn phải thỏa khi nhập lại; trường hợp |Mx|max = 0 */
+function beam(P, x) {
+  var vv = U.validate({ L: "4", support: { type: "goi", pin: "0", roller: "4" }, loads: [{ kind: "P", x: x || "2", val: P, dir: "down" }] });
+  return U.solve(vv.model);
+}
+function recheck(rr, o) {
+  var sc = o.kind === "circle" ? { kind: "circle", D: String(o.pick.D).replace(".", ",") }
+    : o.kind === "ring" ? { kind: "ring", D: String(o.pick.D).replace(".", ","), d: String(o.pick.d).replace(".", ",") }
+    : { kind: "rect", b: String(o.pick.b).replace(".", ","), h: String(o.pick.h).replace(".", ",") };
+  var vs = U.validateSection(sc);
+  return vs.sec ? U.checkBend(rr, vs.sec, 10).ok : "lỗi mặt cắt";
+}
+var r1 = beam("10,001");
+var oc = U.chooseSize(r1, 10, "circle");
+expect("Uốn · 10,001 kN · D tối thiểu in 6 chữ số", /10,000333/.test(U.chooseText(oc)), true);
+expect("Uốn · 10,001 kN · chọn D = 10,001", oc.pick.D, 10.001);
+expect("Uốn · 10,001 kN · D chọn nhập lại thỏa", recheck(r1, oc), true);
+var r12 = beam("12");
+var orc = U.chooseSize(r12, 10, "rect", 2);
+expect("Uốn · 12 kN · h = 2b · chọn b = 5,647, h = 11,294", orc.pick.b + " / " + orc.pick.h, "5.647 / 11.294");
+expect("Uốn · 12 kN · b, h chọn nhập lại thỏa", recheck(r12, orc), true);
+[["10,001", 0.5], ["10,001", 0.75], ["12", 0.75], ["7,3", 0.6]].forEach(function (c) {
+  var rr = beam(c[0]);
+  var o = U.chooseSize(rr, 10, "ring", c[1]);
+  expect("Uốn · ống η = " + c[1] + " · " + c[0] + " kN · D, d chọn nhập lại thỏa", recheck(rr, o), true);
+});
+expect("Uốn · ống η = 0,5 · tham khảo π có (1 − η⁴)", /1 − η/.test(U.chooseText(U.chooseSize(r1, 10, "ring", 0.5))), true);
+[["10,001", 2], ["7,3", 1.5], ["3", 3]].forEach(function (c) {
+  var rr = beam(c[0]);
+  expect("Uốn · chữ nhật k = " + c[1] + " · " + c[0] + " kN · nhập lại thỏa", recheck(rr, U.chooseSize(rr, 10, "rect", c[1])), true);
+});
+var r0 = beam("19,44", "0");
+var oz = U.chooseSize(r0, 10, "circle");
+expect("Uốn · tải tại gối · |Mx|max = 0 nhận ra", oz.zero, true);
+expect("Uốn · tải tại gối · không in D ≥ 0", /D ≥ 0|D<sub>min<\/sub>/.test(U.chooseText(oz)), false);
+expect("Uốn · tải tại gối · có câu giải thích", /trực tiếp vào gối/.test(U.chooseText(oz)), true);
+
+/* Rà soát lần 4 (trang 6): hai cách tính khác kết luận thì không gộp trong một khung xanh; số in đủ chữ số */
+var tauEdge = (18.634 * 100) / (0.2 * Math.pow(11, 3));
+var rT2 = { maxTau: tauEdge, rows: [{ MzCm: 1863.4, Wpi: Math.PI * Math.pow(11, 3) / 16 }], danger: [] };
+var ct = X.checkTau(rT2, 7);
+var htmlT = X.tauCheckResult(ct);
+expect("Xoắn bền · giáo trình thỏa, π không thỏa: có bảng đối chiếu", /fc-table/.test(htmlT), true);
+expect("Xoắn bền · bảng đối chiếu nằm ngoài khung kết luận", htmlT.indexOf("fc-table") > htmlT.lastIndexOf("strength-verdict"), true);
+expect("Xoắn bền · bảng có một dòng thỏa, một dòng không thỏa", /fc-ok/.test(htmlT) && /fc-fail/.test(htmlT), true);
+var c22 = X.checkStiff(t, 0.022001, "radm");
+expect("Xoắn cứng · [θ] = 0,022001 in đủ chữ số ở cả hai số so sánh", /0,022001/.test(c22.allowText + " " + (c22.piAllowText || "")), true);
+
 if (fails) { console.log(fails + " kiểm thử SAI"); process.exit(1); }
 console.log("Tất cả kiểm thử đều đúng.");
