@@ -588,3 +588,7 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - So sánh với giới hạn (σ uốn, τ, θ, σ kéo nén, tải trọng cho phép xoắn) dùng `leqLimit`: 972/108 = 9,000000000000002 được coi là 9, nên thỏa tại dấu bằng; vượt thật (ví dụ 9,00001 > 9) vẫn hiện thêm chữ số. Kiểm thử ba mức ở tests/gioi-han.test.js.
   - Thước so sánh hai thanh: cột tên và cột giá trị rộng cố định, hai thanh chung một vùng vẽ.
   - Cạnh kết luận ghi rõ công thức gần đúng của giáo trình đang dùng (0,1D³ uốn, 0,2D³ và 0,1D⁴ xoắn) và giá trị nếu tính chính xác có π.
+- D2 (rà soát lần 3, trang 4; không đổi đáp số):
+  - Tĩnh học: một điểm một tên trong đề, hình, ô nhập và lời giải. Ví dụ 1 (Hình 4.4): A ở x = 0, B ở x = 5 m (chỗ đặt vật nặng), C ở x = 8 m (gối di động); ô nhập ghi "Gối di động C", lời giải ghi Y<sub>C</sub>. Ví dụ 2: điểm đặt P là C (x = 2 m); Ví dụ 5: điểm đặt P là B (x = 1 m).
+  - Điểm giữa dầm có tên (trường `pts` của `names`) được vẽ trên hình; nhãn tự tránh mũi tên lực và nét kích thước.
+  - Lời giải ghi "≈" khi số đã làm tròn 3 chữ số (ví dụ Y<sub>A</sub> ≈ 2,492 kN, đúng là 2,49174…), ghi "=" khi số đúng tuyệt đối.
