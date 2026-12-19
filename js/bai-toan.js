@@ -1107,7 +1107,7 @@
           : "Chưa đúng. Dùng phương trình mômen tại một liên kết (ngược chiều kim đồng hồ: dấu +), rồi ΣY = 0." };
     });
     var text = "<p>" + ex.intro + "</p>" + (ex.convert ? "<p>" + ex.convert + "</p>" : "") +
-      "<p><strong>Yêu cầu:</strong> Xác định phản lực liên kết. Bỏ qua trọng lượng dầm" + (ex.convert ? " (trừ trọng lượng đã cho)" : "") + ".</p>" +
+      "<p><strong>Yêu cầu:</strong> Xác định phản lực liên kết." + (ex.convert ? " Trọng lượng thanh đã đổi thành lực phân bố q ở trên; ngoài ra không có lực nào khác." : " Bỏ qua trọng lượng dầm.") + "</p>" +
       "<p class=\"field-note\">Nhập phản lực <strong>có dấu</strong> theo chiều giả định: X sang phải (+), Y hướng lên (+)" +
       (r.type === "goi" ? "" : ", mômen ngàm ngược chiều kim đồng hồ (+)") + ". Kết quả âm thì nhập dấu trừ. " +
       "Kích thước và chiều tải lấy theo lời giải của giáo trình.</p>";
