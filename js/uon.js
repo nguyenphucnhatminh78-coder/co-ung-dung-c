@@ -902,6 +902,21 @@
         var below = lay.below;
         if (lay.wall) px += lay.wall * (R + 3);
         if (below && !lay.wall) momBelow.push(ld.x);
+        // Sát đầu dầm (E4): cung không vượt ra ngoài đầu dầm. Còn chỗ thì thu nhỏ bán kính; sát hẳn đầu dầm thì vẽ
+        // nửa vòng đứng phía ngoài đầu dầm (như mômen ở ngàm)
+        var dEnd = Math.min(px - X0, X1 - px), endSide = "";
+        if (!lay.wall && dEnd < R + 2) {
+          if (dEnd < 9) { endSide = px - X0 < X1 - px ? "left" : "right"; R = Math.round(MOM_R * 0.8); }
+          else R = Math.max(8, dEnd - 2);
+        }
+        if (endSide) {
+          var ex = endSide === "left" ? X0 : X1, sg = endSide === "left" ? -1 : 1;
+          el("path", { d: window.TikzVe.momSemiD(ex, BY, R, cw, endSide), "class": "uon-mom", "marker-end": "url(#tz-mom)" }, g);
+          PL.block(Math.min(ex, ex + sg * (R + 3)), BY - R - 3, Math.max(ex, ex + sg * (R + 3)), BY + R + 3);
+          lab([[ex - sg * 4, BY - R - 6, endSide === "left" ? "start" : "end"], [ex + sg * (R + 4), BY - R - 6, endSide === "left" ? "end" : "start"],
+            [ex - sg * 4, BY + R + 18, endSide === "left" ? "start" : "end"]], loadName(model, i) + " = " + fmt(ld.val) + " kN·m", "uon-lab uon-lab-m", 3);
+          return;
+        }
         el("path", { d: window.TikzVe.momSemiD(px, BY, R, cw, below ? "down" : "up"), "class": "uon-mom", "marker-end": "url(#tz-mom)" }, g);
         PL.block(px - R - 3, below ? BY : BY - R - 3, px + R + 3, below ? BY + R + 3 : BY);
         var mLab = loadName(model, i) + " = " + fmt(ld.val) + " kN·m";

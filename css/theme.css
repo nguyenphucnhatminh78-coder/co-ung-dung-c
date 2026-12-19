@@ -4358,3 +4358,56 @@ img.fig-zoomable {
 .predict-hints li + li {
   margin-top: 4px;
 }
+
+/* ===== E4 · Chế độ trình chiếu (yêu cầu 19/12 mục X) ===== */
+.present-toggle {
+  display: none;
+  min-height: 36px;
+  margin-left: 8px;
+  padding: 4px 12px;
+  border: 1px solid color-mix(in srgb, var(--c-surface) 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--c-surface);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.present-toggle:hover,
+.present-toggle[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--c-surface) 16%, transparent);
+}
+
+.present-toggle:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--c-surface) 70%, transparent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1024px) {
+  .present-toggle {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+html.is-present {
+  font-size: 125%;
+}
+
+.is-present .subnav-bar,
+.is-present .site-footer,
+.is-present .hero-try span,
+.is-present .breadcrumb {
+  display: none;
+}
+
+.is-present .container {
+  max-width: 1600px;
+  padding-inline: 32px;
+}
+
+.is-present .builder.is-try .builder-figure svg {
+  max-height: calc(100vh - 160px);
+}
