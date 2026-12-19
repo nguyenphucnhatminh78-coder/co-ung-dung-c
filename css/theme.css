@@ -3414,3 +3414,23 @@ h4 .sym .katex {
 .lt-fix > li + li {
   margin-top: 2px;
 }
+
+/* Màn hình lớn và máy chiếu (từ 1600 px): chữ lớn hơn, khung rộng hơn; hình công cụ phóng theo
+   (viewBox giữ tối đa 680 đơn vị nên chữ trên hình lớn theo bề rộng hiển thị) */
+@media (min-width: 1600px) {
+  html {
+    font-size: 112.5%;
+  }
+
+  .container {
+    max-width: 1280px;
+  }
+
+  .builder.is-try .builder-figure {
+    max-width: 1000px;
+  }
+
+  .builder.is-try .builder-figure #nz-svg {
+    max-height: min(62vh, 640px);
+  }
+}
