@@ -69,7 +69,7 @@
             kinds[i] = ONE_UNIT[s] && unitCtx ? "n" : "m";
             return;
           }
-          if (/^[A-Z][xyz]$/.test(s) || /^[XYMNQRSm][A-E]$/.test(s)) { kinds[i] = "msub"; return; }
+          if (/^[A-Z][xyz]$/.test(s) || /^[XYMNQRSm][A-L]$/.test(s)) { kinds[i] = "msub"; return; }
           if (/^[A-Z]{2,3}$/.test(s)) { kinds[i] = "m"; return; }
           kinds[i] = "v";
           return;
@@ -287,7 +287,100 @@
     });
   }
 
-  var api = { typeset: typeset, measure: measure, pxOf: pxOf, runs: runs, pin: pin, roller: roller, wall: wall, floor: floor, ceiling: ceiling,
+  /* Xếp chữ của một chuỗi đường kích thước (dùng chung cho Tĩnh học, Uốn).
+   * segs: [{ a, b, w }] tọa độ px hai đầu đoạn và bề rộng chữ; exts: [{ x, low }] đường gióng
+   * (low = đường gióng kéo xuống qua cả hàng chữ dưới đường kích thước); W: bề rộng hình.
+   * Trả về cho từng đoạn { x, anchor, row (0: trên đường, 1: dưới đường), out (đoạn ngắn: mũi tên đặt ngoài) }.
+   * Quy tắc như bản vẽ kỹ thuật: chữ nằm giữa đoạn nếu đủ chỗ; đoạn ngắn thì mũi tên ra ngoài, chữ đặt cạnh
+   * đầu mũi tên bên ngoài hoặc xuống hàng dưới; chữ không chồng chữ và không bị đường gióng cắt qua. */
+  function dimLayout(segs, exts, W) {
+    var STUB = 12, GAP = 3;
+    var occ = [[], []];
+    var res = new Array(segs.length);
+    var order = segs.map(function (s, i) { return i; }).sort(function (i, j) {
+      return (segs[j].b - segs[j].a) - (segs[i].b - segs[i].a) || i - j;
+    });
+    function boxOf(x, anchor, w) {
+      var x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+      return { x0: x0, x1: x0 + w };
+    }
+    function cost(bx, row, own) {
+      var c = 0;
+      if (bx.x0 < 2 || bx.x1 > W - 2) c += 1000;
+      occ[row].forEach(function (o) {
+        var ov = Math.min(o.x1, bx.x1 + GAP) - Math.max(o.x0, bx.x0 - GAP);
+        if (ov > 0) c += 10 + ov;
+      });
+      exts.forEach(function (e) {
+        if (own.indexOf(e.x) >= 0 && row === 0) return;
+        if ((row === 0 || e.low) && e.x > bx.x0 - 2 && e.x < bx.x1 + 2) c += 5;
+      });
+      return c;
+    }
+    order.forEach(function (i) {
+      var sg = segs[i];
+      var span = sg.b - sg.a;
+      var mid = (sg.a + sg.b) / 2;
+      var out = span < 16;
+      var fits = span >= sg.w + 6;
+      var oa = out ? STUB + 2 : 3;
+      var cands = [[mid, "middle", 0]];
+      if (!fits) cands.push([sg.b + oa, "start", 0], [sg.a - oa, "end", 0], [mid, "middle", 1],
+        [sg.b + oa, "start", 1], [sg.a - oa, "end", 1]);
+      else cands.push([mid, "middle", 1]);
+      var best = null;
+      var bestC = Infinity;
+      cands.forEach(function (c) {
+        var bx = boxOf(c[0], c[1], sg.w);
+        // chữ giữa đoạn mà đoạn quá hẹp: hai đường gióng của đoạn cắt qua chữ
+        var own = fits || c[1] !== "middle" ? [sg.a, sg.b] : [];
+        var k = cost(bx, c[2], own);
+        if (k < bestC - 1e-9) { bestC = k; best = c; }
+      });
+      var pb = boxOf(best[0], best[1], sg.w);
+      occ[best[2]].push(pb);
+      res[i] = { x: best[0], anchor: best[1], row: best[2], out: out };
+    });
+    return res;
+  }
+
+  /* Bộ xếp nhãn chung: vật cản là các khung chữ nhật (gối, mũi tên, cung mômen, dải q, chữ đã đặt).
+   * put(cands, w): cands = [[x, yChân chữ, canh lề]]; chọn chỗ đầu tiên không chạm vật cản và nằm trong hình;
+   * không có thì chọn chỗ chỉ vắt qua nét mảnh (line), rồi chỗ chồng ít nhất. Khung chữ: y − 12 … y + 4. */
+  function placer(W, H) {
+    var boxes = [];
+    function boxOf(c, w) {
+      var x0 = c[2] === "start" ? c[0] : c[2] === "end" ? c[0] - w : c[0] - w / 2;
+      return { x0: x0, x1: x0 + w, y0: c[1] - 12, y1: c[1] + 4 };
+    }
+    function hits(b, o) { return o.x0 < b.x1 + 1 && o.x1 > b.x0 - 1 && o.y0 < b.y1 && o.y1 > b.y0; }
+    function inside(b) { return b.x0 >= 2 && b.x1 <= W - 2 && b.y0 >= 1 && (!H || b.y1 <= H - 1); }
+    function cost(b) {
+      var c = inside(b) ? 0 : 1e6;
+      boxes.forEach(function (o) {
+        var ix = Math.min(o.x1, b.x1) - Math.max(o.x0, b.x0), iy = Math.min(o.y1, b.y1) - Math.max(o.y0, b.y0);
+        if (ix > 0 && iy > 0) c += o.line ? 1 : 20 + ix * iy;
+      });
+      return c;
+    }
+    return {
+      block: function (x0, y0, x1, y1, line) {
+        boxes.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), line: !!line });
+      },
+      put: function (cands, w) {
+        var best = null, bestC = Infinity;
+        for (var i = 0; i < cands.length; i++) {
+          var c = cost(boxOf(cands[i], w));
+          if (c < bestC) { bestC = c; best = cands[i]; }
+          if (c === 0) break;
+        }
+        boxes.push(boxOf(best, w));
+        return best;
+      }
+    };
+  }
+
+  var api = { typeset: typeset, dimLayout: dimLayout, placer: placer, measure: measure, pxOf: pxOf, runs: runs, pin: pin, roller: roller, wall: wall, floor: floor, ceiling: ceiling,
     momArcD: momArcD, momSemiD: momSemiD, torqueD: torqueD };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof window !== "undefined") window.TikzVe = api;

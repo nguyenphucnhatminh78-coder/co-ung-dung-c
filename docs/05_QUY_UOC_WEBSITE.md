@@ -592,3 +592,11 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Tĩnh học: một điểm một tên trong đề, hình, ô nhập và lời giải. Ví dụ 1 (Hình 4.4): A ở x = 0, B ở x = 5 m (chỗ đặt vật nặng), C ở x = 8 m (gối di động); ô nhập ghi "Gối di động C", lời giải ghi Y<sub>C</sub>. Ví dụ 2: điểm đặt P là C (x = 2 m); Ví dụ 5: điểm đặt P là B (x = 1 m).
   - Điểm giữa dầm có tên (trường `pts` của `names`) được vẽ trên hình; nhãn tự tránh mũi tên lực và nét kích thước.
   - Lời giải ghi "≈" khi số đã làm tròn 3 chữ số (ví dụ Y<sub>A</sub> ≈ 2,492 kN, đúng là 2,49174…), ghi "=" khi số đúng tuyệt đối.
+- D3 (rà soát lần 3, trang 3–4; thẩm mỹ, không đổi số liệu):
+  - Nhãn chữ trên hình tự tránh chồng: mỗi nhãn có vài chỗ đặt thử, chọn chỗ không chạm gối, mũi tên, cung mômen, dải q và chữ đã đặt; không có chỗ trống thì chọn chỗ chồng ít nhất. Tĩnh học dùng hàng đợi nhãn trong `js/bai-toan.js`; Uốn dùng `TikzVe.placer`.
+  - Chữ vắt qua đường gióng thì có nền trắng che đường gióng (đường gióng không cắt qua chữ). Số đo góc của lực xiên đặt trong góc, không chạm mũi tên.
+  - Đường kích thước (`TikzVe.dimLayout`, dùng chung Tĩnh học và Uốn): đoạn đủ chỗ ghi số ở giữa; đoạn ngắn thì mũi tên đặt ngoài, số ghi cạnh đầu mũi tên hoặc xuống dưới đường; số không chồng số, không bị đường gióng cắt.
+  - Biểu đồ Uốn: Q không đổi trên một đoạn (hoặc nhiều đoạn liền nhau cùng giá trị) ghi một số ở giữa; đoạn Q bậc nhất ghi hai đầu; M ghi tại các điểm và cực trị. Nhãn chật thì dời xa trục hoặc sang bên, có đường dẫn mảnh về điểm của nó. Bỏ khoảng trắng thừa dưới biểu đồ cuối.
+  - Nhiều lực P đứng sát nhau (Uốn): hình tự thêm chỗ phía trên dầm cho các hàng tên lực.
+  - Nút "Phóng to" ở góc hình công cụ và hình bài tập; bấm vào hình minh họa cũng mở. Hộp thoại có "To hơn", "Nhỏ lại" (1×, 1,5×, 2×, 3×), "Đóng" (hoặc phím Esc).
+  - Đã thử dữ liệu bất lợi: lực cách gối 0,1 m (L = 4 m, P = 19,44 kN), bốn tải trong 0,9 m, đoạn 0,2 m cạnh đoạn 4,5 m, ngàm có lực và mômen sát nhau.

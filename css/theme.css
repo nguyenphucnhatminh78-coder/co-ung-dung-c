@@ -3464,3 +3464,103 @@ h4 .sym .katex {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* D3: nền che đường gióng sau nhãn chữ (đường gióng không cắt qua chữ) */
+.beam-svg .lbl-mask {
+  fill: var(--c-surface);
+  stroke: none;
+}
+
+/* D3: đường dẫn từ nhãn giá trị (dời xa vì chật) về điểm của nó trên biểu đồ */
+.uon-svg .uon-leader {
+  stroke: var(--c-muted);
+  stroke-width: 0.8;
+}
+
+/* D3: phóng to hình. Nút nhỏ ở góc trên bên phải của hình; hộp thoại rộng gần hết màn hình */
+.builder-figure,
+.lt-figure {
+  position: relative;
+}
+
+.fig-zoom-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  padding: 3px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-surface) 92%, transparent);
+  color: var(--c-muted);
+  font: inherit;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  cursor: zoom-in;
+}
+
+.fig-zoom-btn:hover,
+.fig-zoom-btn:focus-visible {
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+}
+
+.builder-figure:has(.figure-placeholder:not([hidden])) > .fig-zoom-btn {
+  display: none;
+}
+
+img.fig-zoomable {
+  cursor: zoom-in;
+}
+
+.fig-zoom {
+  width: min(96vw, 1500px);
+  max-width: none;
+  height: min(92vh, 1100px);
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  color: var(--c-ink);
+}
+
+.fig-zoom[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.fig-zoom::backdrop {
+  background: color-mix(in srgb, var(--c-ink) 55%, transparent);
+}
+
+.fig-zoom-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.fig-zoom-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fig-zoom-body {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+}
+
+.fig-zoom-item {
+  display: block;
+  max-width: none;
+  height: auto;
+  margin: 0 auto;
+}
