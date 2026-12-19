@@ -3414,3 +3414,14 @@ h4 .sym .katex {
 .lt-fix > li + li {
   margin-top: 2px;
 }
+
+/* Bước cuối hướng dẫn: chỉ đường sang phần tính tiếp */
+.guide-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-line);
+}

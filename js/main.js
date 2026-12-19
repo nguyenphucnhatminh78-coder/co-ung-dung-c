@@ -421,3 +421,14 @@
     initTry();
   });
 })();
+
+/* Nút "Phần tiếp theo" ở bước cuối hướng dẫn: bấm nút công cụ tương ứng rồi cuộn tới phần vừa mở */
+document.addEventListener("click", function (e) {
+  var go = e.target.closest ? e.target.closest("[data-go]") : null;
+  if (!go) return;
+  var target = document.getElementById(go.getAttribute("data-go"));
+  if (!target || target.disabled) return;
+  target.click();
+  var panel = go.closest(".nz-panel");
+  if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+});
