@@ -316,7 +316,7 @@
         var raws = [];
         qds.forEach(function (qd) { raws[Number(qd.getAttribute("data-j"))] = qd.querySelector("input, select").value; });
         var res = checkAll(ex.questions, raws);
-        var good = 0, notes = [];
+        var good = 0, notes = [], blanks = 0;
         qds.forEach(function (qd) {
           var jj = Number(qd.getAttribute("data-j")), r = res[jj];
           qd.classList.toggle("is-ok", r.ok);
@@ -324,11 +324,14 @@
           qd.classList.toggle("is-pending", !!r.pending);
           qd.querySelector(".lt-mark").textContent = r.ok ? "✔" : r.pending ? "?" : "✘";
           // Lời nhắn đặt chung bên dưới nhóm ô (lời nhắn do website soạn, có <sub>; số em nhập chỉ hiện qua fmtIn)
-          if (r.msg && (!r.ok || r.msg !== "Đúng."))
+          if (r.empty) blanks++;
+          else if (r.msg && (!r.ok || r.msg !== "Đúng."))
             notes.push("<li class=\"" + (r.ok ? "is-ok" : r.pending ? "is-pending" : "is-wrong") + "\"><span class=\"lt-fb-mark\" aria-hidden=\"true\">" +
               (r.ok ? "✔" : r.pending ? "?" : "✘") + "</span><span><strong>" + ex.questions[jj].label.replace(/\s*=\s*$/, "") + ":</strong> " + r.msg + "</span></li>");
           if (r.ok) good++;
         });
+        // Ô bỏ trống: gộp thành một dòng thay cho nhiều dòng "Hãy nhập một số"
+        if (blanks) notes.push("<li class=\"is-wrong\"><span class=\"lt-fb-mark\" aria-hidden=\"true\">✘</span><span>Còn " + blanks + " ô chưa nhập hoặc chưa chọn.</span></li>");
         fb.innerHTML = notes.join("");
         fb.hidden = !notes.length;
         var n = ex.questions.length, all = good === n;
