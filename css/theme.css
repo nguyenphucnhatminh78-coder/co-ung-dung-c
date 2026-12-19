@@ -4411,3 +4411,43 @@ html.is-present {
 .is-present .builder.is-try .builder-figure svg {
   max-height: calc(100vh - 160px);
 }
+
+/* ===== E5 · Kiểm thử 9 cỡ màn hình (yêu cầu 19/12 mục X) =====
+ * 320 px: khung hướng dẫn Tĩnh học không tràn ngang. Điện thoại: thanh Trước / Tiếp dính ở đáy màn hình trong khi đọc
+ * một bước dài (dưới 1100 px, khi hình và hướng dẫn xếp chồng), để nút chính luôn trong tầm tay. Nút nhỏ nhất cao 36 px. */
+.stepper > * {
+  min-width: 0;
+}
+
+.load-row .btn.load-del {
+  min-height: 36px;
+}
+
+.fig-zoom-btn {
+  min-height: 32px;
+}
+
+@media (pointer: coarse) {
+  .fig-zoom-btn {
+    min-height: 40px;
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 1099px) {
+  .guide-block .step-controls,
+  .stepper-body .step-controls {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-inline: -8px;
+    padding: 8px;
+    border-top: 1px solid var(--border);
+    background: var(--c-surface);
+  }
+}
+
+/* Tiêu đề hình không nằm dưới nút "Phóng to" ở góc hình */
+.builder-figure:has(> .fig-zoom-btn) > .figure-title {
+  padding-right: 96px;
+}
