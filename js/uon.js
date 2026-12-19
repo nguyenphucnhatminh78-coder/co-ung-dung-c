@@ -1531,7 +1531,7 @@
       stale.hidden = true;
       svg.classList.remove("is-stale");
       modeButtons.forEach(function (b) { b.disabled = false; });
-      setMsg("Đã vẽ sơ đồ tĩnh. Chọn <strong>Vẽ biểu đồ</strong>, <strong>Hướng dẫn tôi vẽ</strong> hoặc <strong>Tôi tự làm</strong>.", "ok");
+      setMsg("Đã vẽ sơ đồ tĩnh. Chọn <strong>Học từng bước</strong>, <strong>Tự luyện</strong> hoặc <strong>Xem lời giải đầy đủ</strong>.", "ok");
       setMode(null);
       return true;
     }
@@ -1590,8 +1590,8 @@
     }
 
     function showSelf() {
-      panel.innerHTML = "<div class=\"solution-block\"><h3>Tôi tự làm</h3><p class=\"hint\">Tính phản lực (dấu (+) nếu hướng lên; mômen ngàm (+) nếu ngược chiều kim đồng hồ), " +
-        "giá trị " + QY + " ở đầu và cuối mỗi đoạn và " + MX + " tại các điểm, rồi bấm Kiểm tra đáp án. Bí thì chọn <strong>Hướng dẫn tôi vẽ</strong>.</p><div id=\"uon-self\"></div></div>";
+      panel.innerHTML = "<div class=\"solution-block\"><h3>Tự luyện</h3><p class=\"hint\">Tính phản lực (dấu (+) nếu hướng lên; mômen ngàm (+) nếu ngược chiều kim đồng hồ), " +
+        "giá trị " + QY + " ở đầu và cuối mỗi đoạn và " + MX + " tại các điểm, rồi bấm Kiểm tra đáp án. Bí thì chọn <strong>Học từng bước</strong>.</p><div id=\"uon-self\"></div></div>";
       panel.hidden = false;
       if (window.LuyenTap) window.LuyenTap.render(document.getElementById("uon-self"), [selfExercise(current)], { prefix: "uonself" });
     }
@@ -1885,7 +1885,7 @@
     qs.push({ label: "|" + MX + "|<sub>max</sub>", unit: "kN·m", answer: r.Mmax, abs: 0.01, tol: 0.005 });
     return { title: "Đề hiện tại", tag: "Phản lực · " + QY + " · " + MX, text: "<p>" + supportText(r) + " " + r.model.loads.map(function (ld, i) { return loadText(r.model, r.points, i); }).join("; ") + ".</p>",
       questions: qs, solution: "<p>" + r.reactions.filter(function (rc) { return rc.kind !== "X"; }).map(function (rc) { return rc.name + " = " + fmt(rc.value) + (rc.kind === "F" && rc.value < 0 ? " (dấu − nghĩa là phản lực thật hướng xuống)" : ""); }).join("; ") +
-        ". |" + MX + "|<sub>max</sub> = " + fmt(r.Mmax) + " kN·m.</p><p>Xem chi tiết ở <strong>Hướng dẫn tôi vẽ</strong>.</p>" };
+        ". |" + MX + "|<sub>max</sub> = " + fmt(r.Mmax) + " kN·m.</p><p>Xem chi tiết ở <strong>Học từng bước</strong>.</p>" };
   }
 
   if (typeof module !== "undefined" && module.exports) {

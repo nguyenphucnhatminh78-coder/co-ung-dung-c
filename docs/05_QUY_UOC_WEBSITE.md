@@ -629,3 +629,9 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Đầu trang chương nền trắng như trang chủ (thay nền xanh đậm D5); "Làm thử 1 bài" là nút xanh chính.
   - Bật "giảm chuyển động" trong hệ điều hành thì các lệnh cuộn của trang nhảy thẳng, không trượt.
   - Khoảng cách mới theo lưới 8 px.
+- E3 (học từng bước; yêu cầu 19/12 mục IV, V, VIII; rà soát lần 4 trang 7–8; không đổi lời giải):
+  - Ba nút cách học thống nhất ở Kéo – nén, Xoắn, Uốn, theo thứ tự: **Học từng bước** (nút chính khi chưa chọn), **Tự luyện**, **Xem lời giải đầy đủ** (thay "Hướng dẫn tôi vẽ", "Tôi tự vẽ/Tôi tự làm", "Vẽ biểu đồ …"). Nút của chế độ đang chọn thành nhãn nền xanh nhạt; ở chế độ học từng bước ghi "Đang học từng bước". Trên màn hình chỉ còn một nút xanh là nút Tiếp.
+  - Câu hỏi dự đoán (khung "Em đoán trước", `window.Predict` trong js/main.js): Kéo – nén bước 1 "Biểu đồ N<sub>z</sub> bắt đầu vẽ từ đầu nào?" [Đầu trên][Đầu dưới]; mỗi đoạn ngay sau một lực "Đoạn CD chịu kéo hay nén?" [Kéo][Nén][Nội lực bằng 0]; Xoắn mỗi đoạn ngay sau một mômen "M<sub>z</sub> trên đoạn … mang dấu gì?" [Dương][Âm][Bằng 0]. Trả lời đúng: hiện phép tính (ví dụ N<sub>z</sub> = 20 − 30 = −10 kN → nén; P3 = 15 kN ở D nằm ngoài phần đang xét) và mở phần giải thích. Chưa trả lời thì hình chưa vẽ đoạn đó (không lộ đáp án). Không bắt buộc: có "Bỏ qua, xem giải thích".
+  - Ba mức gợi ý cho mỗi câu: nguyên lý → làm bước nào (cắt ở đâu, phần giữ lại có những lực nào) → phép tính. Chọn sai: chỉ nói nguyên nhân khi dữ liệu xác định được (chọn 0 khi phần đang xét có lực); còn lại gợi ý tự kiểm tra dấu từng lực.
+  - Thanh "Bài mở đầu": "Nhìn hình, rồi làm từng bước ở phần hướng dẫn" (trước ghi "bên dưới" trong khi hướng dẫn ở bên phải).
+  - Ghi chú dưới hình Kéo – nén: hai mũi tên hai bên thanh tại một điểm là một lực P (vẽ tách đôi để không che thanh).

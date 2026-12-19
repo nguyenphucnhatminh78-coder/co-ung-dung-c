@@ -1090,6 +1090,42 @@
     return res.pieces.indexOf(obj);
   }
 
+  /* Câu hỏi dự đoán trong "Học từng bước" (yêu cầu 19/12 mục V; rà soát lần 4, trang 8).
+   * Không bắt buộc trả lời: có nút "Bỏ qua, xem giải thích". Ba mức gợi ý: nguyên lý → làm bước nào → phép tính.
+   * Nhận xét khi chọn sai chỉ nêu nguyên nhân khi dữ liệu xác định được; còn lại gợi ý cách tự kiểm tra. */
+  function predictSeg(res, pts, sg) {
+    var nm = segName(pts, sg.x0, sg.x1);
+    var free = pts[0] ? pts[0].name : "đầu tự do";
+    var inside = res.points.filter(function (f) { return f.x < sg.x1 - EPS; });
+    var outside = res.points.filter(function (f) { return f.x > sg.x1 - EPS; });
+    var terms = inside.map(function (f, k) {
+      return (f.sign > 0 ? (k ? " + " : "") : (k ? " − " : "−")) + fmt(f.P);
+    }).join("");
+    var calc = NZ + " = " + (inside.length > 1 ? terms + " = " : "") + fmtS(sg.n0) + " kN → " + stateText(sg.n0).toLowerCase();
+    var at = function (x) { var q = pts.filter(function (pp) { return near(pp.x, x); })[0]; return q ? q.name : "x = " + fmt(x) + " m"; };
+    var outText = outside.length ? " " + outside.map(function (f) { return f.name + " = " + fmt(f.P) + " kN ở " + at(f.x); }).join(", ") +
+      " nằm ngoài phần đang xét." : "";
+    var st = state(sg.n0);
+    var opts = [{ v: "keo", t: "Kéo" }, { v: "nen", t: "Nén" }, { v: "zero", t: "Nội lực bằng 0" }];
+    return {
+      q: "Đoạn " + nm + " chịu kéo hay nén?",
+      opts: opts.map(function (o) {
+        var fb;
+        if (o.v === st) fb = "Đúng. " + calc + "." + outText;
+        else if (o.v === "zero") fb = "Chưa đúng. Phần từ " + free + " tới mặt cắt có lực, hãy cộng các lực này rồi xem tổng có khác 0 không.";
+        else if (st === "zero") fb = "Chưa đúng. Hãy cộng các lực trên phần đang xét, lực kéo (+), lực nén (−): tổng bằng 0.";
+        else fb = "Chưa đúng. Kiểm tra lại dấu của từng lực trên phần đang xét: lực kéo (+), lực nén (−).";
+        return { t: o.t, ok: o.v === st, fb: fb };
+      }),
+      hints: [
+        "Nhớ quy ước: " + NZ + " &gt; 0 là kéo, " + NZ + " &lt; 0 là nén. Chỉ cộng các lực nằm trên phần thanh đang xét.",
+        "Cắt ngang đoạn " + nm + ", giữ phần từ đầu tự do " + free + " tới mặt cắt. Phần này có " +
+          (inside.length ? inside.map(function (f) { return f.name + " = " + fmt(f.P) + " kN (" + (f.sign > 0 ? "kéo, +" : "nén, −") + ")"; }).join(", ") : "không có lực nào") + ".",
+        calc + "." + outText
+      ]
+    };
+  }
+
   function buildGuide(res, pts) {
     pts = pts || specialPoints(res, []);
     var steps = [];
@@ -1102,7 +1138,15 @@
       no: 1, title: "Xác định đầu tự do và chiều vẽ",
       html: "<p>Trên hình này, đầu <strong>ở dưới</strong> là đầu tự do, đầu <strong>ở trên</strong> là ngàm. (Trong đề, đầu tự do có thể ở trên: tìm đầu không gắn ngàm.)</p>" +
         "<p>Theo quy tắc: vẽ biểu đồ " + NZ + " <strong>từ đầu tự do đến ngàm</strong>, tức là từ dưới lên trên.</p>",
-      view: { diagram: false, dir: true, hl: { free: true } }
+      view: { diagram: false, dir: true, hl: { free: true } },
+      ask: {
+        q: "Biểu đồ " + NZ + " bắt đầu vẽ từ đầu nào của thanh?",
+        opts: [
+          { t: "Đầu trên", ok: false, fb: "Chưa đúng. Đầu trên có gạch chéo: đó là ngàm, nơi có phản lực chưa biết. Ta bắt đầu từ đầu tự do (đầu dưới), nơi " + NZ + " = 0." },
+          { t: "Đầu dưới", ok: true, fb: "Đúng. Đầu dưới là đầu tự do, tại đó " + NZ + " = 0. Ta vẽ từ đây lên ngàm." }
+        ],
+        hints: ["Quy tắc: vẽ " + NZ + " từ đầu tự do đến ngàm, vì ở ngàm có phản lực chưa biết.", "Ngàm vẽ bằng một vạch có gạch chéo; đầu kia là đầu tự do.", "Gạch chéo ở trên, nên đầu dưới là đầu tự do: bắt đầu vẽ từ đầu dưới."]
+      }
     });
 
     var sorted = res.points.map(function (f) { return "<li>" + loadText(f) + "</li>"; }).join("");
@@ -1146,6 +1190,7 @@
     steps.push({
       no: 5, title: "Trên đoạn không có tải → " + NZ + " giữ không đổi",
       html: runText(run0, pts),
+      ask: run0.length ? predictSeg(res, pts, run0[0]) : null,
       view: { diagram: true, upto: firstJ + 1 + run0.length, labels: true, hl: { segs: idxs(run0) } }
     });
 
@@ -1162,6 +1207,7 @@
         steps.push({
           no: 6, sub: j, subTotal: jumps.length - 1, title: "Tiếp tục tới lực kế tiếp",
           html: "<p>" + jumpText(jumps[j]) + "</p>" + runText(run, pts),
+          ask: run.length ? predictSeg(res, pts, run[0]) : null,
           view: { diagram: true, upto: ji + 1 + run.length, labels: true, hl: { jump: j, segs: idxs(run) } }
         });
       }
@@ -1521,7 +1567,15 @@
       var pts = currentPoints();
       var view;
       if (mode === "full") view = { diagram: true, upto: res.pieces.length, labels: true, keoNen: true, dir: true };
-      else if (mode === "guide") view = guide.steps[guide.i].view;
+      else if (mode === "guide") {
+        // Câu hỏi dự đoán chưa trả lời: hình chưa lộ đáp án (giữ hình của bước trước, không tô đầu tự do)
+        var gs = guide.steps[guide.i];
+        view = gs.view;
+        if (gs.ask && !guide.seen[guide.i]) {
+          view = guide.i > 0 ? guide.steps[guide.i - 1].view : JSON.parse(JSON.stringify(gs.view));
+          if (guide.i === 0) view.hl = {};
+        }
+      }
       else if (mode === "self") {
         var names = nzSegNames(pts);
         view = { diagram: true, upto: 0, student: self.values, wrong: self.checked ? self.wrong : null,
@@ -1582,7 +1636,7 @@
       // Điền sẵn F, [σ] (E đã có E_DEFAULT) để sinh viên bấm tính được ngay; đề khác thì sửa ô
       stress = { F0: F_DEFAULT, changes: [], nextId: 1, result: null, step: 0, allow: ALLOW_DEFAULT, check: null, cmode: null, cstep: 0,
         E: E_DEFAULT, elong: null, emode: null, estep: 0 };
-      setMessage("Đã vẽ sơ đồ thanh. Chọn <strong>Vẽ biểu đồ N<sub>z</sub></strong>, <strong>Hướng dẫn tôi vẽ</strong> hoặc <strong>Tôi tự vẽ</strong>.", "ok");
+      setMessage("Đã vẽ sơ đồ thanh. Chọn <strong>Học từng bước</strong>, <strong>Tự luyện</strong> hoặc <strong>Xem lời giải đầy đủ</strong>.", "ok");
       setMode(null);
       return true;
     }
@@ -1629,7 +1683,8 @@
       panel.innerHTML =
         "<div class=\"solution-block guide-block\">" +
         "<div class=\"progress\" aria-hidden=\"true\"><div class=\"progress-bar\" style=\"width:" + Math.round((guide.i + 1) / guide.steps.length * 100) + "%\"></div></div>" +
-        "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + st.no + ". " + st.title + "</h3>" + st.html + "</div>" +
+        "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + st.no + ". " + st.title + "</h3>" +
+        (st.ask ? window.Predict.html(st.ask, "nz-pd") + "<div class=\"predict-reveal\"" + (guide.seen[guide.i] ? "" : " hidden") + ">" + st.html + "</div>" : st.html) + "</div>" +
         "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"nz-g-prev\"" + (guide.i === 0 ? " disabled" : "") + ">← Trước</button>" +
         "<span class=\"step-counter\">" + counter + "</span>" +
         "<button type=\"button\" class=\"btn\" id=\"nz-g-next\">" + (guide.i === guide.steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div>" +
@@ -1637,6 +1692,7 @@
         (guide.i === guide.steps.length - 1 ? "<p class=\"guide-next\">Đã vẽ xong biểu đồ. Phần tiếp theo: <button type=\"button\" class=\"btn btn-outline btn-small\" data-go=\"nz-btn-stress\"><span>Ứng suất · Bền · Biến dạng →</span></button></p>" : "") +
         "</div>";
       panel.hidden = false;
+      if (st.ask) window.Predict.bind(panel.querySelector(".predict"), st.ask, guide.seen[guide.i], function () { if (!guide.seen[guide.i]) { guide.seen[guide.i] = true; render(); } });
       document.getElementById("nz-g-prev").addEventListener("click", function () {
         guide.i = Math.max(0, guide.i - 1);
         render();
@@ -1664,7 +1720,7 @@
           "<p class=\"self-result\" aria-live=\"polite\"></p></div>";
       }).join("");
       panel.innerHTML =
-        "<div class=\"solution-block\"><h3>Tôi tự vẽ biểu đồ " + NZ + "</h3>" +
+        "<div class=\"solution-block\"><h3>Tự luyện: em tự vẽ biểu đồ " + NZ + "</h3>" +
         "<p class=\"hint\">Vẽ từ đầu tự do đến ngàm. Với mỗi đoạn (tên đoạn ghi dưới biểu đồ), chọn dấu và nhập trị số " + NZ + ". " +
         "Hình sẽ vẽ thử theo lựa chọn của bạn (nét đứt).</p>" +
         "<div class=\"self-list\">" + rowsHtml + "</div>" +
@@ -2240,7 +2296,7 @@
     btnFull.addEventListener("click", function () { if (current) { setMode("full"); showFull(); } });
     btnGuide.addEventListener("click", function () {
       if (!current) return;
-      guide = { steps: buildGuide(nzRes(), currentPoints()), i: 0 };
+      guide = { steps: buildGuide(nzRes(), currentPoints()), i: 0, seen: {} };
       setMode("guide");
       showGuide();
     });

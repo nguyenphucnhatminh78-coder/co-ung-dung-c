@@ -4223,3 +4223,138 @@ img.fig-zoomable {
 .hero-module .btn.btn-try:focus-visible {
   outline: 3px solid var(--ring);
 }
+
+/* ===== E3 · Học từng bước (yêu cầu 19/12 mục V; rà soát lần 4, trang 7–8) =====
+ * Ba nút chế độ: chưa chọn thì "Học từng bước" là nút chính (xanh), hai nút còn lại viền. Đã chọn một chế độ thì nút đó
+ * thành nhãn "đang chọn" (nền xanh rất nhạt, không đổ bóng), để màn hình chỉ có một nút xanh là nút Tiếp. */
+.builder-actions:not(:has(.btn[aria-pressed="true"])) .btn[id$="-btn-guide"]:not(:disabled) {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+  color: var(--c-surface);
+}
+
+.builder-actions .btn[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--c-primary) 45%, var(--c-surface));
+  background: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface));
+  color: var(--primary-dark);
+  box-shadow: none;
+  cursor: default;
+}
+
+.builder-actions .btn.is-current::before {
+  content: "●";
+  margin-right: 8px;
+  color: var(--c-primary);
+  font-size: 0.6em;
+  vertical-align: 2px;
+}
+
+/* Câu hỏi dự đoán: khung trắng viền mảnh; đáp án đúng có "✔" và viền xanh lá, sai có "✘" và viền đỏ (không chỉ dựa vào màu) */
+.predict {
+  margin: 8px 0 16px;
+  padding: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+}
+
+.predict-label {
+  margin: 0 0 4px;
+  color: var(--c-navy);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.predict-q {
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+
+.predict-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.predict-opt {
+  min-width: 96px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.predict-opt:hover {
+  border-color: var(--c-primary);
+}
+
+.predict-opt:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.predict-opt.is-ok {
+  border-color: var(--c-moment);
+  background: color-mix(in srgb, var(--c-moment) 8%, var(--c-surface));
+}
+
+.predict-opt.is-ok::before {
+  content: "✔ ";
+  color: var(--c-moment);
+}
+
+.predict-opt.is-bad {
+  border-color: var(--c-react);
+  background: color-mix(in srgb, var(--c-react) 6%, var(--c-surface));
+}
+
+.predict-opt.is-bad::before {
+  content: "✘ ";
+  color: var(--c-react);
+}
+
+.predict-fb {
+  margin: 12px 0 0;
+  line-height: 1.6;
+}
+
+.predict-fb:empty {
+  display: none;
+}
+
+.predict-fb.is-ok {
+  color: color-mix(in srgb, var(--c-moment) 75%, var(--c-ink));
+}
+
+.predict-fb.is-bad {
+  color: color-mix(in srgb, var(--c-react) 70%, var(--c-ink));
+}
+
+.predict-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.predict-tools .btn {
+  box-shadow: none;
+}
+
+.predict-hints {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  color: var(--c-muted);
+  line-height: 1.6;
+}
+
+.predict-hints li + li {
+  margin-top: 4px;
+}
