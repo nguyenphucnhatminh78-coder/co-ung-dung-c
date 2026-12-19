@@ -1140,7 +1140,8 @@
     r.reactions.forEach(function (rc) {
       if (rc.kind === "X") return;
       qs.push({ label: rc.name, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.05, tol: 0.005, signCheck: true,
-        signWhy: rc.kind === "C" ? "Mômen ngàm ngược chiều kim đồng hồ ghi (+)." : "Phản lực hướng lên ghi (+).",
+        signWhy: (rc.kind === "C" ? "Mômen ngàm ngược chiều kim đồng hồ ghi (+)." : "Phản lực hướng lên ghi (+), hướng xuống ghi (−).") +
+          " Đáp số giáo trình thường chỉ ghi độ lớn, nên em xem chiều thật trên hình để thêm dấu.",
         fix: r.model.support.type !== "goi" ? (rc.kind === "C"
           ? ["Lấy mômen tại ngàm: mỗi lực nhân khoảng cách từ ngàm đến lực. Lực làm dầm quay ngược chiều kim đồng hồ ghi (+), cùng chiều ghi (−); mômen tập trung cộng thẳng.",
             "Viết Σm = 0 (có cả " + rc.name + ") rồi giải ra " + rc.name + "."]
@@ -1386,7 +1387,10 @@
         "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + (guide.i + 1) + ". " + st.title + "</h3>" + st.html + "</div>" +
         "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"uon-g-prev\"" + (guide.i === 0 ? " disabled" : "") + ">← Trước</button>" +
         "<span class=\"step-counter\">Bước " + (guide.i + 1) + " / " + guide.steps.length + "</span>" +
-        "<button type=\"button\" class=\"btn\" id=\"uon-g-next\">" + (guide.i === guide.steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div></div>";
+        "<button type=\"button\" class=\"btn\" id=\"uon-g-next\">" + (guide.i === guide.steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div>" +
+        // Bước cuối: chỉ đường sang phần tính tiếp (không để em dừng ở biểu đồ)
+        (guide.i === guide.steps.length - 1 ? "<p class=\"guide-next\">Đã vẽ xong biểu đồ. Phần tiếp theo: <button type=\"button\" class=\"btn btn-outline btn-small\" data-go=\"uon-btn-ben\"><span>Ứng suất · Bền →</span></button></p>" : "") +
+        "</div>";
       panel.hidden = false;
       document.getElementById("uon-g-prev").addEventListener("click", function () { guide.i = Math.max(0, guide.i - 1); render(); showGuide(); });
       document.getElementById("uon-g-next").addEventListener("click", function () {
@@ -1427,7 +1431,7 @@
 
     /* ----- Câu hỏi khởi động khi bấm "Làm thử 1 bài" (rà soát lần 2, trang 2): một câu hỏi, ba lựa chọn, phản hồi ngay ----- */
     var WARMUP = [
-      { data: EXAMPLE, step: "Bước 1 trong 5 · Bài mở đầu",
+      { data: EXAMPLE, step: "Câu khởi động 1 · Bài mở đầu",
         q: "Hai gối chia nhau tải trọng thế nào?", sub: "Bỏ qua trọng lượng dầm. Chỉ có một lực 20 kN đặt chính giữa.",
         opts: ["A đỡ nhiều hơn", "Hai gối bằng nhau", "C đỡ nhiều hơn"], ok: 1, hint: "So sánh khoảng cách từ B đến hai gối.",
         bad: "AB và BC đều dài 2 m. Lực nằm chính giữa. Em thử chọn lại nhé.",
@@ -1436,7 +1440,7 @@
         why: "<p>Lấy mômen tại A: 4·Y<sub>C</sub> − 20·2 = 0, suy ra Y<sub>C</sub> = 10 kN. Cân bằng lực đứng: Y<sub>A</sub> = 20 − 10 = 10 kN.</p>" +
           "<p>Nếu dời tải khỏi giữa nhịp, hai phản lực sẽ khác nhau.</p>",
         next: "Thử dời lực đến cách A 1 m" },
-      { data: { L: "4", support: { type: "goi", pin: "0", roller: "4" }, loads: [L_("P", "1", "20", "down")] }, step: "Bài chuyển tiếp",
+      { data: { L: "4", support: { type: "goi", pin: "0", roller: "4" }, loads: [L_("P", "1", "20", "down")] }, step: "Câu khởi động 2 · Dời lực",
         q: "Lực dời đến cách A 1 m. Gối nào đỡ nhiều hơn?", sub: "Lực vẫn là 20 kN, hướng xuống. Lực cách A 1 m, cách C 3 m.",
         opts: ["A đỡ nhiều hơn", "Hai gối bằng nhau", "C đỡ nhiều hơn"], ok: 0, hint: "Gối nào ở gần lực hơn thì đỡ nhiều hơn.",
         bad: "Lực cách A 1 m nhưng cách C 3 m, tức là gần A hơn. Em thử chọn lại nhé.",
@@ -1477,7 +1481,9 @@
             var v = window.LuyenTap ? window.LuyenTap.parseNum(inp.value) : parseNum(inp.value);
             if (isNaN(v)) { res.textContent = "Hãy nhập một số (ví dụ 10)."; res.className = "warmup-msg is-bad"; return; }
             if (Math.abs(v - w.ans) > 1e-6) {
-              res.innerHTML = Math.abs(v + w.ans) < 1e-6 ? "Phản lực hướng lên nên mang dấu (+). Em thử lại nhé." : "Chưa đúng. Tổng hai phản lực phải bằng 20 kN. Em thử lại nhé.";
+              res.innerHTML = Math.abs(v + w.ans) < 1e-6 ? "Phản lực hướng lên nên mang dấu (+). Em thử lại nhé."
+                : Math.abs(v - (20 - w.ans)) < 1e-6 && Math.abs(w.ans - 10) > 1e-6 ? "Đó là phản lực tại C. Gối A ở gần lực hơn nên đỡ phần lớn hơn. Em thử lại nhé."
+                : "Chưa đúng. Tổng hai phản lực phải bằng 20 kN. Em thử lại nhé.";
               res.className = "warmup-msg is-bad"; return;
             }
             res.innerHTML = w.done;
