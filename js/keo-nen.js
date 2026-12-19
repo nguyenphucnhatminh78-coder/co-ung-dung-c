@@ -378,7 +378,9 @@
       "<p class=\"twist-value\">ΔL<sub>" + t.name + "</sub> = " + fmtSig(t.dL) + " cm</p>" +
       "<p class=\"twist-dir\">" + (a < 1e-15 ? "Chiều dài thanh không đổi."
         : "Thanh " + t.name + " bị <strong class=\"" + (t.dL > 0 ? "dir-keo" : "dir-nen") + "\">" + elongWord(t.dL) + "</strong> một đoạn " + fmtSig(a) + " cm.") + "</p>" +
-      "<p class=\"twist-dir\">Biến dạng dọc tương đối: ε = ΔL / L = " + fmtSig(t.dL) + " / " + fmt(t.Lcm) + " = " + fmtSig(t.eps) + "</p></div></div>";
+      "<p class=\"twist-dir\">Biến dạng dọc tương đối trung bình của cả thanh: ε = ΔL / L = " + fmtSig(t.dL) + " / " + fmt(t.Lcm) + " = " + fmtSig(t.eps) + "</p>" +
+      (Math.abs(t.eps) > 0.01 ? "<p class=\"field-note\">Biến dạng lớn bất thường (hơn 1 % chiều dài). Định luật Hooke chỉ đúng khi vật liệu còn đàn hồi; hãy kiểm tra lại số liệu và đơn vị (F theo cm², E theo kN/cm²).</p>" : "") +
+      "</div></div>";
   }
 
   // "Hướng dẫn tôi tính biến dạng" (4 bước)
@@ -389,12 +391,12 @@
     return [
       { title: "Đổi đơn vị cho thống nhất",
         html: "<p>Chiều dài đoạn đổi sang <strong>cm</strong> (1 m = 100 cm) vì F tính bằng cm² và E bằng kN/cm²; " + NZ + " giữ đơn vị kN.</p>" +
-          list(function (q) { return nm(q) + ": " + NZ + " = " + fmtS(q.N) + " kN · L = " + fmt(q.Lcm) + " cm · F = " + fmt(q.F) + " cm²"; }) +
+          list(function (q) { return nm(q) + ": " + NZ + " = " + fmtS(q.N) + " kN · L = " + fmt(q.Lcm) + " cm · F = " + fmtF(q.F) + " cm²"; }) +
           "<p>E = " + fmt(t.E) + " kN/cm².</p>" },
-      { title: "Tính ΔL từng đoạn = " + NZ + "·L / (E·F)",
-        html: "<p>Trên mỗi đoạn " + NZ + " không đổi (biểu đồ là hình chữ nhật). <strong>Giữ nguyên dấu " + NZ + "</strong>: kéo (+) làm đoạn giãn, nén (−) làm đoạn co.</p>" +
+      { title: "Tính ΔL<sub>i</sub> từng đoạn = " + NZ + "·L<sub>i</sub> / (E·F<sub>i</sub>)",
+        html: "<p>Trên mỗi đoạn " + NZ + ", E và F đều không đổi (biểu đồ " + NZ + " là hình chữ nhật), nên dùng được công thức này. <strong>Giữ nguyên dấu " + NZ + "</strong>: kéo (+) làm đoạn giãn, nén (−) làm đoạn co.</p>" +
           list(function (q) {
-            return nm(q) + ": ΔL = " + fmtS(q.N) + " · " + fmt(q.Lcm) + " / (" + fmt(t.E) + " · " + fmt(q.F) + ") = <strong>" + fmtSig(q.dL) + " cm</strong>";
+            return nm(q) + ": ΔL = " + fmtS(q.N) + " · " + fmt(q.Lcm) + " / (" + fmt(t.E) + " · " + fmtF(q.F) + ") = <strong>" + fmtSig(q.dL) + " cm</strong>";
           }) },
       { title: "Cộng biến dạng các đoạn",
         html: "<p class=\"formula\">ΔL<sub>" + t.name + "</sub> = " + sum + " = " + fmtSig(t.dL) + " cm</p>" +
@@ -1091,7 +1093,7 @@
 
     steps.push({
       no: 1, title: "Xác định đầu tự do và chiều vẽ",
-      html: "<p>Đầu <strong>ở dưới</strong> là đầu tự do, đầu <strong>ở trên</strong> là ngàm.</p>" +
+      html: "<p>Trên hình này, đầu <strong>ở dưới</strong> là đầu tự do, đầu <strong>ở trên</strong> là ngàm. (Trong đề, đầu tự do có thể ở trên: tìm đầu không gắn ngàm.)</p>" +
         "<p>Theo quy tắc: vẽ biểu đồ " + NZ + " <strong>từ đầu tự do đến ngàm</strong>, tức là từ dưới lên trên.</p>",
       view: { diagram: false, dir: true, hl: { free: true } }
     });
@@ -1119,7 +1121,7 @@
 
     steps.push({
       no: 3, title: "Bắt đầu từ " + NZ + " = 0",
-      html: "<p>Biểu đồ <strong>khởi đầu tại trục</strong>: tại đầu tự do, " + NZ + " = 0.</p>" +
+      html: "<p>Biểu đồ <strong>khởi đầu tại trục</strong> (giá trị 0) ngay tại mút tự do.</p>" +
         (zeroRun.length
           ? "<p>Chưa gặp lực nào → " + NZ + " = 0.</p>" + runText(zeroRun, pts)
           : "<p>Lực đầu tiên đặt ngay tại đầu tự do (x = 0), nên bước nhảy xảy ra ngay tại đây.</p>"),
@@ -1162,7 +1164,7 @@
     steps.push({
       no: 7, title: "Kiểm tra cuối biểu đồ trở về trục",
       html: "<p>Đến cuối thanh (x = L = " + fmt(res.L) + " m), " + NZ + " của đoạn cuối = <strong>" + fmt(last) + " kN</strong>.</p>" +
-        "<p>Tại cuối thanh, biểu đồ trở về trục theo quy tắc của phương pháp vẽ nhanh.</p>" +
+        "<p>Tại ngàm có phản lực, trị số bằng " + fmt(Math.abs(last)) + " kN (bằng |" + NZ + "| đoạn cuối), kéo biểu đồ trở về trục theo quy tắc của phương pháp vẽ nhanh.</p>" +
         "<p class=\"check-ok\">✔ Khởi đầu tại trục (đầu tự do) · ✔ Kết thúc tại trục (cuối thanh)</p>",
       view: { diagram: true, upto: res.pieces.length, labels: true, hl: { close: true } }
     });
@@ -1287,12 +1289,13 @@
   // Dựng câu hỏi, đáp án và lời giải cho một bài (hàm thuần, kiểm thử được bằng Node)
 
   // d chọn phải ≥ d_min: số làm tròn xuống (ví dụ 1,95 khi d_min = 1,9544) làm σ vượt [σ].
+  function fmtD3(v) { return (Math.round(v * 1000) / 1000).toFixed(3).replace(".", ","); }
   function dminNote(Nmax, allow, dmin) {
     var down = Math.floor(dmin * 100 + 1e-9) / 100, up = Math.ceil(dmin * 100 - 1e-9) / 100;
     if (Math.abs(down - dmin) < 1e-9) return "";
     function sig(d) { return 4 * Nmax / (Math.PI * d * d); }
-    return "<p class=\"field-note\">Nếu chọn d theo bước 0,01 cm thì lấy d = " + fmt(up) + " cm (σ = " + fmtSig(sig(up)) + " ≤ [σ] = " + fmt(allow) + " kN/cm²). " +
-      "Không lấy " + fmt(down) + " cm vì đó là số làm tròn xuống: σ = " + fmtSig(sig(down)) + " > [σ].</p>";
+    return "<p class=\"field-note\">d<sub>min</sub> = " + fmtD3(dmin) + " cm (sách làm tròn ghi " + fmt(down) + " cm). Khi <strong>chọn</strong> đường kính phải làm tròn lên: theo bước 0,01 cm là d = " + fmt(up) +
+      " cm (σ = " + fmtSig(sig(up)) + " ≤ [σ] = " + fmt(allow) + " kN/cm²), hoặc chọn số tròn như sách. Nếu lấy " + fmt(down) + " cm thì σ = " + fmtSig(sig(down)) + " > [σ].</p>";
   }
   function buildExerciseKN(ex) {
     var v = validate({ L: ex.L, loads: ex.loads });
@@ -1751,18 +1754,18 @@
         { title: "Xác định F của đoạn",
           html: "<p>Diện tích mặt cắt ngang của từng đoạn (cm²):</p>" +
             list(function (row) {
-              return "Đoạn <strong>" + row.name + "</strong>: F = " + fmt(row.F) + " cm² " +
+              return "Đoạn <strong>" + row.name + "</strong>: F = " + fmtF(row.F) + " cm² " +
                 (row.Ffrom ? "(theo điểm đổi tiết diện tại " + row.Ffrom + ")" : "(F ban đầu)");
             }),
           hl: {} },
         { title: "Thay vào " + SIG + " = " + NZ + " / F",
           html: list(function (row) {
-            return "Đoạn <strong>" + row.name + "</strong>: " + SIG + " = " + NZ + " / F = " + fmtS(row.N) + " / " + fmt(row.F) +
+            return "Đoạn <strong>" + row.name + "</strong>: " + SIG + " = " + NZ + " / F = " + fmtS(row.N) + " / " + fmtF(row.F) +
               " = <strong>" + fmtS(row.sigma) + " kN/cm²</strong>";
           }) + pairs.map(function (q) {
             var same = near(q.left.N, q.right.N);
             return "<p class=\"section-note\">Tại " + q.p.name + " chỉ đổi tiết diện: đoạn " + q.left.name + " và " + q.right.name +
-              (same ? " có cùng " + NZ + " = " + fmtS(q.left.N) + " kN" : "") + " nhưng F khác nhau (" + fmt(q.left.F) + " → " + fmt(q.right.F) +
+              (same ? " có cùng " + NZ + " = " + fmtS(q.left.N) + " kN" : "") + " nhưng F khác nhau (" + fmtF(q.left.F) + " → " + fmtF(q.right.F) +
               " cm²) nên " + SIG + " khác nhau (" + fmtS(q.left.sigma) + " → " + fmtS(q.right.sigma) + " kN/cm²).</p>";
           }).join(""),
           hl: {} },
@@ -1783,7 +1786,6 @@
             ? "<p><strong>" + (dangerNames.length === 1 ? "Đoạn " + dangerNames[0] + " có |" + SIG + "| lớn nhất."
                 : "Các đoạn " + dangerNames.join(", ") + " có |" + SIG + "| lớn nhất (bằng nhau).") + "</strong> |" + SIG + "| = " +
               fmt(r.maxAbs) + " kN/cm² (tô cam trên thanh, biểu đồ và bảng).</p>" +
-              "<p class=\"danger-note\">Đoạn có trị số |" + SIG + "| lớn nhất trong bài toán hiện tại.</p>" +
               "<p class=\"field-note\">Để kết luận bền, nhập [σ] ở phần <strong>Kiểm tra bền</strong> bên dưới bảng kết quả.</p>"
             : "<p>Mọi đoạn đều có " + SIG + " = 0 nên không có đoạn nào được đánh dấu.</p>",
           hl: {} }
@@ -1829,7 +1831,7 @@
         { title: "Tính " + SIG + " = " + NZ + " / F cho từng đoạn",
           html: "<p>Lấy " + NZ + " của đoạn chia cho F của đoạn đó. Giữ nguyên dấu.</p>" +
             list(function (row) {
-              return "Đoạn <strong>" + row.name + "</strong>: " + SIG + " = " + fmtS(row.N) + " / " + fmt(row.F) + " = <strong>" + fmtSD(row.sigma, c.digits) + " kN/cm²</strong> → " +
+              return "Đoạn <strong>" + row.name + "</strong>: " + SIG + " = " + fmtS(row.N) + " / " + fmtF(row.F) + " = <strong>" + fmtSD(row.sigma, c.digits) + " kN/cm²</strong> → " +
                 (row.state === "keo" ? "<span class=\"st-keo\">kéo</span>" : row.state === "nen" ? "<span class=\"st-nen\">nén</span>" : "<span class=\"st-zero\">" + SIG + " = 0</span>");
             }) +
             "<p class=\"field-note\">" + SIG + " &gt; 0: kéo · " + SIG + " &lt; 0: nén.</p>" },
@@ -1880,7 +1882,7 @@
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"nz-stress-go\">Tính ứng suất</button></div>" +
         "<div id=\"nz-stress-out\"></div>" +
         "<div class=\"strength-block\" id=\"nz-strength\" hidden><h3>Kiểm tra bền</h3>" +
-        "<p class=\"unit-line\">Điều kiện bền: |" + SIG + "|<sub>max</sub> ≤ [σ] · Đơn vị: kN/cm²</p>" +
+        "<p class=\"unit-line\">Điều kiện bền: |" + SIG + "|<sub>max</sub> ≤ [σ] · Đơn vị: kN/cm² · Áp dụng cho vật liệu dẻo ([σ]<sub>k</sub> = [σ]<sub>n</sub> = [σ])</p>" +
         "<div class=\"field f0-field\"><label for=\"nz-allow\">Ứng suất cho phép [σ] (kN/cm²)</label>" +
         "<input id=\"nz-allow\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-allow-err\">" +
         "<p class=\"field-error\" id=\"nz-allow-err\"></p>" +
@@ -1890,7 +1892,7 @@
         "<button type=\"button\" class=\"btn btn-outline\" id=\"nz-check-guide\">Hướng dẫn tôi kiểm tra bền</button></div>" +
         "<div id=\"nz-check-out\"></div></div>" +
         "<div class=\"strength-block tau-strength twist-block\" id=\"nz-elong\" hidden><h3>Biến dạng dọc</h3>" +
-        "<p class=\"unit-line\">ΔL = Σ " + NZ + "·L / (E·F) · ε = ΔL / L · Đơn vị: " + NZ + " kN, L cm, E kN/cm², F cm² → ΔL cm</p>" +
+        "<p class=\"unit-line\">ΔL = Σ " + NZ + "·L<sub>i</sub> / (E·F<sub>i</sub>) · ε = ΔL / L (trung bình cả thanh) · Đơn vị: " + NZ + " kN, L<sub>i</sub> cm, E kN/cm², F cm² → ΔL cm</p>" +
         "<div class=\"field f0-field\"><label for=\"nz-E\">Môđun đàn hồi E (kN/cm²)</label>" +
         "<input id=\"nz-E\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-E-err nz-E-note\">" +
         "<p class=\"field-error\" id=\"nz-E-err\"></p>" +
@@ -2064,7 +2066,7 @@
 
       function elongTable(t) {
         var body = t.rows.map(function (q) {
-          return "<tr><td><strong>" + q.name + "</strong></td><td>" + fmtS(q.N) + "</td><td>" + fmt(q.Lcm) + "</td><td>" + fmt(q.F) +
+          return "<tr><td><strong>" + q.name + "</strong></td><td>" + fmtS(q.N) + "</td><td>" + fmt(q.Lcm) + "</td><td>" + fmtF(q.F) +
             "</td><td>" + fmtSigS(q.dL) + "</td><td>" + (q.dL > 1e-15 ? "<span class=\"st-keo\">giãn</span>" : q.dL < -1e-15 ? "<span class=\"st-nen\">co</span>" : "—") + "</td></tr>";
         }).join("");
         return "<h4>Bảng biến dạng từng đoạn</h4><div class=\"table-wrap\"><table class=\"summary-table nz-table stress-table elong-table\"><thead><tr>" +
@@ -2148,7 +2150,7 @@
         var st = steps[stress.step];
         var table = r.rows.map(function (row) {
           var isD = r.danger.indexOf(row.index) >= 0;
-          return "<tr" + (isD ? " class=\"is-danger\"" : "") + "><td><strong>" + row.name + "</strong></td><td>" + fmtS(row.N) + "</td><td>" + fmt(row.F) +
+          return "<tr" + (isD ? " class=\"is-danger\"" : "") + "><td><strong>" + row.name + "</strong></td><td>" + fmtS(row.N) + "</td><td>" + fmtF(row.F) +
             "</td><td>" + fmtS(row.sigma) + "</td><td><span class=\"st-" + row.state + "\">" +
             (row.state === "keo" ? "Kéo" : row.state === "nen" ? "Nén" : SIG + " = 0") + "</span>" +
             (isD ? " <span class=\"danger-tag\">|" + SIG + "| lớn nhất</span>" : "") + "</td></tr>";
@@ -2165,7 +2167,7 @@
           "<th scope=\"col\">" + SIG + " (kN/cm²)</th><th scope=\"col\">Trạng thái</th></tr></thead><tbody>" + table + "</tbody></table></div>" +
           (dn.length
             ? "<p class=\"danger-note\">" + (dn.length === 1 ? "Đoạn " + dn[0] + " có |" + SIG + "| lớn nhất." : "Các đoạn " + dn.join(", ") + " có |" + SIG + "| lớn nhất (bằng nhau).") +
-              " |" + SIG + "| = " + fmt(r.maxAbs) + " kN/cm². Đoạn có trị số |" + SIG + "| lớn nhất trong bài toán hiện tại.</p>"
+              " |" + SIG + "| = " + fmt(r.maxAbs) + " kN/cm².</p>"
             : "<p class=\"field-note\">Mọi đoạn đều có " + SIG + " = 0 nên không có đoạn nào được đánh dấu.</p>");
         document.getElementById("nz-s-prev").addEventListener("click", function () { stress.step = Math.max(0, stress.step - 1); renderStressOut(); render(); });
         document.getElementById("nz-s-next").addEventListener("click", function () {

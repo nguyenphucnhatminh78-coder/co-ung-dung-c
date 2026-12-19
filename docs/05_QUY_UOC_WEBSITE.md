@@ -535,4 +535,19 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
     bước kiểm tra in "= 0 ✔" khi tổng làm tròn bằng 0; bỏ câu "Dây mềm chỉ chịu kéo." trong ghi chú phản lực âm.
   - Sau "Giải tiếp ví dụ này": thông báo "Đã hiện phản lực. Xem cách lập phương trình bên dưới." (rà soát lần 2 trang 3).
   - Trắc nghiệm câu ngàm: "X, Y và mômen m" (m chữ thường như giáo trình).
+- C3 (19/12/2026, rà soát lần 2 mục 5.02–5.03 và lần 3 Kéo – nén):
+  - Bảng dấu (trang chủ và trang Kéo – nén, sửa đồng thời): tách "N<sub>z</sub> > 0 đoạn kéo, < 0 đoạn nén" với "ngoại lực: mũi tên ra xa ngàm là
+    bước nhảy (+), về phía ngàm là bước nhảy (−)" (dấu N<sub>z</sub> không suy từ một mũi tên).
+  - Cách tìm N<sub>z</sub>: giữ phần có đầu tự do, tổng **đại số** (ra xa mặt cắt +, vào mặt cắt −), ví dụ +60 − 30 = +30.
+  - Quy tắc vẽ nhanh 1, 2: trên website đầu tự do ở dưới, trong đề có thể ở trên; biểu đồ bắt đầu tại trục ngay tại mút tự do, có lực tại mút thì nhảy ngay.
+    Mở rộng q: "tải dọc phân bố đều q (khác 0) → đường thẳng xiên". Trường hợp q biến thiên tuyến tính (N bậc hai) ngoài giáo trình, không thêm.
+  - Ứng suất: định nghĩa (giáo trình 7.1.3.1), F = a × b, F = πd²/4, nhắc đổi mm → cm, ghi chú sách đôi khi lấy π ≈ 3,14.
+  - Điều kiện bền: thêm ba tầng "Em cần nhớ: ba bài toán theo điều kiện bền" (giáo trình 7.2.2.2) và "Em làm theo: tìm d nhỏ nhất"; công cụ ghi
+    "Áp dụng cho vật liệu dẻo".
+  - Biến dạng: ΔL<sub>i</sub> dùng khi N<sub>z</sub>, E, F cùng không đổi trên đoạn; L<sub>i</sub> cho đoạn; ε = ΔL/L là trung bình cả thanh; Hooke trong miền đàn hồi
+    tuyến tính, áp dụng cho từng đoạn; công cụ báo khi biến dạng lớn hơn 1 % chiều dài.
+  - Công cụ: F hiển thị 4 chữ số (fmtF) ở mọi bước và bảng; bước 7 ghi trị số phản lực tại ngàm; bỏ câu lặp "Đoạn có |σ| lớn nhất".
+    Ghi chú ô lực: mũi tên cho biết chiều lực đặt vào thanh, muốn biết đoạn kéo hay nén thì tính N<sub>z</sub>; hai mũi tên song song cùng biểu diễn một lực P.
+  - Lời giải Bài 4 (Hình 7.18): "d<sub>min</sub> = 1,954 cm (sách làm tròn ghi 1,95 cm). Khi chọn đường kính phải làm tròn lên…".
+  - Ghi chú: docs/02 mục 8 điểm 8 ghi vùng dương "phía trên trục" (thanh nằm ngang); website vẽ thanh đứng nên vùng dương ở **bên phải** trục (A8/B4).
 
