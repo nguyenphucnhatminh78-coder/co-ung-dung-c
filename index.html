@@ -36,114 +36,77 @@
   </header>
 
   <main id="noi-dung">
-    <section id="trang-chu" class="hero hero-home">
-      <div class="container hero-home-grid">
-        <div class="hero-home-text">
-          <p class="hero-kicker">Cơ học ứng dụng · 4 chương theo giáo trình</p>
-          <h1>Cơ ứng dụng C</h1>
-          <p class="hero-sub">Học từ căn bản</p>
-          <p class="hero-lead">
-            Học chậm, hiểu chắc. Mỗi khái niệm có hình minh họa, ví dụ giải mẫu và bài tập
-            tự kiểm tra ngay trên trang.
-          </p>
-          <p class="hero-start"><a class="btn btn-start" href="tinh-hoc.html">Bắt đầu với Tĩnh học →</a></p>
+    <section id="trang-chu" class="home-hero" aria-labelledby="home-title">
+      <div class="container home-hero-grid">
+        <div class="home-hero-text">
+          <p class="home-kicker">Cơ ứng dụng C</p>
+          <h1 id="home-title">Học từ căn bản.<br>Hiểu từng bước.</h1>
+          <p class="home-question">Một máy nén đặt giữa dầm. Mỗi gối đỡ phải chịu bao nhiêu lực?</p>
+          <p class="home-lead">Ở chương Tĩnh học, em tìm lực mà mỗi gối đỡ chịu. Sang chương Uốn, em kiểm tra dầm có đủ bền hay không.
+            Mỗi bước có hình minh họa, ví dụ giải mẫu và bài tập tự kiểm tra.</p>
+          <div class="home-actions">
+            <a class="btn btn-start" href="tinh-hoc.html">Bắt đầu với Tĩnh học</a>
+            <a class="btn btn-outline" href="#chuong">Xem 4 chương</a>
+          </div>
         </div>
-        <figure class="hero-sheet">
-          <img src="hinh/nl-uon.svg" width="228" height="186" alt="Máy nén đặt giữa dầm tựa trên gối cố định và gối di động, lực P hướng xuống làm dầm võng" decoding="async">
-          <figcaption>Máy nén đặt trên dầm: dầm bị uốn (chương 4)</figcaption>
+        <figure class="home-figure">
+          <img src="hinh/nl-uon.svg" width="228" height="186" alt="Máy nén đặt giữa dầm tựa trên gối cố định và gối di động, lực P hướng xuống" decoding="async">
+          <figcaption>Giả thiết: dầm tựa trên hai gối ở hai đầu, máy nén là một lực tập trung P đặt giữa nhịp, bỏ qua trọng lượng dầm.</figcaption>
         </figure>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="modules-title">
+    <section id="tiep-tuc" class="section home-continue" aria-labelledby="tiep-tuc-title" hidden>
       <div class="container">
-        <p class="section-tag">Chọn chương</p>
-        <h2 id="modules-title">4 chương học tập</h2>
-        <p class="hint">Nên học lần lượt từ chương 1 đến 4. Đầu mỗi chương có các bước đánh số: làm theo từng bước, rồi tự luyện ở phần bài tập. Quy tắc dấu của cả môn nằm ở <a href="#bang-dau">Bảng dấu toàn môn</a> cuối trang.</p>
-        <p class="module-common">Chương nào cũng có: ví dụ giải mẫu, công cụ tự giải từng bước và bài tập tự kiểm tra.</p>
-        <div class="module-grid">
-        <article class="module-card">
-          <figure class="module-card-fig"><img src="hinh/nl-tinh.svg" width="174" height="229" alt="Giá đỡ dàn nóng gồm thanh ngang và thanh xiên, bắt vào tường bằng hai vít; lực P của dàn nóng hướng xuống" loading="lazy" decoding="async"></figure>
-          <div class="module-card-head">
-            <span class="module-card-num">1</span>
-            <h3>Tĩnh học</h3>
-          </div>
-          <p class="module-card-desc">Liên kết, phản lực liên kết và cân bằng của vật rắn.</p>
-          <p class="module-card-label">Nội dung sẽ học:</p>
-          <ul class="module-card-list">
-              <li>Giải phóng liên kết và phản lực liên kết</li>
-              <li>Bài tập tương tác</li>
-              <li>Hướng dẫn từng bước</li>
-              <li>Tự tạo bài toán phản lực liên kết</li>
-          </ul>
-          <a class="btn module-card-btn" href="tinh-hoc.html" aria-label="Vào học chương Tĩnh học">Vào học →</a>
-        </article>
-        <article class="module-card">
-          <figure class="module-card-fig"><img src="hinh/nl-keo.svg" width="213" height="203" alt="Dàn lạnh treo dưới trần bằng hai thanh ty, lực P hướng xuống làm ty bị kéo" loading="lazy" decoding="async"></figure>
-          <div class="module-card-head">
-            <span class="module-card-num">2</span>
-            <h3>Kéo – nén đúng tâm</h3>
-          </div>
-          <p class="module-card-desc">Nội lực, ứng suất, biến dạng và điều kiện bền của thanh chịu kéo – nén đúng tâm.</p>
-          <p class="module-card-label">Nội dung sẽ học:</p>
-          <ul class="module-card-list">
-              <li>Lý thuyết cơ bản</li>
-              <li>Nội lực N<sub>z</sub></li>
-              <li>Vẽ nhanh biểu đồ N<sub>z</sub></li>
-              <li>Ứng suất</li>
-              <li>Biến dạng</li>
-              <li>Điều kiện bền</li>
-              <li>Bài tập</li>
-          </ul>
-          <a class="btn module-card-btn" href="keo-nen.html" aria-label="Vào học chương Kéo – nén đúng tâm">Vào học →</a>
-        </article>
-        <article class="module-card">
-          <figure class="module-card-fig"><img src="hinh/nl-xoan.svg" width="247" height="146" alt="Động cơ nối với cánh quạt qua một trục; hai mômen m ngược chiều làm trục bị xoắn" loading="lazy" decoding="async"></figure>
-          <div class="module-card-head">
-            <span class="module-card-num">3</span>
-            <h3>Xoắn thuần túy</h3>
-          </div>
-          <p class="module-card-desc">Mômen xoắn, ứng suất tiếp, biến dạng, điều kiện bền và điều kiện cứng của thanh chịu xoắn thuần túy.</p>
-          <p class="module-card-label">Nội dung sẽ học:</p>
-          <ul class="module-card-list">
-              <li>Lý thuyết cơ bản</li>
-              <li>Mômen xoắn</li>
-              <li>Vẽ nhanh biểu đồ mômen xoắn</li>
-              <li>Ứng suất tiếp</li>
-              <li>Biến dạng</li>
-              <li>Điều kiện bền</li>
-              <li>Điều kiện cứng</li>
-              <li>Bài tập</li>
-          </ul>
-          <a class="btn module-card-btn" href="xoan.html" aria-label="Vào học chương Xoắn thuần túy">Vào học →</a>
-        </article>
-        <article class="module-card">
-          <figure class="module-card-fig"><img src="hinh/nl-uon.svg" width="228" height="186" alt="Máy nén đặt trên dầm hai gối, lực P làm dầm võng" loading="lazy" decoding="async"></figure>
-          <div class="module-card-head">
-            <span class="module-card-num">4</span>
-            <h3>Uốn ngang phẳng</h3>
-          </div>
-          <p class="module-card-desc">Phản lực liên kết, nội lực Q<sub>y</sub> và M<sub>x</sub>, ứng suất uốn và điều kiện bền của dầm chịu uốn ngang phẳng.</p>
-          <p class="module-card-label">Nội dung sẽ học:</p>
-          <ul class="module-card-list">
-              <li>Lý thuyết cơ bản</li>
-              <li>Phản lực liên kết</li>
-              <li>Nội lực Q<sub>y</sub> và M<sub>x</sub></li>
-              <li>Vẽ nhanh biểu đồ Q<sub>y</sub></li>
-              <li>Vẽ nhanh biểu đồ M<sub>x</sub></li>
-              <li>Ứng suất uốn</li>
-              <li>Điều kiện bền</li>
-              <li>Bài tập</li>
-          </ul>
-          <a class="btn module-card-btn" href="uon.html" aria-label="Vào học chương Uốn ngang phẳng">Vào học →</a>
-        </article>
-        </div>
+        <h2 id="tiep-tuc-title">Học tiếp</h2>
+        <p class="hint">Theo bài em đã làm trên máy này (lưu trong trình duyệt, không gửi đi đâu).</p>
+        <ul class="continue-list" id="continue-list"></ul>
+      </div>
+    </section>
+
+    <section id="chuong" class="section home-chapters" aria-labelledby="modules-title">
+      <div class="container">
+        <h2 id="modules-title">Chọn chương</h2>
+        <p class="hint">Học theo thứ tự 1 → 2 → 3 → 4. Mỗi chương mở đầu bằng một câu hỏi về thiết bị nhiệt lạnh; học xong chương, em trả lời được câu hỏi đó.</p>
+        <ol class="chapter-grid">
+          <li class="chapter-card">
+            <figure class="chapter-fig"><img src="hinh/nl-tinh.svg" width="174" height="229" alt="Giá đỡ dàn nóng gồm thanh ngang và thanh xiên bắt vào tường; lực P của dàn nóng hướng xuống" loading="lazy" decoding="async"></figure>
+            <p class="chapter-num">Chương 1</p>
+            <h3><a href="tinh-hoc.html">Tĩnh học</a></h3>
+            <p class="chapter-q">Vì sao giá đỡ có thể giữ được máy nén?</p>
+            <p class="chapter-a">Em trả lời bằng: liên kết, phản lực liên kết và ba phương trình cân bằng.</p>
+            <a class="btn chapter-btn" href="tinh-hoc.html" aria-label="Vào học chương 1, Tĩnh học">Vào học</a>
+          </li>
+          <li class="chapter-card">
+            <figure class="chapter-fig"><img src="hinh/nl-keo.svg" width="213" height="203" alt="Dàn lạnh treo dưới trần bằng hai thanh ty, lực P hướng xuống làm ty bị kéo" loading="lazy" decoding="async"></figure>
+            <p class="chapter-num">Chương 2</p>
+            <h3><a href="keo-nen.html">Kéo – nén đúng tâm</a></h3>
+            <p class="chapter-q">Thanh treo có chịu được tải trọng hay không?</p>
+            <p class="chapter-a">Em trả lời bằng: nội lực N<sub>z</sub>, ứng suất và điều kiện bền.</p>
+            <a class="btn chapter-btn" href="keo-nen.html" aria-label="Vào học chương 2, Kéo – nén đúng tâm">Vào học</a>
+          </li>
+          <li class="chapter-card">
+            <figure class="chapter-fig"><img src="hinh/nl-xoan.svg" width="247" height="146" alt="Động cơ nối với cánh quạt qua một trục; hai mômen m ngược chiều làm trục bị xoắn" loading="lazy" decoding="async"></figure>
+            <p class="chapter-num">Chương 3</p>
+            <h3><a href="xoan.html">Xoắn thuần túy</a></h3>
+            <p class="chapter-q">Trục truyền động chịu mômen xoắn như thế nào?</p>
+            <p class="chapter-a">Em trả lời bằng: biểu đồ mômen xoắn, ứng suất tiếp, điều kiện bền và điều kiện cứng.</p>
+            <a class="btn chapter-btn" href="xoan.html" aria-label="Vào học chương 3, Xoắn thuần túy">Vào học</a>
+          </li>
+          <li class="chapter-card">
+            <figure class="chapter-fig"><img src="hinh/nl-uon.svg" width="228" height="186" alt="Máy nén đặt trên dầm hai gối, lực P làm dầm võng" loading="lazy" decoding="async"></figure>
+            <p class="chapter-num">Chương 4</p>
+            <h3><a href="uon.html">Uốn ngang phẳng</a></h3>
+            <p class="chapter-q">Dầm đỡ máy có đủ bền hay không?</p>
+            <p class="chapter-a">Em trả lời bằng: biểu đồ Q<sub>y</sub>, M<sub>x</sub>, ứng suất uốn và điều kiện bền.</p>
+            <a class="btn chapter-btn" href="uon.html" aria-label="Vào học chương 4, Uốn ngang phẳng">Vào học</a>
+          </li>
+        </ol>
       </div>
     </section>
     <section id="bang-dau" class="section section-alt" aria-labelledby="bang-dau-title">
       <div class="container">
-        <p class="section-tag">Dùng cho cả 4 chương</p>
-        <h2 id="bang-dau-title">Bảng dấu toàn môn</h2>
+                <h2 id="bang-dau-title">Bảng dấu toàn môn</h2>
         <p class="hint">Mỗi bài có quy tắc dấu riêng. Dễ lẫn nhất là chiều kim đồng hồ: cột cuối cho biết khi quay ↺ ngược chiều kim đồng hồ thì mang dấu gì ở từng bài. Hai dòng tô màu là chỗ ngược với Tĩnh học.</p>
         <div class="sign-table-wrap"><table class="sign-table">
           <thead><tr><th scope="col">Bài · đại lượng</th><th scope="col">Quy tắc dấu</th><th scope="col">Quay ↺ ngược chiều kim đồng hồ thì</th></tr></thead>

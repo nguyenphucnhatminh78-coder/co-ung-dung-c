@@ -1,3 +1,19 @@
+/* Người dùng bật "giảm chuyển động" trong hệ điều hành: mọi lệnh cuộn của trang nhảy thẳng, không cuộn trượt */
+(function () {
+  "use strict";
+  if (!window.matchMedia || !Element.prototype.scrollIntoView) return;
+  var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var orig = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function (arg) {
+    if (mq.matches && arg && typeof arg === "object" && arg.behavior === "smooth") {
+      var a = {}; for (var k in arg) a[k] = arg[k];
+      a.behavior = "auto";
+      return orig.call(this, a);
+    }
+    return orig.apply(this, arguments);
+  };
+})();
+
 /* Cơ ứng dụng C – Học từ căn bản
  * Các tính năng tương tác: menu điện thoại, thẻ giải phóng liên kết,
  * bài tập trắc nghiệm và hướng dẫn từng bước.
@@ -410,7 +426,41 @@
     });
   }
 
+  /* Trang chủ "Học tiếp" (rà soát lần 4): chỉ hiện khi máy này có bài làm đã lưu thật (A9, localStorage).
+   * Không đoán tiến độ: ghi đúng số bài đã bấm "Kiểm tra đáp án" ở từng chương. */
+  function initContinue() {
+    var box = document.getElementById("tiep-tuc"), list = document.getElementById("continue-list");
+    if (!box || !list) return;
+    var st = null;
+    try { st = window.localStorage; st.getItem("__cudc_test"); } catch (e) { return; }
+    var read = function (k) { try { var o = JSON.parse(st.getItem(k) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } };
+    var CH = [
+      { n: 1, name: "Tĩnh học", href: "tinh-hoc.html", lt: "thlt", ltAnchor: "#tu-luyen", quiz: "tinh-hoc", quizAnchor: "#bai-tap" },
+      { n: 2, name: "Kéo – nén đúng tâm", href: "keo-nen.html", lt: "nzlt", ltAnchor: "#bai-tap" },
+      { n: 3, name: "Xoắn thuần túy", href: "xoan.html", lt: "mzlt", ltAnchor: "#bai-tap" },
+      { n: 4, name: "Uốn ngang phẳng", href: "uon.html", lt: "uonlt", ltAnchor: "#bai-tap" }
+    ];
+    var items = [];
+    CH.forEach(function (c) {
+      var lt = read("cudc-v1:lt:" + c.lt);
+      var checked = Object.keys(lt).filter(function (k) { return lt[k] && lt[k].c; }).length;
+      var started = Object.keys(lt).length;
+      var q = c.quiz ? read("cudc-v1:quiz:" + c.quiz) : {};
+      var qn = q.a ? Object.keys(q.a).length : 0;
+      if (!started && !qn) return;
+      var parts = [];
+      if (qn) parts.push(qn + " câu trắc nghiệm");
+      if (started) parts.push(checked + " bài tự luyện đã kiểm tra" + (started > checked ? ", " + (started - checked) + " bài đang làm dở" : ""));
+      items.push("<li><a href=\"" + c.href + (started ? c.ltAnchor : c.quizAnchor) + "\"><span class=\"continue-num\">Chương " + c.n + "</span> " +
+        "<strong>" + c.name + "</strong></a><span class=\"continue-meta\">" + parts.join(" · ") + "</span></li>");
+    });
+    if (!items.length) return;
+    list.innerHTML = items.join("");
+    box.hidden = false;
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    initContinue();
     initNav();
     initSupportCards();
     initQuiz();

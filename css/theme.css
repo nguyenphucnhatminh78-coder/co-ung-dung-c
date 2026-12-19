@@ -3845,3 +3845,381 @@ img.fig-zoomable {
   color: var(--c-ink);
   font-weight: 600;
 }
+
+/* ===== E2 · Trang chủ (rà soát lần 4, trang 9; yêu cầu 19/12 mục III) =====
+ * Nền trắng, chữ xanh đậm; một câu hỏi thực tế dẫn vào bài; hai nút (một nút chính); hình máy nén nằm thẳng trên nền,
+ * không đóng khung. Chọn chương thấy được sớm: 4 thẻ cùng khung hình, cùng bố cục, có câu hỏi dẫn dắt. Lưới 8 px. */
+.home-hero {
+  padding: 40px 0 32px;
+  border-bottom: 1px solid var(--border);
+  background: var(--c-surface);
+}
+
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.home-kicker {
+  margin: 0 0 8px;
+  color: var(--c-navy);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.home-hero h1 {
+  margin: 0;
+  color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.home-question {
+  max-width: 32em;
+  margin: 24px 0 8px;
+  color: var(--c-ink);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.home-lead {
+  max-width: 36em;
+  margin: 0 0 24px;
+  color: var(--c-muted);
+  line-height: 1.7;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.home-actions .btn {
+  min-height: 48px;
+  padding: 10px 24px;
+  font-size: var(--fs-md);
+}
+
+.home-actions .btn.btn-start {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+  color: var(--c-surface);
+  font-size: var(--fs-md);
+  box-shadow: none;
+}
+
+.home-actions .btn.btn-start:hover,
+.home-actions .btn.btn-start:focus-visible {
+  border-color: var(--primary-dark);
+  background: var(--primary-dark);
+  color: var(--c-surface);
+}
+
+.home-figure {
+  margin: 0;
+}
+
+.home-figure img {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.home-figure figcaption {
+  max-width: 30em;
+  margin: 8px auto 0;
+  color: var(--c-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+  text-align: center;
+}
+
+@media (min-width: 860px) {
+  .home-hero {
+    padding: 56px 0 48px;
+  }
+
+  .home-hero-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+
+@media (max-width: 559px) {
+  .home-hero {
+    padding: 24px 0 16px;
+  }
+
+  .home-hero-grid {
+    gap: 16px;
+  }
+
+  .home-question {
+    margin-top: 16px;
+  }
+
+  .home-lead {
+    margin-bottom: 16px;
+  }
+
+  .home-figure img {
+    max-width: 200px;
+  }
+
+  .home-chapters {
+    padding-top: 32px;
+  }
+
+  .home-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .chapter-fig {
+    height: 168px;
+  }
+}
+
+/* Học tiếp: chỉ hiện khi có bài làm đã lưu trên máy */
+.home-continue {
+  padding: 32px 0 0;
+}
+
+.home-continue h2 {
+  margin: 0 0 4px;
+  font-size: var(--fs-lg);
+}
+
+.continue-list {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.continue-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+}
+
+.continue-num {
+  color: var(--c-muted);
+  font-size: var(--fs-xs);
+}
+
+.continue-meta {
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+}
+
+/* Bốn chương */
+.home-chapters {
+  padding: 40px 0 56px;
+}
+
+.home-chapters h2 {
+  margin: 0 0 8px;
+}
+
+.home-chapters .hint {
+  max-width: 48em;
+  margin: 0 0 24px;
+}
+
+.chapter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapter-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 24px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+}
+
+.chapter-card > :not(.chapter-fig) {
+  margin-inline: 24px;
+}
+
+.chapter-fig {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  margin: 0 0 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--c-bg);
+}
+
+.chapter-fig img {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.chapter-num {
+  margin: 0 0 4px;
+  color: var(--c-navy);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chapter-card h3 {
+  margin: 0 0 8px;
+  font-size: var(--fs-lg);
+}
+
+.chapter-card h3 a {
+  color: var(--c-ink);
+  text-decoration: none;
+}
+
+.chapter-card h3 a:hover {
+  color: var(--c-primary);
+  text-decoration: underline;
+}
+
+.chapter-q {
+  margin: 0 0 8px;
+  color: var(--c-ink);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.chapter-a {
+  margin: 0 0 16px;
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.chapter-btn {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: auto;
+  box-shadow: none;
+}
+
+@media (min-width: 640px) {
+  .chapter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .chapter-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Đầu trang chương: nền trắng như trang chủ, chữ xanh đậm, câu hỏi dẫn dắt của chương.
+ * Thay nền xanh đậm D5 (một hệ màu cho cả site: xanh đậm là màu thương hiệu, nền trắng và xám rất nhạt). */
+.hero.hero-module {
+  border-bottom: 1px solid var(--border);
+  background: var(--c-surface);
+  color: var(--c-ink);
+}
+
+.hero.hero-module::before,
+.hero.hero-module::after {
+  display: none;
+}
+
+.hero-module h1 {
+  color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
+  font-weight: 700;
+}
+
+.hero-module .hero-lead {
+  color: var(--c-muted);
+  font-size: var(--fs-md);
+  line-height: 1.65;
+}
+
+.hero-module .breadcrumb {
+  color: var(--c-muted);
+}
+
+.hero-module .breadcrumb-link {
+  color: var(--c-primary);
+  text-decoration-color: color-mix(in srgb, var(--c-primary) 40%, transparent);
+}
+
+.hero-module .module-num {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--c-navy);
+  letter-spacing: 0.08em;
+}
+
+.hero-module .module-num::before {
+  display: none;
+}
+
+.hero-question {
+  max-width: 40em;
+  margin: 8px 0 12px;
+  color: var(--c-ink);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.hero-question span {
+  display: block;
+  color: var(--c-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hero-module .hero-try span {
+  color: var(--c-muted);
+}
+
+.hero-module .btn.btn-try {
+  border: 1.5px solid var(--c-primary);
+  background: var(--c-primary);
+  color: var(--c-surface);
+  box-shadow: none;
+}
+
+.hero-module .btn.btn-try:hover,
+.hero-module .btn.btn-try:focus-visible {
+  background: var(--primary-dark);
+  color: var(--c-surface);
+}
+
+.hero-module .btn.btn-try:focus-visible {
+  outline: 3px solid var(--ring);
+}

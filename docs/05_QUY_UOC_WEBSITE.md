@@ -621,3 +621,11 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Tĩnh học: tên điểm giữa dầm của đề (trường `pts`) chỉ giữ khi tại đó vẫn có tải và không trùng gối; tên đã dùng không cấp lại cho điểm khác. Dời gối A tới 1 m ở Ví dụ 1: đầu trái thành D, B vẫn ở 5 m. Dời P khỏi 5 m: bỏ nhãn B (không để nhãn ở chỗ không còn tải).
   - Ví dụ hướng dẫn từng bước: điểm đặt P = 14 kN là C (AC = 3 m). Nút "Giải tiếp ví dụ này" mở lời giải ở bước 6 "Đếm số ẩn"; nút "Xem lại 5 bước nhận dạng" mở lại các bước đã làm. Lời giới thiệu công cụ không gọi sẵn gối di động là B.
   - Kiểm thử chống tái phát: tests/gioi-han.test.js (kích thước chọn nhập lại đều thỏa cho tròn, ống η 0,5 / 0,6 / 0,75, chữ nhật k 1,5 / 2 / 3; trường hợp M = 0; bảng đối chiếu Xoắn), tests/tinh-hoc.test.js (không trùng tên khi dời gối, tải trong cả 4 ví dụ).
+- E2 (trang chủ và đầu trang chương; yêu cầu 19/12 mục II–III, rà soát lần 4 trang 9; không đổi nội dung bài học):
+  - Trang chủ nền trắng, chữ xanh đậm: "Cơ ứng dụng C / Học từ căn bản. Hiểu từng bước. / Một máy nén đặt giữa dầm. Mỗi gối đỡ phải chịu bao nhiêu lực?", một câu nói Tĩnh học tìm lực gối đỡ, Uốn kiểm tra dầm đủ bền. Nút chính "Bắt đầu với Tĩnh học", nút phụ "Xem 4 chương". Hình máy nén (hinh/nl-uon.svg) kèm giả thiết: hai gối ở hai đầu, máy nén là lực tập trung giữa nhịp, bỏ qua trọng lượng dầm.
+  - Bỏ các câu lặp "4 chương". Mục "Chọn chương": 4 thẻ cùng khung hình (cao 200 px), cùng bố cục: số chương, tên, câu hỏi dẫn dắt, "Em trả lời bằng: …", nút "Vào học". 4 cột từ 1100 px, 2 cột từ 640 px.
+  - Câu hỏi của từng chương (của thầy): 1 "Vì sao giá đỡ có thể giữ được máy nén?", 2 "Thanh treo có chịu được tải trọng hay không?", 3 "Trục truyền động chịu mômen xoắn như thế nào?", 4 "Dầm đỡ máy có đủ bền hay không?". Câu hỏi cũng đứng ở đầu trang chương.
+  - "Học tiếp" chỉ hiện khi máy có bài làm đã lưu thật (khóa `cudc-v1:lt:*`, `cudc-v1:quiz:*` của A9); ghi đúng số câu trắc nghiệm đã chọn, số bài tự luyện đã bấm kiểm tra và đang làm dở. Không có dữ liệu thì không hiện.
+  - Đầu trang chương nền trắng như trang chủ (thay nền xanh đậm D5); "Làm thử 1 bài" là nút xanh chính.
+  - Bật "giảm chuyển động" trong hệ điều hành thì các lệnh cuộn của trang nhảy thẳng, không trượt.
+  - Khoảng cách mới theo lưới 8 px.
