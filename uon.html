@@ -362,6 +362,35 @@
             </details>
           </article>
         </div>
+
+        <h3 class="subheading" id="chon-d-uon">Chọn đường kính dầm tròn đặc theo điều kiện bền</h3>
+        <div class="tiers">
+          <section class="tier tier-remember" aria-labelledby="uo-tier-1">
+            <h4 class="tier-title" id="uo-tier-1">Em cần nhớ</h4>
+            <ul>
+              <li>Chỉ dùng mặt cắt nguy hiểm: nơi <strong>|M<sub>x</sub>|</strong> lớn nhất (lấy trị tuyệt đối, kể cả khi M<sub>x</sub> âm).</li>
+              <li><span class="tex-inline" data-tex="W_x \ge \dfrac{|M_x|_{\max}}{[\sigma]}">W<sub>x</sub> ≥ |M<sub>x</sub>|<sub>max</sub> / [σ]</span>. Tròn đặc: <span class="tex-inline" data-tex="W_x \approx 0{,}1D^{3}">W<sub>x</sub> ≈ 0,1D³</span>.</li>
+              <li>Đổi kN·m → kN·cm (nhân 100) trước khi chia cho [σ] (kN/cm²).</li>
+            </ul>
+          </section>
+          <section class="tier tier-do" aria-labelledby="uo-tier-2">
+            <h4 class="tier-title" id="uo-tier-2">Em làm theo</h4>
+            <ol>
+              <li>Tính phản lực, vẽ biểu đồ M<sub>x</sub>.</li>
+              <li>Đọc |M<sub>x</sub>|<sub>max</sub> trên biểu đồ, đổi sang kN·cm.</li>
+              <li>Tính <span class="tex-inline" data-tex="D \ge \sqrt[3]{\dfrac{|M_x|_{\max}}{0{,}1\,[\sigma]}}">D ≥ ∛(|M<sub>x</sub>|<sub>max</sub> / (0,1[σ]))</span>.</li>
+              <li>Chọn D: làm tròn <strong>lên</strong>.</li>
+            </ol>
+            <p class="tier-example">Ví dụ (giáo trình Bài 3, Hình 6.20): |M<sub>x</sub>|<sub>max</sub> = 30 kN·m tại C = 3000 kN·cm, [σ] = 14 kN/cm².
+              <span class="tex-inline" data-tex="D \ge \sqrt[3]{\dfrac{3000}{0{,}1\cdot 14}} \approx 12{,}9\ \text{cm}">D ≥ ∛(3000 / (0,1·14)) ≈ 12,9 cm</span>, chọn D = 13 cm.</p>
+          </section>
+          <details class="tier tier-why">
+            <summary>Vì sao đúng? σ lớn nhất ở thớ xa trục trung hòa nhất</summary>
+            <p>Trên một mặt cắt, <span class="tex-inline" data-tex="\sigma_z = \dfrac{M_x\cdot y}{J_x}">σ<sub>z</sub> = M<sub>x</sub>·y / J<sub>x</sub></span>: σ<sub>z</sub> tăng bậc nhất theo khoảng cách y đến trục trung hòa, bằng 0 tại trục trung hòa.</p>
+            <p>Lớn nhất ở thớ xa nhất y = y<sub>max</sub>: <span class="tex-inline" data-tex="\sigma_{\max} = \dfrac{|M_x|\cdot y_{\max}}{J_x} = \dfrac{|M_x|}{W_x}">σ<sub>max</sub> = |M<sub>x</sub>|·y<sub>max</sub> / J<sub>x</sub> = |M<sub>x</sub>| / W<sub>x</sub></span>, với W<sub>x</sub> = J<sub>x</sub> / y<sub>max</sub>. Tròn đặc: y<sub>max</sub> = D/2, <span class="tex-inline" data-tex="W_x = \dfrac{\pi D^{3}}{32} \approx 0{,}1D^{3}">W<sub>x</sub> = πD³/32 ≈ 0,1D³</span>.</p>
+            <p>Nếu W<sub>x</sub> như nhau dọc dầm thì σ<sub>max</sub> của cả dầm nằm ở mặt cắt có |M<sub>x</sub>| lớn nhất. Đó là lý do chỉ cần đọc |M<sub>x</sub>|<sub>max</sub> trên biểu đồ.</p>
+          </details>
+        </div>
       </div>
     </section>
 

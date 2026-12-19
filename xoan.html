@@ -487,6 +487,41 @@
             <li>rad/cm × 100 × 57,3 = độ/m</li>
           </ul>
         </div>
+
+        <h3 class="subheading" id="ben-roi-cung">Chọn đường kính theo điều kiện bền, rồi kiểm tra cứng</h3>
+        <div class="tiers">
+          <section class="tier tier-remember" aria-labelledby="xo-tier-1">
+            <h4 class="tier-title" id="xo-tier-1">Em cần nhớ</h4>
+            <ul>
+              <li>Bền: <span class="tex-inline" data-tex="\tau_{\max} = \dfrac{|M_z|_{\max}}{W_o} \le [\tau]">τ<sub>max</sub> = |M<sub>z</sub>|<sub>max</sub> / W<sub>o</sub> ≤ [τ]</span>, với <span class="tex-inline" data-tex="W_o \approx 0{,}2D^{3}">W<sub>o</sub> ≈ 0,2D³</span>.</li>
+              <li>Cứng: <span class="tex-inline" data-tex="\theta_{\max} = \dfrac{|M_z|_{\max}}{G\cdot J_\rho} \le [\theta]">θ<sub>max</sub> = |M<sub>z</sub>|<sub>max</sub> / (G·J<sub>ρ</sub>) ≤ [θ]</span>, với <span class="tex-inline" data-tex="J_\rho \approx 0{,}1D^{4}">J<sub>ρ</sub> ≈ 0,1D⁴</span>.</li>
+              <li>Hai điều kiện đều dùng <strong>trị tuyệt đối</strong> |M<sub>z</sub>|. Dấu chỉ giữ khi cộng góc xoắn φ.</li>
+              <li>Đơn vị: M<sub>z</sub> (kN·cm), D (cm), τ (kN/cm²), G (kN/cm²), θ ra rad/cm.</li>
+            </ul>
+          </section>
+          <section class="tier tier-do" aria-labelledby="xo-tier-2">
+            <h4 class="tier-title" id="xo-tier-2">Em làm theo (trục tròn đặc, một đường kính)</h4>
+            <ol>
+              <li>Vẽ biểu đồ M<sub>z</sub>, lấy |M<sub>z</sub>|<sub>max</sub>, đổi kN·m → kN·cm (nhân 100).</li>
+              <li>Tính <span class="tex-inline" data-tex="D \ge \sqrt[3]{\dfrac{|M_z|_{\max}}{0{,}2\,[\tau]}}">D ≥ ∛(|M<sub>z</sub>|<sub>max</sub> / (0,2[τ]))</span>.</li>
+              <li>Chọn D: làm tròn <strong>lên</strong>.</li>
+              <li>Với D vừa chọn, tính <span class="tex-inline" data-tex="\theta_{\max} = \dfrac{|M_z|_{\max}}{G\cdot 0{,}1D^{4}}">θ<sub>max</sub> = |M<sub>z</sub>|<sub>max</sub> / (G·0,1D⁴)</span> (rad/cm).</li>
+              <li>Đổi θ<sub>max</sub> về <strong>cùng đơn vị</strong> với [θ] (× 100 ra rad/m), rồi so sánh và kết luận.</li>
+            </ol>
+            <div class="tier-example">
+              <p>Ví dụ cho bước 4–5 (giáo trình Ví dụ 8, D đã cho): |M<sub>z</sub>|<sub>max</sub> = 10 kN·m = 1000 kN·cm, D = 7,5 cm, G = 8·10³ kN/cm², [θ] = 0,1 rad/m.</p>
+              <p class="formula" data-tex="\theta_{\max} = \dfrac{1000}{8\cdot 10^{3}\cdot 0{,}1\cdot 7{,}5^{4}} \approx 0{,}000395\ \text{rad/cm}">θ<sub>max</sub> = 1000 / (8·10³·0,1·7,5⁴) ≈ 0,000395 rad/cm</p>
+              <p>Nhân 100: θ<sub>max</sub> ≈ 0,0395 rad/m ≤ [θ] = 0,1 rad/m, nên trục thỏa điều kiện cứng.</p>
+            </div>
+          </section>
+          <details class="tier tier-why">
+            <summary>Vì sao đúng? τ lớn nhất ở mép ngoài trục</summary>
+            <p>Ứng suất tiếp tại điểm cách tâm một khoảng ρ là <span class="tex-inline" data-tex="\tau_\rho = \dfrac{M_z\cdot\rho}{J_\rho}">τ<sub>ρ</sub> = M<sub>z</sub>·ρ / J<sub>ρ</sub></span>. τ<sub>ρ</sub> tăng bậc nhất theo ρ: bằng 0 ở tâm, lớn nhất ở mép ngoài ρ = R = D/2.</p>
+            <p>Thay ρ = R: <span class="tex-inline" data-tex="\tau_{\max} = \dfrac{|M_z|\cdot R}{J_\rho} = \dfrac{|M_z|}{W_o}">τ<sub>max</sub> = |M<sub>z</sub>|·R / J<sub>ρ</sub> = |M<sub>z</sub>| / W<sub>o</sub></span>, với W<sub>o</sub> = J<sub>ρ</sub> / R. Tròn đặc: <span class="tex-inline" data-tex="W_o = \dfrac{\pi D^{3}}{16} \approx 0{,}2D^{3}">W<sub>o</sub> = πD³/16 ≈ 0,2D³</span>.</p>
+            <p>Làm tròn D <strong>lên</strong> vì W<sub>o</sub> tăng theo D³: D lớn hơn thì τ<sub>max</sub> nhỏ hơn. Làm tròn xuống sẽ làm τ<sub>max</sub> vượt [τ].</p>
+            <p>Đạt bền chưa chắc đạt cứng, vì θ còn phụ thuộc G và [θ]. Vì vậy sau khi chọn D theo bền, giáo trình kiểm tra cứng với chính D đó (Bài 2 chương 8).</p>
+          </details>
+        </div>
       </div>
     </section>
 
