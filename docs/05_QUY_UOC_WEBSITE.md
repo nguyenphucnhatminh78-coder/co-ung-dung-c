@@ -524,3 +524,15 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
     "mômen ở đầu phải là mômen phản lực tại ngàm". Bỏ câu "≈ … khi làm tròn như giáo trình" ở bước tính τ<sub>max</sub> (giáo trình ghi 11,85).
   - Nhận số dạng a·10⁻ⁿ như giáo trình in (2,38.10-3; 2,38·10^-3; 2,38e-3). Số lớn gấp 1000 lần đáp án (kN) thì nhắc đổi N sang kN.
   - Tĩnh học: nhập sai phản lực đứng ở bài ngàm thì gợi ý viết ΣY = 0.
+- C2 (19/12/2026, rà soát lần 2 mục 5.01 và lần 3 Tĩnh học):
+  - Hình "giá treo dàn nóng" (hinh/nl-tinh.svg) bỏ hai mũi tên ngang cùng chiều (hệ lực không cân bằng được); khoanh tròn hai vít, câu hỏi:
+    "Hai vít giữ giá ở đâu? Tường phải đỡ giá theo phương nào để cân bằng trọng lượng P?".
+  - Thêm mục "Mômen của lực đối với một điểm và ngẫu lực" (giáo trình Ch.3: m<sub>O</sub>(F) = ±F·d, d là khoảng cách từ O đến giá lực, (+) ngược chiều
+    kim đồng hồ; ngẫu lực cộng thẳng, không có trong ΣX, ΣY) theo ba tầng Em cần nhớ / Em làm theo / Vì sao đúng?, hình hinh/th-06.svg.
+    "Vì sao đúng?" nêu ba dạng điều kiện cân bằng và điều kiện của Dạng 2 (AB không vuông góc Ox), Dạng 3 (A, B, C không thẳng hàng) (giáo trình 4.3.2).
+  - Gối di động: "Giáo trình ký hiệu phản lực này là N. Website … ghi là Y" (giữ quy ước Y của mục A). Tựa nhẵn: tiếp xúc tại góc thì N vuông góc mặt kia.
+  - Lời giải công cụ: X<sub>A</sub> = 0 khi có lực xiên triệt tiêu thì ghi "tổng thành phần ngang của các lực chủ động bằng 0"; bỏ "= 10 = 10";
+    bước kiểm tra in "= 0 ✔" khi tổng làm tròn bằng 0; bỏ câu "Dây mềm chỉ chịu kéo." trong ghi chú phản lực âm.
+  - Sau "Giải tiếp ví dụ này": thông báo "Đã hiện phản lực. Xem cách lập phương trình bên dưới." (rà soát lần 2 trang 3).
+  - Trắc nghiệm câu ngàm: "X, Y và mômen m" (m chữ thường như giáo trình).
+

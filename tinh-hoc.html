@@ -121,10 +121,10 @@
       <div class="container">
         <nav class="path" aria-label="Lộ trình học Tĩnh học">
           <div class="trade-ex">
-            <img src="hinh/nl-tinh.svg" width="171" height="229" alt="Giá đỡ dàn nóng bắt vào tường ở hai điểm, lực P của dàn nóng hướng xuống, hai mũi tên đỏ có dấu hỏi là phản lực cần tìm" decoding="async">
+            <img src="hinh/nl-tinh.svg" width="174" height="229" alt="Giá đỡ dàn nóng gồm thanh ngang và thanh xiên, bắt vào tường bằng hai vít được khoanh tròn; lực P của dàn nóng hướng xuống" decoding="async">
             <div class="trade-ex-body">
               <p class="trade-ex-title">Gặp ở nghề Nhiệt lạnh: giá treo dàn nóng</p>
-              <p>Dàn nóng đè lên thanh ngang của giá. Hai chỗ bắt vít vào tường giữ cho giá đứng yên; lực của tường lên giá chính là phản lực liên kết mà module này dạy em tính.</p>
+              <p>Dàn nóng đè lên thanh ngang của giá. Hai vít giữ giá ở đâu? Tường phải đỡ giá theo phương nào để cân bằng trọng lượng P? Lực của tường lên giá chính là phản lực liên kết mà chương này dạy em tính.</p>
             </div>
           </div>
           <p class="path-title">Học theo 4 bước</p>
@@ -236,7 +236,7 @@
 </g>
 </svg>
             <h4>Liên kết tựa nhẵn</h4>
-            <p>Phản lực <span class="tex-inline" data-tex="N">N</span> đặt tại điểm tiếp xúc, giá vuông góc với mặt tiếp xúc chung, chiều từ tiếp điểm <strong>vào</strong> vật khảo sát.</p>
+            <p>Phản lực <span class="tex-inline" data-tex="N">N</span> đặt tại điểm tiếp xúc, giá vuông góc với mặt tiếp xúc chung, chiều từ tiếp điểm <strong>vào</strong> vật khảo sát. Nếu chỗ tiếp xúc là một góc (mép) thì <span class="tex-inline" data-tex="N">N</span> vuông góc với mặt kia.</p>
             <p class="term-note"><span class="term-word">Giá của lực</span> là đường thẳng kéo dài theo mũi tên lực, giống sợi chỉ căng dọc theo mũi tên.</p>
             <p class="unknowns">Số ẩn: <strong>1</strong></p>
             <button type="button" class="btn btn-small toggle-release">Giải phóng liên kết</button>
@@ -422,7 +422,7 @@
 </g>
 </svg>
             <h4>Gối di động (bản lề di động)</h4>
-            <p>Phản lực <span class="tex-inline" data-tex="Y">Y</span> đặt tại tâm chốt, giá vuông góc với mặt tựa, chiều chưa biết (giáo trình có chỗ ghi là N).</p>
+            <p>Phản lực <span class="tex-inline" data-tex="Y">Y</span> đặt tại tâm chốt, giá vuông góc với mặt tựa, chiều chưa biết. Giáo trình ký hiệu phản lực này là N. Website chỉ xét dầm nằm ngang trên mặt tựa nằm ngang, nên phản lực thẳng đứng và ghi là Y.</p>
             <p class="card-note">Với dầm nằm ngang có A là gối cố định, B là gối di động, phản lực tại B ký hiệu là <strong>Y<sub>B</sub></strong>.</p>
             <p class="unknowns">Số ẩn: <strong>1</strong></p>
             <button type="button" class="btn btn-small toggle-release">Giải phóng liên kết</button>
@@ -575,14 +575,56 @@
               <tr><th scope="col">Liên kết</th><th scope="col">Phản lực</th><th scope="col">Số ẩn</th></tr>
             </thead>
             <tbody>
-              <tr><td>Tựa nhẵn</td><td>N ⊥ mặt tiếp xúc chung, từ tiếp điểm vào vật</td><td>1</td></tr>
+              <tr><td>Tựa nhẵn</td><td>N ⊥ mặt tiếp xúc chung, từ tiếp điểm vào vật (tiếp xúc tại góc: N ⊥ mặt kia)</td><td>1</td></tr>
               <tr><td>Dây mềm</td><td>T trùng dây treo, từ vật đến điểm treo</td><td>1</td></tr>
-              <tr><td>Gối di động</td><td>Y ⊥ mặt tựa</td><td>1</td></tr>
+              <tr><td>Gối di động</td><td>Y ⊥ mặt tựa (giáo trình ký hiệu N)</td><td>1</td></tr>
               <tr><td>Liên kết thanh</td><td>S theo đường nối hai tâm bản lề</td><td>1</td></tr>
               <tr><td>Gối cố định</td><td>X<sub>A</sub>, Y<sub>A</sub></td><td>2</td></tr>
               <tr><td>Ngàm</td><td>X<sub>A</sub>, Y<sub>A</sub>, mômen phản lực tại ngàm A (m<sub>A</sub>)</td><td>3</td></tr>
             </tbody>
           </table>
+        </div>
+
+        <h3 class="subheading" id="momen-luc">Mômen của lực đối với một điểm và ngẫu lực</h3>
+        <div class="tiers">
+          <figure class="tier-figure">
+            <img src="hinh/th-06.svg" width="268" height="156" alt="Lực F hướng xuống, đặt bên phải điểm O. Khoảng cách vuông góc từ O đến giá của lực là d. Lực làm vật quay quanh O cùng chiều kim đồng hồ nên mômen mang dấu trừ." decoding="async">
+            <figcaption>Lực F làm vật quay quanh O cùng chiều kim đồng hồ.</figcaption>
+          </figure>
+          <section class="tier tier-remember" aria-labelledby="tier-m-1">
+            <h4 class="tier-title" id="tier-m-1">Em cần nhớ</h4>
+            <ul>
+              <li>Mômen của lực F đối với điểm O: <span class="tex-inline" data-tex="m_O(F) = \pm F\cdot d">m_O(F) = ±F·d</span>. Đơn vị kN·m.</li>
+              <li><span class="tex-inline" data-tex="d">d</span> (cánh tay đòn) là khoảng cách <strong>vuông góc</strong> từ O đến <strong>giá</strong> của lực, không phải khoảng cách đến điểm đặt lực.</li>
+              <li>Lực làm vật quay ngược chiều kim đồng hồ: dấu (+). Cùng chiều kim đồng hồ: dấu (−).</li>
+              <li>Giá của lực đi qua O thì d = 0, mômen bằng 0.</li>
+              <li>Ngẫu lực (trên hình vẽ là mômen m) cộng thẳng vào phương trình mômen, không nhân cánh tay đòn, và không có mặt trong ΣX, ΣY.</li>
+            </ul>
+          </section>
+          <section class="tier tier-do" aria-labelledby="tier-m-2">
+            <h4 class="tier-title" id="tier-m-2">Em làm theo</h4>
+            <ol>
+              <li>Kẻ giá của lực (đường thẳng kéo dài theo mũi tên).</li>
+              <li>Đo khoảng cách vuông góc từ điểm lấy mômen đến giá đó: được d.</li>
+              <li>Tưởng tượng chỉ có lực này đẩy vật quanh điểm đó: vật quay ngược chiều kim đồng hồ thì ghi (+), cùng chiều thì ghi (−).</li>
+              <li>Nhân: m = (dấu) · F · d.</li>
+            </ol>
+            <p class="tier-example">Ví dụ: P = 10 kN hướng xuống, đặt cách A 2 m về bên phải. Lực làm dầm quay cùng chiều kim đồng hồ quanh A, nên
+              <span class="tex-inline" data-tex="m_A(P) = -10\cdot 2 = -20\ \text{kN·m}">m_A(P) = −10·2 = −20 kN·m</span>.</p>
+          </section>
+          <details class="tier tier-why">
+            <summary>Vì sao đúng? Ba dạng điều kiện cân bằng</summary>
+            <p>Hệ lực phẳng (gồm các lực và các ngẫu lực) cân bằng khi và chỉ khi thỏa một trong ba dạng sau (giáo trình mục 4.3.2):</p>
+            <ul>
+              <li><strong>Dạng 1:</strong> ΣX = 0, ΣY = 0, Σm<sub>A</sub>(F) + Σm = 0, với A là điểm bất kỳ.</li>
+              <li><strong>Dạng 2:</strong> ΣX = 0, Σm<sub>A</sub> = 0, Σm<sub>B</sub> = 0, với điều kiện đường AB <strong>không vuông góc</strong> với trục Ox.</li>
+              <li><strong>Dạng 3:</strong> Σm<sub>A</sub> = 0, Σm<sub>B</sub> = 0, Σm<sub>C</sub> = 0, với điều kiện A, B, C <strong>không thẳng hàng</strong>.</li>
+            </ul>
+            <p>Dạng 1 là cơ bản nhất vì không phải giới hạn chỗ chọn tâm mômen. Công cụ trên website giải theo Dạng 1, rồi kiểm tra bằng phương trình mômen tại điểm còn lại.
+              Giáo trình giải Ví dụ 1, 2, 4 của chương 4 theo Dạng 2; hai cách cho cùng kết quả.</p>
+            <p>Ngẫu lực không có trong phương trình hình chiếu vì tổng hình chiếu của mỗi ngẫu lực bằng 0, nhưng có trong phương trình mômen.
+              Có thể dời ngẫu lực đến vị trí bất kỳ trong mặt phẳng tác dụng mà không đổi tác dụng của nó lên vật, nên vị trí vẽ ngẫu lực không ảnh hưởng đến phương trình mômen.</p>
+          </details>
         </div>
       </div>
     </section>
