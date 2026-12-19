@@ -343,3 +343,32 @@ Trình tự mỗi bước, giữ như các phiên trước:
 3. Code trên nhánh phát triển (môi trường có thể chỉ cho phép một tên nhánh cố định; khi đó tạo lại nhánh đó từ `main`).
 4. Test logic bằng Node so với tính tay; test giao diện ở 1280/768/375 px; chạy lại regression Tĩnh học, Kéo – nén, Xoắn; chạy html-validate, stylelint, node --check.
 5. Gửi ảnh hoặc bản xem thử, báo file thay đổi và kết quả test; commit, push, tạo PR. **Không merge khi chưa được xác nhận.**
+
+## 12. Vòng nâng cấp E (19/12/2026: thẩm mỹ, sư phạm, rà soát lần 4)
+
+**Trạng thái.** `main` đang chạy cho sinh viên ở `0b8db15` (các vòng A–D). Vòng E là chuỗi 5 PR nối tiếp, mỗi PR dựa trên nhánh của PR trước, **chưa merge** (chờ giảng viên duyệt):
+
+| PR | Nhánh | Nội dung |
+|---|---|---|
+| #49 | `claude/web-tham-my-ygzx7y-e1` (base `main`) | Độ chính xác khoa học theo rà soát lần 4: kích thước chọn luôn thỏa khi nhập lại; vành khăn có (1 − η⁴) cả ở dòng tham khảo; M = 0 có lời giải thích; khi công thức giáo trình và công thức có π khác kết luận thì tách bảng đối chiếu ra ngoài khung; tên điểm Tĩnh học không trùng; "Giải tiếp ví dụ này" vào thẳng bước 6 |
+| #50 | `…-e2` (base e1) | Trang chủ nền trắng, câu hỏi máy nén, 4 thẻ chương cùng khung với câu hỏi dẫn dắt, "Học tiếp" chỉ khi có bài đã lưu; đầu trang chương nền trắng có câu hỏi của chương |
+| #51 | `…-e3` (base e2) | Ba cách học "Học từng bước / Tự luyện / Xem lời giải đầy đủ"; nhãn "Đang học từng bước"; câu hỏi dự đoán + 3 mức gợi ý (Kéo – nén, Xoắn) |
+| #52 | `…-e4` (base e3) | Mômen sát đầu dầm không vượt đầu dầm; chế độ trình chiếu; phím ← → |
+| (E5) | `…-e5` (base e4) | 9 cỡ màn hình: sửa tràn 320 px, thanh Trước/Tiếp dính đáy dưới 1100 px, nút nhỏ; tài liệu này |
+
+- Sao lưu trước vòng E: nhánh `claude/web-tham-my-ygzx7y-sao-luu-2026-12-19b` (= `0b8db15`) và bản nén `/mnt/project-files/web-tham-my/sao-luu/co-ung-dung-c-0b8db15.tar.gz` (ngoài repo).
+- Ảnh trước/sau: nhánh `claude/web-tham-my-ygzx7y-anh`, thư mục `e1`–`e5`.
+- Khi giảng viên đồng ý: đưa `main` tới đầu nhánh `…-e5` (fast-forward, mọi PR dồn trong đó), kiểm tra GitHub Pages build thành công.
+- Mọi quy ước mới ghi ở `docs/05` mục E1–E5. Không đổi công thức, hệ số, đáp số giáo trình: so sánh lời giải 39 bài/ví dụ với `main` cho 0 khác biệt sau mỗi PR (`/tmp/gt/cmp-engine.js` trong phiên làm việc; cách làm: nạp hai bản code, giải mọi bài trong EXERCISES/TEXTBOOK, so sánh chuỗi đáp số).
+
+**Kiểm thử đã chạy (19/12/2026).**
+- `tests/cham-diem.test.js`, `tests/tinh-hoc.test.js` (thêm 29 ca tên điểm), `tests/gioi-han.test.js` (thêm 17 ca: chọn kích thước nhập lại thỏa; M = 0; bảng đối chiếu Xoắn): đạt.
+- html-validate, stylelint (cấu hình chặt), không lỗi JS trên 5 trang.
+- 9 cỡ màn hình (320, 360, 390, 430, 768, 1024, 1366, 1440, 1920): không tràn ngang ở cả 5 trang, kể cả sau khi bấm "Làm thử 1 bài"; không nút nào trong công cụ thấp hơn 32 px; nút Tiếp nằm trong màn hình đầu ở mọi cỡ (dưới 1100 px nhờ thanh dính đáy, trừ Tĩnh học ở 320–360 px: khung hướng dẫn bắt đầu dưới màn hình đầu).
+
+**Còn lại (đề xuất làm tiếp).**
+- Câu hỏi dự đoán cho Tĩnh học (5 bước nhận dạng) và Uốn (Uốn đã có câu khởi động); hiện mới có ở Kéo – nén và Xoắn.
+- Điện thoại: khi đang ở bước có câu hỏi dự đoán, hình nằm phía trên màn hình (phải cuộn lên để nhìn). Có thể thu nhỏ hình và giữ dính phía trên khi làm thử.
+- Ở 320–360 px, nhãn trên hình 5,9 m của Uốn ("F" sát cung mômen) còn chạm nhẹ.
+- Bảng đối chiếu hai công thức mới áp dụng cho kiểm tra bền; dòng "Tham khảo" của chọn kích thước vẫn là một dòng chữ.
+- Thẻ "Em trả lời bằng" ở trang chủ nói chương trả lời câu hỏi bằng gì; chưa có ô "Trả lời câu hỏi của chương" ở cuối mỗi chương (cần giảng viên duyệt nội dung).
