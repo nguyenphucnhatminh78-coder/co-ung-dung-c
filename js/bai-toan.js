@@ -487,7 +487,13 @@
     /* Nhãn chữ: mỗi nhãn có vài chỗ đặt thử (x, y, canh lề, bước dịch lên/xuống khi vướng).
      * Đặt sau cùng, theo thứ tự ưu tiên, chọn chỗ đầu tiên không chồng chữ đã đặt. */
     var queue = [];
-    var obst = [];        // vật cản: đường lực cắt qua hàng chữ
+    var obst = [];        // vật cản: đường lực cắt qua hàng chữ, gối đỡ, cung mômen
+    if (r.type === "goi") {
+      [[nm.xFix, 0.5], [nm.xRol, 0.6]].forEach(function (sp) {
+        var sx = X(sp[0]);
+        obst.push({ x0: sx - 0.36 * SUP_S, x1: sx + 0.36 * SUP_S, y0: bottom - 2, y1: bottom + sp[1] * SUP_S + 2 });
+      });
+    }
     function want(g, parts, cls, cands, prio, px) {
       queue.push({ g: g, parts: parts, cls: cls, cands: cands, prio: prio, w: textW(parts, px || 16), n: queue.length });
     }
@@ -568,6 +574,7 @@
       var a = X(ld.x);
       var b = X(ld.x2);
       el("rect", { x: a, y: qTop, width: b - a, height: top - qTop, "class": "tt-qband" }, g);
+      obst.push({ x0: a, x1: b, y0: qTop + 2, y1: top });
       el("line", { x1: a, y1: qTop, x2: b, y2: qTop, "class": "tt-qline" }, g);
       var n = Math.max(2, Math.round((b - a) / 22));
       for (var k = 0; k <= n; k++) {
@@ -607,9 +614,30 @@
         var bx = hx + vx;
         var by = vy;
         var bl = Math.sqrt(bx * bx + by * by);
-        want(g, [[it.f.angT]], "tt-angle-text", [[P0[0] + (R + 12) * bx / bl, P0[1] + (R + 12) * by / bl + 5, "middle", 0],
-          [P0[0] + (R + 26) * bx / bl, P0[1] + (R + 26) * by / bl + 5, "middle", 0],
-          [P0[0] + (R + 40) * bx / bl, P0[1] + (R + 40) * by / bl + 5, "middle", 0]], 4, 14);
+        // Số đo góc gắn với cung góc: chọn chỗ trong góc (gần phân giác) không chạm mũi tên và mặt dầm,
+        // đặt cố định để các nhãn khác tránh nó
+        var aw = textW([[it.f.angT]], 14);
+        var angPick = null;
+        [0.5, 0.4, 0.6, 0.3].some(function (fr) {
+          var dx0 = (1 - fr) * hx + fr * vx;
+          var dy0 = fr * vy;
+          var dl = Math.sqrt(dx0 * dx0 + dy0 * dy0);
+          return [R + 12, R + 17, R + 23].some(function (rr) {
+            var cxA = P0[0] + rr * dx0 / dl;
+            var cyA = P0[1] + rr * dy0 / dl;
+            var bxA = { x0: cxA - aw / 2 - 1, x1: cxA + aw / 2 + 1, y0: cyA - 8, y1: cyA + 7 };
+            if (bxA.y0 < bottom + 1 && bxA.y1 > top - 1) return false;
+            for (var tt = 0; tt <= 1; tt += 0.05) {
+              var sx = P0[0] + (it.far[0] - P0[0]) * tt;
+              var syy = P0[1] + (it.far[1] - P0[1]) * tt;
+              if (sx > bxA.x0 && sx < bxA.x1 && syy > bxA.y0 && syy < bxA.y1) return false;
+            }
+            angPick = [cxA, cyA + 5];
+            return true;
+          });
+        });
+        if (!angPick) angPick = [P0[0] + (R + 13) * bx / bl, P0[1] + (R + 13) * by / bl + 5];
+        want(g, [[it.f.angT]], "tt-angle-text", [[angPick[0], angPick[1], "middle", 0]], 0, 14);
       }
       want(g, it.parts, "lbl-blue", it.cands, 1);
     });
@@ -640,8 +668,11 @@
       var cx = Math.min(Math.max(xm, w / 2 + 4), W - w / 2 - 4);
       var my = below ? BY + MOM_R + 18 : BY - MOM_R - 8;
       var ms = below ? 18 : -18;
+      // Cung mômen là vật cản cho nhãn khác; nhãn mômen thử dưới (trên) cung, rồi sát hai đầu cung
+      obst.push({ x0: xm - MOM_R - 2, x1: xm + MOM_R + 2, y0: below ? BY : BY - MOM_R - 2, y1: below ? BY + MOM_R + 2 : BY });
+      var sy = below ? BY + MOM_R + 2 : BY - MOM_R + 8;
       want(g, parts, "lbl-green", [[cx, my, "middle", ms], [xm + MOM_R, my + (below ? 0 : 4), "start", ms],
-        [xm - MOM_R, my + (below ? 0 : 4), "end", ms]], 3);
+        [xm - MOM_R, my + (below ? 0 : 4), "end", ms], [xm + MOM_R + 5, sy, "start", 0], [xm - MOM_R - 5, sy, "end", 0]], 3);
     });
 
     // Phản lực (hiện khi giải phóng liên kết). Chiều giả định: X sang phải, Y hướng lên, m ngàm ngược chiều kim đồng hồ
@@ -697,17 +728,25 @@
         var left = near(p[0], 0);
         if (wallHere) fixed(svg, left ? x + 7 : x - 7, BY - 13, [[p[1]]], "", left ? "start" : "end");
         else if (momHere) fixed(svg, left ? x - 10 : x + 10, BY + 26, [[p[1]]], "", left ? "end" : "start");
-        else fixed(svg, left ? x - 8 : x + 8, BY - 13, [[p[1]]], "", left ? "end" : "start");
+        else {
+          // Tên ở đầu dầm: ngoài đầu dầm, phía trên; vướng cung mômen hay mũi tên gần đầu dầm thì thử thấp hơn hoặc cao hơn
+          var an = left ? "end" : "start";
+          var nx = left ? x - 8 : x + 8;
+          want(svg, [[p[1]]], "", [[nx, BY - 13, an, 0], [nx - (left ? 4 : -4), BY + 4, an, 0],
+            [nx, BY - 32, an, 0], [nx - (left ? 10 : -10), BY - 13, an, 0]], 0.5);
+        }
       } else {
         // Tên điểm giữa dầm: thử bên phải rồi bên trái dưới dầm, tránh mũi tên lực xiên và đường gióng
-        want(svg, [[p[1]]], "", [[x + 16, BY + 28, "middle", 14], [x - 16, BY + 28, "middle", 14]], 1);
+        var gap = 0.36 * SUP_S + 10;
+        want(svg, [[p[1]]], "", [[x + 16, BY + 28, "middle", 14], [x - 16, BY + 28, "middle", 14],
+          [x + gap, BY + 20, "start", 0], [x - gap, BY + 20, "end", 0], [x + 12, BY - 12, "start", 0], [x - 12, BY - 12, "end", 0]], 1);
       }
     });
 
     // Đặt các nhãn: hàng kích thước và đường lực là vật cản
     // Đường gióng kích thước tại các điểm giữa dầm cũng là vật cản (chữ không vắt qua đường gióng)
     if (twoRows) xs.forEach(function (x) {
-      if (!near(x, 0) && !near(x, L)) obst.push({ x0: X(x) - 1, x1: X(x) + 1, y0: bottom + 4, y1: DY });
+      obst.push({ x0: X(x) - 1, x1: X(x) + 1, y0: bottom + 4, y1: DY, line: true });
     });
     var placed = [{ x0: 0, x1: W, y0: DY - 16, y1: H }].concat(obst);
     queue.sort(function (a, b) { return a.prio - b.prio || a.n - b.n; });
@@ -720,10 +759,11 @@
         var x0 = t[2] === "start" ? t[0] : t[2] === "end" ? t[0] - q.w : t[0] - q.w / 2;
         return { x0: x0, x1: x0 + q.w, y0: t[1] - 13, y1: t[1] + 5 };
       };
-      var ok = function (bx) {
-        return bx.x0 >= 2 && bx.x1 <= W - 2 && bx.y0 >= 2 &&
-          !placed.some(function (o) { return o.x0 < bx.x1 && o.x1 > bx.x0 && o.y0 < bx.y1 && o.y1 > bx.y0; });
-      };
+      // lineOk: chỉ vắt qua đường gióng mảnh (sẽ che đường gióng bằng nền sau chữ)
+      var hits = function (bx, o) { return o.x0 < bx.x1 && o.x1 > bx.x0 && o.y0 < bx.y1 && o.y1 > bx.y0; };
+      var inside = function (bx) { return bx.x0 >= 2 && bx.x1 <= W - 2 && bx.y0 >= 2; };
+      var ok = function (bx) { return inside(bx) && !placed.some(function (o) { return hits(bx, o); }); };
+      var lineOk = function (bx) { return inside(bx) && !placed.some(function (o) { return !o.line && hits(bx, o); }); };
       // Chỗ thử sát mép hình: dời ngang vào trong khung
       var clamp = function (t) {
         var bx = box(t);
@@ -731,8 +771,27 @@
         return [t[0] + dx, t[1], t[2]];
       };
       tries = tries.concat(tries.map(clamp));
-      var pick = q.prio === 0 ? tries[0] : tries.filter(function (t) { return ok(box(t)); })[0] || clamp(tries[0]);
-      placed.push(box(pick));
+      // Không chỗ nào trống hẳn: chọn chỗ chồng ít nhất (diện tích giao với chữ và nét đã đặt)
+      var cost = function (t) {
+        var bx = box(t);
+        var c = (bx.x0 < 2 || bx.x1 > W - 2 || bx.y0 < 2) ? 1e6 : 0;
+        placed.forEach(function (o) {
+          var ix = Math.min(o.x1, bx.x1) - Math.max(o.x0, bx.x0);
+          var iy = Math.min(o.y1, bx.y1) - Math.max(o.y0, bx.y0);
+          if (ix > 0 && iy > 0) c += ix * iy;
+        });
+        return c;
+      };
+      var least = function () {
+        return tries.reduce(function (b, t) { return cost(t) < cost(b) ? t : b; }, tries[0]);
+      };
+      var pick = q.prio === 0 ? tries[0] : tries.filter(function (t) { return ok(box(t)); })[0] ||
+        tries.filter(function (t) { return lineOk(box(t)); })[0] || least();
+      var pb = box(pick);
+      if (placed.some(function (o) { return o.line && hits(pb, o); })) {
+        el("rect", { x: pb.x0 - 2, y: pb.y0, width: pb.x1 - pb.x0 + 4, height: pb.y1 - pb.y0, "class": "lbl-mask" }, q.g);
+      }
+      placed.push(pb);
       label(q.g, pick[0], pick[1], q.parts, q.cls, pick[2]);
     });
 
@@ -743,19 +802,17 @@
       if (r.type !== "goi" && near(x, nm.xFix)) return BY + 36;
       return bottom + 4;
     };
-    // Hàng 1: số ghi trên đường kích thước; đoạn ngắn mà chữ chồng chữ bên cạnh thì ghi xuống dưới đường, khi đó hạ hàng L xuống
-    var segText = [];
-    var lastRight = -1e9;
+    // Hàng 1: xếp chữ theo quy tắc bản vẽ (TikzVe.dimLayout): đoạn ngắn mũi tên ra ngoài, chữ đặt cạnh hoặc xuống dưới
+    var lay = [];
     var anyDown = false;
     if (twoRows) {
+      var segs = [];
       for (var kk = 1; kk < xs.length; kk++) {
-        var txt = fmtV(xs[kk] - xs[kk - 1]) + " m";
-        var tw = textW([[txt]], 14);
-        var mid = (X(xs[kk - 1]) + X(xs[kk])) / 2;
-        var down = mid - tw / 2 < lastRight + 3;
-        if (down) anyDown = true; else lastRight = mid + tw / 2;
-        segText.push(down);
+        segs.push({ a: X(xs[kk - 1]), b: X(xs[kk]), w: textW([[fmtV(xs[kk] - xs[kk - 1]) + " m"]], 14) });
       }
+      var exts = xs.map(function (x) { return { x: X(x), low: near(x, 0) || near(x, L) }; });
+      lay = window.TikzVe.dimLayout(segs, exts, W);
+      anyDown = lay.some(function (o) { return o.row === 1; });
     }
     var yL = twoRows ? DY + (anyDown ? 40 : 26) : DY;
     H += anyDown ? 14 : 0;
@@ -765,22 +822,24 @@
       var y2 = end ? yL : DY;
       el("line", { x1: X(x), y1: supBot(x), x2: X(x), y2: y2 + 4, "class": "dim-ext" }, el("g", { "class": "dim" }, gx));
     });
-    function dimension(xs0, xe0, y, text) {
+    function dimension(xs0, xe0, y, text, lo) {
       var g = el("g", { "class": "dim" }, svg);
       var a = X(xs0);
       var b = X(xe0);
       var main = { x1: a, y1: y, x2: b, y2: y, "class": "dim-main" };
-      if (b - a >= 16) { main["marker-start"] = "url(#tz-dim)"; main["marker-end"] = "url(#tz-dim)"; }
+      if (lo && lo.out) {
+        // Đoạn quá ngắn: hai mũi tên đặt ngoài, chỉ vào hai đường gióng
+        el("line", { x1: a - 12, y1: y, x2: a, y2: y, "class": "dim-main", "marker-end": "url(#tz-dim)" }, g);
+        el("line", { x1: b + 12, y1: y, x2: b, y2: y, "class": "dim-main", "marker-end": "url(#tz-dim)" }, g);
+      } else if (b - a >= 16) { main["marker-start"] = "url(#tz-dim)"; main["marker-end"] = "url(#tz-dim)"; }
       el("line", main, g);
-      var t = el("text", { x: (a + b) / 2, y: y - 4, "class": "dim-text", "text-anchor": "middle" }, g);
+      var t = el("text", { x: lo ? lo.x : (a + b) / 2, y: lo && lo.row ? y + 15 : y - 4, "class": "dim-text",
+        "text-anchor": lo ? lo.anchor : "middle" }, g);
       t.textContent = text;
       return t;
     }
     if (twoRows) {
-      for (var k = 1; k < xs.length; k++) {
-        var t = dimension(xs[k - 1], xs[k], DY, fmtV(xs[k] - xs[k - 1]) + " m");
-        if (segText[k - 1]) t.setAttribute("y", DY + 15);
-      }
+      for (var k = 1; k < xs.length; k++) dimension(xs[k - 1], xs[k], DY, fmtV(xs[k] - xs[k - 1]) + " m", lay[k - 1]);
     }
     dimension(0, L, yL, "L = " + fmtV(L) + " m");
   }
@@ -1446,6 +1505,8 @@
 
     fill(EXAMPLE);
     lastW = svgWidth();
+    // Mở một bộ số vào công cụ và vẽ (dùng cho kiểm thử hình vẽ, giống window.UonTool)
+    window.TinhTool = { load: function (p) { fill(JSON.parse(JSON.stringify(p))); return submit(); } };
   }
 
   if (typeof module !== "undefined" && module.exports) {

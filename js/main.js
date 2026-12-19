@@ -432,3 +432,125 @@ document.addEventListener("click", function (e) {
   var panel = go.closest(".nz-panel");
   if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: "smooth", block: "start" });
 });
+
+/* Phóng to hình (D3, rà soát lần 3): nút "Phóng to" trên hình công cụ và hình bài tập; bấm vào hình minh họa
+ * (hinh/*.svg) cũng mở. Hình mở trong hộp thoại rộng gần hết màn hình, có nút To hơn / Nhỏ lại để xem chi tiết
+ * khi chiếu lên lớp hay xem trên điện thoại. */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var dlg, body, title, level = 0;
+  var LEVELS = [1, 1.5, 2, 3];
+
+  function ensure() {
+    if (dlg) return;
+    dlg = document.createElement("dialog");
+    dlg.className = "fig-zoom";
+    dlg.setAttribute("aria-label", "Hình phóng to");
+    dlg.innerHTML = "<div class=\"fig-zoom-bar\"><p class=\"fig-zoom-title\"></p>" +
+      "<button type=\"button\" class=\"btn btn-outline btn-small\" data-z=\"out\">Nhỏ lại</button>" +
+      "<button type=\"button\" class=\"btn btn-outline btn-small\" data-z=\"in\">To hơn</button>" +
+      "<button type=\"button\" class=\"btn btn-small\" data-z=\"close\">Đóng</button></div>" +
+      "<div class=\"fig-zoom-body\"></div>";
+    document.body.appendChild(dlg);
+    body = dlg.querySelector(".fig-zoom-body");
+    title = dlg.querySelector(".fig-zoom-title");
+    dlg.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-z]");
+      if (e.target === dlg) { dlg.close(); return; }
+      if (!b) return;
+      var z = b.getAttribute("data-z");
+      if (z === "close") dlg.close();
+      else setLevel(level + (z === "in" ? 1 : -1));
+    });
+  }
+  function setLevel(i) {
+    level = Math.max(0, Math.min(LEVELS.length - 1, i));
+    var el = body.firstChild;
+    if (el) el.style.width = (LEVELS[level] * 100) + "%";
+    dlg.querySelector("[data-z=out]").disabled = level === 0;
+    dlg.querySelector("[data-z=in]").disabled = level === LEVELS.length - 1;
+  }
+  function open(src, name) {
+    ensure();
+    var c = src.cloneNode(true);
+    c.removeAttribute("id");
+    c.removeAttribute("width");
+    c.removeAttribute("height");
+    c.removeAttribute("loading");
+    c.classList.add("fig-zoom-item");
+    body.innerHTML = "";
+    body.appendChild(c);
+    title.textContent = name || "Hình";
+    setLevel(0);
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    body.scrollTop = 0;
+    body.scrollLeft = 0;
+  }
+  function figOf(box) {
+    var all = box.querySelectorAll("svg, img");
+    for (var i = 0; i < all.length; i++) {
+      var r = all[i].getBoundingClientRect();
+      if (r.width > 0 && (all[i].tagName.toLowerCase() === "img" || all[i].childNodes.length)) return all[i];
+    }
+    return null;
+  }
+  function nameOf(box) {
+    var t = box.querySelector(".figure-title");
+    if (t && t.textContent.trim()) return t.textContent.trim();
+    var card = box.closest(".lt-card");
+    var h = card && card.querySelector(".lt-title, h3, h4");
+    return h ? h.textContent.trim() : "Hình";
+  }
+  function capOf(im) {
+    var f = im.closest("figure");
+    var cap = f && f.querySelector("figcaption");
+    return cap && cap.textContent.trim() ? cap.textContent.trim() : "Hình minh họa";
+  }
+  function addButtons(root) {
+    Array.prototype.forEach.call(root.querySelectorAll(".builder-figure, .lt-figure"), function (box) {
+      if (box.querySelector(":scope > .fig-zoom-btn")) return;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "fig-zoom-btn";
+      b.textContent = "Phóng to";
+      b.setAttribute("aria-label", "Phóng to hình");
+      box.appendChild(b);
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    addButtons(document);
+    // Hình bài tập được tạo khi mở thẻ bài: thêm nút khi có hình mới
+    if (typeof MutationObserver !== "undefined") {
+      var queued = false;
+      new MutationObserver(function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () { queued = false; addButtons(document); });
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("main img[src^=\"hinh/\"]"), function (im) {
+      im.classList.add("fig-zoomable");
+      im.setAttribute("tabindex", "0");
+      im.setAttribute("role", "button");
+      im.setAttribute("aria-label", (im.getAttribute("alt") || "Hình") + ". Bấm để phóng to.");
+    });
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".fig-zoom-btn") : null;
+    if (b) {
+      var box = b.parentNode;
+      var f = figOf(box);
+      if (f) open(f, nameOf(box));
+      return;
+    }
+    var im = e.target.closest ? e.target.closest("img.fig-zoomable") : null;
+    if (im && !im.closest("a, button, dialog")) open(im, capOf(im));
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("fig-zoomable")) {
+      e.preventDefault();
+      open(e.target, capOf(e.target));
+    }
+  });
+})();
