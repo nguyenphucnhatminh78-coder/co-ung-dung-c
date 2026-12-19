@@ -1614,7 +1614,10 @@
         "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + st.no + ". " + st.title + "</h3>" + st.html + "</div>" +
         "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"nz-g-prev\"" + (guide.i === 0 ? " disabled" : "") + ">← Trước</button>" +
         "<span class=\"step-counter\">" + counter + "</span>" +
-        "<button type=\"button\" class=\"btn\" id=\"nz-g-next\">" + (guide.i === guide.steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div></div>";
+        "<button type=\"button\" class=\"btn\" id=\"nz-g-next\">" + (guide.i === guide.steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div>" +
+        // Bước cuối: chỉ đường sang phần tính tiếp (không để em dừng ở biểu đồ)
+        (guide.i === guide.steps.length - 1 ? "<p class=\"guide-next\">Đã vẽ xong biểu đồ. Phần tiếp theo: <button type=\"button\" class=\"btn btn-outline btn-small\" data-go=\"nz-btn-stress\"><span>Ứng suất · Bền · Biến dạng →</span></button></p>" : "") +
+        "</div>";
       panel.hidden = false;
       document.getElementById("nz-g-prev").addEventListener("click", function () {
         guide.i = Math.max(0, guide.i - 1);
