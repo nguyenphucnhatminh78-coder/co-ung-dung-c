@@ -24,6 +24,20 @@ Nguồn chuyên môn vẫn là các file `01_TINH_HOC.md`, `02_KEO_NEN.md`, `03_
     (`F = …`, `E·A`, `P/F`); ngoài các chỗ đó giữ nguyên vì trùng với đơn vị (m, N, g), tên điểm, đáp án A/B/C.
   - Không đổi: công thức đã có `data-tex`, chữ trong hình SVG, ô nhập, mã, phần tử có class `no-tex`.
   - Số, đơn vị, dấu và cách làm tròn không đổi; chỉ đổi cách hiện ký hiệu.
+- D7 (20/12/2026, giảng viên yêu cầu "latex hết"): đề bài tập, lời giải, kết quả công cụ, nhãn ô nhập và ô chọn
+  trình bày công thức bằng LaTeX liền một khối (bước 3 của `js/ky-hieu.js`), không còn lẫn chữ thường giữa công thức.
+  - Một cụm là dãy liền nhau gồm số (dấu phẩy thập phân giữ nguyên `549,36`), ký hiệu, đơn vị và dấu
+    `= ≈ ≤ ≥ < > ⇒ ⇔ → + − × · / ± ( ) [ ] | ° ² ³ ⁴ √ ∛`, ví dụ `ΣY = 0: − P₁ − P₂ + Y_A = 0 ⇒ Y_A = 33 kN`,
+    `q = 56·9,81 = 549,36 N/m`, `b × h`, `W_x ≈ 0,1D³(1 − η⁴)`, `F·cos α`.
+  - Đơn vị viết chữ đứng (`\mathrm{kN/cm^2}`, `kN·m`, `độ/m`); ký hiệu, tên điểm (A, AB…) chữ nghiêng như giáo trình.
+  - Dấu = hoặc + đứng giữa câu chữ ("Q_y = tổng đại số…", "M_x cuối đoạn = M_x đầu đoạn + diện tích Q_y"),
+    "(+)", "(−)", số có dấu "+10" cũng viết LaTeX.
+  - Giữ chữ thường: số đứng riêng trong câu (Bước 1, Hình 6.18a, 3 chữ số, Bài 1b), ý câu hỏi "a.", "b)",
+    phương án "A." đầu dòng, tên môn "Cơ ứng dụng C", chữ trong hình SVG.
+  - Phần in đậm toàn công thức giữ đậm (`\boldsymbol`); dòng kết luận in đậm cả dòng (σmax = … > [σ] = …) công thức cũng đậm.
+  - Chữ gốc giữ trong `data-sym` và chữ đọc được cho trình đọc màn hình (KaTeX `aria-hidden`); lấy chữ gốc bằng `window.chuDoc(el)`.
+  - Ô chọn có công thức trong các lựa chọn (dạng mặt cắt b × h, loại tải P (kN), liên kết A/B…) hiện nút và danh sách tự vẽ
+    (`js/chon-dep.js`); ô `<select>` gốc vẫn ở trang (trong suốt), mã và kiểm thử dùng như cũ. Ô chọn chỉ có chữ giữ nguyên.
 - Chữ trong hình không nhỏ hơn 12 px khi xem trên điện thoại rộng 390 px (mục B1, 18/12/2026).
   - Hình TikZ (`hinh/*.svg`, nguồn `web-figs-src`): mọi chữ dùng `\small` (9 pt, bằng 12 px ở cỡ gốc), không dùng `\footnotesize`, `\scriptsize`.
   - Màn hình ≤ 600 px: hình trong thẻ quy tắc và hình của công cụ tràn sát mép thẻ để không bị thu nhỏ.

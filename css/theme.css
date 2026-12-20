@@ -4488,3 +4488,147 @@ html.is-present {
   transform: translateY(-55%);
   pointer-events: none;
 }
+
+/* ===== D7 (20/12): cụm công thức trong câu chữ viết liền bằng KaTeX (js/ky-hieu.js, bước 3) ===== */
+.math-run .katex {
+  font-size: 1.1em;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.math-run .katex .base {
+  margin-right: 0;
+}
+
+/* ===== D7: ô chọn có công thức — nút và danh sách tự vẽ (js/chon-dep.js), ô gốc trong suốt nằm dưới ===== */
+.tsel {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.tb-pick .tsel,
+.lt-pick .tsel {
+  max-width: 560px;
+}
+
+.tsel > select.tsel-native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tsel-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 36px 8px 12px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--c-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%234b5a73' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px;
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.tsel-btn:hover {
+  border-color: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
+}
+
+.tsel-btn:focus-visible,
+.tsel.is-open .tsel-btn {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--ring);
+}
+
+.tsel-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tsel-val {
+  flex: 1;
+  min-width: 0;
+}
+
+.tsel-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 60;
+  max-height: 320px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+  box-shadow: 0 12px 28px rgb(15 30 60 / 18%);
+  list-style: none;
+}
+
+.tsel-list:focus {
+  outline: none;
+}
+
+.tsel-up .tsel-list {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.tsel-list[hidden] {
+  display: none;
+}
+
+.tsel-list li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px 8px 34px;
+  border-radius: 6px;
+  color: var(--text);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.tsel-list li.is-active {
+  background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
+}
+
+.tsel-list li[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.tsel-list li[aria-selected="true"]::before {
+  position: absolute;
+  left: 12px;
+  color: var(--primary);
+  content: "✓";
+}
+
+.tsel-list li[aria-disabled="true"] {
+  color: var(--muted);
+  cursor: default;
+}
+
+.math-run.is-bold .katex {
+  font-weight: 700;
+}

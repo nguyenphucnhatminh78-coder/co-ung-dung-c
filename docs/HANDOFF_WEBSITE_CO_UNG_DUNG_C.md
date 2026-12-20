@@ -443,3 +443,16 @@ Nhánh tạo từ main `d6ec462`; chỉ commit cục bộ, chưa đẩy lên Git
   `tests/trinh-duyet/lo-dap-an.mjs`, `goi-y-trang-thai.mjs`, `giao-dien.mjs` (12 cỡ khung nhìn, tràn ngang, lỗi JS, chiều cao Làm bài).
 - **Chờ giảng viên quyết.** Hướng nhìn của φ; có thêm thẻ cảnh báo hổ phách cho mọi bài chọn D tròn (xấp xỉ luôn nhỏ hơn π khoảng 0,6 %)
   hay chỉ khi kiểm tra lại; số liệu minh họa 10 × 20 cm, [σ] = 3 của ví dụ trọn vẹn.
+
+## 17. D7: trình bày bằng LaTeX toàn bộ đề, lời giải, kết quả (nhánh `claude/web-tham-my-ygzx7y-de-latex`, 20/12/2026, chưa lên main)
+
+Yêu cầu của giảng viên (20/12, 16:10): "bài tập, ra đề cũng phải trình bày bằng latex", "trình bày cho đẹp và cuốn hút hơn, thày bằng latex hết",
+kèm ảnh: lời giải phản lực, ô chọn dạng mặt cắt, khung công thức W_x ≥ |M_x|max/[σ], khung kết quả kiểm tra bền.
+
+- `js/ky-hieu.js` bước 3 (`mergeRuns`): gộp cụm công thức trong câu chữ thành một khối KaTeX; chạy khi trang mở và mỗi khi JS ghi nội dung mới.
+  Không sửa chuỗi đề, lời giải trong các module: số liệu, đáp án, cách làm tròn giữ nguyên từng ký tự (chữ gốc ở `data-sym`).
+- `js/chon-dep.js` (mới, nạp sau ky-hieu trên 4 trang chương): ô chọn có công thức hiện danh sách tự vẽ bằng LaTeX; bàn phím ↑ ↓ Home End Enter Esc;
+  ô `<select>` gốc giữ nguyên dưới nút, đặt `.value`/`selectedIndex` hoặc phát `change` đều cập nhật nút.
+- `css/theme.css`: `.math-run`, `.tsel*`. `js/khung.js`, `js/main.js`: tên bài, tên hình lấy chữ gốc qua `window.chuDoc`.
+- Kiểm thử: `tests/trinh-duyet/goi-y-trang-thai.mjs` đọc gợi ý bằng chữ gốc (trước đọc innerText, nay KaTeX nhân đôi chữ).
+- Quy ước chi tiết: docs/05 mục ký hiệu (D7).
