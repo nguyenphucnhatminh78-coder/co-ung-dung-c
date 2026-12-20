@@ -163,8 +163,7 @@
   --c-primary: #1d4ed8;  /* nút, liên kết */
   --c-navy: #14468c;     /* nhấn đậm (TikZ amblue) */
   --c-load: #005ac8;     /* lực, tải trọng: XANH DƯƠNG */
-  --c-react: #cd1e1e;    /* dấu (−), sai: ĐỎ */
-  --c-reaction: #1b2f62; /* phản lực trên hình: XANH DƯƠNG ĐẬM (khung mới 20/12: đỏ chỉ dùng cho (−)) */
+  --c-react: #cd1e1e;    /* phản lực, sai: ĐỎ */
   --c-moment: #008246;   /* mômen, nội lực, đúng: XANH LÁ */
   --c-warn: #d75f00;     /* cảnh báo, nguy hiểm: CAM */
   --c-violet: #6d28d9;   /* mặt cắt */
@@ -1584,7 +1583,7 @@ svg.tikz-fig {
 }
 
 /* ===== Hình do công cụ vẽ (JavaScript): kiểu TikZ của tập bài giảng =====
-   Màu: lực/tải trọng loadblue #005ac8, phản lực xanh dương đậm #1b2f62 (--c-reaction), mômen/nội lực momgreen #008246,
+   Màu: lực/tải trọng loadblue #005ac8, phản lực reactred #cd1e1e, mômen/nội lực momgreen #008246,
    nhấn amblue #14468c, biểu đồ dương posfill #d2e4fa, âm negfill #fcdad4, nguy hiểm warnorange #d75f00. */
 .nz-svg,
 .beam-svg {
@@ -2008,7 +2007,7 @@ svg tspan.tz-s {
 
 .uon-svg .uon-react {
   fill: none;
-  stroke: var(--c-reaction);
+  stroke: var(--c-react);
   stroke-width: 1.4;
 }
 
@@ -2025,7 +2024,7 @@ svg tspan.tz-s {
 }
 
 .uon-svg .uon-lab-r {
-  fill: var(--c-reaction);
+  fill: var(--c-react);
 }
 
 .uon-svg .uon-lab-dim {
@@ -2144,7 +2143,7 @@ svg tspan.tz-s {
 .fbd .force-red,
 .beam-svg .force-red {
   fill: none;
-  stroke: var(--c-reaction);
+  stroke: var(--c-react);
   stroke-width: 1.5;
   marker-end: url("#tz-react");
 }
@@ -2168,7 +2167,7 @@ svg tspan.tz-s {
 
 .fbd .lbl-red,
 .beam-svg .lbl-red {
-  fill: var(--c-reaction);
+  fill: var(--c-react);
 }
 
 .beam-svg .dim .dim-main {
@@ -2214,7 +2213,7 @@ svg tspan.tz-s {
 /* Chữ chú thích màu trong bài khớp với màu trên hình */
 .legend-red,
 .txt-red {
-  color: var(--c-reaction);
+  color: var(--c-react);
 }
 
 .txt-blue {

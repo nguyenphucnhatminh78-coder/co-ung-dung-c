@@ -319,7 +319,7 @@ a {
 }
 
 .txt-red {
-  color: var(--c-reaction);
+  color: var(--red);
 }
 
 .txt-blue {
@@ -677,7 +677,7 @@ a {
 
 .force-red {
   fill: none;
-  stroke: var(--c-reaction);
+  stroke: var(--red);
   stroke-width: 3;
   marker-end: url(#arrow-red);
 }
@@ -698,7 +698,7 @@ a {
 }
 
 .lbl-red {
-  fill: var(--c-reaction);
+  fill: var(--red);
 }
 
 .lbl-blue {

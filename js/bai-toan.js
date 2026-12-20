@@ -1020,7 +1020,7 @@
         (goi
           ? "<ul><li>Bỏ gối cố định " + A + " → thay bằng hai phản lực <strong>" + XA + "</strong> (nằm ngang) và <strong>" + YA + "</strong> (thẳng đứng).</li>" +
             "<li>Bỏ gối di động " + B + " → thay bằng một phản lực <strong>" + YB + "</strong> vuông góc với mặt tựa, tức là thẳng đứng.</li></ul>" +
-            "<p>Ta <em>giả định</em> " + XA + " hướng sang phải, " + YA + " và " + YB + " hướng lên (mũi tên xanh đậm trên hình). "
+            "<p>Ta <em>giả định</em> " + XA + " hướng sang phải, " + YA + " và " + YB + " hướng lên (mũi tên đỏ trên hình). "
           : "<ul><li>Bỏ ngàm " + A + " → thay bằng hai phản lực <strong>" + XA + "</strong> (nằm ngang), <strong>" + YA + "</strong> (thẳng đứng) " +
             "và <strong>mômen phản lực tại ngàm " + A + "</strong> là <strong>" + MA + "</strong>.</li></ul>" +
             "<p>Ta <em>giả định</em> " + XA + " hướng sang phải, " + YA + " hướng lên, " + MA + " quay ngược chiều kim đồng hồ (màu đỏ trên hình). ") +

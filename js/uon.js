@@ -787,7 +787,7 @@
   }
 
   // view: { stage: 0..4, reactions: bool, W }
-  // Hình vẽ theo kiểu TikZ của tập bài giảng (js/tikz-ve.js): tải trọng xanh, phản lực xanh dương đậm, biểu đồ posfill/negfill
+  // Hình vẽ theo kiểu TikZ của tập bài giảng (js/tikz-ve.js): tải trọng xanh, phản lực đỏ, biểu đồ posfill/negfill
   function draw(svg, r, view) {
     drawFigure(svg, r, view);
     // Ghi chú dưới hình: hình vẽ chiều thật, phương trình dùng chiều giả định (chỉ khi có phản lực âm đang hiện)
@@ -1005,7 +1005,7 @@
           lab([[px, BY + 76, "middle"], [px + 6, BY + 76, "start"], [px - 6, BY + 76, "end"], [px + 6, BY + 56, "start"],
             [px - 6, BY + 56, "end"], [px, BY + 92, "middle"]], rc.plain + " = " + fmt(Math.abs(rc.value)) + " kN", "uon-lab uon-lab-r", 1);
         } else {
-          // Mômen phản lực tại ngàm: nửa vòng màu phản lực phía tự do của tường (lệch khỏi tường), hai đầu chạm dầm,
+          // Mômen phản lực tại ngàm: nửa vòng màu đỏ phía tự do của tường (lệch khỏi tường), hai đầu chạm dầm,
           // vẽ trên dầm; nếu q phủ tới ngàm thì vẽ dưới dầm cho khỏi rối với mũi tên q.
           // Giá trị dương là ngược chiều kim đồng hồ
           var R2 = MOM_R, ccw = rc.value > 0, rgt = s.type === "ngam-phai";
