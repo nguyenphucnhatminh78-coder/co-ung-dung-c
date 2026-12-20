@@ -1741,7 +1741,13 @@ function buildGuide(r) {
           setSelfDone(selfStage.shown || ok.every(Boolean));
           if (k !== selfStage.k) { selfStage.k = k; render(); }
         },
-        onShow: function (open) { selfStage.shown = open; setSelfDone(open); render(); } });
+        onShow: function (open) { selfStage.shown = open; setSelfDone(open); render(); },
+        // D6: sửa một ô sau khi đã đúng thì hình thôi hiện phần đó và các phần sau (phần trước độc lập vẫn giữ)
+        onEdit: function (j, ex) {
+          setSelfDone(selfStage.shown);
+          var g = ex.questions[j] && ex.questions[j].grp;
+          if (g && selfStage.k >= g) { selfStage.k = g - 1; render(); }
+        } });
     }
 
     function textbookChips() {
@@ -1783,6 +1789,9 @@ function buildGuide(r) {
         bad: "AB và BC đều dài 2 m. Lực nằm chính giữa. Em thử chọn lại nhé.",
         good: "Đúng. Tổng lực đỡ là 20 kN. Mỗi gối đỡ bao nhiêu?", ask: "Mỗi gối đỡ", ans: 10,
         done: "Đúng: Y<sub>A</sub> = Y<sub>C</sub> = 10 kN. Giờ vẽ biểu đồ theo các bước bên dưới.",
+        // D6 (rà soát lần 5, trang 5): ba mức gợi ý theo ba lần bấm; mức 3 là phương trình còn thiếu một bước, chưa ghi đáp số
+        hints: ["Lực đặt chính giữa nhịp. Hai gối ở hai bên, cách lực bằng nhau.", "Tổng hai phản lực bằng tải trọng: Y<sub>A</sub> + Y<sub>C</sub> = 20 kN, và Y<sub>A</sub> = Y<sub>C</sub>.",
+          "Em hãy hoàn thành phương trình 2 × Y<sub>A</sub> = 20."],
         why: "<p>Lấy mômen tại A: 4·Y<sub>C</sub> − 20·2 = 0, suy ra Y<sub>C</sub> = 10 kN. Cân bằng lực đứng: Y<sub>A</sub> = 20 − 10 = 10 kN.</p>" +
           "<p>Nếu dời tải khỏi giữa nhịp, hai phản lực sẽ khác nhau.</p>",
         next: "Thử dời lực đến cách A 1 m" },
@@ -1791,8 +1800,15 @@ function buildGuide(r) {
         opts: ["A đỡ nhiều hơn", "Hai gối bằng nhau", "C đỡ nhiều hơn"], ok: 0, hint: "Gối nào ở gần lực hơn thì đỡ nhiều hơn.",
         bad: "Lực cách A 1 m nhưng cách C 3 m, tức là gần A hơn. Em thử chọn lại nhé.",
         good: "Đúng. A gần lực hơn nên đỡ nhiều hơn. Y<sub>A</sub> bằng bao nhiêu?", ask: "Y<sub>A</sub> =", ans: 15,
-        done: "Đúng: Y<sub>A</sub> = 15 kN, Y<sub>C</sub> = 20 − 15 = 5 kN. Giờ vẽ biểu đồ theo các bước bên dưới.",
-        why: "<p>Lấy mômen tại A: 4·Y<sub>C</sub> − 20·1 = 0, suy ra Y<sub>C</sub> = 5 kN. Cân bằng lực đứng: Y<sub>A</sub> = 20 − 5 = 15 kN.</p>" }
+        done: "Đúng: Y<sub>A</sub> = 15 kN. Kiểm tra bằng Y<sub>C</sub> = 20 − Y<sub>A</sub> = 5 kN. Gối A gần lực (1 m) nên đỡ phần lớn; gối C xa lực (3 m) nên đỡ phần nhỏ. Giờ vẽ biểu đồ theo các bước bên dưới.",
+        hints: ["Em thử lấy mômen tại C. Phản lực nào sẽ biến mất?", "Từ C đến A dài 4 m. Từ C đến lực P dài 3 m.",
+          "Em hãy hoàn thành phương trình 4 × Y<sub>A</sub> = 20 × 3."],
+        // Sai thường gặp có nhận xét riêng (không đoán: chỉ khi số nhập trùng đúng giá trị của lỗi đó)
+        errs: [[10, "10 + 10 = 20 nên tổng lực đứng vẫn đúng, nhưng 15 + 5 cũng bằng 20. Tổng lực đứng chưa đủ để chia tải; hai gối chỉ đỡ bằng nhau khi lực ở giữa nhịp. Cần thêm một phương trình mômen."],
+          [20, "20 kN là cả tải trọng. Gối C cũng đỡ một phần, nên Y<sub>A</sub> nhỏ hơn 20 kN."],
+          [5, "5 kN là phản lực tại C (gối xa lực). Gối A ở gần lực hơn nên đỡ phần lớn hơn."]],
+        why: "<p>Lấy mômen tại C: Y<sub>C</sub> đi qua C nên không có mặt trong phương trình. 4·Y<sub>A</sub> = 20·3, suy ra Y<sub>A</sub> = 15 kN. Kiểm tra: Y<sub>C</sub> = 20 − 15 = 5 kN; lấy mômen tại A: 4·Y<sub>C</sub> = 20·1 = 20, đúng.</p>" +
+          "<p>Vì sao gối gần lực đỡ nhiều hơn: với gối A, cánh tay đòn của P đối với gối kia (C) là 3 m, gần bằng cả nhịp 4 m, nên Y<sub>A</sub> = 20·3/4. Với gối C, cánh tay đòn của P đối với A chỉ 1 m, nên Y<sub>C</sub> = 20·1/4.</p>" }
     ];
     var warmBox = document.getElementById("uon-warmup");
     function warmup(k) {
@@ -1822,31 +1838,65 @@ function buildGuide(r) {
             "<input id=\"uon-warm-in\" class=\"lt-input\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\"> kN " +
             "<button type=\"button\" class=\"btn btn-small\" id=\"uon-warm-go\">Kiểm tra</button></div><p class=\"warmup-msg\" id=\"uon-warm-res\" role=\"status\"></p>";
           var inp = document.getElementById("uon-warm-in"), res = document.getElementById("uon-warm-res");
+          var hintBox = document.createElement("div");
+          hintBox.className = "lt-hint-box warm-hints";
+          hintBox.innerHTML = "<button type=\"button\" class=\"btn btn-outline btn-small lt-hint-btn\" id=\"uon-warm-hint\">Gợi ý 1/3</button><ol class=\"lt-hints\" aria-live=\"polite\"></ol>";
+          more.insertBefore(hintBox, res.nextSibling);
+          var hintBtn = document.getElementById("uon-warm-hint"), hintList = hintBox.querySelector(".lt-hints"), hintN = 0;
+          // Ba lần bấm: Gợi ý 1 (nhớ kiến thức), 2 (cách làm + số liệu), 3 (phương trình còn thiếu một bước); bấm thêm mới hiện đáp số
+          hintBtn.addEventListener("click", function () {
+            if (hintN < w.hints.length) {
+              var li = document.createElement("li");
+              li.innerHTML = "<strong>Gợi ý " + (hintN + 1) + ":</strong> " + w.hints[hintN];
+              hintList.appendChild(li);
+              hintN++;
+              hintBtn.textContent = hintN < w.hints.length ? "Gợi ý " + (hintN + 1) + "/3" : "Xem đáp số";
+            } else {
+              var la = document.createElement("li");
+              la.innerHTML = "<strong>Đáp số:</strong> " + w.ask.replace(/\s*=\s*$/, "") + " = " + w.ans + " kN.";
+              hintList.appendChild(la);
+              hintBtn.disabled = true;
+              hintBtn.textContent = "Đã hiện đáp số";
+            }
+          });
           inp.focus();
-          // Hiệu chỉnh 20/12 (mục X.1): sửa số đã nhập thì xóa ngay kết luận cũ (không giữ dòng xanh của số trước)
-          inp.addEventListener("input", function () { res.textContent = ""; res.className = "warmup-msg"; });
+          // Hiệu chỉnh 20/12 (mục X.1) và D6: sửa số đã nhập thì xóa ngay kết luận cũ và khóa lại bước phụ thuộc
+          // (nút sang câu sau, phản lực trên hình) cho tới khi kiểm tra lại đúng. Không bao giờ để dòng đúng và dòng sai cùng hiện.
+          var solved = false, advanced = false;
+          function relock() {
+            if (!solved) return;
+            solved = false;
+            var ex = more.querySelector(".warm-extra");
+            if (ex) ex.parentNode.removeChild(ex);
+            panelEl.classList.add("warmup-wait");
+            if (advanced && mode === "guide" && guide && guide.i === 1) { guide.i = 0; render(); showGuide(); }
+            advanced = false;
+          }
+          inp.addEventListener("input", function () { res.textContent = ""; res.className = "warmup-msg"; relock(); });
           function check() {
             var v = window.LuyenTap ? window.LuyenTap.parseNum(inp.value) : parseNum(inp.value);
+            relock();
             if (isNaN(v)) { res.textContent = "Hãy nhập một số (ví dụ 10)."; res.className = "warmup-msg is-bad"; return; }
             if (Math.abs(v - w.ans) > 1e-6) {
-              res.innerHTML = Math.abs(v + w.ans) < 1e-6 ? "Phản lực hướng lên nên mang dấu (+). Em thử lại nhé."
-                : Math.abs(v - (20 - w.ans)) < 1e-6 && Math.abs(w.ans - 10) > 1e-6 ? "Đó là phản lực tại C. Gối A ở gần lực hơn nên đỡ phần lớn hơn. Em thử lại nhé."
-                : "Chưa đúng. Tổng hai phản lực phải bằng 20 kN. Em thử lại nhé.";
+              var known = (w.errs || []).filter(function (e) { return Math.abs(v - e[0]) < 1e-6; })[0];
+              res.innerHTML = Math.abs(v + w.ans) < 1e-6 ? "Đúng trị số nhưng sai dấu: phản lực hướng lên nên mang dấu (+). Em thử lại nhé."
+                : known ? known[1] + " Em thử lại nhé."
+                : "Chưa đúng. Em bấm <strong>Gợi ý</strong> để xem bước còn thiếu.";
               res.className = "warmup-msg is-bad"; return;
             }
             res.innerHTML = w.done;
             res.className = "warmup-msg is-ok";
+            solved = true;
             panelEl.classList.remove("warmup-wait");
             // Đáp đúng: hiện hai phản lực trên hình (bước 2 của hướng dẫn), rồi mới sang biểu đồ
-            if (mode === "guide" && guide && guide.i === 0) { guide.i = 1; render(); showGuide(); }
-            if (!res.nextSibling) {
-              var extra = document.createElement("div");
-              extra.innerHTML = "<details class=\"tier tier-why\"><summary>Vì sao? Kiểm tra bằng phương trình</summary>" + w.why + "</details>" +
-                (w.next ? "<div class=\"builder-actions\"><button type=\"button\" class=\"btn btn-outline btn-small\" id=\"uon-warm-next\">" + w.next + "</button></div>" : "");
-              res.parentNode.appendChild(extra);
-              var nx = document.getElementById("uon-warm-next");
-              if (nx) nx.addEventListener("click", function () { warmup(k + 1); });
-            }
+            if (mode === "guide" && guide && guide.i === 0) { guide.i = 1; advanced = true; render(); showGuide(); }
+            var extra = document.createElement("div");
+            extra.className = "warm-extra";
+            extra.innerHTML = "<details class=\"tier tier-why\"><summary>Vì sao? Kiểm tra bằng phương trình</summary>" + w.why + "</details>" +
+              (w.next ? "<div class=\"builder-actions\"><button type=\"button\" class=\"btn btn-outline btn-small\" id=\"uon-warm-next\">" + w.next + "</button></div>" : "");
+            more.appendChild(extra);
+            var nx = document.getElementById("uon-warm-next");
+            if (nx) nx.addEventListener("click", function () { warmup(k + 1); });
           }
           document.getElementById("uon-warm-go").addEventListener("click", check);
           inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); check(); } });

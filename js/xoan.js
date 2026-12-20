@@ -2457,6 +2457,7 @@ function buildGuide(res, pts) {
         "<p class=\"hint\">Vẽ từ trái sang phải. Với mỗi đoạn (tên đoạn ghi dưới biểu đồ), chọn dấu và nhập trị số " + MZ + ". " +
         "Hình sẽ vẽ thử theo lựa chọn của bạn (nét đứt).</p>" +
         "<div class=\"self-list\">" + rowsHtml + "</div>" +
+        "<div class=\"lt-hint-box\"><button type=\"button\" class=\"btn btn-outline btn-small lt-hint-btn\" id=\"mz-hint\">Gợi ý 1/3</button><ol class=\"lt-hints\" aria-live=\"polite\"></ol></div>" +
         "<p class=\"form-message\" id=\"mz-self-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-check\">Kiểm tra</button>" +
         "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-self-reset\">Làm lại</button>" +
@@ -2485,6 +2486,33 @@ function buildGuide(res, pts) {
         });
         return { vals: vals, errs: errs };
       }
+      /* D6 (rà soát lần 5, mục IV): ba mức gợi ý theo ba lần bấm. Mức 1 nhớ quy tắc, mức 2 cách làm và số liệu,
+       * mức 3 là phép cộng còn thiếu kết quả của đoạn đầu tiên em chưa làm đúng. Đáp số chỉ hiện khi bấm Xem đáp án. */
+      (function () {
+        var hb = document.getElementById("mz-hint"), ol = hb.parentNode.querySelector(".lt-hints"), lv = 0;
+        var segs = curRes().segments, loads = current.model.moments.slice().sort(function (a, b) { return a.x - b.x; });
+        hb.addEventListener("click", function () {
+          if (lv >= 3) return;
+          var txt;
+          if (lv === 0) txt = "" + MZ + " của một đoạn bằng tổng đại số các mômen xoắn nằm giữa đầu tự do và mặt cắt (xét phần bên trái mặt cắt).";
+          else if (lv === 1) txt = "Đi từ đầu tự do bên trái sang ngàm. Mỗi mômen gặp trên đường làm " + MZ + " nhảy đúng bằng trị số của nó; mẹo đọc hình: mũi tên ở mặt trước trục hướng lên ↑ là (+), hướng xuống ↓ là (−). Các mômen: " + loads.map(function (l) { return l.name + " = " + fmt(l.M) + " kN·m tại x = " + fmt(l.x) + " m"; }).join("; ") + ".";
+          else {
+            // Đoạn đầu tiên chưa được chấm đúng mà phía trước đã có tải (đoạn chưa có tải nào thì quá dễ, không cần gợi ý)
+            var open = segs.map(function (sg, i) { return i; }).filter(function (i) { return !(self.checked && !self.wrong[i]); });
+            var k = open.filter(function (i) { return loads.some(function (l) { return l.x <= segs[i].x0 + 1e-9; }); })[0];
+            if (k === undefined) k = open.length ? open[0] : 0;
+            var sg = segs[k], before = loads.filter(function (l) { return l.x <= sg.x0 + 1e-9; });
+            txt = "Đoạn " + names[k] + ": " + MZ + " = " + (before.length ? before.map(function (l) { return "(" + (l.sign > 0 ? "+" : "−") + fmt(l.M) + ")"; }).join(" + ") + " = ?"
+              : "0 (chưa có " + "mômen" + " nào giữa đầu tự do và mặt cắt)") + ". Em tính rồi điền vào ô của đoạn " + names[k] + ".";
+          }
+          var li = document.createElement("li");
+          li.innerHTML = "<span class=\"lt-hint-lv\">Gợi ý " + (lv + 1) + ":</span> " + txt;
+          ol.appendChild(li);
+          lv++;
+          hb.textContent = lv >= 3 ? "Đã xem hết gợi ý" : "Gợi ý " + (lv + 1) + "/3";
+          hb.disabled = lv >= 3;
+        });
+      })();
       var selfMsg = document.getElementById("mz-self-msg");
       function onChange() {
         self.values = readStudent(false).vals;
