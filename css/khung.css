@@ -560,7 +560,7 @@
 }
 
 .h2-red {
-  fill: #cd1e1e;
+  fill: var(--c-react);
 }
 
 .h2-axis0 {
@@ -1278,3 +1278,32 @@ table.is-cards tfoot th {
 }
 .hoc-path-btn[aria-current="step"] .hoc-path-no { background: var(--c-primary); color: var(--c-surface); }
 .hoc-path-note { margin: 8px 0 0; font-size: var(--fs-sm); color: var(--muted); }
+
+/* ===== Ôn kiến thức căn bản đầu chương (hiệu chỉnh 20/12, mục VIII): mặc định gập, không làm dài màn hình chính ===== */
+.on-cb { margin: 0 0 12px; border: 1px dashed var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.on-cb > summary { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; min-height: 44px; padding: 10px 16px; cursor: pointer; }
+.on-cb-title { font-weight: 700; color: var(--c-primary); }
+.on-cb-sub { font-size: var(--fs-sm); color: var(--muted); }
+.on-cb-list { display: grid; gap: 8px; padding: 0 12px 12px; }
+.on-cb-item { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--c-bg); }
+.on-cb-item > summary { min-height: 44px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+.on-cb-body { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: start; padding: 0 14px 12px; }
+.on-cb-body p { margin: 0 0 8px; }
+.on-cb-fig { width: 120px; height: 64px; color: var(--ink); }
+.on-cb-fig .cb-f { stroke: var(--c-load); stroke-width: 2; color: var(--c-load); }
+.on-cb-fig .cb-r { stroke: var(--c-react); stroke-width: 2; color: var(--c-react); }
+.on-cb-fig .cb-beam, .on-cb-fig .cb-box { fill: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface)); stroke: var(--ink); stroke-width: 1.2; }
+.on-cb-fig .cb-sup { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.on-cb-fig .cb-ground, .on-cb-fig .cb-wrench { stroke: var(--ink); stroke-width: 2; }
+.on-cb-fig .cb-axis, .on-cb-fig .cb-dim { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.on-cb-fig .cb-cut { stroke: #7c3aed; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.on-cb-fig .cb-arc, .on-cb-fig .cb-curve { fill: none; stroke: var(--c-load); stroke-width: 1.8; color: var(--c-load); }
+.on-cb-fig .cb-curve { stroke: var(--ink); }
+.on-cb-fig .cb-t { font: italic 14px "KaTeX_Math", serif; fill: var(--ink); }
+.on-cb-fig .cb-small { font: 14px var(--font-sans, sans-serif); }
+.on-cb-fig .cb-tr { fill: var(--c-react); }
+.on-cb-q { padding: 8px 12px; border-left: 3px solid var(--c-primary); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface)); }
+.on-cb-ans > summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--c-primary); font-weight: 600; cursor: pointer; }
+@media (max-width: 480px) {
+  .on-cb-body { grid-template-columns: 1fr; }
+}
