@@ -818,3 +818,61 @@ window.Predict = (function () {
     });
   });
 })();
+
+/* Bảng trên điện thoại (hiệu chỉnh chuyên sâu 20/12, mục V): dưới 600 px mỗi dòng bảng thành một thẻ.
+ * Mỗi ô nhận thêm nhãn cột (chép từ tiêu đề cột, giữ ký hiệu công thức); CSS chỉ hiện nhãn này khi màn hình hẹp.
+ * Số liệu không đổi: vẫn là ô của chính bảng do công cụ tính ra. */
+(function () {
+  "use strict";
+  var SEL = "table.summary-table, table.fc-table";
+  function label(table) {
+    if (table.getAttribute("data-cards")) return;
+    var head = table.tHead && table.tHead.rows[0];
+    if (!head || !table.tBodies.length) return;
+    var names = Array.prototype.map.call(head.cells, function (c) { return c.innerHTML; });
+    table.setAttribute("data-cards", names.length >= 6 ? "wide" : "1");
+    Array.prototype.forEach.call(table.tBodies, function (tb) {
+      Array.prototype.forEach.call(tb.rows, function (tr) {
+        Array.prototype.forEach.call(tr.cells, function (td, i) {
+          if (!names[i] || td.querySelector(".cell-label")) return;
+          // Nội dung ô gói vào một khối để thẻ có đúng hai cột: nhãn | giá trị
+          var v = document.createElement("span");
+          v.className = "cell-val";
+          while (td.firstChild) v.appendChild(td.firstChild);
+          td.appendChild(v);
+          var s = document.createElement("span");
+          s.className = "cell-label";
+          s.setAttribute("aria-hidden", "true");   // trình đọc màn hình vẫn đọc theo tiêu đề cột của bảng
+          s.innerHTML = names[i];
+          td.insertBefore(s, td.firstChild);
+        });
+      });
+    });
+  }
+  // Màn hình rộng mà bảng nhiều cột vẫn tràn khung: chuyển sang thẻ (đo lại khi đổi cỡ màn hình)
+  function fit(table) {
+    var wrap = table.parentElement;
+    if (!wrap) return;
+    table.classList.remove("is-cards");
+    if (table.scrollWidth > wrap.clientWidth + 1) table.classList.add("is-cards");
+  }
+  var ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(function (es) {
+    es.forEach(function (e) { var t = e.target.querySelector(SEL); if (t) fit(t); });
+  }) : null;
+  function scan(root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll(SEL), function (t) {
+      var fresh = !t.getAttribute("data-cards");
+      label(t);
+      if (fresh) { fit(t); if (ro && t.parentElement) ro.observe(t.parentElement); }
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    scan();
+    if (typeof MutationObserver === "undefined") return;
+    var t = 0;
+    new MutationObserver(function () {
+      if (t) return;
+      t = setTimeout(function () { t = 0; scan(); }, 30);
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+})();

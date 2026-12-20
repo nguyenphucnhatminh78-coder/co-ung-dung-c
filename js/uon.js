@@ -1622,7 +1622,7 @@ function buildGuide(r) {
     function showFull() {
       var r = current;
       var segRows = r.segments.map(function (sg) {
-        return "<tr><td><strong>" + sg.name + "</strong></td><td>" + (sg.q ? fmtS(sg.q) + " kN/m" : "0") + "</td><td>" + fmt(sg.Q0) + " → " + fmt(sg.Q1) +
+        return "<tr><td><strong>" + sg.name + "</strong></td><td>" + fmt(sg.len) + " m</td><td>" + (sg.q ? fmtS(sg.q) + " kN/m" : "0") + "</td><td>" + fmt(sg.Q0) + " → " + fmt(sg.Q1) +
           "</td><td>" + shapeQ(sg) + "</td><td>" + fmt(sg.M0) + " → " + fmt(sg.M1) + (sg.zero ? " (cực trị " + fmt(sg.zero.M) + " tại x = " + fmt(sg.zero.x) + " m)" : "") +
           "</td><td>" + shapeM(sg) + "</td></tr>";
       }).join("");
@@ -1630,8 +1630,9 @@ function buildGuide(r) {
         textbookChips() +
         "<h4>Phản lực liên kết</h4>" + reactionSteps(r) + "<ul class=\"guide-list\">" + r.reactions.map(function (rc) { return "<li>" + reactionLine(rc) + "</li>"; }).join("") + "</ul>" +
         checkStep(r) +
-        "<h4>" + QY + " và " + MX + " từng đoạn</h4><div class=\"table-wrap\"><table class=\"summary-table nz-table uon-table\"><thead><tr><th scope=\"col\">Đoạn</th><th scope=\"col\">q</th>" +
+        "<h4>" + QY + " và " + MX + " từng đoạn</h4><div class=\"table-wrap\"><table class=\"summary-table nz-table uon-table\"><thead><tr><th scope=\"col\">Đoạn</th><th scope=\"col\">Dài</th><th scope=\"col\">q</th>" +
         "<th scope=\"col\">" + QY + " (kN)</th><th scope=\"col\">Dạng " + QY + "</th><th scope=\"col\">" + MX + " (kN·m)</th><th scope=\"col\">Dạng " + MX + "</th></tr></thead><tbody>" + segRows + "</tbody></table></div>" +
+        "<p class=\"field-note\">Giá trị đầu đoạn lấy ngay bên phải điểm đầu, cuối đoạn lấy ngay bên trái điểm cuối: tại điểm có lực hoặc mômen tập trung, giá trị hai bên khác nhau (bước nhảy).</p>" +
         "<p class=\"danger-note\">|" + MX + "|<sub>max</sub> = " + fmt(r.Mmax) + " kN·m" + (r.MmaxAt.length ? " tại " + r.MmaxAt.map(function (w) { return w.at; }).join(", ") : "") + " (mặt cắt nguy hiểm, chấm đỏ trên biểu đồ).</p>" +
         "<p class=\"check-ok\">✔ Biểu đồ " + QY + " và " + MX + " khởi đầu tại trục và kết thúc tại trục.</p></div>";
       panel.hidden = false;

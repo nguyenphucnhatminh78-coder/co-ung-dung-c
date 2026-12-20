@@ -875,3 +875,278 @@
   border-top: 1px solid var(--border);
   background: var(--c-surface);
 }
+
+/* ===== Bảng trên điện thoại: mỗi dòng một thẻ (hiệu chỉnh chuyên sâu 20/12, mục V) =====
+ * Nhãn cột (.cell-label) do js/main.js chép từ tiêu đề cột; chỉ hiện khi khung bảng hẹp.
+ * Đo theo bề rộng khung chứa bảng (container query): bảng thường thành thẻ khi khung < 520 px (màn hình dưới ~600 px),
+ * bảng nhiều cột (data-cards="wide", từ 6 cột) khi khung < 640 px. Không thu nhỏ chữ, không che phần tràn. */
+.cell-label { display: none; }
+.table-wrap:has(> table[data-cards]) { container-type: inline-size; }
+@media (max-width: 599px) {
+  .table-wrap:has(> table[data-cards]) { border: 0; background: none; box-shadow: none; }
+}
+@media (max-width: 719px) {
+  .table-wrap:has(> table[data-cards="wide"]) { border: 0; background: none; box-shadow: none; }
+}
+@container (max-width: 519px) {
+  table[data-cards],
+  table[data-cards] tbody,
+  table[data-cards] tr,
+  table[data-cards] td,
+  table[data-cards] tbody th {
+    display: block;
+    width: auto;
+  }
+  table[data-cards] { background: none; box-shadow: none; border-radius: 0; }
+  table[data-cards] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  table[data-cards] tbody tr {
+    margin: 0 0 12px;
+    padding: 4px 16px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  table[data-cards] tbody tr:last-child { margin-bottom: 0; }
+  :where(table[data-cards]) tbody tr:nth-child(even) td { background: none; }
+  table[data-cards] td,
+  table[data-cards] tbody th {
+    display: grid;
+    grid-template-columns: minmax(88px, 38%) 1fr;
+    gap: 4px 12px;
+    align-items: baseline;
+    padding: 8px 0;
+    border: 0;
+    border-top: 1px solid var(--c-line);
+    text-align: left;
+    font-size: var(--fs-md);
+    background: none;
+    color: var(--ink);
+  }
+  table[data-cards] td:last-child,
+  table[data-cards] th:last-child { width: auto; text-align: left; }
+  table[data-cards] .cell-label {
+    display: block;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  /* Ô đầu dòng (tên đoạn, tên công thức): tiêu đề của thẻ */
+  table[data-cards] tr > :first-child {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    border-top: 0;
+    padding: 10px 0 8px;
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+  table[data-cards] tr > :first-child .cell-label {
+    font-size: var(--fs-sm);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+  }
+  table[data-cards] tr > :first-child .cell-label:empty { display: none; }
+  table[data-cards] tfoot { display: block; }
+  table[data-cards] tfoot tr {
+    display: block;
+    margin-top: 12px;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  table[data-cards] tfoot td,
+  table[data-cards] tfoot th {
+    display: block;
+    width: auto;
+    padding: 4px 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    background: none;
+  }
+}
+@container (max-width: 639px) {
+  table[data-cards="wide"],
+  table[data-cards="wide"] tbody,
+  table[data-cards="wide"] tr,
+  table[data-cards="wide"] td,
+  table[data-cards="wide"] tbody th {
+    display: block;
+    width: auto;
+  }
+  table[data-cards="wide"] { background: none; box-shadow: none; border-radius: 0; }
+  table[data-cards="wide"] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  table[data-cards="wide"] tbody tr {
+    margin: 0 0 12px;
+    padding: 4px 16px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  table[data-cards="wide"] tbody tr:last-child { margin-bottom: 0; }
+  :where(table[data-cards="wide"]) tbody tr:nth-child(even) td { background: none; }
+  table[data-cards="wide"] td,
+  table[data-cards="wide"] tbody th {
+    display: grid;
+    grid-template-columns: minmax(88px, 38%) 1fr;
+    gap: 4px 12px;
+    align-items: baseline;
+    padding: 8px 0;
+    border: 0;
+    border-top: 1px solid var(--c-line);
+    text-align: left;
+    font-size: var(--fs-md);
+    background: none;
+    color: var(--ink);
+  }
+  table[data-cards="wide"] td:last-child,
+  table[data-cards="wide"] th:last-child { width: auto; text-align: left; }
+  table[data-cards="wide"] .cell-label {
+    display: block;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  /* Ô đầu dòng (tên đoạn, tên công thức): tiêu đề của thẻ */
+  table[data-cards="wide"] tr > :first-child {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    border-top: 0;
+    padding: 10px 0 8px;
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+  table[data-cards="wide"] tr > :first-child .cell-label {
+    font-size: var(--fs-sm);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+  }
+  table[data-cards="wide"] tr > :first-child .cell-label:empty { display: none; }
+  table[data-cards="wide"] tfoot { display: block; }
+  table[data-cards="wide"] tfoot tr {
+    display: block;
+    margin-top: 12px;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  table[data-cards="wide"] tfoot td,
+  table[data-cards="wide"] tfoot th {
+    display: block;
+    width: auto;
+    padding: 4px 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    background: none;
+  }
+}
+/* Bảng còn rộng hơn khung ở màn hình lớn hơn (nhiều cột): js/main.js gắn .is-cards khi bảng tràn khung */
+  table.is-cards,
+table.is-cards tbody,
+table.is-cards tr,
+table.is-cards td,
+table.is-cards tbody th {
+  display: block;
+  width: auto;
+}
+table.is-cards { background: none; box-shadow: none; border-radius: 0; }
+table.is-cards thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+table.is-cards tbody tr {
+  margin: 0 0 12px;
+  padding: 4px 16px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+table.is-cards tbody tr:last-child { margin-bottom: 0; }
+:where(table.is-cards) tbody tr:nth-child(even) td { background: none; }
+table.is-cards td,
+table.is-cards tbody th {
+  display: grid;
+  grid-template-columns: minmax(88px, 38%) 1fr;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--c-line);
+  text-align: left;
+  font-size: var(--fs-md);
+  background: none;
+  color: var(--ink);
+}
+table.is-cards td:last-child,
+table.is-cards th:last-child { width: auto; text-align: left; }
+table.is-cards .cell-label {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+/* Ô đầu dòng (tên đoạn, tên công thức): tiêu đề của thẻ */
+table.is-cards tr > :first-child {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  border-top: 0;
+  padding: 10px 0 8px;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+table.is-cards tr > :first-child .cell-label {
+  font-size: var(--fs-sm);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+table.is-cards tr > :first-child .cell-label:empty { display: none; }
+table.is-cards tfoot { display: block; }
+table.is-cards tfoot tr {
+  display: block;
+  margin-top: 12px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+table.is-cards tfoot td,
+table.is-cards tfoot th {
+  display: block;
+  width: auto;
+  padding: 4px 0;
+  border: 0;
+  text-align: left;
+  white-space: normal;
+  background: none;
+}
+
+.table-wrap:has(> table.is-cards) { border: 0; background: none; box-shadow: none; }

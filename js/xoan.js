@@ -2749,6 +2749,12 @@ function buildGuide(res, pts) {
       });
 
       function runTwist(tmode) {
+        // Hiệu chỉnh 20/12: chưa có kết quả ứng suất (ô trống, dữ liệu sai) thì chưa tính góc xoắn, không báo lỗi JavaScript
+        if (!tau.result) {
+          twistMsg.textContent = "Hãy tính ứng suất tiếp ở trên trước, rồi mới tính góc xoắn.";
+          twistMsg.className = "form-message is-error";
+          return;
+        }
         var v = validateG(tau.G);
         gErr.textContent = v.error;
         if (v.error) gIn.setAttribute("aria-invalid", "true"); else gIn.removeAttribute("aria-invalid");
@@ -2821,6 +2827,11 @@ function buildGuide(res, pts) {
       thUnit.addEventListener("change", function () { tau.thUnit = thUnit.value; clearStiff(); });
 
       function runStiff(smode) {
+        if (!tau.twist) {
+          stiffMsg.textContent = "Hãy tính góc xoắn ở trên trước, rồi mới kiểm tra điều kiện cứng.";
+          stiffMsg.className = "form-message is-error";
+          return;
+        }
         var v = validateAllowTheta(tau.allowTh);
         thErr.textContent = v.error;
         if (v.error) thIn.setAttribute("aria-invalid", "true"); else thIn.removeAttribute("aria-invalid");
