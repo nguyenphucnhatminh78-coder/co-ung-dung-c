@@ -442,46 +442,53 @@
    * Chỉ là chữ hướng dẫn và câu hỏi khái niệm; không đổi lời giải hay số liệu của bước. */
   function stepCard(stage, r) {
     var goi = r.model.support.type === "goi";
-    var C = [
-      { rule: "Trước khi vẽ biểu đồ, phải tìm đủ phản lực.",
+    // Mỗi phương án sai có nhận xét riêng. Quy tắc (rule) chỉ hiện sau khi trả lời, không đặt sẵn phía trên câu hỏi.
+    var C = {
+      0: { rule: "Trước khi vẽ biểu đồ, phải tìm đủ phản lực liên kết.",
         q: "Trước khi vẽ biểu đồ " + QY + ", " + MX + ", em cần tìm gì?",
-        opts: [{ t: "Phản lực liên kết", ok: true }, { t: "Ứng suất σ" }, { t: "Đường kính D" }],
-        why: "Phản lực là lực đỡ của gối, ngàm.",
-        hints: ["Biểu đồ được vẽ từ tất cả các lực tác dụng lên dầm.", "Gối và ngàm cũng tác dụng lực lên dầm: đó là phản lực.", "Đáp án: phản lực liên kết."] },
-      goi ? { rule: "Lấy mômen tại gối cố định: chỉ còn một ẩn.",
+        opts: [["Phản lực liên kết", true, "Biểu đồ dựng từ mọi lực tác dụng lên dầm, kể cả phản lực của gối, ngàm."],
+          ["Ứng suất σ lớn nhất", false, "σ tính sau cùng, từ |" + MX + "|<sub>max</sub>. Muốn có " + MX + " phải biết đủ lực trước."],
+          ["Mặt cắt nguy hiểm", false, "Mặt cắt nguy hiểm đọc trên biểu đồ " + MX + ", nên chỉ tìm được sau khi vẽ."]],
+        hints: ["Biểu đồ được dựng từ tất cả các lực tác dụng lên dầm.", "Gối và ngàm cũng tác dụng lực lên dầm.", "Đáp án: phản lực liên kết."] },
+      1: goi ? { rule: "Lấy mômen tại gối cố định: phương trình chỉ còn phản lực của gối di động.",
         q: "Lấy mômen tại gối cố định, phương trình còn mấy ẩn?",
-        opts: [{ t: "1 ẩn", ok: true }, { t: "2 ẩn" }, { t: "3 ẩn" }],
-        why: "Phản lực gối cố định đi qua tâm, mômen bằng 0.",
+        opts: [["1", true, "X, Y của gối cố định đi qua tâm lấy mômen nên có mômen bằng 0; chỉ còn phản lực gối di động."],
+          ["2", false, "Hai phản lực của gối cố định đều đi qua tâm lấy mômen, nên cả hai đều không có mặt trong phương trình."],
+          ["3", false, "Lực đi qua tâm lấy mômen có mômen bằng 0. Hai trong ba phản lực đi qua gối cố định."]],
         hints: ["Lực đi qua tâm lấy mômen thì có mômen bằng 0.", "Phản lực của gối cố định đi qua chính gối đó.", "Đáp án: 1 ẩn (phản lực gối di động)."] }
       : { rule: "Ngàm có ba phản lực: X, Y và mômen m.",
         q: "Dầm ngàm có mấy phản lực cần tìm?",
-        opts: [{ t: "1" }, { t: "2" }, { t: "3", ok: true }],
-        why: "Ngàm cản dầm đi ngang, đi dọc và quay.",
+        opts: [["1", false, "Một phản lực chỉ ứng với gối di động. Ngàm giữ dầm chặt hơn."],
+          ["2", false, "Gối cố định có 2 phản lực. Ngàm còn cản cả sự quay nên có thêm mômen."],
+          ["3", true, "X, Y và mômen m tại ngàm."]],
         hints: ["Ngàm không cho dầm dịch chuyển và không cho dầm quay.", "Dịch chuyển ngang, dịch chuyển dọc, quay: mỗi cái một phản lực.", "Đáp án: 3 phản lực."] },
-      { rule: "Lực hướng lên: " + QY + " nhảy lên. Hướng xuống: nhảy xuống.",
+      2: { rule: "Lực hướng lên: " + QY + " nhảy lên. Hướng xuống: nhảy xuống.",
         q: "Đi từ trái qua phải, gặp lực tập trung hướng lên thì " + QY + " thế nào?",
-        opts: [{ t: "Nhảy lên", ok: true }, { t: "Nhảy xuống" }, { t: "Không đổi" }],
-        why: QY + " nhảy cùng chiều lực, bằng độ lớn lực.",
+        opts: [["Nhảy lên", true, QY + " nhảy cùng chiều lực, bằng độ lớn lực."],
+          ["Nhảy xuống", false, "Nhảy xuống ứng với lực hướng xuống. Bước nhảy cùng chiều với lực."],
+          ["Không đổi", false, "Lực tập trung luôn tạo bước nhảy " + QY + " ngay tại điểm đặt."]],
         hints: ["Bước nhảy của " + QY + " cùng chiều với lực.", "Lực hướng lên làm biểu đồ đi lên.", "Đáp án: nhảy lên."] },
-      { rule: "Trên mỗi đoạn, " + MX + " đổi bằng diện tích " + QY + ".",
+      3: { rule: "Trên mỗi đoạn, " + MX + " thay đổi một lượng bằng diện tích biểu đồ " + QY + ".",
         q: "Trên một đoạn, " + MX + " thay đổi một lượng bằng gì?",
-        opts: [{ t: "Diện tích biểu đồ " + QY, ok: true }, { t: "Giá trị " + QY + " ở đầu đoạn" }, { t: "Lực tập trung ở đầu đoạn" }],
-        why: "Diện tích " + QY + " dương: " + MX + " tăng; âm: giảm.",
+        opts: [["Diện tích biểu đồ " + QY + " trên đoạn", true, "Diện tích " + QY + " dương: " + MX + " tăng; âm: giảm."],
+          ["Giá trị " + QY + " ở đầu đoạn", false, "Giá trị " + QY + " chỉ cho độ dốc của " + MX + "; lượng thay đổi là diện tích " + QY + " trên cả đoạn."],
+          ["Tổng lực tập trung trên đoạn", false, "Lực tập trung làm " + QY + " nhảy. " + MX + " chỉ nhảy khi có mômen tập trung."]],
         hints: [QY + " cho biết " + MX + " tăng nhanh hay chậm.", "Cộng dồn " + QY + " trên cả đoạn là lấy diện tích.", "Đáp án: diện tích biểu đồ " + QY + "."] },
-      { rule: "Mặt cắt nguy hiểm: chỗ |" + MX + "| lớn nhất.",
+      4: { rule: "Mặt cắt nguy hiểm: chỗ |" + MX + "| lớn nhất, vì σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub>.",
         q: "Mặt cắt nguy hiểm khi uốn nằm ở đâu?",
-        opts: [{ t: "Chỗ |" + MX + "| lớn nhất", ok: true }, { t: "Chỗ |" + QY + "| lớn nhất" }, { t: "Luôn ở giữa dầm" }],
-        why: "σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub>.",
+        opts: [["Chỗ |" + MX + "| lớn nhất", true, "σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub>."],
+          ["Chỗ |" + QY + "| lớn nhất", false, "Ứng suất pháp khi uốn phụ thuộc " + MX + ", không phụ thuộc " + QY + "."],
+          ["Luôn ở giữa dầm", false, "Chỉ đúng với vài trường hợp đối xứng. Phải đọc trên biểu đồ " + MX + "."]],
         hints: ["Ứng suất uốn tỉ lệ với " + MX + ".", "Lấy trị tuyệt đối: " + MX + " âm cũng tính.", "Đáp án: chỗ |" + MX + "| lớn nhất."] }
-    ];
+    };
     var c = C[stage];
     if (!c) return null;
     return { rule: c.rule, ask: { q: c.q, hints: c.hints, opts: c.opts.map(function (o) {
-      return { t: o.t, ok: !!o.ok, fb: o.ok ? "Đúng. " + c.why : "Chưa đúng. Đọc lại quy tắc rồi chọn lại." };
+      return { t: o[0], ok: o[1] === true, fb: o[1] === true ? "Chính xác. " + o[2] : o[2] };
     }) } };
   }
 
-  function buildGuide(r) {
+function buildGuide(r) {
     var pts = r.points, segs = r.segments, model = r.model;
     var steps = [];
     steps.push({ title: "Nhìn sơ đồ: dầm, liên kết, tải trọng",
@@ -1484,6 +1491,8 @@
     function render() {
       if (!current) return;
       var view = mode === "guide" ? guide.steps[guide.i].view : mode ? { stage: 4 } : { stage: 0 };
+      // Khung mới: câu hỏi của bước chưa trả lời thì hình giữ như bước trước (chưa lộ phản lực, biểu đồ của bước này)
+      if (mode === "guide" && document.querySelector(".khung") && guide.i > 0 && !(guide.seen || {})[guide.i]) view = guide.steps[guide.i - 1].view;
       view.W = svgWidth();
       draw(svg, current, view);
       var w = svgWidth();
@@ -1635,8 +1644,10 @@
       panel.innerHTML = "<div class=\"solution-block guide-block\">" +
         "<div class=\"progress\" aria-hidden=\"true\"><div class=\"progress-bar\" style=\"width:" + Math.round((guide.i + 1) / guide.steps.length * 100) + "%\"></div></div>" +
         "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + (guide.i + 1) + ". " + st.title + "</h3>" +
-        (card ? "<p class=\"step-rule\">" + card.rule + "</p>" + window.Predict.html(card.ask, "uon-pd") +
-          "<details class=\"step-detail\"" + (guide.seen[guide.i] ? "" : " hidden") + "><summary>Xem cách làm trên bài này</summary>" + st.html + "</details>" : st.html) + "</div>" +
+        // Quy tắc chỉ hiện sau khi trả lời đúng (không đặt sẵn phía trên câu hỏi, tránh lộ đáp án)
+        (card ? window.Predict.html(card.ask, "uon-pd") +
+          "<div class=\"step-after\"" + (guide.seen[guide.i] ? "" : " hidden") + "><p class=\"step-rule\">" + card.rule + "</p>" +
+          "<details class=\"step-detail\"><summary>Xem cách làm trên bài này</summary>" + st.html + "</details></div>" : st.html) + "</div>" +
         "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"uon-g-prev\"" + (guide.i === 0 ? " disabled" : "") + ">← Trước</button>" +
         "<span class=\"step-counter\">Bước " + (guide.i + 1) + " / " + guide.steps.length + "</span>" +
         "<button type=\"button\" class=\"btn\" id=\"uon-g-next\">" + (guide.i === guide.steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div>" +
@@ -1646,10 +1657,12 @@
       panel.hidden = false;
       if (card) {
         // Làm đúng câu hỏi mới mở thẻ kế (nút Tiếp) và phần cách làm chi tiết; gợi ý mức 3 nêu đáp án
-        var nextB = document.getElementById("uon-g-next"), det = panel.querySelector(".step-detail");
+        var nextB = document.getElementById("uon-g-next"), det = panel.querySelector(".step-after");
         if (!guide.seen[guide.i]) nextB.disabled = true;
         window.Predict.bind(panel.querySelector(".predict"), card.ask, guide.seen[guide.i], function () {
+          var first = !guide.seen[guide.i];
           guide.seen[guide.i] = true; nextB.disabled = false; if (det) det.hidden = false;
+          if (first) render();
         }, { noSkip: true });
       }
       document.getElementById("uon-g-prev").addEventListener("click", function () { guide.i = Math.max(0, guide.i - 1); render(); showGuide(); });

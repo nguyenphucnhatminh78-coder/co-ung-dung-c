@@ -1045,7 +1045,11 @@
       title: "Đếm số ẩn",
       body: "<p>Có 3 ẩn: " + reactNames.join(", ") + ". Các lực và mômen ở đây cùng nằm trên một mặt phẳng, mỗi lực một hướng " +
         "(giáo trình gọi là hệ lực phẳng bất kỳ). Hệ này có 3 phương trình cân bằng " +
-        "(ΣX = 0, ΣY = 0, Σm<sub>" + A + "</sub> = 0) → đủ để tìm cả 3 ẩn.</p>"
+        "(ΣX = 0, ΣY = 0, Σm<sub>" + A + "</sub> = 0). Với cách đặt liên kết của dầm này, ba phương trình độc lập nên tìm được cả 3 ẩn.</p>" +
+        "<details class=\"more-box\"><summary>Mở rộng: khi nào 3 phương trình chưa đủ?</summary>" +
+        "<p>Ba ẩn và ba phương trình chỉ giải được khi các phương trình độc lập, tức là liên kết giữ dầm ổn định. " +
+        "Ví dụ: nếu cả ba phản lực song song, hoặc giá của cả ba phản lực cùng đi qua một điểm, thì dầm vẫn chuyển động được và không tìm được phản lực. " +
+        "Các dầm trong công cụ này đều ổn định: hai gối đặt ở hai vị trí khác nhau và phản lực gối di động thẳng đứng, hoặc dầm có một ngàm.</p></details>"
     });
 
     // ΣX

@@ -788,3 +788,90 @@
     max-height: 100px;
   }
 }
+
+/* Nút "Hiện đáp án" của câu hỏi dự đoán: chỉ dành cho giảng viên ở chế độ trình chiếu */
+.predict-show {
+  display: none;
+}
+
+.is-present .predict-show {
+  display: inline-flex;
+}
+
+/* Nút "Tự tạo bài toán" ở góc trên hình, bên trái nút Phóng to (hiệu chỉnh 20/12) */
+.khung .builder-figure > .try-edit {
+  position: absolute;
+  top: 6px;
+  right: 100px;
+  z-index: 2;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: var(--fs-sm);
+}
+
+.khung .builder-figure:has(> .try-edit) > .figure-title {
+  padding-right: 244px;
+}
+
+@media (max-width: 700px) {
+  .khung .builder-figure:has(> .try-edit) > .figure-title {
+    padding-top: 48px;
+    padding-right: 0;
+  }
+}
+
+.khung .fig-zoom-btn {
+  min-height: 44px;
+  padding-inline: 12px;
+}
+
+/* Bớt khung lồng nhau (hiệu chỉnh 20/12): câu hỏi nằm thẳng trong thẻ hướng dẫn, hình không có viền trong viền */
+.khung .try-bar[hidden] {
+  display: none;
+}
+
+.khung .guide-step .predict,
+.khung .stepper-body .predict {
+  margin: 8px 0 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.khung .builder-figure > .nz-svg,
+.khung .builder-figure > .beam-svg {
+  border-color: transparent;
+}
+
+/* Đầu trang chương gọn hơn: ít khoảng trống phía trên khu vực học */
+.khung .chap-head {
+  padding: 12px 0 4px;
+}
+
+.khung .tab-panel {
+  padding-top: 12px;
+}
+
+/* Khi mở phần tự tạo bài toán trên máy tính: công cụ dùng cả bề ngang (ô nhập bên trái, hình bên phải),
+   lời giải xuống dưới; hình không bị ép vào cột hẹp */
+@media (min-width: 1100px) {
+  .khung .tool:has(> .builder:not(.is-try)) {
+    display: block;
+  }
+
+  .khung .tool:has(> .builder:not(.is-try)) > .builder {
+    position: static;
+  }
+}
+
+/* Trình chiếu: thanh Trước/Tiếp luôn dính đáy màn hình, giảng viên chuyển bước không phải cuộn */
+.is-present .guide-block .step-controls,
+.is-present .stepper-body .step-controls {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-inline: -8px;
+  padding: 8px;
+  border-top: 1px solid var(--border);
+  background: var(--c-surface);
+}

@@ -392,7 +392,12 @@
         : "<p class=\"try-bar-text\"><strong>Bài mở đầu.</strong> Nhìn hình, rồi làm từng bước ở phần hướng dẫn.</p>") +
         "<button type=\"button\" class=\"btn btn-outline btn-small try-edit\" aria-expanded=\"false\">" + (khung ? "Tự tạo bài toán" : "Đổi dữ kiện") + "</button>";
       builder.parentNode.insertBefore(bar, builder);
-      bar.querySelector(".try-edit").addEventListener("click", function () {
+      var tb = bar.querySelector(".try-edit");
+      // Hiệu chỉnh 20/12: trong khung mới, nút "Tự tạo bài toán" nằm gọn ở góc trên của hình (cạnh nút Phóng to),
+      // không còn dải thông báo chạy hết bề ngang phía trên hình
+      var figBox = khung ? builder.querySelector(".builder-figure") : null;
+      if (figBox) { figBox.appendChild(tb); bar.hidden = true; }
+      tb.addEventListener("click", function () {
         var open = builder.classList.toggle("is-try");
         this.setAttribute("aria-expanded", String(!open));
         this.textContent = open ? (khung ? "Tự tạo bài toán" : "Đổi dữ kiện") : (khung ? "Gập phần tự tạo" : "Gập phần nhập dữ kiện");
@@ -400,7 +405,7 @@
     }
     builder.classList.toggle("is-try", on);
     if (bar) {
-      var b = bar.querySelector(".try-edit");
+      var b = bar.querySelector(".try-edit") || builder.querySelector(".builder-figure > .try-edit");
       var kh = !!document.querySelector(".khung");
       b.setAttribute("aria-expanded", String(!on));
       b.textContent = on ? (kh ? "Tự tạo bài toán" : "Đổi dữ kiện") : (kh ? "Gập phần tự tạo" : "Gập phần nhập dữ kiện");
@@ -632,17 +637,41 @@ document.addEventListener("click", function (e) {
  * Chọn một đáp án: hiện nhận xét, tô đáp án đúng, mở phần giải thích của bước. Không bắt buộc trả lời. */
 window.Predict = (function () {
   "use strict";
+  /* Hiệu chỉnh 20/12: thứ tự phương án được đảo theo một hạt giống chọn ngẫu nhiên khi mở trang (mỗi lượt học một thứ tự),
+   * nhưng giữ nguyên cho cùng một câu trong suốt lượt: chọn sai, mở gợi ý hay quay lại bước trước đều không đổi thứ tự.
+   * Chấm theo mã phương án (data-i là chỉ số gốc), không theo vị trí hiển thị.
+   * Không đảo khi câu hỏi đánh dấu fixed hoặc mọi phương án là số (thứ tự 1, 2, 3 có nghĩa). */
+  var SEED = Math.floor(Math.random() * 2147483647);
+  function hash(str) {
+    var h = SEED ^ 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function order(ask) {
+    var idx = ask.opts.map(function (o, i) { return i; });
+    var numeric = ask.opts.every(function (o) { return /^\s*[0-9]+\s*$/.test(String(o.t)); });
+    if (ask.fixed || numeric || idx.length < 2) return idx;
+    var h = hash(String(ask.q));
+    for (var k = idx.length - 1; k > 0; k--) {
+      h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+      var j = h % (k + 1), t = idx[k]; idx[k] = idx[j]; idx[j] = t;
+    }
+    return idx;
+  }
   function html(ask, id) {
     return "<div class=\"predict\" role=\"group\" aria-labelledby=\"" + id + "-q\">" +
       "<p class=\"predict-label\">Em đoán trước</p>" +
       "<p class=\"predict-q\" id=\"" + id + "-q\">" + ask.q + "</p>" +
-      "<div class=\"predict-opts\">" + ask.opts.map(function (o, i) {
+      "<div class=\"predict-opts\">" + order(ask).map(function (i) {
+        var o = ask.opts[i];
         return "<button type=\"button\" class=\"predict-opt\" data-i=\"" + i + "\">" + o.t + "</button>";
       }).join("") + "</div>" +
       "<p class=\"predict-fb\" aria-live=\"polite\"></p>" +
       "<div class=\"predict-tools\">" +
       (ask.hints && ask.hints.length ? "<button type=\"button\" class=\"btn btn-outline btn-small predict-hint\">Gợi ý</button>" : "") +
-      "<button type=\"button\" class=\"btn btn-outline btn-small predict-skip\">Bỏ qua, xem giải thích</button></div>" +
+      "<button type=\"button\" class=\"btn btn-outline btn-small predict-skip\">Bỏ qua, xem giải thích</button>" +
+      // Chỉ hiện ở chế độ trình chiếu: giảng viên mở đáp án mà không cần chọn phương án
+      "<button type=\"button\" class=\"btn btn-outline btn-small predict-show\">Hiện đáp án</button></div>" +
       "<ol class=\"predict-hints\" hidden></ol></div>";
   }
   function bind(box, ask, seen, onSeen, opt) {
@@ -675,6 +704,11 @@ window.Predict = (function () {
       });
     });
     if (skip) skip.addEventListener("click", open);
+    var show = box.querySelector(".predict-show");
+    if (show) show.addEventListener("click", function () {
+      var ok = Array.prototype.filter.call(opts, function (x) { return ask.opts[Number(x.getAttribute("data-i"))].ok; })[0];
+      if (ok) ok.click();
+    });
     if (hintBtn) hintBtn.addEventListener("click", function () {
       if (level >= ask.hints.length) return;
       var li = document.createElement("li");
@@ -719,6 +753,8 @@ window.Predict = (function () {
       var d = Math.abs((r.top + r.bottom) / 2 - mid);
       if (d < bestD) { bestD = d; best = c; }
     });
+    // Không có thanh Trước/Tiếp trong màn hình (lời giải dài đẩy xuống dưới): dùng thanh của phần đang mở
+    if (!best) best = Array.prototype.filter.call(list, function (c) { return !!c.offsetParent; })[0] || null;
     return best;
   }
   document.addEventListener("DOMContentLoaded", function () {
@@ -736,6 +772,11 @@ window.Predict = (function () {
       if (st && st.getItem(KEY) === "1") setPresent(true, btn);
     }
     document.addEventListener("keydown", function (e) {
+      // Esc: thoát trình chiếu (không tác động khi đang gõ hoặc khi đang mở hộp phóng to hình)
+      if (e.key === "Escape" && document.documentElement.classList.contains("is-present") && !isTyping(e.target) && !document.querySelector("dialog[open]")) {
+        setPresent(false, document.querySelector(".present-toggle"));
+        return;
+      }
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || isTyping(e.target)) return;
       if (document.querySelector("dialog[open]")) return;

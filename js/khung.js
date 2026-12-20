@@ -32,8 +32,8 @@
     ensureDrawn();
     tryMode(true);
     if (!pressed(P + "-btn-guide")) {
-      // Quay lại tab Học sau khi đã mở đề khác ở tab Làm bài: học lại từ bài mở đầu
-      if (started) click(P + "-example");
+      // Hiệu chỉnh 20/12: quay lại tab Học giữ nguyên dữ kiện đang có (không tự nạp lại ví dụ mẫu);
+      // hướng dẫn được dựng lại theo dữ kiện đó. Chỉ nút "Ví dụ mẫu" mới đưa về đề mẫu.
       click(P + "-btn-guide");
       // Câu khởi động (Uốn) mở khi bấm "Làm thử 1 bài": bấm thay bằng liên kết ẩn có sẵn của trang
       var a = $("khung-try");
@@ -43,7 +43,21 @@
   }
 
   function setLamMode(m) {
-    Array.prototype.forEach.call(main.querySelectorAll(".mode-opt"), function (o) {
+    /* Sửa lỗi 20/12 (Kéo – nén: đổi vị trí P1 về x = 0, bấm Vẽ sơ đồ thì mất khung hướng dẫn): vẽ lại sơ đồ đưa công cụ về
+   * trạng thái chưa chọn cách học. Sau mỗi lần vẽ lại (nút Vẽ sơ đồ, Ví dụ mẫu, Đề ngẫu nhiên), dựng lại đúng phần của tab đang mở
+   * theo dữ kiện mới: tab Học dựng lại hướng dẫn từ bước 1, tab Làm bài giữ công tắc Tự làm / Xem giải. */
+  function reapply() {
+    if (current === "hoc" && !TINH) { if (drawn() && !pressed(P + "-btn-guide")) click(P + "-btn-guide"); }
+    else if (current === "lam") setLamMode(lamMode());
+  }
+  var form = $(TINH ? "beam-form" : P + "-form");
+  if (form) form.addEventListener("submit", function () { setTimeout(reapply, 0); });
+  [TINH ? "btn-example" : P + "-example", P + "-random"].forEach(function (id) {
+    var b = $(id);
+    if (b) b.addEventListener("click", function () { setTimeout(reapply, 0); });
+  });
+
+  Array.prototype.forEach.call(main.querySelectorAll(".mode-opt"), function (o) {
       o.setAttribute("aria-pressed", String(o.getAttribute("data-mode") === m));
     });
     if (TINH) {
@@ -103,6 +117,20 @@
     });
   });
 
+  /* Sửa lỗi 20/12 (Kéo – nén: đổi vị trí P1 về x = 0, bấm Vẽ sơ đồ thì mất khung hướng dẫn): vẽ lại sơ đồ đưa công cụ về
+   * trạng thái chưa chọn cách học. Sau mỗi lần vẽ lại (nút Vẽ sơ đồ, Ví dụ mẫu, Đề ngẫu nhiên), dựng lại đúng phần của tab đang mở
+   * theo dữ kiện mới: tab Học dựng lại hướng dẫn từ bước 1, tab Làm bài giữ công tắc Tự làm / Xem giải. */
+  function reapply() {
+    if (current === "hoc" && !TINH) { if (drawn() && !pressed(P + "-btn-guide")) click(P + "-btn-guide"); }
+    else if (current === "lam") setLamMode(lamMode());
+  }
+  var form = $(TINH ? "beam-form" : P + "-form");
+  if (form) form.addEventListener("submit", function () { setTimeout(reapply, 0); });
+  [TINH ? "btn-example" : P + "-example", P + "-random"].forEach(function (id) {
+    var b = $(id);
+    if (b) b.addEventListener("click", function () { setTimeout(reapply, 0); });
+  });
+
   Array.prototype.forEach.call(main.querySelectorAll(".mode-opt"), function (o) {
     o.addEventListener("click", function () { setLamMode(o.getAttribute("data-mode")); });
   });
@@ -129,26 +157,37 @@
   /* ===== TĨNH HỌC: 5 thẻ nhận dạng bài toán ở tab Học =====
    * Mỗi thẻ: một quy tắc ngắn, một câu hỏi bấm chọn; chọn đúng mới hiện phần giải thích và mở nút Tiếp.
    * Chỉ là chữ hướng dẫn cho ví dụ mẫu (dầm AB, gối cố định A, gối di động B, lực P tại C). */
+  // Mỗi phương án sai có nhận xét riêng; pre: bước hình hiện trước khi trả lời (chưa lộ đáp án)
   var TINH_CARDS = [
-    { rule: "Bước đầu: chọn vật cần xét (vật khảo sát).",
-      q: "Trong ví dụ này, vật khảo sát là gì?", opts: [["Dầm AB", 1], ["Gối A"], ["Lực P"]],
-      why: "Ta xét các lực tác dụng lên dầm AB.",
-      hints: ["Vật khảo sát là vật mà ta tìm lực tác dụng lên nó.", "Gối là vật giữ, P là lực, không phải vật.", "Đáp án: dầm AB."] },
-    { rule: "Lực chủ động là tải trọng đề cho sẵn.",
-      q: "Lực chủ động tác dụng lên dầm là lực nào?", opts: [["Lực P tại C", 1], ["Phản lực tại A"], ["Phản lực tại B"]],
-      why: "P đề cho sẵn; phản lực là ẩn cần tìm.",
+    { pre: 0, rule: "Bước đầu: chọn vật cần xét (vật khảo sát).",
+      q: "Trong bài toán này, vật khảo sát là gì?",
+      opts: [["Dầm AB", true, "Ta tách dầm AB để xem có những lực nào đang tác dụng lên dầm."],
+        ["Gối A", false, "Gối A là bộ phận giữ dầm. Trong bài này, ta cần tìm các lực tác dụng lên dầm. Em thử chọn lại vật đang chịu tải trọng nhé."],
+        ["Lực P", false, "P là lực tác dụng lên vật. Em hãy tìm bộ phận đang chịu tác dụng của lực P."]],
+      hints: ["Vật khảo sát là vật mà ta tìm các lực tác dụng lên nó.", "Gối là vật giữ, P là lực; vật chịu cả hai là gì?", "Đáp án: dầm AB."] },
+    { pre: 0, rule: "Lực chủ động là tải trọng đề cho sẵn trị số và chiều.",
+      q: "Lực chủ động tác dụng lên dầm là lực nào?",
+      opts: [["Lực P tại C", true, "P đề cho sẵn trị số và chiều; đó là lực chủ động."],
+        ["Phản lực tại gối A", false, "Phản lực là lực của gối tác dụng lại lên dầm, chưa biết trị số. Lực chủ động là lực đề cho sẵn."],
+        ["Phản lực tại gối B", false, "Phản lực tại B cũng là ẩn cần tìm, không phải lực đề cho sẵn."]],
       hints: ["Lực chủ động biết trước trị số và chiều.", "Phản lực chưa biết, phải tính.", "Đáp án: lực P tại C."] },
-    { rule: "Liên kết là vật giữ dầm: gối, ngàm.",
-      q: "Dầm AB có mấy liên kết?", opts: [["2", 1], ["1"], ["3"]],
-      why: "Gối cố định A và gối di động B.",
+    { pre: 0, rule: "Liên kết là vật giữ dầm: gối, ngàm.",
+      q: "Dầm AB có mấy liên kết?",
+      opts: [["1", false, "Còn một vật nữa đang giữ dầm. Nhìn cả hai đầu dầm."],
+        ["2", true, "Gối cố định A và gối di động B."],
+        ["3", false, "Lực P không phải liên kết. Liên kết là vật giữ dầm: gối, ngàm."]],
       hints: ["Hỏi: vật nào đang giữ dầm?", "Nhìn hai đầu dầm.", "Đáp án: 2 (gối A và gối B)."] },
-    { rule: "Gối cố định: X và Y. Gối di động: một phản lực vuông góc mặt tựa.",
-      q: "Gối di động B thay bằng phản lực nào?", opts: [["Y<sub>B</sub> thẳng đứng", 1], ["X<sub>B</sub> và Y<sub>B</sub>"], ["Mômen m<sub>B</sub>"]],
-      why: "Gối di động có một phản lực, vuông góc mặt tựa.",
-      hints: ["Gối di động có con lăn, dầm trượt ngang được.", "Nên gối di động chỉ cản theo phương vuông góc mặt tựa.", "Đáp án: Y<sub>B</sub> thẳng đứng."] },
-    { rule: "Hệ lực gồm lực chủ động và tất cả phản lực.",
-      q: "Sơ đồ tĩnh sau khi giải phóng liên kết có những lực nào?", opts: [["P, X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub>", 1], ["Chỉ có P"], ["Chỉ có X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub>"]],
-      why: "Đủ lực chủ động và phản lực thì mới lập được phương trình.",
+    { pre: 3, rule: "Gối di động lý tưởng chỉ cản dầm theo phương vuông góc mặt tựa: một phản lực.",
+      q: "Gối di động B được thay bằng phản lực nào?",
+      opts: [["Y<sub>B</sub> vuông góc mặt tựa", true, "Gối di động lý tưởng chỉ cản dầm theo phương vuông góc mặt tựa, nên có một phản lực Y<sub>B</sub>."],
+        ["X<sub>B</sub> và Y<sub>B</sub>", false, "Hai phản lực X, Y là của gối cố định. Gối di động có con lăn, dầm trượt dọc mặt tựa được nên không có X<sub>B</sub>."],
+        ["Y<sub>B</sub> và mômen m<sub>B</sub>", false, "Mômen phản lực chỉ có ở ngàm. Gối di động không cản sự quay của dầm."]],
+      hints: ["Gối di động có con lăn, dầm trượt dọc mặt tựa được.", "Gối chỉ cản theo phương vuông góc mặt tựa.", "Đáp án: Y<sub>B</sub> vuông góc mặt tựa."] },
+    { pre: 3, rule: "Hệ lực gồm lực chủ động và tất cả phản lực.",
+      q: "Sơ đồ tĩnh sau khi giải phóng liên kết có những lực nào?",
+      opts: [["P, X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub>", true, "Đủ lực chủ động và các phản lực thì mới lập được phương trình cân bằng."],
+        ["Chỉ có P", false, "Bỏ gối đi thì phải thay bằng phản lực, nếu không dầm sẽ không cân bằng."],
+        ["Chỉ có X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub>", false, "Lực chủ động P vẫn còn trên dầm sau khi bỏ gối."]],
       hints: ["Gỡ liên kết ra thì phải thay bằng phản lực.", "Lực chủ động vẫn còn trên dầm.", "Đáp án: P, X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub>."] }
   ];
   function initTinhCards() {
@@ -165,26 +204,52 @@
       rev.hidden = true;
       while (h3.nextSibling) rev.appendChild(h3.nextSibling);
       var ask = { q: c.q, hints: c.hints, opts: c.opts.map(function (o) {
-        return { t: o[0], ok: !!o[1], fb: o[1] ? "Đúng. " + c.why : "Chưa đúng. Đọc lại quy tắc rồi chọn lại." };
+        return { t: o[0], ok: o[1] === true, fb: o[1] === true ? "Chính xác. " + o[2] : o[2] };
       }) };
       var box = document.createElement("div");
-      box.innerHTML = "<p class=\"step-rule\">" + c.rule + "</p>" + window.Predict.html(ask, "th-pd-" + i);
+      box.innerHTML = window.Predict.html(ask, "th-pd-" + i);
       while (box.firstChild) li.appendChild(box.firstChild);
+      // Quy tắc và giải thích của bước chỉ hiện sau khi trả lời đúng
+      var rule = document.createElement("p");
+      rule.className = "step-rule";
+      rule.innerHTML = c.rule;
+      rev.insertBefore(rule, rev.firstChild);
       li.appendChild(rev);
       window.Predict.bind(li.querySelector(".predict"), ask, false, function () { seen[i] = true; sync(); }, { noSkip: true });
     });
     // Nút Tiếp chỉ mở khi đã trả lời đúng thẻ đang hiện (bước cuối: nút Làm lại luôn bấm được)
+    var fig = $("fbd");
     function sync() {
       var k = steps.findIndex(function (li) { return li.classList.contains("active"); });
       next.disabled = k >= 0 && k < steps.length - 1 && !seen[k];
+      // Hình: trước khi trả lời, chưa tô sáng đáp án (chưa vẽ phản lực); trả lời đúng mới hiện hình của bước
+      if (fig && k >= 0 && TINH_CARDS[k]) {
+        var want = String(seen[k] ? k + 1 : TINH_CARDS[k].pre);
+        if (fig.getAttribute("data-step") !== want) fig.setAttribute("data-step", want);
+      }
     }
     new MutationObserver(sync).observe($("step-list"), { attributes: true, subtree: true, attributeFilter: ["class"] });
+    if (fig) new MutationObserver(sync).observe(fig, { attributes: true, attributeFilter: ["data-step"] });
     sync();
     // "Giải tiếp ví dụ này →": sang tab Làm bài, giữ chỗ bắt đầu ở bước lập phương trình (công tắc Tự làm)
     var cont = $("btn-continue-example");
     if (cont) cont.addEventListener("click", function () {
       lamStarted = true;
-      Array.prototype.forEach.call(main.querySelectorAll(".mode-opt"), function (o) {
+      /* Sửa lỗi 20/12 (Kéo – nén: đổi vị trí P1 về x = 0, bấm Vẽ sơ đồ thì mất khung hướng dẫn): vẽ lại sơ đồ đưa công cụ về
+   * trạng thái chưa chọn cách học. Sau mỗi lần vẽ lại (nút Vẽ sơ đồ, Ví dụ mẫu, Đề ngẫu nhiên), dựng lại đúng phần của tab đang mở
+   * theo dữ kiện mới: tab Học dựng lại hướng dẫn từ bước 1, tab Làm bài giữ công tắc Tự làm / Xem giải. */
+  function reapply() {
+    if (current === "hoc" && !TINH) { if (drawn() && !pressed(P + "-btn-guide")) click(P + "-btn-guide"); }
+    else if (current === "lam") setLamMode(lamMode());
+  }
+  var form = $(TINH ? "beam-form" : P + "-form");
+  if (form) form.addEventListener("submit", function () { setTimeout(reapply, 0); });
+  [TINH ? "btn-example" : P + "-example", P + "-random"].forEach(function (id) {
+    var b = $(id);
+    if (b) b.addEventListener("click", function () { setTimeout(reapply, 0); });
+  });
+
+  Array.prototype.forEach.call(main.querySelectorAll(".mode-opt"), function (o) {
         o.setAttribute("aria-pressed", String(o.getAttribute("data-mode") === "self"));
       });
       var sol = $("solution");
