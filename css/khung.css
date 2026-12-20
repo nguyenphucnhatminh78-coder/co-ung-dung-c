@@ -1249,7 +1249,7 @@ table.is-cards tfoot th {
 
 /* Tab Học: lộ trình bài học (hiệu chỉnh 20/12, mục VII) */
 .hoc-path { margin: 0 0 12px; }
-.hoc-path-title { margin: 0 0 8px; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.hoc-path-title { margin: 0 0 8px; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
 .hoc-path ol { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .hoc-path-btn {
   display: inline-flex;
@@ -1474,4 +1474,25 @@ table.is-cards tfoot th {
 /* D6 (rà soát lần 5, trang 6): điểm dừng cuộn theo chiều cao thật của đầu trang + thanh tab (js/main.js đo --bars-h), thêm 16 px */
 html:has(main.khung) {
   scroll-padding-top: calc(var(--bars-h, 106px) + 16px);
+}
+
+/* D6: lộ trình Tĩnh học chỉ để đánh dấu phần đang học (không bấm) */
+.hoc-path-static .hoc-path-btn { cursor: default; }
+.hoc-path-range { color: var(--muted); font-weight: 400; }
+
+/* D6: ví dụ Uốn trọn vẹn (tab Học), mỗi bước sáu câu */
+.vd-tron { margin: 16px 0 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.vd-tron > summary { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; min-height: 44px; padding: 12px 16px; cursor: pointer; }
+.vd-title { font-weight: 700; color: var(--c-primary); }
+.vd-sub { color: var(--muted); font-size: var(--fs-sm); }
+.vd-note { margin: 0 16px 12px; color: var(--muted); font-size: var(--fs-sm); }
+.vd-step { margin: 0 16px 8px; border-top: 1px solid var(--border); }
+.vd-step > summary { min-height: 44px; padding: 10px 0; font-weight: 600; cursor: pointer; }
+.vd-no { margin-right: 8px; color: var(--c-primary); }
+.vd-six { display: grid; gap: 4px; margin: 0 0 12px; }
+.vd-six > div { display: grid; grid-template-columns: 128px 1fr; gap: 8px; }
+.vd-six dt { color: var(--muted); font-size: var(--fs-sm); font-weight: 600; }
+.vd-six dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .vd-six > div { grid-template-columns: 1fr; gap: 0; }
 }
