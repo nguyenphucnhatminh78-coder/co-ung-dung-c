@@ -177,7 +177,51 @@
       opts: [["P, X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub>", true, "Đủ lực chủ động và các phản lực thì mới lập được phương trình cân bằng."],
         ["Chỉ có P", false, "Bỏ gối đi thì phải thay bằng phản lực, nếu không dầm sẽ không cân bằng."],
         ["Chỉ có X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub>", false, "Lực chủ động P vẫn còn trên dầm sau khi bỏ gối."]],
-      hints: ["Gỡ liên kết ra thì phải thay bằng phản lực.", "Lực chủ động vẫn còn trên dầm.", "Đáp án: P, X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub>."] }
+      hints: ["Gỡ liên kết ra thì phải thay bằng phản lực.", "Lực chủ động vẫn còn trên dầm.", "Đáp án: P, X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub>."] },
+    /* Hiệu chỉnh chuyên sâu 20/12 (mục VII): giai đoạn 2, lập và giải phương trình cho ví dụ L = 7 m, AC = 3 m, P = 14 kN.
+     * Đáp số kiểm chứng: X_A = 0, Y_A = 8 kN, Y_B = 6 kN (tests/tinh-hoc.test.js). Hình hiện kích thước từ bước 6, trị số phản lực chỉ sau khi trả lời đúng. */
+    { pre: 5, rule: "Hệ lực phẳng bất kỳ có ba phương trình cân bằng. Ba ẩn chỉ tìm được khi ba phương trình độc lập; dầm này thỏa điều đó.",
+      q: "Sơ đồ tĩnh của dầm AB có mấy ẩn phản lực?",
+      opts: [["2", false, "Gối cố định A có hai phản lực X<sub>A</sub>, Y<sub>A</sub>; gối di động B có thêm Y<sub>B</sub>."],
+        ["3", true, "X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub>."],
+        ["4", false, "Gối di động B chỉ có một phản lực Y<sub>B</sub>, không có X<sub>B</sub>."]],
+      hints: ["Đếm phản lực ở từng gối.", "Gối cố định: 2 phản lực; gối di động: 1 phản lực.", "Đáp án: 3 ẩn."] },
+    { pre: 6, rule: "Lấy mômen tại điểm có nhiều ẩn đi qua nhất: phương trình còn ít ẩn nhất.",
+      q: "Muốn tìm Y<sub>B</sub> mà không cần biết X<sub>A</sub>, Y<sub>A</sub>, em lấy mômen tại điểm nào?",
+      opts: [["Tại A", true, "X<sub>A</sub>, Y<sub>A</sub> đi qua A nên không tạo mômen; phương trình chỉ còn ẩn Y<sub>B</sub>."],
+        ["Tại B", false, "Lấy mômen tại B thì Y<sub>B</sub> đi qua B nên biến mất khỏi phương trình. Cách này dùng để tìm Y<sub>A</sub>."],
+        ["Tại C", false, "Tại C cả Y<sub>A</sub> và Y<sub>B</sub> đều tạo mômen, phương trình còn hai ẩn."]],
+      hints: ["Lực đi qua điểm lấy mômen thì không tạo mômen.", "Những ẩn nào cùng đi qua một điểm?", "Đáp án: lấy mômen tại A."] },
+    { pre: 7, rule: "Quy ước: mômen ngược chiều kim đồng hồ là (+), cùng chiều kim đồng hồ là (−).",
+      q: "Lực P = 14 kN hướng xuống, cách A 3 m về bên phải. Mômen của P đối với A mang dấu gì?",
+      opts: [["(−) P·3", true, "P kéo đầu bên phải xuống: dầm quay cùng chiều kim đồng hồ quanh A, nên dấu (−)."],
+        ["(+) P·3", false, "Em hình dung ghim dầm tại A rồi ấn P xuống: dầm quay cùng chiều kim đồng hồ, là dấu (−)."],
+        ["(−) P·7", false, "Dấu đúng nhưng cánh tay đòn của P là 3 m (khoảng cách từ A đến giá của P), không phải 7 m."]],
+      hints: ["Ghim dầm tại A, xem lực làm dầm quay theo chiều nào.", "Cánh tay đòn là khoảng cách vuông góc từ A đến giá lực.", "Đáp án: (−) P·3."] },
+    { pre: 8, rule: "Σm<sub>A</sub> = 0: −P·3 + Y<sub>B</sub>·7 = 0.",
+      q: "Từ −14·3 + Y<sub>B</sub>·7 = 0, Y<sub>B</sub> bằng bao nhiêu?",
+      opts: [["6 kN", true, "Y<sub>B</sub> = 14·3/7 = 6 kN."],
+        ["8 kN", false, "8 kN là kết quả khi nhầm cánh tay đòn 4 m (khoảng cách từ C đến B). Cánh tay đòn của P đối với A là 3 m."],
+        ["42 kN", false, "42 là mômen P·3 (kN·m). Còn phải chia cho cánh tay đòn 7 m của Y<sub>B</sub>."]],
+      hints: ["Chuyển P·3 sang vế phải.", "Y<sub>B</sub>·7 = 14·3 = 42.", "Y<sub>B</sub> = 42 : 7."] },
+    { pre: 9, rule: "Biết Y<sub>B</sub> rồi thì ΣY = 0 chỉ còn ẩn Y<sub>A</sub>; ΣX = 0 cho X<sub>A</sub>.",
+      q: "ΣY = 0: Y<sub>A</sub> + Y<sub>B</sub> − P = 0, với Y<sub>B</sub> = 6 kN. Y<sub>A</sub> bằng bao nhiêu?",
+      opts: [["8 kN", true, "Y<sub>A</sub> = 14 − 6 = 8 kN. Không có lực ngang nên X<sub>A</sub> = 0."],
+        ["20 kN", false, "Em đã cộng 14 + 6. Y<sub>B</sub> cùng hướng lên với Y<sub>A</sub>, nên Y<sub>A</sub> = P − Y<sub>B</sub>."],
+        ["−8 kN", false, "Sai dấu: Y<sub>A</sub> + 6 − 14 = 0 cho Y<sub>A</sub> = +8 kN."]],
+      hints: ["Lực hướng lên (+), hướng xuống (−).", "Y<sub>A</sub> + 6 − 14 = 0.", "Y<sub>A</sub> = 14 − 6."] },
+    { pre: 10, rule: "Kiểm tra bằng một phương trình chưa dùng: Σm<sub>B</sub> = 0.",
+      q: "Thay Y<sub>A</sub> = 8 kN vào Σm<sub>B</sub> = −Y<sub>A</sub>·7 + P·4. Kết quả?",
+      opts: [["−56 + 56 = 0: đúng", true, "Phương trình thứ tư cũng bằng 0, nên Y<sub>A</sub>, Y<sub>B</sub> đã tính đúng."],
+        ["−56 − 56 = −112", false, "P nằm bên trái B, hướng xuống: quanh B làm dầm quay ngược chiều kim đồng hồ, nên P·4 mang dấu (+)."],
+        ["Không cần kiểm tra", false, "Kiểm tra bằng phương trình chưa dùng giúp bắt lỗi dấu và cánh tay đòn trước khi dùng phản lực cho bước sau."]],
+      hints: ["Ghim dầm tại B, xét chiều quay của Y<sub>A</sub> và P.", "Y<sub>A</sub> cách B 7 m, P cách B 4 m.", "−8·7 + 14·4."] },
+    { pre: 11, rule: "Phản lực ra số dương: chiều thật đúng chiều giả định. Ra số âm: chiều thật ngược lại.",
+      q: "Y<sub>A</sub> = 8 kN và Y<sub>B</sub> = 6 kN đều dương. Điều đó cho biết gì?",
+      opts: [["Chiều thật hướng lên, đúng chiều giả định", true, "Kết luận: X<sub>A</sub> = 0, Y<sub>A</sub> = 8 kN, Y<sub>B</sub> = 6 kN."],
+        ["Phản lực thật hướng xuống", false, "Số dương nghĩa là chiều thật trùng chiều đã giả định (hướng lên)."],
+        ["Dầm chưa cân bằng", false, "Ba phương trình cân bằng đều thỏa và đã kiểm tra bằng Σm<sub>B</sub> = 0, nên dầm cân bằng."]],
+      hints: ["So dấu kết quả với chiều đã vẽ.", "Dương: cùng chiều giả định.", "Đáp án: chiều thật hướng lên."] }
   ];
   function initTinhCards() {
     var steps = Array.prototype.slice.call(main.querySelectorAll("#step-list .step"));
@@ -229,8 +273,84 @@
       });
       var sol = $("solution");
       if (sol) sol.classList.add("is-self");
+      if (window.TinhTool && window.TinhTool.self) window.TinhTool.self(true);
       show("lam");
       if (sol && sol.scrollIntoView) setTimeout(function () { sol.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50);
+    });
+  }
+
+  /* ===== Tab Học: lộ trình đến kết quả cuối của chương (hiệu chỉnh chuyên sâu 20/12, mục VII) =====
+   * Phần 1 là Học từng bước vẽ biểu đồ (có câu hỏi). Các phần sau dùng đúng các phần "Hướng dẫn tôi…" sẵn có của công cụ
+   * (ứng suất, kiểm tra bền, biến dạng / góc xoắn, kiểm tra cứng / chọn kích thước); số liệu lấy từ đề đang xét hoặc ví dụ giáo trình. */
+  var PATHS = {
+    nz: [["Biểu đồ " + "N<sub>z</sub>", ["nz-btn-guide"]],
+      ["Ứng suất từng đoạn", ["nz-btn-stress", "nz-stress-go"]],
+      ["Kiểm tra bền", ["nz-btn-stress", "nz-stress-go", "nz-check-guide"]],
+      ["Biến dạng dài", ["nz-btn-stress", "nz-stress-go", "nz-elong-guide"]]],
+    mz: [["Biểu đồ M<sub>z</sub>", ["mz-btn-guide"]],
+      ["Ứng suất tiếp, kiểm tra bền", ["mz-btn-tau", "@ex", "mz-tau-go", "mz-check-guide"]],
+      ["Góc xoắn", ["mz-btn-tau", "@ex", "mz-tau-go", "mz-twist-guide"]],
+      ["Kiểm tra cứng", ["mz-btn-tau", "@ex", "mz-tau-go", "mz-twist-go", "mz-stiff-guide"]]],
+    uon: [["Phản lực, Q<sub>y</sub>, M<sub>x</sub>", ["uon-btn-guide"]],
+      ["Kiểm tra bền", ["uon-btn-ben", "uon-ben-guide"]],
+      ["Chọn kích thước", ["uon-btn-ben", "uon-size-go"]]]
+  };
+  // Xoắn: phần 2–4 cần d, [τ], G, [θ]: dùng Ví dụ 8 của giáo trình (Hình 8.18, có đủ các số này) khi đề đang xét chưa có
+  var PATH_NOTE = { mz: "Phần 2–4 dùng Ví dụ 8 của giáo trình (Hình 8.18): có đủ d, [τ], G và [θ].",
+    nz: "Phần 2–4 dùng F, [σ], E điền sẵn trong công cụ (sửa được).", uon: "Phần 2–3 cần tiết diện và [σ] của đề: em nhập theo đề (ví dụ Bài 3, Bài 4 mục 6.3 giáo trình) rồi bấm Hướng dẫn tôi kiểm tra bền." };
+  function buildPath() {
+    var steps = PATHS[P], slot = $("slot-hoc");
+    if (!steps || !slot || $("hoc-path")) return;
+    var nav = document.createElement("nav");
+    nav.id = "hoc-path";
+    nav.className = "hoc-path";
+    nav.setAttribute("aria-label", "Lộ trình bài học");
+    nav.innerHTML = "<p class=\"hoc-path-title\">Lộ trình bài học</p><ol>" + steps.map(function (st, i) {
+      return "<li><button type=\"button\" class=\"hoc-path-btn\" data-i=\"" + i + "\"" + (i === 0 ? " aria-current=\"step\"" : "") + "><span class=\"hoc-path-no\">" + (i + 1) + "</span>" + st[0] + "</button></li>";
+    }).join("") + "</ol><p class=\"hoc-path-note\">" + PATH_NOTE[P] + "</p>";
+    slot.parentNode.insertBefore(nav, slot);
+    var exDone = false;
+    function run(i) {
+      var stop = false;
+      ensureDrawn();
+      steps[i][1].forEach(function (id) {
+        if (id === "@ex") {
+          // chọn Ví dụ 8 trong ô "Chọn ví dụ giáo trình" của phần Ứng suất tiếp (chỉ lần đầu, giữ số em đã sửa)
+          if (exDone) return;
+          var sel = tool().querySelector("#" + P + "-panel select");
+          if (sel) {
+            var k = Array.prototype.findIndex.call(sel.options, function (o) { return /Ví dụ 8/.test(o.textContent); });
+            if (k > 0) { sel.selectedIndex = k; sel.dispatchEvent(new Event("change", { bubbles: true })); exDone = true; }
+          }
+          return;
+        }
+        var b = $(id);
+        if (stop || !b || b.disabled) return;
+        // Ô dữ kiện còn trống (Uốn: tiết diện, [σ]): đưa em tới ô đó để nhập theo đề, không bấm tính khi chưa có số
+        if (/-(go|guide)$/.test(id)) {
+          var empty = Array.prototype.filter.call(tool().querySelectorAll("#" + P + "-panel input"), function (x) { return x.offsetParent && !x.value.trim(); })[0];
+          if (empty && /ben|size/.test(id)) { stop = true; empty.focus({ preventScroll: true }); return; }
+        }
+        // nút chế độ đang bật thì không bấm lại (bấm lại sẽ dựng lại từ đầu)
+        if (b.hasAttribute("aria-pressed") && b.getAttribute("aria-pressed") === "true") return;
+        b.click();
+      });
+      Array.prototype.forEach.call(nav.querySelectorAll(".hoc-path-btn"), function (b, j) {
+        if (j === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      });
+      var pn = $(P + "-panel");
+      var g = pn ? pn.querySelectorAll(".guide-block") : [];
+      var tgt = g.length ? g[g.length - 1] : pn;
+      if (i > 0 && tgt && tgt.scrollIntoView) tgt.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    nav.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".hoc-path-btn") : null;
+      if (b) run(Number(b.getAttribute("data-i")));
+    });
+    // Nút "Phần tiếp theo" ở bước cuối của Học từng bước cũng chuyển lộ trình sang phần 2
+    main.addEventListener("click", function (e) {
+      var go = e.target.closest ? e.target.closest("[data-go]") : null;
+      if (go && current === "hoc") setTimeout(function () { run(1); }, 0);
     });
   }
 
@@ -346,6 +466,7 @@
       buildPicker();
       initTinhCards();
       watchFull();
+      if (!TINH) buildPath();
       show(name);
       if (h && h !== "#lam-bai" && h !== "#tra-cuu" && !/^#tu-tao/.test(h)) {
         var el = document.getElementById(decodeURIComponent(h.slice(1)));

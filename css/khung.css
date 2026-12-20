@@ -1230,3 +1230,51 @@ table.is-cards tfoot th {
 }
 .khung .lt-hint-lv { font-weight: 700; color: var(--c-primary); }
 .khung .lt-hint-btn { min-height: 44px; }
+
+/* Tĩnh học, tab Học bước 6–12 (hiệu chỉnh 20/12, mục VII): sơ đồ tĩnh có kích thước, điểm lấy mômen, trị số phản lực sau khi trả lời */
+.fbd .dims, .fbd .mom-a, .fbd .mom-b, .fbd .val-yb, .fbd .val-ya, .fbd .val-xa { opacity: 0; transition: opacity 0.4s; }
+.fbd .dim-line, .fbd .dim-tick { stroke: var(--ink); stroke-width: 1; }
+.fbd[data-step="6"] .reactions, .fbd[data-step="7"] .reactions, .fbd[data-step="8"] .reactions, .fbd[data-step="9"] .reactions,
+.fbd[data-step="10"] .reactions, .fbd[data-step="11"] .reactions, .fbd[data-step="12"] .reactions,
+.fbd[data-step="6"] .dims, .fbd[data-step="7"] .dims, .fbd[data-step="8"] .dims, .fbd[data-step="9"] .dims,
+.fbd[data-step="10"] .dims, .fbd[data-step="11"] .dims, .fbd[data-step="12"] .dims,
+.fbd[data-step="7"] .mom-a, .fbd[data-step="8"] .mom-a, .fbd[data-step="9"] .mom-a,
+.fbd[data-step="11"] .mom-b,
+.fbd[data-step="9"] .val-yb, .fbd[data-step="10"] .val-yb, .fbd[data-step="11"] .val-yb, .fbd[data-step="12"] .val-yb,
+.fbd[data-step="10"] .val-ya, .fbd[data-step="11"] .val-ya, .fbd[data-step="12"] .val-ya,
+.fbd[data-step="10"] .val-xa, .fbd[data-step="11"] .val-xa, .fbd[data-step="12"] .val-xa { opacity: 1; }
+.fbd[data-step="6"] .supports, .fbd[data-step="7"] .supports, .fbd[data-step="8"] .supports, .fbd[data-step="9"] .supports,
+.fbd[data-step="10"] .supports, .fbd[data-step="11"] .supports, .fbd[data-step="12"] .supports { opacity: 0; }
+
+/* Tab Học: lộ trình bài học (hiệu chỉnh 20/12, mục VII) */
+.hoc-path { margin: 0 0 12px; }
+.hoc-path-title { margin: 0 0 8px; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.hoc-path ol { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hoc-path-btn {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.hoc-path-btn[aria-current="step"] { border-color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface)); color: var(--c-primary); }
+.hoc-path-no {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-primary) 12%, var(--c-surface));
+  color: var(--c-primary);
+  font-size: var(--fs-sm);
+}
+.hoc-path-btn[aria-current="step"] .hoc-path-no { background: var(--c-primary); color: var(--c-surface); }
+.hoc-path-note { margin: 8px 0 0; font-size: var(--fs-sm); color: var(--muted); }

@@ -120,7 +120,7 @@
         </p>
         <div class="stepper">
           <div class="stepper-figure">
-            <svg id="fbd" class="fbd" data-step="1" viewBox="0 0 400 190" role="img" aria-label="Hình minh họa dầm AB theo từng bước">
+            <svg id="fbd" class="fbd" data-step="1" viewBox="0 0 400 214" role="img" aria-label="Hình minh họa dầm AB theo từng bước">
               <g class="beam-hl"><rect x="54" y="86" width="292" height="28" rx="6" class="highlight"/></g>
               <g class="supports">
                 <!-- gối cố định A và gối di động B vẽ như \pinsup, \rollsup của tập bài giảng -->
@@ -158,6 +158,21 @@
                 <line x1="340" y1="170" x2="340" y2="108" class="force-red"/>
                 <text x="348" y="166" class="lbl lbl-red">Y<tspan dy="4" class="sub">B</tspan></text>
               </g>
+              <!-- Bước 6–12 (giai đoạn lập và giải phương trình): kích thước, điểm lấy mômen, trị số phản lực tìm được -->
+              <g class="dims">
+                <line x1="60" y1="200" x2="340" y2="200" class="dim-line"/>
+                <line x1="60" y1="192" x2="60" y2="208" class="dim-tick"/>
+                <line x1="180" y1="192" x2="180" y2="208" class="dim-tick"/>
+                <line x1="340" y1="192" x2="340" y2="208" class="dim-tick"/>
+                <text x="120" y="196" class="lbl dim-txt" text-anchor="middle">3 m</text>
+                <text x="260" y="196" class="lbl dim-txt" text-anchor="middle">4 m</text>
+                <text x="200" y="40" class="lbl lbl-blue">= 14 kN</text>
+              </g>
+              <g class="mom-a"><circle cx="60" cy="100" r="16" class="ring"/></g>
+              <g class="mom-b"><circle cx="340" cy="100" r="16" class="ring"/></g>
+              <g class="val-yb"><text x="348" y="184" class="lbl lbl-red">= 6 kN</text></g>
+              <g class="val-ya"><text x="68" y="184" class="lbl lbl-red">= 8 kN</text></g>
+              <g class="val-xa"><text x="12" y="76" class="lbl lbl-red">= 0</text></g>
             </svg>
           </div>
 
@@ -194,23 +209,64 @@
                 <p>Hệ lực gồm: lực chủ động <strong class="txt-blue">P</strong> và các phản lực <strong class="txt-red">X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub></strong>.
                   Đây là sơ đồ tĩnh của dầm sau khi giải phóng liên kết.</p>
                 <p class="term-note"><span class="term-word">Hệ lực phẳng bất kỳ</span> là các lực và mômen cùng nằm trên một mặt phẳng (mặt giấy), mỗi lực một hướng tùy ý. Dầm đứng yên khi hệ này thỏa ba phương trình ΣX = 0, ΣY = 0, Σm<sub>A</sub> = 0.</p>
-                <p>Kết thúc giai đoạn <strong>nhận dạng bài toán</strong>. Giai đoạn tiếp theo là <strong>lập và giải phương trình</strong>
-                  (đếm số ẩn, viết <span class="tex-inline" data-tex="\Sigma X = 0">ΣX = 0</span>, <span class="tex-inline" data-tex="\Sigma Y = 0">ΣY = 0</span>, phương trình mômen, tính phản lực, kiểm tra, kết luận) –
-                  xem ở mục <a href="#tu-tao">Tự tạo bài toán</a>.</p>
+                <p>Kết thúc giai đoạn <strong>nhận dạng bài toán</strong>. Bấm Tiếp để sang giai đoạn <strong>lập và giải phương trình</strong>
+                  với số liệu của ví dụ: <strong>L = 7 m</strong>, <strong>AC = 3 m</strong>, <strong>P = 14 kN</strong> hướng xuống.</p>
+              </li>
+              <li class="step" data-step="6">
+                <h3>Bước 6. Đếm số ẩn</h3>
+                <p>Ví dụ có số: dầm dài <strong>L = 7 m</strong>, lực <strong class="txt-blue">P = 14 kN</strong> đặt tại C cách A <strong>3 m</strong>.</p>
+                <p>Các ẩn: <strong class="txt-red">X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub></strong>. Hệ lực phẳng bất kỳ có ba phương trình cân bằng:
+                  <span class="tex-inline" data-tex="\Sigma X = 0">ΣX = 0</span>, <span class="tex-inline" data-tex="\Sigma Y = 0">ΣY = 0</span>, <span class="tex-inline" data-tex="\Sigma m = 0">Σm = 0</span>.
+                  Với cách đặt liên kết của dầm này, ba phương trình độc lập nên tìm được cả ba ẩn.</p>
+                <details class="more-box"><summary>Mở rộng: khi nào ba phương trình chưa đủ?</summary>
+                  <p>Số phương trình bằng số ẩn chưa chắc đã giải được. Nếu các phản lực song song với nhau hoặc cùng đi qua một điểm, các phương trình không còn độc lập và hệ liên kết không giữ được dầm (hệ biến hình). Các dầm trong bài học này đều được giữ chắc.</p>
+                </details>
+              </li>
+              <li class="step" data-step="7">
+                <h3>Bước 7. Chọn phương trình để tìm Y<sub>B</sub></h3>
+                <p>Lấy mômen tại <strong>A</strong> (vòng tròn trên hình): X<sub>A</sub> và Y<sub>A</sub> đi qua A nên không tạo mômen. Phương trình <span class="tex-inline" data-tex="\Sigma m_A = 0">Σm_A = 0</span> chỉ còn một ẩn Y<sub>B</sub>.</p>
+                <p>Cánh tay đòn là khoảng cách vuông góc từ A đến giá lực: P cách A <strong>3 m</strong>, Y<sub>B</sub> cách A <strong>7 m</strong>.</p>
+              </li>
+              <li class="step" data-step="8">
+                <h3>Bước 8. Xác định dấu mômen</h3>
+                <p>Quy ước: mômen ngược chiều kim đồng hồ là (+).</p>
+                <ul>
+                  <li><strong class="txt-blue">P</strong> hướng xuống, nằm bên phải A: làm dầm quay <strong>cùng chiều kim đồng hồ</strong> quanh A → <strong>(−) P·3</strong>.</li>
+                  <li><strong class="txt-red">Y<sub>B</sub></strong> hướng lên, nằm bên phải A: làm dầm quay ngược chiều kim đồng hồ → <strong>(+) Y<sub>B</sub>·7</strong>.</li>
+                </ul>
+              </li>
+              <li class="step" data-step="9">
+                <h3>Bước 9. Lập phương trình và giải tìm Y<sub>B</sub></h3>
+                <p><span class="tex-inline" data-tex="\Sigma m_A = 0:\; -P\cdot 3 + Y_B\cdot 7 = 0">Σm_A = 0: −P·3 + Y_B·7 = 0</span></p>
+                <p><span class="tex-inline" data-tex="Y_B = \dfrac{14\cdot 3}{7} = 6\ \text{kN}">Y_B = 14·3/7 = 6 kN</span></p>
+              </li>
+              <li class="step" data-step="10">
+                <h3>Bước 10. Tìm Y<sub>A</sub> và X<sub>A</sub></h3>
+                <p><span class="tex-inline" data-tex="\Sigma Y = 0:\; Y_A + Y_B - P = 0 \Rightarrow Y_A = 14 - 6 = 8\ \text{kN}">ΣY = 0: Y_A + Y_B − P = 0 ⇒ Y_A = 14 − 6 = 8 kN</span></p>
+                <p><span class="tex-inline" data-tex="\Sigma X = 0:\; X_A = 0">ΣX = 0: X_A = 0</span> vì không có lực nằm ngang.</p>
+              </li>
+              <li class="step" data-step="11">
+                <h3>Bước 11. Kiểm tra kết quả</h3>
+                <p>Dùng một phương trình chưa dùng: lấy mômen tại <strong>B</strong> (vòng tròn trên hình).</p>
+                <p><span class="tex-inline" data-tex="\Sigma m_B = -Y_A\cdot 7 + P\cdot 4 = -8\cdot 7 + 14\cdot 4 = -56 + 56 = 0">Σm_B = −Y_A·7 + P·4 = −56 + 56 = 0</span> ✔</p>
+              </li>
+              <li class="step" data-step="12">
+                <h3>Bước 12. Ý nghĩa dấu và kết luận</h3>
+                <p>Y<sub>A</sub> = 8 kN và Y<sub>B</sub> = 6 kN đều <strong>dương</strong>: chiều thật đúng chiều giả định (hướng lên). Nếu ra số âm, chiều thật ngược chiều đã vẽ, nhưng vẫn ghi số âm khi thay vào phương trình khác.</p>
+                <p><strong>Kết luận:</strong> X<sub>A</sub> = 0; Y<sub>A</sub> = 8 kN; Y<sub>B</sub> = 6 kN. Gối A gần lực hơn nên chịu nhiều hơn.</p>
               </li>
             </ol>
 
             <div class="step-controls">
               <button type="button" class="btn btn-outline" id="step-prev">← Trước</button>
-              <span class="step-counter" id="step-counter" aria-live="polite">Bước 1 / 5</span>
+              <span class="step-counter" id="step-counter" aria-live="polite">Bước 1 / 12</span>
               <button type="button" class="btn" id="step-next">Tiếp →</button>
             </div>
           </div>
         </div>
         <div class="example-continue">
-          <p>Đã nhận dạng xong? Sang giai đoạn 2: lập và giải phương trình cho chính dầm này.
-            Ví dụ không cho số nên công cụ dùng số thử: <strong>L = 7 m</strong>, <strong>AC = 3 m</strong>, <strong>P = 14 kN</strong> hướng xuống, không có mômen tập trung.</p>
-          <button type="button" class="btn" id="btn-continue-example">Giải tiếp ví dụ này →</button>
+          <p>Học xong 12 bước? Sang tab Làm bài để tự giải lại dầm này (L = 7 m, AC = 3 m, P = 14 kN): nhập phản lực, bí thì bấm Gợi ý.</p>
+          <button type="button" class="btn" id="btn-continue-example">Tự giải lại ví dụ này →</button>
         </div>
       </div>
     </section>
