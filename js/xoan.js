@@ -2227,6 +2227,8 @@ function buildGuide(res, pts) {
       modeButtons.forEach(function (b) { b.disabled = true; });
       svg.classList.add("is-stale");
       stale.hidden = false;
+      // D6 (rà soát lần 5, trang 7): bỏ dòng "Đã vẽ…" của lần vẽ trước, để không cùng lúc báo "đã vẽ" và "vẽ lại" trên hình cũ
+      setMessage("", "");
     }
 
     function svgWidth() {

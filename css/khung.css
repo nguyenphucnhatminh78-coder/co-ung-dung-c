@@ -1470,3 +1470,8 @@ table.is-cards tfoot th {
   color: var(--muted);
   font-size: var(--fs-sm);
 }
+
+/* D6 (rà soát lần 5, trang 6): điểm dừng cuộn theo chiều cao thật của đầu trang + thanh tab (js/main.js đo --bars-h), thêm 16 px */
+html:has(main.khung) {
+  scroll-padding-top: calc(var(--bars-h, 106px) + 16px);
+}

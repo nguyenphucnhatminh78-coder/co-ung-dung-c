@@ -35,7 +35,9 @@
     return "\\text{" + s.replace(/[\\{}$&#%^_~]/g, "") + "}";
   }
 
-  function makeSym(tex, plain) {
+  /* D6 (rà soát lần 5, trang 6): trong nút, nhãn hoặc ô chọn, trình đọc màn hình đọc KaTeX thành chuỗi rỗng ("P, , ,").
+   * Ẩn phần KaTeX khỏi cây trợ năng và thêm chữ đọc được (chỉ số dưới tách bằng dấu cách: "X A", "tau max"). */
+  function makeSym(tex, plain, read) {
     var span = document.createElement("span");
     span.className = "sym";
     span.setAttribute("data-sym", plain);
@@ -44,6 +46,12 @@
     } catch (e) {
       return null;
     }
+    var k = span.firstChild;
+    if (k && k.setAttribute) k.setAttribute("aria-hidden", "true");
+    var sr = document.createElement("span");
+    sr.className = "visually-hidden";
+    sr.textContent = read || plain;
+    span.appendChild(sr);
     return span;
   }
 
@@ -64,7 +72,7 @@
       var core = m[3] ? "\\lbrack " + GREEK[m[3]] + "\\rbrack" : (m[4] ? GREEK[m[4]] + " " : "") + texChar(m[5]);
       var tex = (m[2] ? m[2] + "\\cdot " : "") + core + "_{" + texSub(subText) + "}";
       var used = m[0].length - m[1].length;
-      var span = makeSym(tex, m[0].slice(m[1].length) + subText);
+      var span = makeSym(tex, m[0].slice(m[1].length) + subText, m[0].slice(m[1].length) + " " + subText);
       if (!span) return;
       prev.data = prev.data.slice(0, prev.data.length - used);
       sub.parentNode.replaceChild(span, sub);
@@ -86,7 +94,7 @@
     if (!ann) return false;
     var tex = pair[1] + ann.textContent + pair[2] + "_{" + texSub(subText) + "}";
     var plain = pair[0] + inner.getAttribute("data-sym") + close + subText;
-    var span = makeSym(tex, plain);
+    var span = makeSym(tex, plain, pair[0] + (inner.querySelector(".visually-hidden") || {}).textContent + close + " " + subText);
     if (!span) return false;
     before.data = before.data.slice(0, -1);
     inner.parentNode.removeChild(prev);
