@@ -1313,5 +1313,9 @@ table.is-cards tfoot th {
 .sign-mod,
 .sign-table-mini .sign-mod { font-size: var(--fs-sm); }
 /* Vùng bấm ở chân trang tối thiểu 44 px (mục XI.5) */
-.footer-nav a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
+.footer-nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .brand { min-height: 44px; }
+@media (max-width: 700px) {
+  .footer-nav ul { gap: 0 12px; margin-bottom: 0; }
+  .site-footer { padding: 8px 0 16px; }
+}

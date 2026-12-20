@@ -656,3 +656,4 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Địa chỉ cũ `#tu-tao…`, `#tu-luyen` mở tab Làm bài; `#huong-dan` mở tab Học.
   - Màu phản lực trên hình: giữ **đỏ** như tập bài giảng (giảng viên chọn ngày 20/12, "cho dễ thấy"), dù quy ước chung của khung là xanh = (+), đỏ = (−).
   - Hiệu chỉnh 20/12 (HANDOFF mục 14): câu hỏi trong thẻ học theo trình tự Quan sát → Dự đoán → Trả lời → Phản hồi → Hiện minh họa → Giải thích; quy tắc và hình của bước chỉ hiện sau khi trả lời đúng; mỗi phương án sai có nhận xét riêng; thứ tự phương án đảo theo lượt, chấm theo mã phương án. Trang chủ đầu trang navy, hình máy nén 3 cách nhìn, 4 chương lưới 2 × 2.
+  - Hiệu chỉnh chuyên sâu 20/12 (HANDOFF mục 15): ở Tự làm, hình chỉ có đề (vật, liên kết, ngoại lực, kích thước); kết quả hiện theo phần em đã làm đúng hết hoặc khi bấm Xem đáp số. Không đổi ký hiệu, quy ước dấu hay phạm vi công cụ. Bảng kết quả trên điện thoại hiện thành thẻ (cùng số liệu của bảng).
