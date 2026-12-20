@@ -307,7 +307,7 @@
 }
 
 /* Từ 1100 px: hình bên trái (dính khi cuộn), thẻ học hoặc lời giải bên phải */
-@media (min-width: 1100px) {
+@media (min-width: 1000px) {
   .khung .tool {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -854,7 +854,7 @@
 
 /* Khi mở phần tự tạo bài toán trên máy tính: công cụ dùng cả bề ngang (ô nhập bên trái, hình bên phải),
    lời giải xuống dưới; hình không bị ép vào cột hẹp */
-@media (min-width: 1100px) {
+@media (min-width: 1000px) {
   .khung .tool:has(> .builder:not(.is-try)) {
     display: block;
   }

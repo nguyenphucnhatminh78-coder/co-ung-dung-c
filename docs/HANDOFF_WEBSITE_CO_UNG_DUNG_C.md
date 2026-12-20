@@ -387,3 +387,16 @@ Trình tự mỗi bước, giữ như các phiên trước:
   - Tab Làm bài khi mở lời giải đầy đủ còn dài (Tĩnh học khoảng 5,7 màn hình ở 390 px) vì lời giải có nhiều bước.
   - Câu khởi động của Uốn và một số giải thích trong lời giải dài hơn 2 dòng trên điện thoại.
   - Tiến độ trên trang chủ chỉ đếm bài tự luyện đã kiểm tra; số thẻ đã học ở tab Học chưa được lưu.
+
+## 14. Hiệu chỉnh "thẩm mỹ bản cũ + sư phạm bản mới" (nhánh `khung-moi`, 20/12/2026, chưa lên main)
+
+- Sao lưu bản khung mới trước vòng này: nhánh `claude/web-tham-my-ygzx7y-sao-luu-khung-moi-1` (773217d). Bản xem thử cũ (công khai) giữ nguyên để đối chiếu; vòng này dùng bản xem thử mới, riêng tư.
+- Trang chủ: đầu trang navy có lưới bản vẽ nhẹ, hai cột; hình SVG máy nén kín đặt giữa dầm hai gối (gối cố định A, gối di động B) với 3 cách nhìn do người học bấm: Thực tế → Sơ đồ tính (P giữa nhịp, Y<sub>A</sub>, Y<sub>B</sub> = ?) → Biến dạng (đường đàn hồi, ghi "vẽ phóng đại"). Không có chuyển động tự chạy. Nút "Bắt đầu học" (có tiến độ thì "Học tiếp · Chương N") và "Khám phá 4 chương". Bốn chương lưới 2 × 2 (điện thoại một cột), mỗi thẻ hình nl-*.svg cùng bộ, câu hỏi, thanh tiến độ, "Vào học →".
+- Không lộ đáp án: trước khi trả lời, tiêu đề bước trung tính, chưa hiện dòng quy tắc, hình giữ như bước trước (Kéo – nén, Xoắn bước 1: chưa ghi "Đầu tự do", "Ngàm", chưa vẽ chiều vẽ; Tĩnh học: chưa tô sáng, chưa vẽ phản lực; Uốn: chưa hiện phản lực hay biểu đồ của bước). Trả lời đúng mới hiện quy tắc, giải thích và hình của bước.
+- Câu hỏi: mỗi phương án sai có nhận xét riêng; thứ tự phương án đảo theo lượt (hạt giống ngẫu nhiên khi mở trang), giữ nguyên trong lượt; chấm theo mã phương án; không đảo phương án là số (1, 2, 3).
+- Sửa lỗi mất hướng dẫn và dữ kiện: vẽ lại sơ đồ (Vẽ sơ đồ, Ví dụ mẫu, Đề ngẫu nhiên) dựng lại hướng dẫn hoặc lời giải của tab đang mở theo dữ kiện mới; chuyển tab không nạp lại ví dụ mẫu. Lực (mômen) đặt ngay tại đầu tự do: thẻ bước 3 (Xoắn bước 4) hỏi riêng tình huống này; tiêu đề bước và dòng kiểm tra trong lời giải không còn ghi "tại đầu tự do N<sub>z</sub> = 0".
+- Giao diện chương: nút "Tự tạo bài toán" ở góc trên hình (bỏ dải thông báo); bớt khung lồng nhau; đầu trang chương gọn hơn; từ 1000 px hình và thẻ học hai cột; mở phần tự tạo thì công cụ dùng cả bề ngang.
+- Trình chiếu: nút "Hiện đáp án" (chỉ hiện ở chế độ trình chiếu), phím Esc thoát, ← → chuyển bước kể cả khi thanh Trước/Tiếp ở ngoài màn hình; thanh Trước/Tiếp dính đáy màn hình.
+- Chuyên môn: bước "Đếm số ẩn" của Tĩnh học ghi rõ ba phương trình độc lập với cách đặt liên kết của dầm; phần mở rộng nói khi nào 3 phương trình chưa đủ (phản lực song song hoặc đồng quy).
+- Kiểm tra: 3 bộ kiểm thử đạt; chấm điểm 34 bài 0 lỗi; đáp số 39 bài không đổi so với main; html-validate, stylelint sạch; 7 cỡ màn hình (360, 390, 768, 1024, 1366×768, 1440×900, 1920×1080) không cuộn ngang, không lỗi console.
+- Còn hạn chế: hình kỹ thuật chưa được vẽ lại toàn bộ (mục 8 của yêu cầu); chữ trên hình ở điện thoại khoảng 11–12 px; tab Làm bài Tĩnh học khi xem giải còn dài; tiến độ chỉ đếm bài tự luyện.
