@@ -862,7 +862,9 @@ function buildGuide(r) {
     // Hình đề (bài tập): không có phản lực, biểu đồ nên kéo đường kích thước lên sát dầm
     // (chừa chỗ khi có mômen vẽ dưới dầm)
     var compactDY = 0;
-    if (view.compact) {
+    // Hiệu chỉnh 20/12 (mục XI.3): chưa hiện phản lực và biểu đồ (Tự làm, bước đầu) thì đường kích thước cũng sát dầm
+    var tight = view.compact || (!showR && !showQ && !showM);
+    if (tight) {
       var below0 = mLay.some(function (m) { return m && m.below; });
       compactDY = BY + (below0 ? 92 : 62);
       H = compactDY + 24;
@@ -874,7 +876,7 @@ function buildGuide(r) {
     var PL = window.TikzVe.placer(W);
     var labs = [];
     function lab(cands, str, cls, prio) { labs.push({ cands: cands, str: str, cls: cls, prio: prio, n: labs.length }); }
-    var DYb = view.compact ? compactDY : BY + 108;
+    var DYb = tight ? compactDY : BY + 108;
     PL.block(0, DYb - 16, W, DYb + 24);
     PL.block(X0, BY - 4, X1, BY + 4);
     // Dầm
@@ -1038,7 +1040,7 @@ function buildGuide(r) {
       });
     }
     // Tên điểm, kích thước
-    var DY = view.compact ? compactDY : BY + 108;
+    var DY = tight ? compactDY : BY + 108;
     // Tên điểm: chỗ đặt theo quy tắc cũ là lựa chọn đầu; vướng gối, mũi tên, chữ khác thì thử dưới dầm hai bên,
     // xa hơn, rồi phía trên dầm
     var nmAlt = function (x) {

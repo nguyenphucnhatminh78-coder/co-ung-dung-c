@@ -701,6 +701,8 @@ window.Predict = (function () {
         fb.innerHTML = (o.ok ? "✔ " : "✘ ") + o.fb;
         fb.className = "predict-fb " + (o.ok ? "is-ok" : "is-bad");
         if (o.ok) open();
+        var sb = box.querySelector(".predict-show");
+        if (o.ok && sb) { sb.textContent = "Đã hiện đáp án"; sb.disabled = true; }
       });
     });
     if (skip) skip.addEventListener("click", open);
@@ -708,7 +710,11 @@ window.Predict = (function () {
     if (show) show.addEventListener("click", function () {
       var ok = Array.prototype.filter.call(opts, function (x) { return ask.opts[Number(x.getAttribute("data-i"))].ok; })[0];
       if (ok) ok.click();
+      // Hiệu chỉnh 20/12 (mục XI.7): đã hiện đáp án thì nút đổi trạng thái, không bấm lại
+      show.textContent = "Đã hiện đáp án";
+      show.disabled = true;
     });
+    if (seen && show) { show.textContent = "Đã hiện đáp án"; show.disabled = true; }
     if (hintBtn) hintBtn.addEventListener("click", function () {
       if (level >= ask.hints.length) return;
       var li = document.createElement("li");

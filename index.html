@@ -97,19 +97,26 @@
                 <circle cx="423" cy="228.5" r="4" fill="#fff" stroke="#2b3442" stroke-width="1.4"/><circle cx="437" cy="228.5" r="4" fill="#fff" stroke="#2b3442" stroke-width="1.4"/>
                 <rect x="408" y="232.5" width="44" height="8" fill="url(#h2-hatch)"/><line x1="408" y1="232.5" x2="452" y2="232.5" stroke="#2b3442" stroke-width="1.6"/>
                 <circle cx="430" cy="206" r="3" fill="#fff" stroke="#2b3442" stroke-width="1.4"/>
-                <text x="66" y="186" class="h2-pt">A</text><text x="442" y="186" class="h2-pt">B</text>
               </g>
+              <g class="h2-pts"><text x="66" y="186" class="h2-pt">A</text><text x="442" y="186" class="h2-pt">B</text></g>
 
               <!-- Sơ đồ tính: máy nén thay bằng lực tập trung P giữa nhịp; phản lực chưa biết -->
               <g class="h2-load">
                 <line x1="260" y1="104" x2="260" y2="192" stroke="#005ac8" stroke-width="2.6" marker-end="url(#h2-load)"/>
                 <text x="238" y="124" class="h2-sym h2-blue">P</text>
               </g>
+              <!-- Sơ đồ tính sau khi giải phóng liên kết (hiệu chỉnh 20/12): bỏ ký hiệu gối, phản lực đặt ngay tại A, B trên dầm.
+                   Gối cố định A có X_A, Y_A; gối di động B có Y_B. Không có tải ngang nên X_A = 0 (ghi rõ trên hình). -->
               <g class="h2-model">
-                <line x1="90" y1="292" x2="90" y2="246" stroke="#cd1e1e" stroke-width="2.6" marker-end="url(#h2-react)"/>
-                <line x1="430" y1="292" x2="430" y2="248" stroke="#cd1e1e" stroke-width="2.6" marker-end="url(#h2-react)"/>
-                <text x="100" y="284" class="h2-sym h2-red">Y<tspan class="h2-sub" dy="4">A</tspan><tspan dy="-4"> = ?</tspan></text>
-                <text x="364" y="284" class="h2-sym h2-red">Y<tspan class="h2-sub" dy="4">B</tspan><tspan dy="-4"> = ?</tspan></text>
+                <circle cx="90" cy="200" r="3.2" fill="#fff" stroke="#2b3442" stroke-width="1.4"/>
+                <circle cx="430" cy="200" r="3.2" fill="#fff" stroke="#2b3442" stroke-width="1.4"/>
+                <line x1="90" y1="262" x2="90" y2="210" stroke="#cd1e1e" stroke-width="2.6" marker-end="url(#h2-react)"/>
+                <line x1="430" y1="262" x2="430" y2="210" stroke="#cd1e1e" stroke-width="2.6" marker-end="url(#h2-react)"/>
+                <line x1="14" y1="200" x2="52" y2="200" stroke="#cd1e1e" stroke-width="2.6" marker-end="url(#h2-react)"/>
+                <text x="12" y="186" class="h2-sym h2-red">X<tspan class="h2-sub" dy="4">A</tspan></text>
+                <text x="100" y="258" class="h2-sym h2-red">Y<tspan class="h2-sub" dy="4">A</tspan><tspan dy="-4"> = ?</tspan></text>
+                <text x="350" y="258" class="h2-sym h2-red">Y<tspan class="h2-sub" dy="4">B</tspan><tspan dy="-4"> = ?</tspan></text>
+                <text x="260" y="290" class="h2-note h2-mid">Không có tải ngang nên X<tspan class="h2-sub" dy="3">A</tspan><tspan dy="-3"> = 0</tspan></text>
               </g>
 
               <!-- Biến dạng: đường đàn hồi (vẽ phóng đại) -->

@@ -585,7 +585,8 @@
 }
 
 .hero2-fig[data-state="so-do"] .h2-comp,
-.hero2-fig[data-state="bien-dang"] .h2-comp {
+.hero2-fig[data-state="bien-dang"] .h2-comp,
+.hero2-fig[data-state="so-do"] .h2-sup {
   display: none;
 }
 
@@ -1307,3 +1308,10 @@ table.is-cards tfoot th {
 @media (max-width: 480px) {
   .on-cb-body { grid-template-columns: 1fr; }
 }
+
+/* Hiệu chỉnh 20/12 (mục XI.4): tên chương trong bảng quy ước dấu không dưới 14 px */
+.sign-mod,
+.sign-table-mini .sign-mod { font-size: var(--fs-sm); }
+/* Vùng bấm ở chân trang tối thiểu 44 px (mục XI.5) */
+.footer-nav a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
+.brand { min-height: 44px; }

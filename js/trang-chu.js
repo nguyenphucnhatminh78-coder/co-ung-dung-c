@@ -41,7 +41,7 @@
   /* Hình đầu trang: ba cách nhìn cùng một dầm (Thực tế → Sơ đồ tính → Biến dạng). Chỉ đổi khi người học bấm, không chạy hiệu ứng liên tục. */
   var CAP = {
     "thuc-te": "Máy nén đặt giữa dầm; dầm tựa trên gối cố định A và gối di động B.",
-    "so-do": "Sơ đồ tính: máy nén thay bằng lực P đặt giữa nhịp. Phản lực Y<sub>A</sub>, Y<sub>B</sub> là ẩn, tìm ở chương Tĩnh học.",
+    "so-do": "Sơ đồ tính sau khi giải phóng liên kết: máy nén thay bằng lực P giữa nhịp, gối A thay bằng X<sub>A</sub>, Y<sub>A</sub>, gối B thay bằng Y<sub>B</sub>. Không có tải ngang nên X<sub>A</sub> = 0; Y<sub>A</sub>, Y<sub>B</sub> tìm ở chương Tĩnh học.",
     "bien-dang": "Dưới tác dụng của P, dầm bị uốn. Chương Uốn kiểm tra dầm có đủ bền hay không."
   };
   document.addEventListener("DOMContentLoaded", function () {
