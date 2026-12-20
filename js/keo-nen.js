@@ -1734,11 +1734,23 @@ function buildGuide(res, pts) {
         return "<li>Tại x = " + fmt(j.x) + " m: " + who + " → bước nhảy " + fmtS(j.delta) + " kN" +
           (j.loads.length > 1 ? " (tổng đại số)" : "") + ": " + fmt(j.from) + " → " + fmt(j.to) + " kN</li>";
       }).join("");
+      // Hiệu chỉnh 20/12 (mục VI): kết quả chính một dòng ở trên; các bước giải mở lần lượt (js/khung.js dựng nút Bước tiếp)
+      var pts0 = currentPoints(), groups = { keo: [], nen: [] }, nMax = 0, nAt = [];
+      res.segments.forEach(function (sg) {
+        var nm = segName(pts0, sg.x0, sg.x1), a = Math.abs(sg.n0);
+        if (sg.n0 > EPS) groups.keo.push(nm); else if (sg.n0 < -EPS) groups.nen.push(nm);
+        if (a > nMax + EPS) { nMax = a; nAt = [nm]; } else if (Math.abs(a - nMax) <= EPS && a > EPS) nAt.push(nm);
+      });
+      var mainHtml = "<p class=\"sol-main\">" + (groups.keo.length ? "Đoạn chịu kéo: <strong>" + groups.keo.join(", ") + "</strong>. " : "") +
+        (groups.nen.length ? "Đoạn chịu nén: <strong>" + groups.nen.join(", ") + "</strong>. " : "") +
+        "|" + NZ + "|<sub>max</sub> = <strong>" + fmt(nMax) + " kN</strong>" + (nAt.length ? " (đoạn " + nAt.join(", ") + ")" : "") + ".</p>";
       panel.innerHTML =
-        "<div class=\"solution-block\"><h3>Kết quả biểu đồ " + NZ + "</h3>" +
+        "<div class=\"solution-block\"><h3>Kết quả biểu đồ " + NZ + "</h3>" + mainHtml +
+        "<h4>Các bước nhảy (vẽ từ đầu tự do đến ngàm)</h4><ul class=\"guide-list\">" + jumpsHtml + "</ul>" +
+        "<h4>Bảng " + NZ + " từng đoạn</h4>" +
         "<div class=\"table-wrap\"><table class=\"summary-table nz-table\"><thead><tr><th scope=\"col\">Đoạn</th><th scope=\"col\">x (m)</th>" +
         "<th scope=\"col\">" + NZ + " (kN)</th><th scope=\"col\">Trạng thái</th></tr></thead><tbody>" + rowsHtml + "</tbody></table></div>" +
-        "<h4>Các bước nhảy (vẽ từ đầu tự do đến ngàm)</h4><ul class=\"guide-list\">" + jumpsHtml + "</ul>" +
+        "<h4>Kiểm tra biểu đồ</h4>" +
         "<p class=\"check-ok\">✔ Khởi đầu tại trục: trước bước nhảy đầu tiên, giá trị bằng 0 (có lực ngay tại đầu tự do thì " + NZ + " nhảy ngay tại đó).<br>✔ Kết thúc tại trục. " +
         "Tại cuối thanh, biểu đồ trở về trục theo quy tắc của phương pháp vẽ nhanh.</p></div>";
       panel.hidden = false;

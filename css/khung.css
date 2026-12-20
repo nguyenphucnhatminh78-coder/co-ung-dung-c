@@ -344,9 +344,10 @@
 }
 
 /* Tĩnh học, công tắc Tự làm: ẩn hệ phương trình viết sẵn, lời giải mở từng bước */
-.khung .solution.is-self > .solution-block:first-child {
+.khung .solution.is-self > .solution-block:has(#equations) {
   display: none;
 }
+.khung .tinh-self[hidden] { display: none; }
 
 .tra-scope {
   margin: 16px 0 0;
@@ -1150,3 +1151,82 @@ table.is-cards tfoot th {
 }
 
 .table-wrap:has(> table.is-cards) { border: 0; background: none; box-shadow: none; }
+
+/* ===== Xem giải: lời giải mở từng bước (hiệu chỉnh chuyên sâu 20/12, mục VI) ===== */
+.khung .sol-main {
+  margin: 4px 0 8px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--c-primary);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface));
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}
+.khung .sol-steps { display: grid; gap: 8px; margin-top: 8px; }
+.khung .sol-step {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.khung .sol-step > summary {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--ink);
+}
+.khung .sol-step-no {
+  flex: none;
+  color: var(--c-primary);
+  font-size: var(--fs-sm);
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+.khung .sol-step-body { padding: 0 16px 12px; }
+.khung .sol-step-body > :first-child { margin-top: 0; }
+.khung .sol-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.khung .sol-controls .btn { min-height: 44px; }
+.khung .sol-controls .sol-next { flex: 1 1 100%; }
+.khung .sol-controls .sol-all,
+.khung .sol-controls .sol-fold { flex: 1 1 0; }
+
+/* Điện thoại: chương trước / sau nằm cạnh nhau, gọn hơn (hiệu chỉnh 20/12, mục VI: bớt chiều cao trang) */
+@media (max-width: 700px) {
+  .khung ~ .chapter-nav,
+  .chapter-nav { padding: 16px 0 24px; }
+  .chapter-nav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .chapter-link { min-height: 44px; padding: 10px 12px; }
+  .chapter-link.is-next { grid-column: 2; }
+  .chapter-link.is-home { grid-column: 1; }
+  .chapter-link strong { font-size: var(--fs-md); }
+  .khung .sol-controls .btn { padding-inline: 12px; font-size: var(--fs-sm); white-space: nowrap; }
+}
+.lt-save[hidden] { display: none; }
+/* Ô chọn đề ở đầu lời giải: dòng chọn đã ghi rõ nội dung, nhãn chỉ còn cho trình đọc màn hình */
+.khung .tb-pick label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .site-footer { padding: 24px 0; }
+}
+.khung .tinh-self { margin-bottom: 16px; }
+.khung .lt-hint-box { margin-top: 8px; }
+.khung .lt-hints { margin: 0 0 8px; padding-left: 0; list-style: none; display: grid; gap: 4px; }
+.khung .lt-hints li {
+  padding: 8px 12px;
+  border-left: 3px solid var(--c-primary);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface));
+  font-size: var(--fs-sm);
+}
+.khung .lt-hint-lv { font-weight: 700; color: var(--c-primary); }
+.khung .lt-hint-btn { min-height: 44px; }

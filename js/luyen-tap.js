@@ -227,8 +227,11 @@
           ? "<select class=\"lt-input\" id=\"" + id + "\"><option value=\"\">— Chọn —</option>" +
             q.choices.map(function (c) { return "<option value=\"" + c.v + "\">" + c.t + "</option>"; }).join("") + "</select>"
           : "<input class=\"lt-input\" id=\"" + id + "\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\">";
+        // Hiệu chỉnh 20/12 (mục IX): ba mức gợi ý cho ô nhập số (nguyên lý → lập phương trình → thay số), mở lần lượt khi em bấm
+        var hints = q.hints && q.hints.length ? "<div class=\"lt-hint-box\"><ol class=\"lt-hints\" id=\"" + id + "-h\" aria-live=\"polite\"></ol>" +
+          "<button type=\"button\" class=\"btn btn-outline btn-small lt-hint-btn\" aria-controls=\"" + id + "-h\">Gợi ý 1/" + q.hints.length + "</button></div>" : "";
         return "<div class=\"field lt-q\" data-j=\"" + j + "\"><label for=\"" + id + "\">" + q.label + (q.unit ? " <span class=\"lt-unit\">(" + q.unit + ")</span>" : "") + "</label>" +
-          "<div class=\"lt-row\">" + input + "<span class=\"lt-mark\" aria-live=\"polite\"></span></div></div>";
+          "<div class=\"lt-row\">" + input + "<span class=\"lt-mark\" aria-live=\"polite\"></span></div>" + hints + "</div>";
       });
       // Rà soát lần 2: ô kết luận đi cặp với ô số mà nó dựa vào (ví dụ σ và "Thỏa/Không thỏa")
       var qs = "";
@@ -274,7 +277,10 @@
       var a = Object.keys(done).filter(function (k) { return done[k]; }).length;
       bar.querySelector(".lt-save-text").innerHTML = "Đã làm đúng trọn <strong>" + a + "/" + list.length + "</strong> bài. " +
         "Bài làm được lưu trên máy này, tải lại trang vẫn còn.";
-      bar.querySelector(".lt-clear").hidden = !Object.keys(loadSaved(store, saveKey)).length;
+      var any = Object.keys(loadSaved(store, saveKey)).length > 0;
+      bar.querySelector(".lt-clear").hidden = !any;
+      // Hiệu chỉnh 20/12: chưa làm bài nào thì chưa cần dòng tiến độ (trang ngắn hơn); làm bài đầu tiên thì dòng này hiện
+      bar.hidden = !any;
     }
     function saveCard(card, checked) {
       if (!store) return;
@@ -318,6 +324,18 @@
         inp.addEventListener("change", onEdit);
       });
       card._clearMarks = clearMarks;
+      card.querySelectorAll(".lt-hint-btn").forEach(function (hb) {
+        var qd = hb.closest(".lt-q"), q = ex.questions[Number(qd.getAttribute("data-j"))], ol = qd.querySelector(".lt-hints"), k = 0;
+        hb.addEventListener("click", function () {
+          if (k >= q.hints.length) return;
+          var li = document.createElement("li");
+          li.innerHTML = "<span class=\"lt-hint-lv\">Gợi ý " + (k + 1) + ":</span> " + q.hints[k];
+          ol.appendChild(li);
+          k++;
+          hb.textContent = k >= q.hints.length ? "Đã xem hết gợi ý" : "Gợi ý tiếp (" + (k + 1) + "/" + q.hints.length + ")";
+          hb.disabled = k >= q.hints.length;
+        });
+      });
       card.querySelector(".lt-check").addEventListener("click", function () {
         var qds = Array.prototype.slice.call(card.querySelectorAll(".lt-q"));
         var raws = [];

@@ -50,7 +50,9 @@
       ensureDrawn();
       var sol = $("solution");
       if (sol) sol.classList.toggle("is-self", m === "self");
-      if (window.TinhTool && window.TinhTool.steps) window.TinhTool.steps(m === "full");
+      // Hiệu chỉnh 20/12 (mục VI): Xem giải cũng mở từng bước (có Xem tất cả, Thu gọn); Tự làm thêm ô nhập phản lực có gợi ý
+      if (window.TinhTool && window.TinhTool.steps) window.TinhTool.steps(false);
+      if (window.TinhTool && window.TinhTool.self) window.TinhTool.self(m === "self");
       return;
     }
     click(P + (m === "self" ? "-btn-self" : "-btn-full"));
@@ -232,6 +234,69 @@
     });
   }
 
+  /* ===== Xem giải: lời giải mở từng bước (hiệu chỉnh chuyên sâu 20/12, mục VI) =====
+   * Lời giải đầy đủ của công cụ (Uốn, Kéo – nén, Xoắn) gồm: tiêu đề, dòng kết quả chính (.sol-main), rồi các mục <h4>.
+   * Mỗi mục thành một bước gập được (<details>); mặc định chỉ mở bước 1. Nút Bước tiếp mở thêm một bước (bước đã xem vẫn giữ),
+   * Xem tất cả mở hết, Thu gọn lời giải gập các bước lại (vẫn bấm mở lại từng bước được). Không cuộn trang khi mở bước. */
+  function stepify(block) {
+    if (!block || block.getAttribute("data-steps")) return;
+    var steps = [], cur = null;
+    Array.prototype.slice.call(block.children).forEach(function (k) {
+      if (k.tagName === "H4") { cur = { h: k, els: [] }; steps.push(cur); }
+      else if (cur) cur.els.push(k);
+    });
+    if (steps.length < 2) return;
+    block.setAttribute("data-steps", "1");
+    var list = document.createElement("div");
+    list.className = "sol-steps";
+    var items = steps.map(function (st, i) {
+      var d = document.createElement("details");
+      d.className = "sol-step";
+      d.open = i === 0;
+      d.hidden = i > 0;
+      var sm = document.createElement("summary");
+      sm.innerHTML = "<span class=\"sol-step-no\">Bước " + (i + 1) + "</span> <span class=\"sol-step-title\">" + st.h.innerHTML + "</span>";
+      d.appendChild(sm);
+      var body = document.createElement("div");
+      body.className = "sol-step-body";
+      st.els.forEach(function (e) { body.appendChild(e); });
+      // Giải thích chuyên sâu (khung "Vì sao…", "Mở rộng") gập sẵn: em mở khi cần
+      Array.prototype.forEach.call(body.querySelectorAll("details"), function (x) { x.open = false; });
+      d.appendChild(body);
+      st.h.parentNode.removeChild(st.h);
+      list.appendChild(d);
+      return d;
+    });
+    block.appendChild(list);
+    var bar = document.createElement("div");
+    bar.className = "sol-controls";
+    bar.innerHTML = "<button type=\"button\" class=\"btn sol-next\"></button>" +
+      "<button type=\"button\" class=\"btn btn-outline sol-all\">Xem tất cả</button>" +
+      "<button type=\"button\" class=\"btn btn-outline sol-fold\">Thu gọn lời giải</button>";
+    block.appendChild(bar);
+    var shown = 1;
+    var next = bar.querySelector(".sol-next"), all = bar.querySelector(".sol-all"), fold = bar.querySelector(".sol-fold");
+    function sync() {
+      items.forEach(function (d, i) { d.hidden = i >= shown; });
+      var done = shown >= items.length;
+      next.disabled = done;
+      all.disabled = done && items.every(function (d) { return d.open; });
+      next.textContent = done ? "Đã xem hết các bước" : "Bước tiếp (" + (shown + 1) + "/" + items.length + ")";
+    }
+    next.addEventListener("click", function () { if (shown < items.length) { items[shown].open = true; shown++; sync(); } });
+    all.addEventListener("click", function () { shown = items.length; items.forEach(function (d) { d.open = true; }); sync(); });
+    fold.addEventListener("click", function () { items.forEach(function (d) { d.open = false; }); sync(); });
+    items.forEach(function (d) { d.addEventListener("toggle", sync); });
+    sync();
+  }
+  function watchFull() {
+    var pn = $(P + "-panel");
+    if (!pn || TINH || typeof MutationObserver === "undefined") return;
+    function run() { if (pressed(P + "-btn-full")) stepify(pn.querySelector(".solution-block")); }
+    new MutationObserver(run).observe(pn, { childList: true });
+    run();
+  }
+
   // Bài tập tự luyện: một ô chọn bài, hiện từng bài một (thay cho danh sách dài nhiều nút)
   function buildPicker() {
     Array.prototype.forEach.call(main.querySelectorAll(".lt-list"), function (list) {
@@ -280,6 +345,7 @@
     setTimeout(function () {
       buildPicker();
       initTinhCards();
+      watchFull();
       show(name);
       if (h && h !== "#lam-bai" && h !== "#tra-cuu" && !/^#tu-tao/.test(h)) {
         var el = document.getElementById(decodeURIComponent(h.slice(1)));

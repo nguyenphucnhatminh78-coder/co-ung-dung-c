@@ -2285,12 +2285,22 @@ function buildGuide(res, pts) {
         return "<li>Tại x = " + fmt(j.x) + " m: " + who + " → bước nhảy " + fmtS(j.delta) + " " + UNIT +
           (j.moments.length > 1 ? " (tổng đại số)" : "") + ": " + fmt(j.from) + " → " + fmt(j.to) + " " + UNIT + "</li>";
       }).join("");
+      // Hiệu chỉnh 20/12 (mục VI): kết quả chính một dòng ở trên; các bước giải mở lần lượt (js/khung.js dựng nút Bước tiếp)
+      var mMax = 0, mAt = [];
+      res.segments.forEach(function (sg, i) {
+        var a = Math.abs(sg.m);
+        if (a > mMax + EPS) { mMax = a; mAt = [names[i]]; } else if (Math.abs(a - mMax) <= EPS && a > EPS) mAt.push(names[i]);
+      });
+      var mainHtml = "<p class=\"sol-main\">|" + MZ + "|<sub>max</sub> = <strong>" + fmt(mMax) + " " + UNIT + "</strong>" + (mAt.length ? " (đoạn " + mAt.join(", ") + ")" : "") +
+        ". Mômen phản lực tại ngàm: <strong>" + fmtS(Math.abs(res.sumExt) < EPS ? 0 : res.reaction) + " " + UNIT + "</strong>.</p>";
       panel.innerHTML =
-        "<div class=\"solution-block\"><h3>Kết quả biểu đồ " + MZ + "</h3>" +
-        "<div class=\"table-wrap\"><table class=\"summary-table nz-table\"><thead><tr><th scope=\"col\">Đoạn</th><th scope=\"col\">x (m)</th>" +
-        "<th scope=\"col\">" + MZ + " (" + UNIT + ")</th><th scope=\"col\">Dấu</th></tr></thead><tbody>" + rowsHtml + "</tbody></table></div>" +
+        "<div class=\"solution-block\"><h3>Kết quả biểu đồ " + MZ + "</h3>" + mainHtml +
         "<h4>Các bước nhảy (vẽ từ trái sang phải)</h4><ul class=\"guide-list\">" + jumpsHtml + "</ul>" +
         "<h4>Tại ngàm</h4>" + reactionText(res) +
+        "<h4>Bảng " + MZ + " từng đoạn</h4>" +
+        "<div class=\"table-wrap\"><table class=\"summary-table nz-table\"><thead><tr><th scope=\"col\">Đoạn</th><th scope=\"col\">x (m)</th>" +
+        "<th scope=\"col\">" + MZ + " (" + UNIT + ")</th><th scope=\"col\">Dấu</th></tr></thead><tbody>" + rowsHtml + "</tbody></table></div>" +
+        "<h4>Kiểm tra biểu đồ</h4>" +
         "<p class=\"check-ok\">✔ Khởi đầu tại trục: trước bước nhảy đầu tiên, giá trị bằng 0 (có mômen ngay tại đầu trái thì " + MZ + " nhảy ngay tại đó).<br>✔ Kết thúc tại trục: tại ngàm biểu đồ trở về trục.</p></div>";
       panel.hidden = false;
     }

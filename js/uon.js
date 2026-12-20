@@ -1626,13 +1626,19 @@ function buildGuide(r) {
           "</td><td>" + shapeQ(sg) + "</td><td>" + fmt(sg.M0) + " → " + fmt(sg.M1) + (sg.zero ? " (cực trị " + fmt(sg.zero.M) + " tại x = " + fmt(sg.zero.x) + " m)" : "") +
           "</td><td>" + shapeM(sg) + "</td></tr>";
       }).join("");
-      panel.innerHTML = "<div class=\"solution-block\"><h3>Kết quả</h3>" +
+      // Hiệu chỉnh 20/12 (mục VI): kết quả chính một dòng ở trên; các bước giải mở lần lượt (js/khung.js dựng nút Bước tiếp)
+      var mainHtml = "<p class=\"sol-main\">" + r.reactions.filter(function (rc) { return rc.kind !== "X"; }).map(function (rc) {
+        return rc.name + " = <strong>" + fmt(rc.value) + (rc.kind === "C" ? " kN·m" : " kN") + "</strong>";
+      }).join(", ") + ". |" + MX + "|<sub>max</sub> = <strong>" + fmt(r.Mmax) + " kN·m</strong>" +
+        (r.MmaxAt.length ? " tại " + r.MmaxAt.map(function (w) { return w.at; }).join(", ") : "") + ".</p>";
+      panel.innerHTML = "<div class=\"solution-block\"><h3>Kết quả</h3>" + mainHtml +
         textbookChips() +
         "<h4>Phản lực liên kết</h4>" + reactionSteps(r) + "<ul class=\"guide-list\">" + r.reactions.map(function (rc) { return "<li>" + reactionLine(rc) + "</li>"; }).join("") + "</ul>" +
         checkStep(r) +
         "<h4>" + QY + " và " + MX + " từng đoạn</h4><div class=\"table-wrap\"><table class=\"summary-table nz-table uon-table\"><thead><tr><th scope=\"col\">Đoạn</th><th scope=\"col\">Dài</th><th scope=\"col\">q</th>" +
         "<th scope=\"col\">" + QY + " (kN)</th><th scope=\"col\">Dạng " + QY + "</th><th scope=\"col\">" + MX + " (kN·m)</th><th scope=\"col\">Dạng " + MX + "</th></tr></thead><tbody>" + segRows + "</tbody></table></div>" +
         "<p class=\"field-note\">Giá trị đầu đoạn lấy ngay bên phải điểm đầu, cuối đoạn lấy ngay bên trái điểm cuối: tại điểm có lực hoặc mômen tập trung, giá trị hai bên khác nhau (bước nhảy).</p>" +
+        "<h4>Mặt cắt nguy hiểm và kiểm tra</h4>" +
         "<p class=\"danger-note\">|" + MX + "|<sub>max</sub> = " + fmt(r.Mmax) + " kN·m" + (r.MmaxAt.length ? " tại " + r.MmaxAt.map(function (w) { return w.at; }).join(", ") : "") + " (mặt cắt nguy hiểm, chấm đỏ trên biểu đồ).</p>" +
         "<p class=\"check-ok\">✔ Biểu đồ " + QY + " và " + MX + " khởi đầu tại trục và kết thúc tại trục.</p></div>";
       panel.hidden = false;
@@ -1693,7 +1699,7 @@ function buildGuide(r) {
     function textbookChips() {
       // Khung mới: một ô chọn đề thay cho 8 nút (ít chỗ bấm hơn trên điện thoại)
       if (document.querySelector(".khung")) {
-        return "<div class=\"tb-pick\"><label for=\"uon-tb-pick\">Chọn đề khác</label><select id=\"uon-tb-pick\"><option value=\"\">— Bài mở đầu hoặc Ví dụ 1–7 của giáo trình —</option>" +
+        return "<div class=\"tb-pick\"><label for=\"uon-tb-pick\">Chọn đề khác</label><select id=\"uon-tb-pick\"><option value=\"\">Chọn đề khác: bài mở đầu, Ví dụ 1–7 giáo trình</option>" +
           TEXTBOOK.map(function (ex, i) { return "<option value=\"" + i + "\">" + ex.label + " · " + ex.note.replace(/<[^>]+>/g, "") + "</option>"; }).join("") + "</select></div>";
       }
       return "<div class=\"tb-examples\"><p class=\"tb-examples-title\">Thử nhanh: bắt đầu từ bài mở đầu, rồi đến Ví dụ 1–7 của giáo trình</p><div class=\"tb-examples-list\">" +
@@ -1970,27 +1976,72 @@ function buildGuide(r) {
     return k;
   }
 
+  /* Ba mức gợi ý (hiệu chỉnh 20/12, mục IX): 1 nguyên lý, 2 lập phương trình, 3 thay số. Mức 3 chưa ghi đáp số của ô. */
+  function loadValues(r) {
+    return r.model.loads.map(function (ld, i) { return loadName(r.model, i) + " = " + fmt(ld.val) + (ld.kind === "P" ? " kN" : ld.kind === "m" ? " kN·m" : " kN/m"); }).join(", ");
+  }
+  function reactionHints(r, rc) {
+    var s = r.model.support, pts = r.points, R = r.reactions;
+    if (s.type === "goi") {
+      // Phản lực tại gối này: lấy mômen tại gối kia (phản lực gối kia đi qua điểm lấy mômen nên không có mặt)
+      var atPin = rc === R[1], p = atPin ? s.roller : s.pin, other = atPin ? s.pin : s.roller;
+      var pName = nameAt(pts, p);
+      var eqx = eqTerms(r, p, { sign: (atPin ? s.pin > s.roller : s.roller > s.pin) ? "+" : "−", text: rc.name + "·" + fmt(Math.abs(other - p)) });
+      var dist = r.model.loads.map(function (ld, i) {
+        var nm = loadName(r.model, i);
+        if (ld.kind === "m") return nm + " là mômen tập trung: cộng thẳng, không nhân khoảng cách";
+        var xc = ld.kind === "q" ? (ld.x + ld.x2) / 2 : ld.x;
+        return (ld.kind === "q" ? "hợp lực " + nm + "·" + fmt(ld.x2 - ld.x) + " đặt giữa đoạn q, " : nm + " ") + "cách " + pName + " " + fmt(Math.abs(xc - p)) + " m";
+      });
+      dist.push(rc.name + " cách " + pName + " " + fmt(Math.abs(other - p)) + " m");
+      return ["Muốn tìm " + rc.name + ", em thử lấy mômen tại " + pName + ": phản lực tại " + pName + " đi qua điểm này nên không có mặt trong phương trình.",
+        "Khoảng cách đến " + pName + ": " + dist.join("; ") + ". Ngược chiều kim đồng hồ ghi (+).",
+        "Σm<sub>" + pName + "</sub> = 0: " + eqx + " = 0, với " + loadValues(r) + "."];
+    }
+    var xf = s.type === "ngam-trai" ? 0 : r.L, fx = nameAt(pts, xf);
+    if (rc.kind === "C") return ["Lấy mômen tại ngàm " + fx + ": " + R[1].name + " đi qua " + fx + " nên không tạo mômen, phương trình chỉ còn ẩn " + rc.name + ".",
+      "Mỗi lực nhân khoảng cách đến " + fx + "; mômen tập trung cộng thẳng. Ngược chiều kim đồng hồ ghi (+).",
+      "Σm<sub>" + fx + "</sub> = 0: " + eqTerms(r, xf, { sign: "+", text: rc.name }) + " = 0, với " + loadValues(r) + "."];
+    return ["Với ngàm, ΣY = 0 chỉ còn một ẩn " + rc.name + ".", "Lực hướng lên ghi (+), hướng xuống ghi (−); lực phân bố q đổi thành hợp lực q·(chiều dài đoạn).",
+      "Cộng các lực đứng (với " + loadValues(r) + ") rồi cho tổng bằng 0."];
+  }
+  function qHints(r, sg, end) {
+    var a = r.points[sg.index], b = r.points[sg.index + 1];
+    var h3 = !end ? "Ngay bên trái " + a.name + ": " + QY + " = " + fmt(a.QL) + " kN; tại " + a.name + " " + QY + " nhảy " + fmtS(clean(a.QR - a.QL)) + " kN."
+      : "Đầu đoạn " + sg.name + ": " + QY + " = " + fmt(sg.Q0) + " kN; trên đoạn dài " + fmt(sg.len) + " m có q = " + fmtS(sg.q) + " kN/m, " + QY + " thay đổi q·" + fmt(sg.len) + ".";
+    return ["Vẽ " + QY + " từ trái sang phải: " + QY + " ngay bên phải một điểm = giá trị ngay bên trái + bước nhảy tại điểm đó.",
+      "Lực tập trung hướng lên làm " + QY + " nhảy lên (+), hướng xuống nhảy xuống (−). Trong đoạn có q, " + QY + " biến thiên bậc nhất; không có q thì không đổi.", h3];
+  }
+  function mHints(r, p, i, side) {
+    var prev = i > 0 ? r.segments[i - 1] : null;
+    var h3 = side === "R" && i > 0 && !near(p.ML, p.MR) ? "Ngay bên trái " + p.name + ": " + MX + " = " + fmt(p.ML) + " kN·m; mômen tập trung tại " + p.name + " làm " + MX + " nhảy " + fmtS(clean(p.MR - p.ML)) + " kN·m."
+      : prev ? MX + " ngay bên phải " + r.points[i - 1].name + " = " + fmt(prev.M0) + " kN·m; diện tích biểu đồ " + QY + " trên đoạn " + prev.name + " = " + fmtS(clean(prev.M1 - prev.M0)) + " kN·m."
+      : MX + " tại đầu dầm bằng 0, trừ khi có mômen tập trung hoặc ngàm tại đó.";
+    return ["Vẽ " + MX + " từ trái sang phải: " + MX + " tại cuối đoạn = " + MX + " tại đầu đoạn + diện tích biểu đồ " + QY + " trên đoạn đó.",
+      "Mômen tập trung cùng chiều kim đồng hồ làm " + MX + " nhảy lên (+), ngược chiều nhảy xuống (−).", h3];
+  }
+
   function selfExercise(r) {
     var qs = [];
     r.reactions.forEach(function (rc) {
       if (rc.kind === "X") return;
       qs.push({ grp: 1, label: rc.name, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.01, tol: 0.005, signCheck: true,
-        hint: "Chưa đúng. Lập phương trình cân bằng mômen (ngược chiều kim đồng hồ dương)." });
+        hint: "Chưa đúng. Lập phương trình cân bằng mômen (ngược chiều kim đồng hồ dương). Bấm Gợi ý nếu cần.", hints: reactionHints(r, rc) });
     });
     r.segments.forEach(function (sg) {
-      if (sg.q === 0) qs.push({ grp: 2, label: QY + " đoạn " + sg.name, unit: "kN", answer: sg.Q0, abs: 0.01, tol: 0.005, signCheck: true });
+      if (sg.q === 0) qs.push({ grp: 2, label: QY + " đoạn " + sg.name, unit: "kN", answer: sg.Q0, abs: 0.01, tol: 0.005, signCheck: true, hints: qHints(r, sg, false) });
       else {
-        qs.push({ grp: 2, label: QY + " đầu đoạn " + sg.name, unit: "kN", answer: sg.Q0, abs: 0.01, tol: 0.005, signCheck: true });
-        qs.push({ grp: 2, label: QY + " cuối đoạn " + sg.name, unit: "kN", answer: sg.Q1, abs: 0.01, tol: 0.005, signCheck: true });
+        qs.push({ grp: 2, label: QY + " đầu đoạn " + sg.name, unit: "kN", answer: sg.Q0, abs: 0.01, tol: 0.005, signCheck: true, hints: qHints(r, sg, false) });
+        qs.push({ grp: 2, label: QY + " cuối đoạn " + sg.name, unit: "kN", answer: sg.Q1, abs: 0.01, tol: 0.005, signCheck: true, hints: qHints(r, sg, true) });
       }
     });
     r.points.forEach(function (p, i) {
       if (i === 0 && Math.abs(p.MR) < 1e-6) return;
       if (i === r.points.length - 1 && Math.abs(p.ML) < 1e-6) return;
-      if (near(p.ML, p.MR)) qs.push({ grp: 3, label: MX + " tại " + p.name, unit: "kN·m", answer: p.ML, abs: 0.01, tol: 0.005, signCheck: true });
+      if (near(p.ML, p.MR)) qs.push({ grp: 3, label: MX + " tại " + p.name, unit: "kN·m", answer: p.ML, abs: 0.01, tol: 0.005, signCheck: true, hints: mHints(r, p, i, "L") });
       else {
-        if (i > 0) qs.push({ grp: 3, label: MX + " ngay bên trái " + p.name, unit: "kN·m", answer: p.ML, abs: 0.01, tol: 0.005, signCheck: true });
-        if (i < r.points.length - 1) qs.push({ grp: 3, label: MX + " ngay bên phải " + p.name, unit: "kN·m", answer: p.MR, abs: 0.01, tol: 0.005, signCheck: true });
+        if (i > 0) qs.push({ grp: 3, label: MX + " ngay bên trái " + p.name, unit: "kN·m", answer: p.ML, abs: 0.01, tol: 0.005, signCheck: true, hints: mHints(r, p, i, "L") });
+        if (i < r.points.length - 1) qs.push({ grp: 3, label: MX + " ngay bên phải " + p.name, unit: "kN·m", answer: p.MR, abs: 0.01, tol: 0.005, signCheck: true, hints: mHints(r, p, i, "R") });
       }
     });
     qs.push({ grp: 4, label: "|" + MX + "|<sub>max</sub>", unit: "kN·m", answer: r.Mmax, abs: 0.01, tol: 0.005 });
