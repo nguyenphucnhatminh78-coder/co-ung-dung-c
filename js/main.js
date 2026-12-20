@@ -619,17 +619,18 @@ document.addEventListener("click", function (e) {
     }
     return null;
   }
+  function chu(el) { return (window.chuDoc ? window.chuDoc(el) : el.textContent).replace(/\s+/g, " ").trim(); }
   function nameOf(box) {
     var t = box.querySelector(".figure-title");
-    if (t && t.textContent.trim()) return t.textContent.trim();
+    if (t && chu(t)) return chu(t);
     var card = box.closest(".lt-card");
     var h = card && card.querySelector(".lt-title, h3, h4");
-    return h ? h.textContent.trim() : "Hình";
+    return h ? chu(h) : "Hình";
   }
   function capOf(im) {
     var f = im.closest("figure");
     var cap = f && f.querySelector("figcaption");
-    return cap && cap.textContent.trim() ? cap.textContent.trim() : "Hình minh họa";
+    return cap && chu(cap) ? chu(cap) : "Hình minh họa";
   }
   function addButtons(root) {
     Array.prototype.forEach.call(root.querySelectorAll(".builder-figure, .lt-figure"), function (box) {

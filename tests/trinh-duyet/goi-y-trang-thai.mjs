@@ -25,7 +25,8 @@ await p.locator('#uon-warm-in').fill('10');await p.click('#uon-warm-go');await p
 const r2=await p.locator('#uon-warm-res').innerText();
 ok("câu 2: nhập 10 có nhận xét riêng (tổng lực đứng chưa đủ, cần phương trình mômen)", /mômen/.test(r2), r2);
 for (let i=0;i<3;i++){await p.click('#uon-warm-hint');await p.waitForTimeout(80);}
-const hs=await p.locator('.warm-hints .lt-hints li').allInnerTexts();
+// D7: công thức viết bằng KaTeX; đọc chữ gốc (data-sym) thay cho phần KaTeX
+const hs=await p.evaluate(()=>[...document.querySelectorAll('.warm-hints .lt-hints li')].map(li=>window.chuDoc(li).replace(/\s+/g,' ')));
 ok("câu 2: ba gợi ý theo ba lần bấm, đúng câu chữ", hs.length===3 && /mômen tại C/.test(hs[0]) && /4 m/.test(hs[1]) && /4 ×[^]*= 20 × 3/.test(hs[2]), JSON.stringify(hs));
 ok("câu 2: gợi ý chưa lộ đáp số", !hs.join(" ").includes("15"));
 await p.click('#uon-warm-hint');await p.waitForTimeout(80);

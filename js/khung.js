@@ -602,7 +602,7 @@
       wrap.innerHTML = "<label for=\"" + id + "\">Chọn bài (" + cards.length + " bài)</label><select id=\"" + id + "\">" +
         cards.map(function (c, i) {
           var h = c.querySelector(".lt-head h3");
-          return "<option value=\"" + i + "\">" + (i + 1) + ". " + (h ? h.textContent : "Bài " + (i + 1)) + "</option>";
+          return "<option value=\"" + i + "\">" + (i + 1) + ". " + (h ? (window.chuDoc ? window.chuDoc(h) : h.textContent) : "Bài " + (i + 1)) + "</option>";
         }).join("") + "</select>";
       list.insertBefore(wrap, cards[0]);
       var sel = wrap.querySelector("select");

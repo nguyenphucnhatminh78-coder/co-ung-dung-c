@@ -156,10 +156,385 @@
     });
   }
 
+  /* 3) D7 (20/12, thầy yêu cầu "latex hết"): cụm công thức trong câu chữ → một khối KaTeX liền.
+   * Ví dụ "ΣY = 0: − P₁ − P₂ + Y_A = 0 ⇒ Y_A = 33 kN", "q = 56·9,81 = 549,36 N/m", "b × h", "P₁", "AB", "(kN)".
+   * Chỉ đổi cách trình bày: chữ số, dấu, đơn vị giữ nguyên từng ký tự (chữ gốc lưu ở data-sym và chữ đọc được).
+   * Ký hiệu đã đổi ở bước 1–2 (.sym) được gộp vào cụm. Phần in đậm toàn công thức được gộp, giữ đậm. */
+  var ATOM = "\uE000";
+  var SUB_MAP = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "ₓ": "x", "ᵧ": "y" };
+  var SUP_MAP = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-" };
+  var UBASE = "(?:kN|MN|MPa|kPa|Pa|kW|kg|cm|mm|m|N|rad|độ|vg|ph|s)[²³⁴]?";
+  var UNIT_SRC = UBASE + "(?:[·/]" + UBASE + ")*";
+  var T = {
+    ws: /[ \u00a0\t]+/y,
+    num: /\d+(?:[.,]\d+)*/y,
+    sup: /[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/y,
+    unit: new RegExp(UNIT_SRC + "(?![\\p{L}\\p{N}])", "yu"),
+    punit: new RegExp("\\((" + UNIT_SRC + ")\\)", "yu"),
+    deg: /°/y,
+    known: /[WJMQN][xyzop](?![\p{L}0-9₀-₉])/yu,
+    idsub: /[A-Za-z][₀-₉ₓᵧ]+(?![\p{L}0-9])/yu,
+    caps: /[A-H]{2}(?![\p{L}0-9₀-₉])/yu,
+    letter: /[A-Za-z](?![\p{L}0-9₀-₉])/yu,
+    greek: new RegExp("[" + GREEK_CHARS + "]", "yu"),
+    atom: /\uE000/y,
+    rel: /[=≈≠≤≥<>⇒→⇔]/y,
+    op: /[+−×·\/±]/y,
+    hyph: /-(?=[ \u00a0\d])/y,
+    open: /[(\[]/y,
+    close: /[)\]]/y,
+    colon: /:/y,
+    root: /[√∛](?=\()/y,
+    fn: /(?:sin|cos|tan|cotg|cot|tg)(?![\p{L}0-9])/yu,
+    unitw: new RegExp("(?:kN|MN|MPa|kPa|kW|cm|mm|rad)[²³⁴]?(?:[·/]" + UBASE + ")*(?![\\p{L}\\p{N}])", "yu")
+  };
+  var FN_TEX = { sin: "\\sin ", cos: "\\cos ", tan: "\\tan ", tg: "\\operatorname{tg} ", cot: "\\cot ", cotg: "\\operatorname{cotg} " };
+  var REL_TEX = { "=": "=", "≈": "\\approx ", "≠": "\\neq ", "≤": "\\le ", "≥": "\\ge ", "<": "<", ">": ">", "⇒": "\\Rightarrow ", "→": "\\rightarrow ", "⇔": "\\Leftrightarrow " };
+  var OP_TEX = { "+": "+", "−": "-", "-": "-", "×": "\\times ", "·": "\\cdot ", "/": "/", "±": "\\pm " };
+  var NUM_ADJ = /^[DdbhPqmLF]$/;
+
+  function supTex(s) {
+    return "^{" + s.split("").map(function (c) { return SUP_MAP[c]; }).join("") + "}";
+  }
+  function unitTex(u, bold) {
+    var out = "";
+    var re = /(kN|MN|MPa|kPa|Pa|kW|kg|cm|mm|m|N|rad|độ|vg|ph|s)([²³⁴]?)|([·/])/g;
+    var m;
+    var f = bold ? "\\mathbf" : "\\mathrm";
+    while ((m = re.exec(u))) {
+      if (m[3]) out += m[3] === "·" ? "{\\cdot}" : "/";
+      else out += (m[1] === "độ" ? "\\text{độ}" : f + "{" + m[1] + "}") + (m[2] ? supTex(m[2]) : "");
+    }
+    return out;
+  }
+  function numTex(s) { return s.replace(/,/g, "{,}"); }
+
+  // Đọc nội dung một khối thành chuỗi: chữ giữ nguyên, ký hiệu KaTeX = ATOM, phần tử khác = ngắt
+  function isAtomEl(el) {
+    return el.classList && (el.classList.contains("sym") || el.classList.contains("math-run") || (el.hasAttribute("data-tex") && el.querySelector(".katex")));
+  }
+  function atomTex(el) {
+    if (el.hasAttribute("data-tex") && !el.classList.contains("sym")) return el.getAttribute("data-tex");
+    var ann = el.querySelector("annotation");
+    return ann ? ann.textContent : null;
+  }
+  function atomPlain(el) { return el.getAttribute("data-sym") || el.getAttribute("data-tex") || ""; }
+  var BOLD = { STRONG: 1, B: 1 };
+  function plainAttrs(el) {
+    for (var i = 0; i < el.attributes.length; i++) if (el.attributes[i].name !== "class") return false;
+    return true;
+  }
+  function flatten(box) {
+    var str = "";
+    var map = [];
+    function addText(node, group) {
+      for (var i = 0; i < node.data.length; i++) { str += node.data.charAt(i); map.push({ node: node, off: i, group: group }); }
+    }
+    function addChild(c, group) {
+      if (c.nodeType === 3) { addText(c, group); return true; }
+      if (c.nodeType !== 1) return true;
+      if (isAtomEl(c)) {
+        var tex = atomTex(c);
+        if (tex == null) return false;
+        str += ATOM; map.push({ node: c, atom: true, tex: tex, plain: atomPlain(c), group: group });
+        return true;
+      }
+      if ((c.tagName === "SUP" || c.tagName === "SUB") && plainAttrs(c) && /^\d{1,2}$/.test(c.textContent)) {
+        var t = c.textContent;
+        var ch = c.tagName === "SUP" ? "⁰¹²³⁴⁵⁶⁷⁸⁹" : "₀₁₂₃₄₅₆₇₈₉";
+        for (var k = 0; k < t.length; k++) { str += ch.charAt(+t.charAt(k)); map.push({ node: c, whole: true, plain: t.charAt(k), group: group }); }
+        return true;
+      }
+      return false;
+    }
+    Array.prototype.forEach.call(box.childNodes, function (c) {
+      if (addChild(c, null)) return;
+      if (BOLD[c.tagName] && plainAttrs(c) && !skipped(c)) {
+        var s0 = str.length;
+        var okAll = Array.prototype.every.call(c.childNodes, function (g) { return g.nodeType === 3 || (g.nodeType === 1 && (isAtomEl(g) || g.tagName === "SUP" || g.tagName === "SUB")); });
+        if (okAll) {
+          var ok = true;
+          Array.prototype.forEach.call(c.childNodes, function (g) { if (ok && !addChild(g, c)) ok = false; });
+          if (ok && allMath(str.slice(s0))) return;
+          str = str.slice(0, s0); map.length = s0;
+        }
+      }
+      str += "\n"; map.push({ node: c, boundary: true });
+    });
+    return { str: str, map: map };
+  }
+
+  function at(re, s, i) { re.lastIndex = i; var m = re.exec(s); return m; }
+  function letterBefore(s, i) { return i > 0 && /[\p{L}\p{N}]/u.test(s.charAt(i - 1)); }
+
+  // Một từ tố tại vị trí i; prev = từ tố đứng trước (cùng cụm) để biết số đứng trước đơn vị
+  function token(s, i, prev, hasRel) {
+    var m;
+    if ((m = at(T.ws, s, i))) return { t: "ws", v: m[0] };
+    if ((m = at(T.atom, s, i))) return { t: "atom", v: m[0] };
+    var afterNum = prev && (prev.t === "num" || prev.t === "sup" || (prev.t === "ws" && prev.p && (prev.p.t === "num" || prev.p.t === "sup")));
+    if (afterNum && (m = at(T.deg, s, i))) return { t: "deg", v: m[0] };
+    if (afterNum && (m = at(T.unit, s, i)) && !(prev.t !== "ws" && /^[a-zA-Z]$/.test(m[0]) && NUM_ADJ.test(m[0]))) return { t: "unit", v: m[0] };
+    if ((m = at(T.num, s, i))) {
+      if (letterBefore(s, i)) return null;
+      return { t: "num", v: m[0] };
+    }
+    if (prev && /^(num|close|id|atom|bar)$/.test(prev.t) && (m = at(T.sup, s, i))) return { t: "sup", v: m[0] };
+    if ((m = at(T.punit, s, i))) return { t: "punit", v: m[0], u: m[1] };
+    if (!letterBefore(s, i) && (m = at(T.unitw, s, i))) return { t: "unit", v: m[0] };
+    if (!letterBefore(s, i) && (m = at(T.fn, s, i))) return { t: "fn", v: m[0] };
+    var adj = prev && prev.t === "num";
+    if (adj) { var ps = prev.p; while (ps && ps.t === "ws") ps = ps.p; if (!ps || !/^(rel|op|open|colon)$/.test(ps.t)) adj = false; }
+    if (prev && prev.t === "num" && !adj && /[A-Za-z]/.test(s.charAt(i))) return null;
+    var idOk = adj ? !/\./.test(prev.v) : !letterBefore(s, i) || (prev && /^(atom|id|sup)$/.test(prev.t));
+    if (idOk && (m = at(T.known, s, i))) return { t: "id", v: m[0], tex: m[0].charAt(0) + "_{" + m[0].charAt(1) + "}" };
+    if (idOk && (m = at(T.idsub, s, i))) return { t: "id", v: m[0], tex: m[0].charAt(0) + "_{" + m[0].slice(1).split("").map(function (c) { return SUB_MAP[c]; }).join("") + "}" };
+    if (idOk && (m = at(T.caps, s, i))) { if (adj) return null; return { t: "id", v: m[0], tex: m[0] }; }
+    if ((m = at(T.greek, s, i))) return { t: "id", v: m[0], tex: GREEK[m[0]] + " " };
+    if (idOk && (m = at(T.letter, s, i))) {
+      if (adj && !NUM_ADJ.test(m[0])) return null;
+      return { t: "id", v: m[0], tex: m[0], lone: true };
+    }
+    if ((m = at(T.rel, s, i))) return { t: "rel", v: m[0] };
+    if ((m = at(T.op, s, i))) return { t: "op", v: m[0] };
+    if ((m = at(T.hyph, s, i)) && (!prev || prev.t === "ws" || prev.t === "rel" || prev.t === "open")) return { t: "op", v: m[0] };
+    if ((m = at(T.root, s, i))) return { t: "root", v: m[0] };
+    if ((m = at(T.open, s, i))) return { t: "open", v: m[0] };
+    if (s.charAt(i) === "|") return { t: "bar", v: "|" };
+    if ((m = at(T.close, s, i))) return { t: "close", v: m[0] };
+    if (hasRel && (m = at(T.colon, s, i))) return { t: "colon", v: m[0] };
+    return null;
+  }
+  function scan(s, i) {
+    var toks = [];
+    var prev = null;
+    var hasRel = false;
+    while (i < s.length) {
+      var k = token(s, i, prev, hasRel);
+      if (!k) break;
+      k.s = i; k.e = i + k.v.length; k.p = prev;
+      if (k.t === "rel") hasRel = true;
+      toks.push(k);
+      prev = k;
+      i = k.e;
+    }
+    return toks;
+  }
+  function allMath(s) {
+    var toks = scan(s, 0);
+    var e = toks.length ? toks[toks.length - 1].e : 0;
+    return e === s.length && /\S/.test(s);
+  }
+
+  var LEAD_OK = { atom: 1, num: 1, id: 1, open: 1, punit: 1, root: 1, fn: 1, unit: 1, bar: 1 };
+  var TAIL_OK = { atom: 1, num: 1, id: 1, close: 1, unit: 1, deg: 1, sup: 1, punit: 1, bar: 1 };
+  // Cắt dấu thừa hai đầu, tách tại ngoặc lẻ; trả về các cụm hợp lệ.
+  // Dấu = ở đầu/cuối cụm đứng cạnh chữ ("Q_y = tổng…", "cuối đoạn = M_x") vẫn viết bằng LaTeX; dấu đứng riêng giữa hai chữ cũng vậy.
+  var OPERAND = /^(num|id|atom|open|punit|root|fn|unit)$/;
+  function refine(toks, out, s) {
+    var a = 0, b = toks.length;
+    var solid = toks.filter(function (k) { return k.t !== "ws"; });
+    if (solid.length === 1 && (solid[0].t === "rel" || (solid[0].t === "op" && /[+−×]/.test(solid[0].v)))) {
+      var k0 = solid[0];
+      if (/\s/.test(s.charAt(k0.s - 1) || " ") && /\s/.test(s.charAt(k0.e) || " ")) out.push([k0]);
+      return;
+    }
+    var later = function (i) { for (var j = i + 1; j < b; j++) if (OPERAND.test(toks[j].t)) return true; return false; };
+    while (a < b && !(LEAD_OK[toks[a].t] || (toks[a].t === "rel" && later(a)) ||
+      (toks[a].t === "op" && /[−\-±+]/.test(toks[a].v) && a + 1 < b && /^(num|id|atom)$/.test(toks[a + 1].t)))) a++;
+    while (b > a && !TAIL_OK[toks[b - 1].t]) {
+      if (toks[b - 1].t === "rel" && b - 1 > a && /^\s*\p{L}/u.test(s.slice(toks[b - 1].e))) break;
+      b--;
+    }
+    toks = toks.slice(a, b);
+    if (!toks.length) return;
+    var depth = [];
+    for (var i = 0; i < toks.length; i++) {
+      if (toks[i].t === "open") depth.push(i);
+      else if (toks[i].t === "close") {
+        if (!depth.length) { refine(toks.slice(0, i), out, s); refine(toks.slice(i + 1), out, s); return; }
+        depth.pop();
+      }
+    }
+    if (depth.length) { var j = depth[0]; refine(toks.slice(0, j), out, s); refine(toks.slice(j + 1), out, s); return; }
+    out.push(toks);
+  }
+  function qualifies(toks, s) {
+    var n = 0, atoms = 0, rel = false, unit = false, id = false;
+    toks.forEach(function (k) {
+      if (k.t === "ws") return;
+      n++;
+      if (k.t === "atom") atoms++;
+      if (k.t === "rel") rel = true;
+      if (k.t === "unit" || k.t === "deg" || k.t === "punit") unit = true;
+      if (k.t === "id" || k.t === "fn") id = true;
+    });
+    if (n === atoms && n <= 1) return false;          // chỉ một ký hiệu đã đổi
+    if (n === 1 && toks[0].t === "id" && toks[0].lone) {
+      var c = toks[0].v, after = s.charAt(toks[0].e), before = s.slice(0, toks[0].s);
+      if (/[a-z]/.test(c) && (after === "." || after === ")") && /(^|[.:;(\n]\s*)$/.test(before)) return false;   // "a. ", "b)": ý của câu hỏi
+      if (/[A-Z]/.test(c) && after === "." && !/\S/.test(before)) return false;  // "A. ..." phương án trắc nghiệm
+      if (/dụng\s*$/.test(before)) return false;                              // tên môn "Cơ ứng dụng C"
+    }
+    var sol = toks.filter(function (k) { return k.t !== "ws"; });
+    if (sol.length === 3 && sol[0].t === "open" && sol[1].t === "op" && sol[2].t === "close") return true;   // (+), (−)
+    if (sol.length === 1 && sol[0].t === "op") return true;                                                   // + đứng giữa hai chữ
+    if (sol.length >= 2 && sol[0].t === "op" && sol[1].t === "num") return true;                               // +10, −20
+    return rel || unit || id || atoms > 0 && n > 1 || toks.some(function (k) { return k.t === "sup"; });
+  }
+
+  function texOf(toks, map) {
+    var out = "";
+    var bold = false;
+    var closers = [];
+    toks.forEach(function (k, i) {
+      var b = !!(map[k.s] && map[k.s].group);
+      if (k.t === "ws") {
+        var p = toks[i - 1], q = toks[i + 1];
+        var solid = function (x) { return x && /^(num|id|atom|close|unit|deg|punit|sup)$/.test(x.t); };
+        if (solid(p) && (solid(q) || (q && q.t === "open")) && !(q.t === "unit")) out += "\\ ";
+        else if (p && p.t === "fn" && q && q.t !== "open") out += " ";
+        return;
+      }
+      if (b !== bold) { out += b ? "\\boldsymbol{" : "}"; bold = b; }
+      switch (k.t) {
+        case "num": out += numTex(k.v); break;
+        case "sup": out += supTex(k.v); break;
+        case "unit": { var pv = toks[i - 1] && toks[i - 1].t === "ws" ? toks[i - 2] : toks[i - 1]; out += (pv && /^(num|sup|close)$/.test(pv.t) ? "\\," : "") + unitTex(k.v, b); break; }
+        case "fn": out += FN_TEX[k.v]; break;
+        case "bar": out += "\\vert "; break;
+        case "punit": out += "(" + unitTex(k.u, b) + ")"; break;
+        case "deg": out += "^{\\circ}"; break;
+        case "id": out += k.tex; break;
+        case "atom": out += map[k.s].node.classList.contains("math-run") ? " " + map[k.s].tex + " " : "{" + map[k.s].tex + "}"; break;
+        case "rel": out += REL_TEX[k.v]; break;
+        case "op": out += OP_TEX[k.v]; break;
+        case "root": break;
+        case "open":
+          if (toks[i - 1] && toks[i - 1].t === "root") { out += toks[i - 1].v === "∛" ? "\\sqrt[3]{" : "\\sqrt{"; closers.push("}"); }
+          else { out += k.v === "[" ? "\\lbrack " : "("; closers.push(k.v === "[" ? "\\rbrack " : ")"); }
+          break;
+        case "close": out += closers.pop() || ")"; break;
+        case "colon": out += "{:}\\;"; break;
+      }
+    });
+    if (bold) out += "}";
+    return out;
+  }
+
+  function makeRun(tex, plain) {
+    var span = document.createElement("span");
+    span.className = "math-run";
+    span.setAttribute("data-sym", plain);
+    try {
+      window.katex.render(tex, span, { throwOnError: true, strict: "ignore", output: "htmlAndMathml" });
+    } catch (e) {
+      return null;
+    }
+    var k = span.firstChild;
+    if (k && k.setAttribute) k.setAttribute("aria-hidden", "true");
+    var sr = document.createElement("span");
+    sr.className = "visually-hidden";
+    sr.textContent = plain;
+    span.appendChild(sr);
+    return span;
+  }
+
+  function findRuns(s) {
+    var runs = [];
+    var i = 0;
+    while (i < s.length) {
+      var toks = scan(s, i);
+      if (!toks.length) {
+        // bỏ qua tới hết từ
+        var j = i + 1;
+        while (j < s.length && /[\p{L}\p{N}_]/u.test(s.charAt(j)) && /[\p{L}\p{N}_]/u.test(s.charAt(j - 1))) j++;
+        i = j;
+        continue;
+      }
+      var parts = [];
+      refine(toks, parts, s);
+      parts.forEach(function (p) { if (qualifies(p, s)) runs.push(p); });
+      i = toks[toks.length - 1].e;
+    }
+    return runs;
+  }
+
+  function mergeIn(box) {
+    var hasText = Array.prototype.some.call(box.childNodes, function (c) { return c.nodeType === 3 && /\S/.test(c.data); }) ||
+      Array.prototype.some.call(box.children, function (c) { return BOLD[c.tagName] || isAtomEl(c); });
+    if (!hasText) return;
+    var f = flatten(box);
+    var s = f.str, map = f.map;
+    var runs = findRuns(s);
+    // Phần in đậm: cụm phải chứa trọn khối in đậm
+    runs = runs.map(function (p) {
+      var a = p[0].s, b = p[p.length - 1].e;
+      var ga = map[a].group, gb = map[b - 1].group;
+      if (ga) { while (a > 0 && map[a - 1].group === ga) a--; }
+      if (gb) { while (b < map.length && map[b].group === gb) b++; }
+      if (a !== p[0].s || b !== p[p.length - 1].e) { var t2 = scan(s.slice(0, b), a); if (!t2.length || t2[t2.length - 1].e !== b) return null; p = t2; }
+      return p;
+    }).filter(Boolean);
+    for (var r = runs.length - 1; r >= 0; r--) {
+      var p = runs[r];
+      var a = p[0].s, b = p[p.length - 1].e;
+      var tex = texOf(p, map);
+      // Dấu câu đứng sát sau công thức (". , ; : )") đi cùng khối, không bị xuống dòng một mình
+      if (b < s.length && /[.,;:)]/.test(s.charAt(b)) && !map[b].group && !map[b].atom && !map[b].whole && !map[b].boundary && !(map[b - 1].group)) {
+        tex += "\\text{" + s.charAt(b) + "}";
+        b++;
+      }
+      var plain = "";
+      for (var x = a; x < b; x++) plain += map[x].atom ? map[x].plain : map[x].whole ? map[x].plain : s.charAt(x);
+      var span = makeRun(tex, plain.replace(/\s+/g, " "));
+      if (!span) continue;
+      // Dòng kết luận in đậm cả dòng (σmax = … > [σ] = …): công thức cũng đậm
+      if (runs.length === 1 && !/\S/.test(s.slice(0, a) + s.slice(b)) && parseInt(window.getComputedStyle(box).fontWeight, 10) >= 600 && !/^(H[1-6]|LABEL|LEGEND|TH|DT)$/.test(box.tagName)) span.classList.add("is-bold");
+      var range = document.createRange();
+      var A = map[a], B = map[b - 1];
+      if (A.group) range.setStartBefore(A.group); else if (A.atom || A.whole) range.setStartBefore(A.node); else range.setStart(A.node, A.off);
+      if (B.group) range.setEndAfter(B.group); else if (B.atom || B.whole) range.setEndAfter(B.node); else range.setEnd(B.node, B.off + 1);
+      range.deleteContents();
+      range.insertNode(span);
+    }
+    Array.prototype.forEach.call(box.childNodes, function (c) { if (c.nodeType === 3 && c.data === "") box.removeChild(c); });
+  }
+
+  var RUN_SKIP = SKIP + ", .math-run";
+  function mergeRuns(root) {
+    var el = root.nodeType === 1 ? root : root.parentElement;
+    if (!el) return;
+    if (/^(SPAN|STRONG|B|EM|I|SUB|SUP|A|SMALL)$/.test(el.tagName) && el.parentElement) el = el.parentElement;
+    if (el.closest(RUN_SKIP)) return;
+    var list = [el];
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT, {
+      acceptNode: function (n) { return n.matches(RUN_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
+    });
+    var n;
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(function (b) { if (b.isConnected) mergeIn(b); });
+  }
+
+  window.KyHieu = {
+    // Chuỗi có cụm công thức không (dùng cho ô chọn)
+    hasMath: function (str) { return findRuns(String(str).replace(new RegExp("[" + GREEK_CHARS + "]", "g"), ATOM)).length > 0; },
+    convert: function (el) { convert(el); }
+  };
+
+  // Chữ đọc được của một phần tử (thay KaTeX bằng chữ gốc) — dùng khi cần lấy tên, tiêu đề
+  window.chuDoc = function (el) {
+    if (!el) return "";
+    var c = el.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll("[data-sym]"), function (s) { s.replaceWith(document.createTextNode(s.getAttribute("data-sym"))); });
+    return c.textContent;
+  };
+
   function convert(root) {
     if (!root || skipped(root)) return;
     convertText(root);
     convertSubs(root);
+    mergeRuns(root);
   }
 
   convert(document.body);
@@ -172,8 +547,10 @@
       var list = pending;
       pending = [];
       list.forEach(function (node) { if (node.isConnected) convert(node.nodeType === 3 ? node.parentNode : node); });
+      // Bỏ các thay đổi do chính bước đổi ký hiệu vừa làm (tách chữ, chèn khối KaTeX), không xử lý lại
+      if (obs) obs.takeRecords();
     };
-    new MutationObserver(function (records) {
+    var obs = new MutationObserver(function (records) {
       records.forEach(function (r) {
         Array.prototype.forEach.call(r.addedNodes, function (node) {
           if (node.nodeType === 1 && node.classList && node.classList.contains("sym")) return;
@@ -187,6 +564,7 @@
         scheduled = true;
         (window.queueMicrotask || function (f) { Promise.resolve().then(f); })(flush);
       }
-    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 })();
