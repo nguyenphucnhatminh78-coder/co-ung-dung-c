@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/khung.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#112054">
@@ -91,55 +92,140 @@
     </div>
   </header>
 
-  <main id="noi-dung">
-    <section class="hero hero-module">
+  <main id="noi-dung" class="khung">
+    <div class="chap-head">
       <div class="container">
-        <nav class="breadcrumb" aria-label="Vị trí trang"><a class="breadcrumb-link" href="index.html">Trang chủ</a> <span aria-hidden="true">›</span> <span>Xoắn thuần túy</span></nav>
-        <p class="module-num">Chương 3</p>
+        <p class="chap-num">Chương 3</p>
         <h1>Xoắn thuần túy</h1>
-        <p class="hero-question"><span>Câu hỏi của chương:</span> Trục truyền động chịu mômen xoắn như thế nào?</p>
-        <p class="hero-lead">Mômen xoắn, ứng suất tiếp, biến dạng, điều kiện bền và điều kiện cứng của thanh chịu xoắn thuần túy.</p>
-        <p class="hero-try"><a class="btn btn-try" href="#tu-tao-mz" data-try="#mz-example|#mz-btn-guide" data-try-show="#mz-svg">Làm thử 1 bài</a> <span>Làm bài ví dụ có sẵn, từng bước một, rồi mới đọc lý thuyết khi cần.</span></p>
-      </div>
-    </section>
-
-    <div class="subnav-bar">
-      <div class="container">
-        <nav class="subnav" aria-label="Các phần của chương Xoắn thuần túy">
-          <ul>
-            <li><a class="subnav-link" href="#ly-thuyet">Lý thuyết</a></li>
-            <li><a class="subnav-link" href="#bieu-do-momen-xoan">Biểu đồ M<sub>z</sub></a></li>
-            <li><a class="subnav-link" href="#ung-suat-tiep">Ứng suất tiếp</a></li>
-            <li><a class="subnav-link" href="#dieu-kien-ben">Điều kiện bền</a></li>
-            <li><a class="subnav-link" href="#bien-dang">Góc xoắn · Điều kiện cứng</a></li>
-            <li><a class="subnav-link" href="#cong-suat">Công suất</a></li>
-            <li><a class="subnav-link" href="#tu-tao-mz">Tự tạo bài toán</a></li>
-            <li><a class="subnav-link" href="#bai-tap">Bài tập</a></li>
-          </ul>
-        </nav>
+        <p class="chap-q">Trục truyền động chịu mômen xoắn như thế nào?</p>
       </div>
     </div>
 
-    <!-- ===== LỘ TRÌNH HỌC (chỉ điều hướng, không chứa công thức mới) ===== -->
-    <div class="path-wrap">
+    <div class="tabbar-wrap">
       <div class="container">
-        <nav class="path" aria-label="Lộ trình học Xoắn">
-          <div class="trade-ex">
-            <img src="hinh/nl-xoan.svg" width="247" height="146" alt="Động cơ nối với cánh quạt qua một trục; hai mômen m ngược chiều ở hai đầu làm trục bị xoắn" decoding="async">
-            <div class="trade-ex-body">
-              <p class="trade-ex-title">Gặp ở nghề Nhiệt lạnh: trục quạt</p>
-              <p>Động cơ quay trục, trục truyền mômen sang cánh quạt nên trục bị xoắn. Chương này giúp em tính mômen xoắn M<sub>z</sub>, kiểm tra bền, kiểm tra cứng và chọn đường kính trục.</p>
+        <div class="tabbar" role="tablist" aria-label="Các phần của chương Xoắn thuần túy">
+          <button type="button" class="tab" role="tab" id="tab-hoc-btn" aria-controls="tab-hoc" aria-selected="true">Học</button>
+          <button type="button" class="tab" role="tab" id="tab-lam-btn" aria-controls="tab-lam" aria-selected="false" tabindex="-1">Làm bài</button>
+          <button type="button" class="tab" role="tab" id="tab-tra-btn" aria-controls="tab-tra" aria-selected="false" tabindex="-1">Tra cứu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TAB HỌC: bài mở đầu từng thẻ (hình, quy tắc, câu hỏi) ===== -->
+    <section class="tab-panel" id="tab-hoc" role="tabpanel" aria-labelledby="tab-hoc-btn">
+      <div class="container">
+        <details class="on-cb" id="on-can-ban">
+          <summary><span class="on-cb-title">Em cần ôn lại kiến thức căn bản</span><span class="on-cb-sub">3 mục ngắn: hình, tình huống, giải thích</span></summary>
+          <div class="on-cb-list">
+            <details class="on-cb-item"><summary>Vì sao trục bị xoắn?</summary>
+              <div class="on-cb-body"><svg class="on-cb-fig" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><defs><marker id="x1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><rect x="20" y="24" width="80" height="16" class="cb-box"/><path d="M30 14A10 18 0 0 0 30 50" class="cb-arc" marker-end="url(#x1)"/><path d="M90 50A10 18 0 0 0 90 14" class="cb-arc" marker-end="url(#x1)"/></svg>
+                <div><p><strong>Tình huống:</strong> Trục động cơ quay máy bơm: một đầu bị động cơ vặn, đầu kia bị cánh bơm cản lại.</p><p>Khi hai đầu trục chịu hai mômen ngược chiều quay quanh trục, các mặt cắt xoay lệch nhau: trục bị xoắn.</p>
+                </div></div></details>
+            <details class="on-cb-item"><summary>Mômen xoắn khác lực như thế nào?</summary>
+              <div class="on-cb-body"><svg class="on-cb-fig" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><defs><marker id="x2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><circle cx="60" cy="32" r="8" class="cb-box"/><line x1="60" y1="32" x2="104" y2="32" class="cb-wrench"/><line x1="104" y1="10" x2="104" y2="28" class="cb-f" marker-end="url(#x2)"/><path d="M44 18A20 20 0 0 0 44 46" class="cb-arc" marker-end="url(#x2)"/></svg>
+                <div><p><strong>Tình huống:</strong> Vặn vòi nước: tay không đẩy vòi đi đâu cả, chỉ làm nó quay.</p><p>Lực đẩy hoặc kéo vật theo một phương (kN). Mômen xoắn làm vật quay quanh trục thanh (kN·m), bằng lực nhân cánh tay đòn đến trục.</p>
+                </div></div></details>
+            <details class="on-cb-item"><summary>Vì sao đường kính ảnh hưởng đến khả năng chịu xoắn?</summary>
+              <div class="on-cb-body"><svg class="on-cb-fig" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><defs><marker id="x3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><circle cx="34" cy="32" r="10" class="cb-box"/><circle cx="86" cy="32" r="20" class="cb-box"/><text x="34" y="60" class="cb-t cb-small" text-anchor="middle">D</text><text x="86" y="60" class="cb-t cb-small" text-anchor="middle">2D</text></svg>
+                <div><p><strong>Tình huống:</strong> Trục xe tải to hơn trục xe đạp nhiều lần vì phải truyền mômen lớn hơn.</p><p>Ứng suất tiếp lớn nhất τ<sub>max</sub> = |M<sub>z</sub>|/W<sub>o</sub>, với trục tròn đặc W<sub>o</sub> ≈ 0,2D³. Đường kính tăng gấp đôi thì W<sub>o</sub> tăng 8 lần.</p>
+                  <div class="on-cb-q"><p><strong>Thử nhanh:</strong> Giữ nguyên M<sub>z</sub>, tăng đường kính D gấp đôi. τ<sub>max</sub> giảm bao nhiêu lần?</p><details class="on-cb-ans"><summary>Xem đáp án</summary><p>8 lần, vì W<sub>o</sub> ≈ 0,2D³ tăng 2³ = 8 lần.</p></details></div>
+                </div></div></details>
+          </div>
+        </details>
+        <div class="tool-slot" id="slot-hoc"></div>
+      </div>
+    </section>
+
+    <!-- ===== TAB LÀM BÀI: đề mẫu vẽ sẵn, lời giải từng bước, bài tập tự luyện ===== -->
+    <section class="tab-panel" id="tab-lam" role="tabpanel" aria-labelledby="tab-lam-btn" hidden>
+      <div class="container">
+        <div class="mode-switch" role="group" aria-label="Cách làm">
+          <button type="button" class="mode-opt" data-mode="self" aria-pressed="false">Tự làm</button>
+          <button type="button" class="mode-opt" data-mode="full" aria-pressed="true">Xem giải</button>
+        </div>
+        <div class="tool-slot" id="slot-lam">
+          <div class="tool" id="mz-tool">
+        <div class="builder nz-builder xo-builder">
+          <form id="mz-form" class="builder-form" novalidate>
+            <fieldset class="field-group">
+              <legend>Trục</legend>
+              <div class="field">
+                <label for="mz-L">Chiều dài trục L (m)</label>
+                <input id="mz-L" name="L" type="text" inputmode="decimal" autocomplete="off" value="6" aria-describedby="mz-err-L">
+                <p class="field-error" id="mz-err-L"></p>
+              </div>
+              <div class="field ext-only">
+                <label for="mz-unit-m">Đơn vị mômen</label>
+                <select id="mz-unit-m">
+                  <option value="kNm">kN·m</option>
+                  <option value="Nm">N·m</option>
+                </select>
+                <p class="field-note">Chọn đúng đơn vị theo đề. Website đổi về kN·m (1 kN·m = 1000 N·m) khi tính và vẽ.</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-group">
+              <legend>Mômen xoắn ngoài (tập trung)</legend>
+              <p class="field-note">Với mỗi mômen ngoài, chọn rõ <strong>(+) dương</strong> hoặc <strong>(−) âm</strong>. Website tính theo dấu em chọn.</p>
+              <p class="field-note">Nhìn hình đề: mũi tên mômen ở mặt trước trục hướng lên ↑ chọn (+), hướng xuống ↓ chọn (−). Nếu đề đã ghi dấu thì chọn theo đề.</p>
+              <div id="mz-moments" class="load-list"></div>
+              <button type="button" class="btn btn-outline btn-small" id="mz-add">+ Thêm mômen</button>
+              <p class="field-error" id="mz-err-moments"></p>
+            </fieldset>
+
+            <p class="form-message" id="mz-message" role="alert"></p>
+
+            <div class="builder-actions">
+              <button type="submit" class="btn">Vẽ sơ đồ</button>
+              <button type="button" class="btn btn-outline" id="mz-example">Ví dụ mẫu</button>
+              <button type="button" class="btn btn-outline" id="mz-random">Đề ngẫu nhiên</button>
+            </div>
+          </form>
+
+          <div class="builder-output">
+            <div class="builder-figure">
+              <p class="figure-title" id="mz-title">Sơ đồ trục</p>
+              <svg id="mz-svg" class="nz-svg" viewBox="0 0 640 200" role="img" aria-label="Sơ đồ trục và biểu đồ M z"></svg>
+              <p class="figure-placeholder" id="mz-placeholder">Bấm <strong>“Vẽ sơ đồ”</strong> để vẽ trục theo dữ liệu bạn nhập.</p>
+              <p class="figure-stale" id="mz-stale" hidden>Dữ liệu đã thay đổi. Bấm <strong>“Vẽ sơ đồ”</strong> để vẽ lại.</p>
+              <p class="figure-legend" id="mz-legend" hidden>Dấu của mômen dùng trong bài được xác định theo lựa chọn (+)/(−). Hình vẽ theo lựa chọn (+)/(−) của bạn.</p>
+              <div class="builder-actions">
+                <button type="button" class="btn btn-outline" id="mz-btn-guide" disabled aria-pressed="false">Học từng bước</button>
+                <button type="button" class="btn btn-outline" id="mz-btn-self" disabled aria-pressed="false">Tự luyện</button>
+                <button type="button" class="btn btn-outline" id="mz-btn-full" disabled aria-pressed="false">Xem lời giải đầy đủ</button>
+                <button type="button" class="btn btn-outline" id="mz-btn-tau" disabled aria-pressed="false"><span>Tính τ · Bền · Góc xoắn · Cứng</span></button>
+              </div>
             </div>
           </div>
-          <p class="path-title">Học theo 5 bước</p>
-          <ol class="path-steps">
-            <li><a class="path-step" href="#momen-xoan"><span class="path-num">1</span><span class="path-body"><strong>Tìm mômen xoắn M<sub>z</sub></strong><span>Dùng mặt cắt, xét phần bên trái: M<sub>z</sub> = tổng đại số các mômen xoắn ở phần đó.</span></span></a></li>
-            <li><a class="path-step" href="#bieu-do-momen-xoan"><span class="path-num">2</span><span class="path-body"><strong>Vẽ biểu đồ M<sub>z</sub></strong><span>Đi từ trái sang phải; mômen tập trung tạo bước nhảy.</span></span></a></li>
-            <li><a class="path-step" href="#ung-suat-tiep"><span class="path-num">3</span><span class="path-body"><strong>Tính ứng suất tiếp</strong><span><span class="tex-inline" data-tex="\tau_{\max} = \dfrac{|M_z|}{W_o}">τ<sub>max</sub> = |M<sub>z</sub>| / W<sub>o</sub></span>.</span></span></a></li>
-            <li><a class="path-step" href="#dieu-kien-ben"><span class="path-num">4</span><span class="path-body"><strong>Kiểm tra bền</strong><span><span class="tex-inline" data-tex="\tau_{\max} \le [\tau]">τ<sub>max</sub> ≤ [τ]</span>.</span></span></a></li>
-            <li><a class="path-step" href="#bien-dang"><span class="path-num">5</span><span class="path-body"><strong>Kiểm tra cứng</strong><span><span class="tex-inline" data-tex="\theta_{\max} = \dfrac{|M_z|}{G \cdot J_\rho} \le [\theta]">θ<sub>max</sub> = |M<sub>z</sub>| / (G · J<sub>ρ</sub>) ≤ [θ]</span>.</span></span></a></li>
-          </ol>
-          <p class="path-more">5 bước này là phần <strong>Cơ bản</strong>, nên học trước; phần <strong>Mở rộng</strong> (vẫn có trong giáo trình) được gập sẵn. Luyện tập ở <a href="#tu-tao-mz">Tự tạo bài toán</a> và <a href="#bai-tap">Bài tập tự luyện</a>.</p>
+        </div>
+
+        <div class="nz-panel" id="mz-panel" hidden></div>
+          </div>
+        </div>
+        <div class="lam-next">
+          <button type="button" class="btn btn-outline" data-click="mz-btn-tau">Tính τ · Bền · Góc xoắn · Cứng</button>
+        </div>
+        <h2 class="tab-h2" id="bai-tap">Bài tập tự luyện</h2>
+        <p class="tab-lead">Đề mục 8.3 giáo trình. Làm ra giấy, nhập đáp số, bấm <strong>Kiểm tra đáp án</strong>.</p>
+        <div class="lt-list" id="mz-luyen-tap"></div>
+      </div>
+    </section>
+
+    <!-- ===== TAB TRA CỨU: dấu, ký hiệu, công thức; lý thuyết đầy đủ gập sẵn ===== -->
+    <section class="tab-panel" id="tab-tra" role="tabpanel" aria-labelledby="tab-tra-btn" hidden>
+      <div class="container tra">
+        <h2 class="tab-h2">Công thức cần nhớ</h2>
+        <div class="formula-boxes">
+          <div class="fbox"><p class="fbox-name">Điều kiện bền</p><p class="fbox-tex"><span class="tex-inline" data-tex="\tau_{\max} = \dfrac{|M_z|}{W_o} \le [\tau]">τ<sub>max</sub> = |M<sub>z</sub>| / W<sub>o</sub> ≤ [τ]</span></p></div>
+          <div class="fbox"><p class="fbox-name">Điều kiện cứng</p><p class="fbox-tex"><span class="tex-inline" data-tex="\theta_{\max} = \dfrac{|M_z|}{G \cdot J_\rho} \le [\theta]">θ<sub>max</sub> = |M<sub>z</sub>| / (G·J<sub>ρ</sub>) ≤ [θ]</span></p></div>
+          <div class="fbox"><p class="fbox-name">Góc xoắn một đoạn</p><p class="fbox-tex"><span class="tex-inline" data-tex="\varphi = \dfrac{M_z \cdot l}{G \cdot J_\rho}\quad (\text{rad})">φ = M<sub>z</sub>·l / (G·J<sub>ρ</sub>) (rad)</span></p></div>
+          <div class="fbox"><p class="fbox-name">Tròn đặc (giáo trình)</p><p class="fbox-tex"><span class="tex-inline" data-tex="W_o \approx 0{,}2D^{3}">W<sub>o</sub> ≈ 0,2D³</span></p></div>
+          <div class="fbox"><p class="fbox-name">Tròn đặc (giáo trình)</p><p class="fbox-tex"><span class="tex-inline" data-tex="J_\rho \approx 0{,}1D^{4}">J<sub>ρ</sub> ≈ 0,1D⁴</span></p></div>
+          <div class="fbox"><p class="fbox-name">Tròn rỗng, η = d/D</p><p class="fbox-tex"><span class="tex-inline" data-tex="W_o \approx 0{,}2D^{3}(1 - \eta^{4})">W<sub>o</sub> ≈ 0,2D³(1 − η⁴)</span></p></div>
+          <div class="fbox"><p class="fbox-name">Từ công suất</p><p class="fbox-tex"><span class="tex-inline" data-tex="m = 9{,}55 \cdot \dfrac{N}{n}">m = 9,55·N/n</span></p></div>
+        </div>
+        <p class="tab-note">Công suất: N kW, n vòng/phút, m kN·m. Đổi kN·m sang kN·cm (nhân 100) trước khi chia cho W<sub>o</sub> (cm³).</p>
+        <h2 class="tab-h2">Dấu cần nhớ</h2>
           <div class="sign-box">
             <p class="sign-box-title">Dấu cần nhớ ở bài này</p>
             <ul>
@@ -149,7 +235,7 @@
               <li>Mẹo đọc hình của website: mũi tên mômen ở mặt trước trục hướng lên ↑ là (+), hướng xuống ↓ là (−).</li>
               <li>Kiểm tra bền và cứng dùng độ lớn |M<sub>z</sub>| của từng đoạn. Tính góc xoắn tổng thì giữ dấu M<sub>z</sub>.</li>
             </ul>
-            <p class="sign-row-title">Dòng của bài này trong <a href="index.html#bang-dau">Bảng dấu toàn môn</a>:</p>
+            <p class="sign-row-title">Dòng của bài này trong <a href="bang-dau.html">Bảng dấu toàn môn</a>:</p>
             <div class="sign-table-wrap"><table class="sign-table sign-table-mini">
               <thead><tr><th scope="col">Bài · đại lượng</th><th scope="col">Quy tắc dấu</th><th scope="col">Quay ↺ ngược chiều kim đồng hồ thì</th></tr></thead>
               <tbody>
@@ -158,37 +244,7 @@
               </tbody>
             </table></div>
           </div>
-          <div class="sign-pick sign-pick-wide" data-sign-pick>
-            <p class="sign-pick-title">Nhìn hình, chọn dấu</p>
-            <div class="sign-pick-q" data-q="1">
-              <p class="sign-pick-ask">Câu 1. Hình nào là <strong>mômen dương (+)</strong>? <span class="sign-pick-hint">(nhìn mũi tên ở mặt trước trục)</span></p>
-              <div class="sign-pick-opts">
-                <button type="button" class="sign-pick-opt" data-ok="1" data-msg="Đúng. Mũi tên ở mặt trước trục hướng lên ↑, nên mômen m là dương (+).">
-                  <img src="hinh/x-24.svg" width="103" height="107" alt="Hình a: mũi tên mômen m ở mặt trước trục hướng lên">
-                  <span>Hình a</span>
-                </button>
-                <button type="button" class="sign-pick-opt" data-msg="Chưa đúng. Ở hình b mũi tên ở mặt trước trục hướng xuống ↓, đó là mômen âm (−). Mômen dương có mũi tên hướng lên ↑.">
-                  <img src="hinh/x-25.svg" width="103" height="107" alt="Hình b: mũi tên mômen m ở mặt trước trục hướng xuống">
-                  <span>Hình b</span>
-                </button>
-              </div>
-              <p class="sign-pick-msg" aria-live="polite"></p>
-            </div>
-            <div class="sign-pick-q" data-q="2" hidden>
-              <p class="sign-pick-ask">Câu 2. Hình nào là <strong>mômen âm (−)</strong>? <span class="sign-pick-hint">(nhìn mũi tên ở mặt trước trục)</span></p>
-              <div class="sign-pick-opts">
-                <button type="button" class="sign-pick-opt" data-msg="Chưa đúng. Ở hình c mũi tên ở mặt trước trục hướng lên ↑, đó là mômen dương (+). Mômen âm có mũi tên hướng xuống ↓.">
-                  <img src="hinh/x-24.svg" width="103" height="107" alt="Hình c: mũi tên mômen m ở mặt trước trục hướng lên">
-                  <span>Hình c</span>
-                </button>
-                <button type="button" class="sign-pick-opt" data-ok="1" data-msg="Đúng. Mũi tên ở mặt trước trục hướng xuống ↓, nên mômen m là âm (−). Bài tập bên dưới cũng đọc dấu theo cách này.">
-                  <img src="hinh/x-25.svg" width="103" height="107" alt="Hình d: mũi tên mômen m ở mặt trước trục hướng xuống">
-                  <span>Hình d</span>
-                </button>
-              </div>
-              <p class="sign-pick-msg" aria-live="polite"></p>
-            </div>
-          </div>
+
           <details class="glossary">
             <summary>Ký hiệu cần nhớ <span class="glossary-hint">(bấm để xem)</span></summary>
             <dl>
@@ -201,10 +257,12 @@
               <div><dt>θ, [θ]</dt><dd>góc xoắn tỷ đối, góc xoắn tỷ đối cho phép</dd></div>
             </dl>
           </details>
-        </nav>
+        <p class="tra-link"><a class="btn btn-outline" href="bang-dau.html">Bảng dấu toàn môn</a></p>
+        <p class="tra-scope"><strong>Công cụ ở tab Làm bài làm được:</strong> trục nằm ngang, đầu trái tự do, đầu phải là ngàm; mômen xoắn tập trung; trục tròn đặc hoặc tròn rỗng, có thể đổi tiết diện.</p>
+        <h2 class="tab-h2">Lý thuyết đầy đủ</h2>
+        <p class="tab-lead">Bấm từng mục để mở.</p>
       </div>
-    </div>
-
+      <div class="tra-theory">
     <!-- ===== LÝ THUYẾT CƠ BẢN (docs/03_XOAN.md, mục 2–4.2) ===== -->
     <section data-fold data-fold-btn="Xem lý thuyết" data-fold-lead="Mômen xoắn nội lực M<sub>z</sub> là gì và cách chọn dấu." id="ly-thuyet" class="section">
       <div class="container">
@@ -561,101 +619,10 @@
       </div>
     </section>
 
-    <!-- ===== TỰ TẠO BÀI TOÁN Mz ===== -->
-    <section class="section">
-      <div class="container">
-        <p class="section-tag">Thực hành</p>
-        <h2 id="tu-tao-mz">Tự tạo bài toán xoắn: M<sub>z</sub>, ứng suất tiếp τ, kiểm tra bền, góc xoắn, kiểm tra cứng</h2>
-        <p class="note-scope"><strong>Công cụ này làm được:</strong> trục nằm ngang, <strong>đầu trái tự do</strong>,
-          <strong>đầu phải là ngàm</strong>, chỉ có mômen xoắn tập trung, đặt tại <span class="tex-inline" data-tex="0 \le x &lt; L">0 ≤ x &lt; L</span> (x đo từ đầu trái).
-          Nhập tối đa 6 mômen. Có thể đặt nhiều mômen tại cùng một vị trí.</p>
 
-        <div class="tool-howto">
-          <p class="tool-howto-title">Cách dùng (lần đầu làm theo thứ tự)</p>
-          <ol class="tool-howto-steps">
-            <li>Bấm <strong>Ví dụ mẫu</strong> để có sẵn một đề (hoặc tự nhập, hoặc bấm <strong>Đề ngẫu nhiên</strong>).</li>
-            <li>Bấm <strong>Vẽ sơ đồ trục</strong>.</li>
-            <li>Kéo xuống ngay dưới hình, chọn <strong>Học từng bước</strong> (làm từng bước, có câu hỏi nhỏ), <strong>Tự luyện</strong> (em tự làm rồi kiểm tra) hoặc <strong>Xem lời giải đầy đủ</strong>.</li>
-            <li>Bấm <strong>Tính τ · Bền · Góc xoắn · Cứng</strong> để tính tiếp.</li>
-          </ol>
-          <p class="tool-howto-tip">Lần đầu nên chọn <strong>Học từng bước</strong>.</p>
-        </div>
-
-        <details class="more-box ext-toggle" id="mz-ext">
-          <summary>Mở rộng (có trong giáo trình): đề cho đơn vị N·m, mm, MPa; chọn kích thước; tải trọng cho phép</summary>
-          <p>Phần Cơ bản dùng mômen kN·m, đường kính cm, ứng suất kN/cm². Mở mục này thì công cụ hiện thêm ô chọn đơn vị và khối "Chọn kích thước · Tải trọng cho phép".</p>
-        </details>
-
-        <div class="builder nz-builder xo-builder">
-          <form id="mz-form" class="builder-form" novalidate>
-            <fieldset class="field-group">
-              <legend>Trục</legend>
-              <div class="field">
-                <label for="mz-L">Chiều dài trục L (m)</label>
-                <input id="mz-L" name="L" type="text" inputmode="decimal" autocomplete="off" value="6" aria-describedby="mz-err-L">
-                <p class="field-error" id="mz-err-L"></p>
-              </div>
-              <div class="field ext-only">
-                <label for="mz-unit-m">Đơn vị mômen</label>
-                <select id="mz-unit-m">
-                  <option value="kNm">kN·m</option>
-                  <option value="Nm">N·m</option>
-                </select>
-                <p class="field-note">Chọn đúng đơn vị theo đề. Website đổi về kN·m (1 kN·m = 1000 N·m) khi tính và vẽ.</p>
-              </div>
-            </fieldset>
-
-            <fieldset class="field-group">
-              <legend>Mômen xoắn ngoài (tập trung)</legend>
-              <p class="field-note">Với mỗi mômen ngoài, chọn rõ <strong>(+) dương</strong> hoặc <strong>(−) âm</strong>. Website tính theo dấu em chọn.</p>
-              <p class="field-note">Nhìn hình đề: mũi tên mômen ở mặt trước trục hướng lên ↑ chọn (+), hướng xuống ↓ chọn (−). Nếu đề đã ghi dấu thì chọn theo đề.</p>
-              <div id="mz-moments" class="load-list"></div>
-              <button type="button" class="btn btn-outline btn-small" id="mz-add">+ Thêm mômen</button>
-              <p class="field-error" id="mz-err-moments"></p>
-            </fieldset>
-
-            <p class="form-message" id="mz-message" role="alert"></p>
-
-            <div class="builder-actions">
-              <button type="submit" class="btn">Vẽ sơ đồ trục</button>
-              <button type="button" class="btn btn-outline" id="mz-example">Ví dụ mẫu</button>
-              <button type="button" class="btn btn-outline" id="mz-random">Đề ngẫu nhiên</button>
-            </div>
-          </form>
-
-          <div class="builder-output">
-            <div class="builder-figure">
-              <p class="figure-title" id="mz-title">Sơ đồ trục</p>
-              <svg id="mz-svg" class="nz-svg" viewBox="0 0 640 200" role="img" aria-label="Sơ đồ trục và biểu đồ M z"></svg>
-              <p class="figure-placeholder" id="mz-placeholder">Bấm <strong>“Vẽ sơ đồ trục”</strong> để vẽ trục theo dữ liệu bạn nhập.</p>
-              <p class="figure-stale" id="mz-stale" hidden>Dữ liệu đã thay đổi. Bấm <strong>“Vẽ sơ đồ trục”</strong> để vẽ lại.</p>
-              <p class="figure-legend" id="mz-legend" hidden>Dấu của mômen dùng trong bài được xác định theo lựa chọn (+)/(−). Hình vẽ theo lựa chọn (+)/(−) của bạn.</p>
-              <div class="builder-actions">
-                <button type="button" class="btn btn-outline" id="mz-btn-guide" disabled aria-pressed="false">Học từng bước</button>
-                <button type="button" class="btn btn-outline" id="mz-btn-self" disabled aria-pressed="false">Tự luyện</button>
-                <button type="button" class="btn btn-outline" id="mz-btn-full" disabled aria-pressed="false">Xem lời giải đầy đủ</button>
-                <button type="button" class="btn btn-outline" id="mz-btn-tau" disabled aria-pressed="false"><span>Tính τ · Bền · Góc xoắn · Cứng</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="nz-panel" id="mz-panel" hidden></div>
       </div>
     </section>
 
-    <!-- ===== BÀI TẬP TỰ LUYỆN (giáo trình mục 8.3) ===== -->
-    <section id="bai-tap" class="section section-alt">
-      <div class="container">
-        <p class="section-tag">Bài tập</p>
-        <h2>Bài tập tự luyện</h2>
-        <p class="note-scope">Đề lấy từ phần <strong>Bài tập</strong> (mục 8.3) của giáo trình. Làm ra giấy, nhập đáp số rồi bấm <strong>Kiểm tra đáp án</strong>.
-          Bí thì bấm <strong>Mở đề trong công cụ</strong> để xem sơ đồ trục, biểu đồ M<sub>z</sub> và hướng dẫn từng bước.
-          Đáp số tính tay theo dạng gần đúng của giáo trình (0,1D⁴, 0,2D³) vẫn được chấp nhận.</p>
-        <div class="lt-list" id="mz-luyen-tap"></div>
-        <p class="back-home"><a class="btn btn-outline" href="index.html">← Về trang chủ</a></p>
-      </div>
-    </section>
     <nav class="chapter-nav" aria-label="Chuyển chương">
       <div class="container chapter-nav-grid">
         <a class="chapter-link" href="keo-nen.html"><small>← Chương trước</small><strong>Kéo – nén đúng tâm</strong></a>
@@ -687,5 +654,6 @@
   <script src="js/luyen-tap.js"></script>
   <script src="js/xoan.js"></script>
   <script src="js/ky-hieu.js"></script>
+  <script src="js/khung.js"></script>
 </body>
 </html>

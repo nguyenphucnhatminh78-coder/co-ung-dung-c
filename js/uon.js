@@ -438,7 +438,57 @@
   }
 
   // Lời giải "Hướng dẫn tôi vẽ" (hàm thuần): mỗi bước { title, html, view }
-  function buildGuide(r) {
+  /* Khung mới (khung-moi): mỗi bước của "Học từng bước" là một thẻ: một quy tắc ngắn, một câu hỏi bấm chọn.
+   * Chỉ là chữ hướng dẫn và câu hỏi khái niệm; không đổi lời giải hay số liệu của bước. */
+  function stepCard(stage, r) {
+    var goi = r.model.support.type === "goi";
+    // Mỗi phương án sai có nhận xét riêng. Quy tắc (rule) chỉ hiện sau khi trả lời, không đặt sẵn phía trên câu hỏi.
+    var C = {
+      0: { rule: "Trước khi vẽ biểu đồ, phải tìm đủ phản lực liên kết.",
+        q: "Trước khi vẽ biểu đồ " + QY + ", " + MX + ", em cần tìm gì?",
+        opts: [["Phản lực liên kết", true, "Biểu đồ dựng từ mọi lực tác dụng lên dầm, kể cả phản lực của gối, ngàm."],
+          ["Ứng suất σ lớn nhất", false, "σ tính sau cùng, từ |" + MX + "|<sub>max</sub>. Muốn có " + MX + " phải biết đủ lực trước."],
+          ["Mặt cắt nguy hiểm", false, "Mặt cắt nguy hiểm đọc trên biểu đồ " + MX + ", nên chỉ tìm được sau khi vẽ."]],
+        hints: ["Biểu đồ được dựng từ tất cả các lực tác dụng lên dầm.", "Gối và ngàm cũng tác dụng lực lên dầm.", "Đáp án: phản lực liên kết."] },
+      1: goi ? { rule: "Lấy mômen tại gối cố định: phương trình chỉ còn phản lực của gối di động.",
+        q: "Lấy mômen tại gối cố định, phương trình còn mấy ẩn?",
+        opts: [["1", true, "X, Y của gối cố định đi qua tâm lấy mômen nên có mômen bằng 0; chỉ còn phản lực gối di động."],
+          ["2", false, "Hai phản lực của gối cố định đều đi qua tâm lấy mômen, nên cả hai đều không có mặt trong phương trình."],
+          ["3", false, "Lực đi qua tâm lấy mômen có mômen bằng 0. Hai trong ba phản lực đi qua gối cố định."]],
+        hints: ["Lực đi qua tâm lấy mômen thì có mômen bằng 0.", "Phản lực của gối cố định đi qua chính gối đó.", "Đáp án: 1 ẩn (phản lực gối di động)."] }
+      : { rule: "Ngàm có ba phản lực: X, Y và mômen m.",
+        q: "Dầm ngàm có mấy phản lực cần tìm?",
+        opts: [["1", false, "Một phản lực chỉ ứng với gối di động. Ngàm giữ dầm chặt hơn."],
+          ["2", false, "Gối cố định có 2 phản lực. Ngàm còn cản cả sự quay nên có thêm mômen."],
+          ["3", true, "X, Y và mômen m tại ngàm."]],
+        hints: ["Ngàm không cho dầm dịch chuyển và không cho dầm quay.", "Dịch chuyển ngang, dịch chuyển dọc, quay: mỗi cái một phản lực.", "Đáp án: 3 phản lực."] },
+      2: { rule: "Lực hướng lên: " + QY + " nhảy lên. Hướng xuống: nhảy xuống.",
+        q: "Đi từ trái qua phải, gặp lực tập trung hướng lên thì " + QY + " thế nào?",
+        opts: [["Nhảy lên", true, QY + " nhảy cùng chiều lực, bằng độ lớn lực."],
+          ["Nhảy xuống", false, "Nhảy xuống ứng với lực hướng xuống. Bước nhảy cùng chiều với lực."],
+          ["Không đổi", false, "Lực tập trung luôn tạo bước nhảy " + QY + " ngay tại điểm đặt."]],
+        hints: ["Bước nhảy của " + QY + " cùng chiều với lực.", "Lực hướng lên làm biểu đồ đi lên.", "Đáp án: nhảy lên."] },
+      3: { rule: "Trên mỗi đoạn, " + MX + " thay đổi một lượng bằng diện tích biểu đồ " + QY + ".",
+        q: "Trên một đoạn, " + MX + " thay đổi một lượng bằng gì?",
+        opts: [["Diện tích biểu đồ " + QY + " trên đoạn", true, "Diện tích " + QY + " dương: " + MX + " tăng; âm: giảm."],
+          ["Giá trị " + QY + " ở đầu đoạn", false, "Giá trị " + QY + " chỉ cho độ dốc của " + MX + "; lượng thay đổi là diện tích " + QY + " trên cả đoạn."],
+          ["Tổng lực tập trung trên đoạn", false, "Lực tập trung làm " + QY + " nhảy. " + MX + " chỉ nhảy khi có mômen tập trung."]],
+        hints: [QY + " cho biết " + MX + " tăng nhanh hay chậm.", "Cộng dồn " + QY + " trên cả đoạn là lấy diện tích.", "Đáp án: diện tích biểu đồ " + QY + "."] },
+      4: { rule: "Mặt cắt nguy hiểm: chỗ |" + MX + "| lớn nhất, vì σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub>.",
+        q: "Mặt cắt nguy hiểm khi uốn nằm ở đâu?",
+        opts: [["Chỗ |" + MX + "| lớn nhất", true, "σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub>."],
+          ["Chỗ |" + QY + "| lớn nhất", false, "Ứng suất pháp khi uốn phụ thuộc " + MX + ", không phụ thuộc " + QY + "."],
+          ["Luôn ở giữa dầm", false, "Chỉ đúng với vài trường hợp đối xứng. Phải đọc trên biểu đồ " + MX + "."]],
+        hints: ["Ứng suất uốn tỉ lệ với " + MX + ".", "Lấy trị tuyệt đối: " + MX + " âm cũng tính.", "Đáp án: chỗ |" + MX + "| lớn nhất."] }
+    };
+    var c = C[stage];
+    if (!c) return null;
+    return { rule: c.rule, ask: { q: c.q, hints: c.hints, opts: c.opts.map(function (o) {
+      return { t: o[0], ok: o[1] === true, fb: o[1] === true ? "Chính xác. " + o[2] : o[2] };
+    }) } };
+  }
+
+function buildGuide(r) {
     var pts = r.points, segs = r.segments, model = r.model;
     var steps = [];
     steps.push({ title: "Nhìn sơ đồ: dầm, liên kết, tải trọng",
@@ -812,7 +862,9 @@
     // Hình đề (bài tập): không có phản lực, biểu đồ nên kéo đường kích thước lên sát dầm
     // (chừa chỗ khi có mômen vẽ dưới dầm)
     var compactDY = 0;
-    if (view.compact) {
+    // Hiệu chỉnh 20/12 (mục XI.3): chưa hiện phản lực và biểu đồ (Tự làm, bước đầu) thì đường kích thước cũng sát dầm
+    var tight = view.compact || (!showR && !showQ && !showM);
+    if (tight) {
       var below0 = mLay.some(function (m) { return m && m.below; });
       compactDY = BY + (below0 ? 92 : 62);
       H = compactDY + 24;
@@ -824,7 +876,7 @@
     var PL = window.TikzVe.placer(W);
     var labs = [];
     function lab(cands, str, cls, prio) { labs.push({ cands: cands, str: str, cls: cls, prio: prio, n: labs.length }); }
-    var DYb = view.compact ? compactDY : BY + 108;
+    var DYb = tight ? compactDY : BY + 108;
     PL.block(0, DYb - 16, W, DYb + 24);
     PL.block(X0, BY - 4, X1, BY + 4);
     // Dầm
@@ -988,7 +1040,7 @@
       });
     }
     // Tên điểm, kích thước
-    var DY = view.compact ? compactDY : BY + 108;
+    var DY = tight ? compactDY : BY + 108;
     // Tên điểm: chỗ đặt theo quy tắc cũ là lựa chọn đầu; vướng gối, mũi tên, chữ khác thì thử dưới dầm hai bên,
     // xa hơn, rồi phía trên dầm
     var nmAlt = function (x) {
@@ -1432,6 +1484,8 @@
     var current = null;
     var mode = null;
     var guide = null;
+    // Tự làm: hình chỉ hiện đến phần em đã làm đúng (1 phản lực, 2 lực cắt, 3 mômen, 4 mặt cắt nguy hiểm), hoặc toàn bộ khi bấm Xem đáp số
+    var selfStage = { k: 0, shown: false };
 
     function svgWidth() {
       var w = svg.getBoundingClientRect().width;
@@ -1440,7 +1494,9 @@
 
     function render() {
       if (!current) return;
-      var view = mode === "guide" ? guide.steps[guide.i].view : mode ? { stage: 4 } : { stage: 0 };
+      var view = mode === "guide" ? guide.steps[guide.i].view : mode === "self" ? { stage: selfStage.shown ? 4 : selfStage.k } : mode ? { stage: 4 } : { stage: 0 };
+      // Khung mới: câu hỏi của bước chưa trả lời thì hình giữ như bước trước (chưa lộ phản lực, biểu đồ của bước này)
+      if (mode === "guide" && document.querySelector(".khung") && guide.i > 0 && !(guide.seen || {})[guide.i]) view = guide.steps[guide.i - 1].view;
       view.W = svgWidth();
       draw(svg, current, view);
       var w = svgWidth();
@@ -1568,16 +1624,23 @@
     function showFull() {
       var r = current;
       var segRows = r.segments.map(function (sg) {
-        return "<tr><td><strong>" + sg.name + "</strong></td><td>" + (sg.q ? fmtS(sg.q) + " kN/m" : "0") + "</td><td>" + fmt(sg.Q0) + " → " + fmt(sg.Q1) +
+        return "<tr><td><strong>" + sg.name + "</strong></td><td>" + fmt(sg.len) + " m</td><td>" + (sg.q ? fmtS(sg.q) + " kN/m" : "0") + "</td><td>" + fmt(sg.Q0) + " → " + fmt(sg.Q1) +
           "</td><td>" + shapeQ(sg) + "</td><td>" + fmt(sg.M0) + " → " + fmt(sg.M1) + (sg.zero ? " (cực trị " + fmt(sg.zero.M) + " tại x = " + fmt(sg.zero.x) + " m)" : "") +
           "</td><td>" + shapeM(sg) + "</td></tr>";
       }).join("");
-      panel.innerHTML = "<div class=\"solution-block\"><h3>Kết quả</h3>" +
+      // Hiệu chỉnh 20/12 (mục VI): kết quả chính một dòng ở trên; các bước giải mở lần lượt (js/khung.js dựng nút Bước tiếp)
+      var mainHtml = "<p class=\"sol-main\">" + r.reactions.filter(function (rc) { return rc.kind !== "X"; }).map(function (rc) {
+        return rc.name + " = <strong>" + fmt(rc.value) + (rc.kind === "C" ? " kN·m" : " kN") + "</strong>";
+      }).join(", ") + ". |" + MX + "|<sub>max</sub> = <strong>" + fmt(r.Mmax) + " kN·m</strong>" +
+        (r.MmaxAt.length ? " tại " + r.MmaxAt.map(function (w) { return w.at; }).join(", ") : "") + ".</p>";
+      panel.innerHTML = "<div class=\"solution-block\"><h3>Kết quả</h3>" + mainHtml +
         textbookChips() +
         "<h4>Phản lực liên kết</h4>" + reactionSteps(r) + "<ul class=\"guide-list\">" + r.reactions.map(function (rc) { return "<li>" + reactionLine(rc) + "</li>"; }).join("") + "</ul>" +
         checkStep(r) +
-        "<h4>" + QY + " và " + MX + " từng đoạn</h4><div class=\"table-wrap\"><table class=\"summary-table nz-table uon-table\"><thead><tr><th scope=\"col\">Đoạn</th><th scope=\"col\">q</th>" +
+        "<h4>" + QY + " và " + MX + " từng đoạn</h4><div class=\"table-wrap\"><table class=\"summary-table nz-table uon-table\"><thead><tr><th scope=\"col\">Đoạn</th><th scope=\"col\">Dài</th><th scope=\"col\">q</th>" +
         "<th scope=\"col\">" + QY + " (kN)</th><th scope=\"col\">Dạng " + QY + "</th><th scope=\"col\">" + MX + " (kN·m)</th><th scope=\"col\">Dạng " + MX + "</th></tr></thead><tbody>" + segRows + "</tbody></table></div>" +
+        "<p class=\"field-note\">Giá trị đầu đoạn lấy ngay bên phải điểm đầu, cuối đoạn lấy ngay bên trái điểm cuối: tại điểm có lực hoặc mômen tập trung, giá trị hai bên khác nhau (bước nhảy).</p>" +
+        "<h4>Mặt cắt nguy hiểm và kiểm tra</h4>" +
         "<p class=\"danger-note\">|" + MX + "|<sub>max</sub> = " + fmt(r.Mmax) + " kN·m" + (r.MmaxAt.length ? " tại " + r.MmaxAt.map(function (w) { return w.at; }).join(", ") : "") + " (mặt cắt nguy hiểm, chấm đỏ trên biểu đồ).</p>" +
         "<p class=\"check-ok\">✔ Biểu đồ " + QY + " và " + MX + " khởi đầu tại trục và kết thúc tại trục.</p></div>";
       panel.hidden = false;
@@ -1586,9 +1649,16 @@
 
     function showGuide() {
       var st = guide.steps[guide.i];
+      if (!guide.seen) guide.seen = {};
+      // Khung mới: chỉ trang có khung 3 tab mới dùng thẻ câu hỏi (các trang khác giữ cách cũ)
+      var card = document.querySelector(".khung") && window.Predict ? stepCard(st.view.stage, current) : null;
       panel.innerHTML = "<div class=\"solution-block guide-block\">" +
         "<div class=\"progress\" aria-hidden=\"true\"><div class=\"progress-bar\" style=\"width:" + Math.round((guide.i + 1) / guide.steps.length * 100) + "%\"></div></div>" +
-        "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + (guide.i + 1) + ". " + st.title + "</h3>" + st.html + "</div>" +
+        "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + (guide.i + 1) + ". " + st.title + "</h3>" +
+        // Quy tắc chỉ hiện sau khi trả lời đúng (không đặt sẵn phía trên câu hỏi, tránh lộ đáp án)
+        (card ? window.Predict.html(card.ask, "uon-pd") +
+          "<div class=\"step-after\"" + (guide.seen[guide.i] ? "" : " hidden") + "><p class=\"step-rule\">" + card.rule + "</p>" +
+          "<details class=\"step-detail\"><summary>Xem cách làm trên bài này</summary>" + st.html + "</details></div>" : st.html) + "</div>" +
         "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"uon-g-prev\"" + (guide.i === 0 ? " disabled" : "") + ">← Trước</button>" +
         "<span class=\"step-counter\">Bước " + (guide.i + 1) + " / " + guide.steps.length + "</span>" +
         "<button type=\"button\" class=\"btn\" id=\"uon-g-next\">" + (guide.i === guide.steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div>" +
@@ -1596,6 +1666,16 @@
         (guide.i === guide.steps.length - 1 ? "<p class=\"guide-next\">Đã vẽ xong biểu đồ. Phần tiếp theo: <button type=\"button\" class=\"btn btn-outline btn-small\" data-go=\"uon-btn-ben\"><span>Ứng suất · Bền →</span></button></p>" : "") +
         "</div>";
       panel.hidden = false;
+      if (card) {
+        // Làm đúng câu hỏi mới mở thẻ kế (nút Tiếp) và phần cách làm chi tiết; gợi ý mức 3 nêu đáp án
+        var nextB = document.getElementById("uon-g-next"), det = panel.querySelector(".step-after");
+        if (!guide.seen[guide.i]) nextB.disabled = true;
+        window.Predict.bind(panel.querySelector(".predict"), card.ask, guide.seen[guide.i], function () {
+          var first = !guide.seen[guide.i];
+          guide.seen[guide.i] = true; nextB.disabled = false; if (det) det.hidden = false;
+          if (first) render();
+        }, { noSkip: true });
+      }
       document.getElementById("uon-g-prev").addEventListener("click", function () { guide.i = Math.max(0, guide.i - 1); render(); showGuide(); });
       document.getElementById("uon-g-next").addEventListener("click", function () {
         guide.i = guide.i === guide.steps.length - 1 ? 0 : guide.i + 1;
@@ -1608,16 +1688,32 @@
       panel.innerHTML = "<div class=\"solution-block\"><h3>Tự luyện</h3><p class=\"hint\">Tính phản lực (dấu (+) nếu hướng lên; mômen ngàm (+) nếu ngược chiều kim đồng hồ), " +
         "giá trị " + QY + " ở đầu và cuối mỗi đoạn và " + MX + " tại các điểm, rồi bấm Kiểm tra đáp án. Bí thì chọn <strong>Học từng bước</strong>.</p><div id=\"uon-self\"></div></div>";
       panel.hidden = false;
-      if (window.LuyenTap) window.LuyenTap.render(document.getElementById("uon-self"), [selfExercise(current)], { prefix: "uonself" });
+      selfStage = { k: 0, shown: false };
+      render();
+      if (window.LuyenTap) window.LuyenTap.render(document.getElementById("uon-self"), [selfExercise(current)], { prefix: "uonself",
+        onCheck: function (ok, ex) {
+          var k = selfRevealStage(ex.questions, ok, selfStage.k);
+          if (k !== selfStage.k) { selfStage.k = k; render(); }
+        },
+        onShow: function (open) { selfStage.shown = open; render(); } });
     }
 
     function textbookChips() {
+      // Khung mới: một ô chọn đề thay cho 8 nút (ít chỗ bấm hơn trên điện thoại)
+      if (document.querySelector(".khung")) {
+        return "<div class=\"tb-pick\"><label for=\"uon-tb-pick\">Chọn đề khác</label><select id=\"uon-tb-pick\"><option value=\"\">Chọn đề khác: bài mở đầu, Ví dụ 1–7 giáo trình</option>" +
+          TEXTBOOK.map(function (ex, i) { return "<option value=\"" + i + "\">" + ex.label + " · " + ex.note.replace(/<[^>]+>/g, "") + "</option>"; }).join("") + "</select></div>";
+      }
       return "<div class=\"tb-examples\"><p class=\"tb-examples-title\">Thử nhanh: bắt đầu từ bài mở đầu, rồi đến Ví dụ 1–7 của giáo trình</p><div class=\"tb-examples-list\">" +
         TEXTBOOK.map(function (ex, i) { return "<button type=\"button\" class=\"tb-chip\" data-ex=\"" + i + "\"><strong>" + ex.label + "</strong><span>" + ex.note + "</span></button>"; }).join("") +
         "</div></div>";
     }
 
     function bindChips() {
+      var pick = document.getElementById("uon-tb-pick");
+      if (pick) pick.addEventListener("change", function () {
+        if (pick.value !== "") loadProblem(TEXTBOOK[Number(pick.value)].data, "full");
+      });
       panel.querySelectorAll(".tb-chip").forEach(function (b) {
         b.addEventListener("click", function () { loadProblem(TEXTBOOK[Number(b.getAttribute("data-ex"))].data, "full"); });
       });
@@ -1681,6 +1777,8 @@
             "<button type=\"button\" class=\"btn btn-small\" id=\"uon-warm-go\">Kiểm tra</button></div><p class=\"warmup-msg\" id=\"uon-warm-res\" role=\"status\"></p>";
           var inp = document.getElementById("uon-warm-in"), res = document.getElementById("uon-warm-res");
           inp.focus();
+          // Hiệu chỉnh 20/12 (mục X.1): sửa số đã nhập thì xóa ngay kết luận cũ (không giữ dòng xanh của số trước)
+          inp.addEventListener("input", function () { res.textContent = ""; res.className = "warmup-msg"; });
           function check() {
             var v = window.LuyenTap ? window.LuyenTap.parseNum(inp.value) : parseNum(inp.value);
             if (isNaN(v)) { res.textContent = "Hãy nhập một số (ví dụ 10)."; res.className = "warmup-msg is-bad"; return; }
@@ -1720,7 +1818,12 @@
     });
 
     btnFull.addEventListener("click", function () { if (current) { setMode("full"); showFull(); } });
-    btnGuide.addEventListener("click", function () { if (current) { guide = { steps: buildGuide(current), i: 0 }; setMode("guide"); showGuide(); } });
+    btnGuide.addEventListener("click", function () {
+      if (!current) return;
+      // Hiệu chỉnh 20/12 (mục X.2): cùng một đề thì quay lại đúng bước đang học (chuyển tab rồi quay lại không về bước 1)
+      if (!guide || guide.src !== current) guide = { steps: buildGuide(current), i: 0, src: current };
+      setMode("guide"); showGuide();
+    });
     btnSelf.addEventListener("click", function () { if (current) { setMode("self"); showSelf(); } });
     btnBen.addEventListener("click", function () { if (current) { setMode("ben"); showBen(); } });
 
@@ -1874,37 +1977,90 @@
   }
 
   // Bài "Tôi tự làm" cho đề hiện tại (dùng khung js/luyen-tap.js)
+  // Tự làm (hiệu chỉnh 20/12): hình hiện đến phần nào. Mỗi phần (1 phản lực, 2 lực cắt, 3 mômen, 4 |Mx|max) chỉ hiện khi
+  // đúng HẾT các ô của phần đó và mọi phần trước; đúng một phản lực chưa hiện phản lực còn lại. Đã hiện thì giữ (k cũ).
+  function selfRevealStage(questions, ok, k) {
+    k = k || 0;
+    while (k < 4 && questions.every(function (q, j) { return !(q.grp <= k + 1) || ok[j]; })) k++;
+    return k;
+  }
+
+  /* Ba mức gợi ý (hiệu chỉnh 20/12, mục IX): 1 nguyên lý, 2 lập phương trình, 3 thay số. Mức 3 chưa ghi đáp số của ô. */
+  function loadValues(r) {
+    return r.model.loads.map(function (ld, i) { return loadName(r.model, i) + " = " + fmt(ld.val) + (ld.kind === "P" ? " kN" : ld.kind === "m" ? " kN·m" : " kN/m"); }).join(", ");
+  }
+  function reactionHints(r, rc) {
+    var s = r.model.support, pts = r.points, R = r.reactions;
+    if (s.type === "goi") {
+      // Phản lực tại gối này: lấy mômen tại gối kia (phản lực gối kia đi qua điểm lấy mômen nên không có mặt)
+      var atPin = rc === R[1], p = atPin ? s.roller : s.pin, other = atPin ? s.pin : s.roller;
+      var pName = nameAt(pts, p);
+      var eqx = eqTerms(r, p, { sign: (atPin ? s.pin > s.roller : s.roller > s.pin) ? "+" : "−", text: rc.name + "·" + fmt(Math.abs(other - p)) });
+      var dist = r.model.loads.map(function (ld, i) {
+        var nm = loadName(r.model, i);
+        if (ld.kind === "m") return nm + " là mômen tập trung: cộng thẳng, không nhân khoảng cách";
+        var xc = ld.kind === "q" ? (ld.x + ld.x2) / 2 : ld.x;
+        return (ld.kind === "q" ? "hợp lực " + nm + "·" + fmt(ld.x2 - ld.x) + " đặt giữa đoạn q, " : nm + " ") + "cách " + pName + " " + fmt(Math.abs(xc - p)) + " m";
+      });
+      dist.push(rc.name + " cách " + pName + " " + fmt(Math.abs(other - p)) + " m");
+      return ["Muốn tìm " + rc.name + ", em thử lấy mômen tại " + pName + ": phản lực tại " + pName + " đi qua điểm này nên không có mặt trong phương trình.",
+        "Khoảng cách đến " + pName + ": " + dist.join("; ") + ". Ngược chiều kim đồng hồ ghi (+).",
+        "Σm<sub>" + pName + "</sub> = 0: " + eqx + " = 0, với " + loadValues(r) + "."];
+    }
+    var xf = s.type === "ngam-trai" ? 0 : r.L, fx = nameAt(pts, xf);
+    if (rc.kind === "C") return ["Lấy mômen tại ngàm " + fx + ": " + R[1].name + " đi qua " + fx + " nên không tạo mômen, phương trình chỉ còn ẩn " + rc.name + ".",
+      "Mỗi lực nhân khoảng cách đến " + fx + "; mômen tập trung cộng thẳng. Ngược chiều kim đồng hồ ghi (+).",
+      "Σm<sub>" + fx + "</sub> = 0: " + eqTerms(r, xf, { sign: "+", text: rc.name }) + " = 0, với " + loadValues(r) + "."];
+    return ["Với ngàm, ΣY = 0 chỉ còn một ẩn " + rc.name + ".", "Lực hướng lên ghi (+), hướng xuống ghi (−); lực phân bố q đổi thành hợp lực q·(chiều dài đoạn).",
+      "Cộng các lực đứng (với " + loadValues(r) + ") rồi cho tổng bằng 0."];
+  }
+  function qHints(r, sg, end) {
+    var a = r.points[sg.index], b = r.points[sg.index + 1];
+    var h3 = !end ? "Ngay bên trái " + a.name + ": " + QY + " = " + fmt(a.QL) + " kN; tại " + a.name + " " + QY + " nhảy " + fmtS(clean(a.QR - a.QL)) + " kN."
+      : "Đầu đoạn " + sg.name + ": " + QY + " = " + fmt(sg.Q0) + " kN; trên đoạn dài " + fmt(sg.len) + " m có q = " + fmtS(sg.q) + " kN/m, " + QY + " thay đổi q·" + fmt(sg.len) + ".";
+    return ["Vẽ " + QY + " từ trái sang phải: " + QY + " ngay bên phải một điểm = giá trị ngay bên trái + bước nhảy tại điểm đó.",
+      "Lực tập trung hướng lên làm " + QY + " nhảy lên (+), hướng xuống nhảy xuống (−). Trong đoạn có q, " + QY + " biến thiên bậc nhất; không có q thì không đổi.", h3];
+  }
+  function mHints(r, p, i, side) {
+    var prev = i > 0 ? r.segments[i - 1] : null;
+    var h3 = side === "R" && i > 0 && !near(p.ML, p.MR) ? "Ngay bên trái " + p.name + ": " + MX + " = " + fmt(p.ML) + " kN·m; mômen tập trung tại " + p.name + " làm " + MX + " nhảy " + fmtS(clean(p.MR - p.ML)) + " kN·m."
+      : prev ? MX + " ngay bên phải " + r.points[i - 1].name + " = " + fmt(prev.M0) + " kN·m; diện tích biểu đồ " + QY + " trên đoạn " + prev.name + " = " + fmtS(clean(prev.M1 - prev.M0)) + " kN·m."
+      : MX + " tại đầu dầm bằng 0, trừ khi có mômen tập trung hoặc ngàm tại đó.";
+    return ["Vẽ " + MX + " từ trái sang phải: " + MX + " tại cuối đoạn = " + MX + " tại đầu đoạn + diện tích biểu đồ " + QY + " trên đoạn đó.",
+      "Mômen tập trung cùng chiều kim đồng hồ làm " + MX + " nhảy lên (+), ngược chiều nhảy xuống (−).", h3];
+  }
+
   function selfExercise(r) {
     var qs = [];
     r.reactions.forEach(function (rc) {
       if (rc.kind === "X") return;
-      qs.push({ label: rc.name, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.01, tol: 0.005, signCheck: true,
-        hint: "Chưa đúng. Lập phương trình cân bằng mômen (ngược chiều kim đồng hồ dương)." });
+      qs.push({ grp: 1, label: rc.name, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.01, tol: 0.005, signCheck: true,
+        hint: "Chưa đúng. Lập phương trình cân bằng mômen (ngược chiều kim đồng hồ dương). Bấm Gợi ý nếu cần.", hints: reactionHints(r, rc) });
     });
     r.segments.forEach(function (sg) {
-      if (sg.q === 0) qs.push({ label: QY + " đoạn " + sg.name, unit: "kN", answer: sg.Q0, abs: 0.01, tol: 0.005, signCheck: true });
+      if (sg.q === 0) qs.push({ grp: 2, label: QY + " đoạn " + sg.name, unit: "kN", answer: sg.Q0, abs: 0.01, tol: 0.005, signCheck: true, hints: qHints(r, sg, false) });
       else {
-        qs.push({ label: QY + " đầu đoạn " + sg.name, unit: "kN", answer: sg.Q0, abs: 0.01, tol: 0.005, signCheck: true });
-        qs.push({ label: QY + " cuối đoạn " + sg.name, unit: "kN", answer: sg.Q1, abs: 0.01, tol: 0.005, signCheck: true });
+        qs.push({ grp: 2, label: QY + " đầu đoạn " + sg.name, unit: "kN", answer: sg.Q0, abs: 0.01, tol: 0.005, signCheck: true, hints: qHints(r, sg, false) });
+        qs.push({ grp: 2, label: QY + " cuối đoạn " + sg.name, unit: "kN", answer: sg.Q1, abs: 0.01, tol: 0.005, signCheck: true, hints: qHints(r, sg, true) });
       }
     });
     r.points.forEach(function (p, i) {
       if (i === 0 && Math.abs(p.MR) < 1e-6) return;
       if (i === r.points.length - 1 && Math.abs(p.ML) < 1e-6) return;
-      if (near(p.ML, p.MR)) qs.push({ label: MX + " tại " + p.name, unit: "kN·m", answer: p.ML, abs: 0.01, tol: 0.005, signCheck: true });
+      if (near(p.ML, p.MR)) qs.push({ grp: 3, label: MX + " tại " + p.name, unit: "kN·m", answer: p.ML, abs: 0.01, tol: 0.005, signCheck: true, hints: mHints(r, p, i, "L") });
       else {
-        if (i > 0) qs.push({ label: MX + " ngay bên trái " + p.name, unit: "kN·m", answer: p.ML, abs: 0.01, tol: 0.005, signCheck: true });
-        if (i < r.points.length - 1) qs.push({ label: MX + " ngay bên phải " + p.name, unit: "kN·m", answer: p.MR, abs: 0.01, tol: 0.005, signCheck: true });
+        if (i > 0) qs.push({ grp: 3, label: MX + " ngay bên trái " + p.name, unit: "kN·m", answer: p.ML, abs: 0.01, tol: 0.005, signCheck: true, hints: mHints(r, p, i, "L") });
+        if (i < r.points.length - 1) qs.push({ grp: 3, label: MX + " ngay bên phải " + p.name, unit: "kN·m", answer: p.MR, abs: 0.01, tol: 0.005, signCheck: true, hints: mHints(r, p, i, "R") });
       }
     });
-    qs.push({ label: "|" + MX + "|<sub>max</sub>", unit: "kN·m", answer: r.Mmax, abs: 0.01, tol: 0.005 });
+    qs.push({ grp: 4, label: "|" + MX + "|<sub>max</sub>", unit: "kN·m", answer: r.Mmax, abs: 0.01, tol: 0.005 });
     return { title: "Đề hiện tại", tag: "Phản lực · " + QY + " · " + MX, text: "<p>" + supportText(r) + " " + r.model.loads.map(function (ld, i) { return loadText(r.model, r.points, i); }).join("; ") + ".</p>",
       questions: qs, solution: "<p>" + r.reactions.filter(function (rc) { return rc.kind !== "X"; }).map(function (rc) { return rc.name + " = " + fmt(rc.value) + (rc.kind === "F" && rc.value < 0 ? " (dấu − nghĩa là phản lực thật hướng xuống)" : ""); }).join("; ") +
         ". |" + MX + "|<sub>max</sub> = " + fmt(r.Mmax) + " kN·m.</p><p>Xem chi tiết ở <strong>Học từng bước</strong>.</p>" };
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { parseNum: parseNum, fmt: fmt, validate: validate, solve: solve, buildGuide: buildGuide, selfExercise: selfExercise,
+    module.exports = { parseNum: parseNum, fmt: fmt, validate: validate, solve: solve, buildGuide: buildGuide, selfExercise: selfExercise, selfRevealStage: selfRevealStage,
       validateSection: validateSection, sectionWx: sectionWx, checkBend: checkBend, bendSteps: bendSteps, bendResult: bendResult,
       chooseSize: chooseSize, chooseText: chooseText, EXERCISES_UON: EXERCISES_UON, buildExerciseUon: buildExerciseUon,
       reactionSteps: reactionSteps, checkStep: checkStep, signNotes: signNotes, TEXTBOOK: TEXTBOOK, EXAMPLE: EXAMPLE };

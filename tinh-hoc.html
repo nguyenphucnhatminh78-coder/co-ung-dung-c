@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/khung.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#112054">
@@ -91,57 +92,352 @@
     </div>
   </header>
 
-  <main id="noi-dung">
-    <section class="hero hero-module">
+  <main id="noi-dung" class="khung">
+    <div class="chap-head">
       <div class="container">
-        <nav class="breadcrumb" aria-label="Vị trí trang"><a class="breadcrumb-link" href="index.html">Trang chủ</a> <span aria-hidden="true">›</span> <span>Tĩnh học</span></nav>
-        <p class="module-num">Chương 1</p>
+        <p class="chap-num">Chương 1</p>
         <h1>Tĩnh học</h1>
-        <p class="hero-question"><span>Câu hỏi của chương:</span> Vì sao giá đỡ có thể giữ được máy nén?</p>
-        <p class="hero-lead">Liên kết, phản lực liên kết và cân bằng của vật rắn.</p>
-        <p class="hero-try"><a class="btn btn-try" href="#huong-dan" data-try-show="#huong-dan">Làm thử 1 bài</a> <span>Làm bài ví dụ theo từng bước, rồi mới đọc lý thuyết khi cần.</span></p>
-      </div>
-    </section>
-
-    <div class="subnav-bar">
-      <div class="container">
-        <nav class="subnav" aria-label="Các phần của chương Tĩnh học">
-          <ul>
-            <li><a class="subnav-link" href="#lien-ket">Liên kết và phản lực</a></li>
-            <li><a class="subnav-link" href="#bai-tap">Bài tập tương tác</a></li>
-            <li><a class="subnav-link" href="#huong-dan">Hướng dẫn từng bước</a></li>
-            <li><a class="subnav-link" href="#tu-tao">Tự tạo bài toán</a></li>
-            <li><a class="subnav-link" href="#tu-luyen">Bài tập tự luyện</a></li>
-          </ul>
-        </nav>
+        <p class="chap-q">Vì sao giá đỡ có thể giữ được máy nén?</p>
       </div>
     </div>
 
-    <!-- ===== LỘ TRÌNH HỌC (chỉ điều hướng, không chứa công thức mới) ===== -->
-    <div class="path-wrap">
+    <div class="tabbar-wrap">
       <div class="container">
-        <nav class="path" aria-label="Lộ trình học Tĩnh học">
-          <div class="trade-ex">
-            <img src="hinh/nl-tinh.svg" width="174" height="229" alt="Giá đỡ dàn nóng gồm thanh ngang và thanh xiên, bắt vào tường bằng hai vít được khoanh tròn; lực P của dàn nóng hướng xuống" decoding="async">
-            <div class="trade-ex-body">
-              <p class="trade-ex-title">Gặp ở nghề Nhiệt lạnh: giá treo dàn nóng</p>
-              <p>Dàn nóng đè lên thanh ngang của giá. Hai vít giữ giá ở đâu? Tường phải đỡ giá theo phương nào để cân bằng trọng lượng P? Lực của tường lên giá chính là phản lực liên kết mà chương này dạy em tính.</p>
+        <div class="tabbar" role="tablist" aria-label="Các phần của chương Tĩnh học">
+          <button type="button" class="tab" role="tab" id="tab-hoc-btn" aria-controls="tab-hoc" aria-selected="true">Học</button>
+          <button type="button" class="tab" role="tab" id="tab-lam-btn" aria-controls="tab-lam" aria-selected="false" tabindex="-1">Làm bài</button>
+          <button type="button" class="tab" role="tab" id="tab-tra-btn" aria-controls="tab-tra" aria-selected="false" tabindex="-1">Tra cứu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TAB HỌC: ví dụ mẫu 5 thẻ nhận dạng bài toán (hình, quy tắc, câu hỏi) ===== -->
+    <section class="tab-panel" id="tab-hoc" role="tabpanel" aria-labelledby="tab-hoc-btn">
+      <div class="container" id="huong-dan">
+        <details class="on-cb" id="on-can-ban">
+          <summary><span class="on-cb-title">Em cần ôn lại kiến thức căn bản</span><span class="on-cb-sub">6 mục ngắn: hình, tình huống, giải thích</span></summary>
+          <div class="on-cb-list">
+            <details class="on-cb-item"><summary>Lực là gì?</summary>
+              <div class="on-cb-body"><svg class="on-cb-fig" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><defs><marker id="cb1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><rect x="44" y="22" width="32" height="24" class="cb-box"/><line x1="8" y1="34" x2="42" y2="34" class="cb-f" marker-end="url(#cb1)"/><text x="24" y="28" class="cb-t" text-anchor="middle">F</text></svg>
+                <div><p><strong>Tình huống:</strong> Em đẩy cánh cửa: tay tác dụng lên cửa một lực, cửa chuyển động.</p><p>Lực là tác dụng của vật này lên vật khác. Lực có trị số (đơn vị kN), phương, chiều và điểm đặt; trên hình vẽ bằng một mũi tên.</p>
+                </div></div></details>
+            <details class="on-cb-item"><summary>Phản lực là gì?</summary>
+              <div class="on-cb-body"><svg class="on-cb-fig" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><defs><marker id="cb2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><rect x="44" y="14" width="32" height="18" class="cb-box"/><line x1="10" y1="50" x2="110" y2="50" class="cb-ground"/><rect x="50" y="32" width="20" height="18" class="cb-box"/><line x1="60" y1="62" x2="60" y2="52" class="cb-r" marker-end="url(#cb2)"/><line x1="60" y1="2" x2="60" y2="12" class="cb-f" marker-end="url(#cb2)"/><text x="70" y="10" class="cb-t" text-anchor="middle">P</text><text x="72" y="62" class="cb-t cb-tr" text-anchor="start">N</text></svg>
+                <div><p><strong>Tình huống:</strong> Cái bàn đặt trên sàn: sàn đẩy ngược lên chân bàn, nên bàn không lún xuống.</p><p>Phản lực là lực do liên kết (gối, ngàm, mặt tựa) tác dụng lại lên vật. Trị số phản lực chưa biết trước, phải tính từ phương trình cân bằng.</p>
+                  <div class="on-cb-q"><p><strong>Thử nhanh:</strong> Quyển sách nặng 10 N nằm yên trên bàn. Mặt bàn đẩy lên quyển sách một lực bao nhiêu?</p><details class="on-cb-ans"><summary>Xem đáp án</summary><p>10 N, hướng lên: quyển sách đứng yên nên hai lực cân bằng nhau.</p></details></div>
+                </div></div></details>
+            <details class="on-cb-item"><summary>Phương và chiều khác nhau thế nào?</summary>
+              <div class="on-cb-body"><svg class="on-cb-fig" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><defs><marker id="cb3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><line x1="30" y1="4" x2="30" y2="60" class="cb-axis"/><line x1="90" y1="4" x2="90" y2="60" class="cb-axis"/><line x1="30" y1="48" x2="30" y2="14" class="cb-f" marker-end="url(#cb3)"/><line x1="90" y1="14" x2="90" y2="48" class="cb-f" marker-end="url(#cb3)"/><text x="60" y="36" class="cb-t cb-small" text-anchor="middle">cùng phương</text></svg>
+                <div><p><strong>Tình huống:</strong> Hai người kéo một sợi dây về hai phía: hai lực cùng nằm trên sợi dây nhưng hướng ngược nhau.</p><p>Phương là đường thẳng chứa lực (đứng, ngang hay xiên). Chiều là hướng trên phương đó (lên hay xuống, trái hay phải). Hai lực cùng phương vẫn có thể ngược chiều.</p>
+                  <div class="on-cb-q"><p><strong>Thử nhanh:</strong> Lực hướng lên và lực hướng xuống có cùng phương không?</p><details class="on-cb-ans"><summary>Xem đáp án</summary><p>Có. Cả hai cùng phương thẳng đứng, nhưng ngược chiều.</p></details></div>
+                </div></div></details>
+            <details class="on-cb-item"><summary>Mômen là gì?</summary>
+              <div class="on-cb-body"><svg class="on-cb-fig" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><defs><marker id="cb4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><circle cx="22" cy="32" r="5" class="cb-box"/><line x1="22" y1="32" x2="98" y2="32" class="cb-wrench"/><line x1="98" y1="10" x2="98" y2="28" class="cb-f" marker-end="url(#cb4)"/><path d="M38 18A18 18 0 0 1 38 46" class="cb-arc" marker-end="url(#cb4)"/><text x="106" y="14" class="cb-t" text-anchor="start">F</text></svg>
+                <div><p><strong>Tình huống:</strong> Em vặn đai ốc bằng cờ lê: lực ở đầu cờ lê làm đai ốc quay.</p><p>Mômen của lực đối với một điểm đo tác dụng làm vật quay quanh điểm đó: mômen = lực × cánh tay đòn, đơn vị kN·m. Trong bài, mômen ngược chiều kim đồng hồ ghi (+).</p>
+                </div></div></details>
+            <details class="on-cb-item"><summary>Cánh tay đòn là gì?</summary>
+              <div class="on-cb-body"><svg class="on-cb-fig" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><defs><marker id="cb5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><circle cx="22" cy="40" r="4" class="cb-box"/><line x1="22" y1="40" x2="96" y2="40" class="cb-wrench"/><line x1="96" y1="6" x2="96" y2="60" class="cb-axis"/><line x1="96" y1="14" x2="96" y2="36" class="cb-f" marker-end="url(#cb5)"/><line x1="22" y1="54" x2="96" y2="54" class="cb-dim"/><text x="59" y="62" class="cb-t cb-small" text-anchor="middle">d</text></svg>
+                <div><p><strong>Tình huống:</strong> Cờ lê dài hơn thì vặn nhẹ hơn: cùng mômen nhưng cần lực nhỏ hơn.</p><p>Cánh tay đòn d là khoảng cách vuông góc từ điểm lấy mômen đến giá lực (đường thẳng chứa lực), không phải khoảng cách đến đầu mũi tên.</p>
+                  <div class="on-cb-q"><p><strong>Thử nhanh:</strong> Lực 10 N vuông góc với cờ lê dài 0,2 m. Mômen bằng bao nhiêu?</p><details class="on-cb-ans"><summary>Xem đáp án</summary><p>10 × 0,2 = 2 N·m.</p></details></div>
+                </div></div></details>
+            <details class="on-cb-item"><summary>Khi nào dùng sin, cos?</summary>
+              <div class="on-cb-body"><svg class="on-cb-fig" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><defs><marker id="cb6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><line x1="20" y1="52" x2="100" y2="52" class="cb-axis"/><line x1="20" y1="52" x2="88" y2="12" class="cb-f" marker-end="url(#cb6)"/><line x1="88" y1="12" x2="88" y2="52" class="cb-dim"/><path d="M40 52A20 20 0 0 0 37 42" class="cb-arc"/><text x="48" y="48" class="cb-t cb-small" text-anchor="middle">α</text><text x="60" y="24" class="cb-t" text-anchor="middle">F</text></svg>
+                <div><p><strong>Tình huống:</strong> Kéo một vali bằng dây xiên: chỉ phần lực theo phương ngang làm vali chạy tới.</p><p>Lực F xiên góc α so với phương ngang: thành phần ngang F·cos α (cạnh kề góc α), thành phần đứng F·sin α (cạnh đối góc α). Đổi góc đo từ phương đứng thì sin, cos đổi chỗ cho nhau.</p>
+                  <div class="on-cb-q"><p><strong>Thử nhanh:</strong> F = 10 kN xiên 30° so với phương ngang. Thành phần đứng bằng bao nhiêu?</p><details class="on-cb-ans"><summary>Xem đáp án</summary><p>10 · sin 30° = 5 kN.</p></details></div>
+                </div></div></details>
+          </div>
+        </details>
+        <p class="problem">
+          <strong>Đề bài:</strong> Dầm AB nằm ngang, đầu A là <em>gối cố định</em>, đầu B là <em>gối di động</em>.
+          Tại C có lực <span class="tex-inline" data-tex="P">P</span> thẳng đứng hướng xuống. Hãy giải phóng liên kết và vẽ sơ đồ tĩnh của dầm sau khi giải phóng liên kết.
+        </p>
+        <div class="stepper">
+          <div class="stepper-figure">
+            <svg id="fbd" class="fbd" data-step="1" viewBox="0 0 400 214" role="img" aria-label="Hình minh họa dầm AB theo từng bước">
+              <g class="beam-hl"><rect x="54" y="86" width="292" height="28" rx="6" class="highlight"/></g>
+              <g class="supports">
+                <!-- gối cố định A và gối di động B vẽ như \pinsup, \rollsup của tập bài giảng -->
+                <rect x="41.1" y="126.9" width="37.8" height="8.1" fill="url(#hatch)" class="tz-hatch"/>
+                <path d="M60 108L48.12 126.9L71.88 126.9Z" class="tz-sup"/>
+                <line x1="41.1" y1="126.9" x2="78.9" y2="126.9" class="tz-ground"/>
+                <circle cx="60" cy="108" r="2.7" class="tz-hinge"/>
+                <rect x="321.1" y="131.76" width="37.8" height="8.64" fill="url(#hatch)" class="tz-hatch"/>
+                <path d="M340 108L328.12 124.2L351.88 124.2Z" class="tz-sup"/>
+                <circle cx="333.52" cy="127.98" r="3.78" class="tz-roll"/>
+                <circle cx="346.48" cy="127.98" r="3.78" class="tz-roll"/>
+                <line x1="321.1" y1="131.76" x2="358.9" y2="131.76" class="tz-ground"/>
+                <circle cx="340" cy="108" r="2.7" class="tz-hinge"/>
+              </g>
+              <g class="support-hl">
+                <circle cx="60" cy="118" r="28" class="ring"/>
+                <circle cx="340" cy="120" r="28" class="ring"/>
+              </g>
+              <rect x="60" y="92" width="280" height="16" class="body"/>
+              <circle cx="60" cy="100" r="4" class="pin"/>
+              <circle cx="340" cy="100" r="4" class="pin"/>
+              <text x="44" y="84" class="lbl">A</text>
+              <text x="348" y="84" class="lbl">B</text>
+              <text x="186" y="126" class="lbl">C</text>
+              <g class="load-hl"><rect x="166" y="16" width="46" height="80" rx="6" class="highlight"/></g>
+              <g class="load">
+                <line x1="180" y1="25" x2="180" y2="89" class="force-blue"/>
+                <text x="188" y="40" class="lbl lbl-blue">P</text>
+              </g>
+              <g class="reactions">
+                <line x1="12" y1="100" x2="55" y2="100" class="force-red"/>
+                <text x="12" y="92" class="lbl lbl-red">X<tspan dy="4" class="sub">A</tspan></text>
+                <line x1="60" y1="170" x2="60" y2="108" class="force-red"/>
+                <text x="68" y="166" class="lbl lbl-red">Y<tspan dy="4" class="sub">A</tspan></text>
+                <line x1="340" y1="170" x2="340" y2="108" class="force-red"/>
+                <text x="348" y="166" class="lbl lbl-red">Y<tspan dy="4" class="sub">B</tspan></text>
+              </g>
+              <!-- Bước 6–12 (giai đoạn lập và giải phương trình): kích thước, điểm lấy mômen, trị số phản lực tìm được -->
+              <g class="dims">
+                <line x1="60" y1="200" x2="340" y2="200" class="dim-line"/>
+                <line x1="60" y1="192" x2="60" y2="208" class="dim-tick"/>
+                <line x1="180" y1="192" x2="180" y2="208" class="dim-tick"/>
+                <line x1="340" y1="192" x2="340" y2="208" class="dim-tick"/>
+                <text x="120" y="196" class="lbl dim-txt" text-anchor="middle">3 m</text>
+                <text x="260" y="196" class="lbl dim-txt" text-anchor="middle">4 m</text>
+                <text x="200" y="40" class="lbl lbl-blue">= 14 kN</text>
+              </g>
+              <g class="mom-a"><circle cx="60" cy="100" r="16" class="ring"/></g>
+              <g class="mom-b"><circle cx="340" cy="100" r="16" class="ring"/></g>
+              <g class="val-yb"><text x="348" y="184" class="lbl lbl-red">= 6 kN</text></g>
+              <g class="val-ya"><text x="68" y="184" class="lbl lbl-red">= 8 kN</text></g>
+              <g class="val-xa"><text x="12" y="76" class="lbl lbl-red">= 0</text></g>
+            </svg>
+          </div>
+
+          <div class="stepper-body">
+            <div class="progress" aria-hidden="true"><div class="progress-bar" id="step-progress"></div></div>
+            <ol class="step-list" id="step-list">
+              <li class="step" data-step="1">
+                <h3>Bước 1. Chọn vật khảo sát</h3>
+                <p>Vật khảo sát là <strong>dầm AB</strong> (vùng được tô vàng). Luôn tự hỏi: <em>“Mình đang xét vật nào?”</em></p>
+              </li>
+              <li class="step" data-step="2">
+                <h3>Bước 2. Xác định lực chủ động</h3>
+                <p>Lực chủ động tác dụng lên dầm là lực <strong class="txt-blue">P</strong> tại C, thẳng đứng hướng xuống (vùng được tô vàng).</p>
+              </li>
+              <li class="step" data-step="3">
+                <h3>Bước 3. Xác định các liên kết</h3>
+                <p>Hỏi: <em>“Vật nào đang giữ dầm?”</em> Có 2 liên kết (khoanh tròn):</p>
+                <ul>
+                  <li>Tại A: <strong>gối cố định</strong>.</li>
+                  <li>Tại B: <strong>gối di động</strong>.</li>
+                </ul>
+              </li>
+              <li class="step" data-step="4">
+                <h3>Bước 4. Giải phóng liên kết và thay bằng phản lực tương ứng</h3>
+                <p>Tách riêng dầm AB khỏi các gối đỡ, rồi thay mỗi liên kết bằng phản lực tương ứng:</p>
+                <ul>
+                  <li>Gối cố định A → <strong>X<sub>A</sub></strong> (ngang) và <strong>Y<sub>A</sub></strong> (đứng).</li>
+                  <li>Gối di động B → <strong>Y<sub>B</sub></strong> vuông góc mặt tựa (thẳng đứng).</li>
+                </ul>
+                <p class="tip">Chiều phản lực có thể <em>giả định</em>. Nếu sau này tính ra giá trị âm thì chiều thực ngược lại.</p>
+              </li>
+              <li class="step" data-step="5">
+                <h3>Bước 5. Lập hệ lực tác dụng lên vật khảo sát</h3>
+                <p>Hệ lực gồm: lực chủ động <strong class="txt-blue">P</strong> và các phản lực <strong class="txt-red">X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub></strong>.
+                  Đây là sơ đồ tĩnh của dầm sau khi giải phóng liên kết.</p>
+                <p class="term-note"><span class="term-word">Hệ lực phẳng bất kỳ</span> là các lực và mômen cùng nằm trên một mặt phẳng (mặt giấy), mỗi lực một hướng tùy ý. Dầm đứng yên khi hệ này thỏa ba phương trình ΣX = 0, ΣY = 0, Σm<sub>A</sub> = 0.</p>
+                <p>Kết thúc giai đoạn <strong>nhận dạng bài toán</strong>. Bấm Tiếp để sang giai đoạn <strong>lập và giải phương trình</strong>
+                  với số liệu của ví dụ: <strong>L = 7 m</strong>, <strong>AC = 3 m</strong>, <strong>P = 14 kN</strong> hướng xuống.</p>
+              </li>
+              <li class="step" data-step="6">
+                <h3>Bước 6. Đếm số ẩn</h3>
+                <p>Ví dụ có số: dầm dài <strong>L = 7 m</strong>, lực <strong class="txt-blue">P = 14 kN</strong> đặt tại C cách A <strong>3 m</strong>.</p>
+                <p>Các ẩn: <strong class="txt-red">X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub></strong>. Hệ lực phẳng bất kỳ có ba phương trình cân bằng:
+                  <span class="tex-inline" data-tex="\Sigma X = 0">ΣX = 0</span>, <span class="tex-inline" data-tex="\Sigma Y = 0">ΣY = 0</span>, <span class="tex-inline" data-tex="\Sigma m = 0">Σm = 0</span>.
+                  Với cách đặt liên kết của dầm này, ba phương trình độc lập nên tìm được cả ba ẩn.</p>
+                <details class="more-box"><summary>Mở rộng: khi nào ba phương trình chưa đủ?</summary>
+                  <p>Số phương trình bằng số ẩn chưa chắc đã giải được. Nếu các phản lực song song với nhau hoặc cùng đi qua một điểm, các phương trình không còn độc lập và hệ liên kết không giữ được dầm (hệ biến hình). Các dầm trong bài học này đều được giữ chắc.</p>
+                </details>
+              </li>
+              <li class="step" data-step="7">
+                <h3>Bước 7. Chọn phương trình để tìm Y<sub>B</sub></h3>
+                <p>Lấy mômen tại <strong>A</strong> (vòng tròn trên hình): X<sub>A</sub> và Y<sub>A</sub> đi qua A nên không tạo mômen. Phương trình <span class="tex-inline" data-tex="\Sigma m_A = 0">Σm_A = 0</span> chỉ còn một ẩn Y<sub>B</sub>.</p>
+                <p>Cánh tay đòn là khoảng cách vuông góc từ A đến giá lực: P cách A <strong>3 m</strong>, Y<sub>B</sub> cách A <strong>7 m</strong>.</p>
+              </li>
+              <li class="step" data-step="8">
+                <h3>Bước 8. Xác định dấu mômen</h3>
+                <p>Quy ước: mômen ngược chiều kim đồng hồ là (+).</p>
+                <ul>
+                  <li><strong class="txt-blue">P</strong> hướng xuống, nằm bên phải A: làm dầm quay <strong>cùng chiều kim đồng hồ</strong> quanh A → <strong>(−) P·3</strong>.</li>
+                  <li><strong class="txt-red">Y<sub>B</sub></strong> hướng lên, nằm bên phải A: làm dầm quay ngược chiều kim đồng hồ → <strong>(+) Y<sub>B</sub>·7</strong>.</li>
+                </ul>
+              </li>
+              <li class="step" data-step="9">
+                <h3>Bước 9. Lập phương trình và giải tìm Y<sub>B</sub></h3>
+                <p><span class="tex-inline" data-tex="\Sigma m_A = 0:\; -P\cdot 3 + Y_B\cdot 7 = 0">Σm_A = 0: −P·3 + Y_B·7 = 0</span></p>
+                <p><span class="tex-inline" data-tex="Y_B = \dfrac{14\cdot 3}{7} = 6\ \text{kN}">Y_B = 14·3/7 = 6 kN</span></p>
+              </li>
+              <li class="step" data-step="10">
+                <h3>Bước 10. Tìm Y<sub>A</sub> và X<sub>A</sub></h3>
+                <p><span class="tex-inline" data-tex="\Sigma Y = 0:\; Y_A + Y_B - P = 0 \Rightarrow Y_A = 14 - 6 = 8\ \text{kN}">ΣY = 0: Y_A + Y_B − P = 0 ⇒ Y_A = 14 − 6 = 8 kN</span></p>
+                <p><span class="tex-inline" data-tex="\Sigma X = 0:\; X_A = 0">ΣX = 0: X_A = 0</span> vì không có lực nằm ngang.</p>
+              </li>
+              <li class="step" data-step="11">
+                <h3>Bước 11. Kiểm tra kết quả</h3>
+                <p>Dùng một phương trình chưa dùng: lấy mômen tại <strong>B</strong> (vòng tròn trên hình).</p>
+                <p><span class="tex-inline" data-tex="\Sigma m_B = -Y_A\cdot 7 + P\cdot 4 = -8\cdot 7 + 14\cdot 4 = -56 + 56 = 0">Σm_B = −Y_A·7 + P·4 = −56 + 56 = 0</span> ✔</p>
+              </li>
+              <li class="step" data-step="12">
+                <h3>Bước 12. Ý nghĩa dấu và kết luận</h3>
+                <p>Y<sub>A</sub> = 8 kN và Y<sub>B</sub> = 6 kN đều <strong>dương</strong>: chiều thật đúng chiều giả định (hướng lên). Nếu ra số âm, chiều thật ngược chiều đã vẽ, nhưng vẫn ghi số âm khi thay vào phương trình khác.</p>
+                <p><strong>Kết luận:</strong> X<sub>A</sub> = 0; Y<sub>A</sub> = 8 kN; Y<sub>B</sub> = 6 kN. Gối A gần lực hơn nên chịu nhiều hơn.</p>
+              </li>
+            </ol>
+
+            <div class="step-controls">
+              <button type="button" class="btn btn-outline" id="step-prev">← Trước</button>
+              <span class="step-counter" id="step-counter" aria-live="polite">Bước 1 / 12</span>
+              <button type="button" class="btn" id="step-next">Tiếp →</button>
             </div>
           </div>
-          <p class="path-title">Học theo 4 bước</p>
-          <ol class="path-steps">
-            <li><a class="path-step" href="#lien-ket"><span class="path-num">1</span><span class="path-body"><strong>Hiểu liên kết</strong><span>Biết mỗi liên kết cho phản lực nào, rồi giải phóng liên kết.</span></span></a></li>
-            <li><a class="path-step" href="#bai-tap"><span class="path-num">2</span><span class="path-body"><strong>Làm bài tập</strong><span>Chọn đáp án, xem giải thích ngay sau khi chọn.</span></span></a></li>
-            <li><a class="path-step" href="#huong-dan"><span class="path-num">3</span><span class="path-body"><strong>Xem ví dụ mẫu</strong><span>Đi qua 5 bước nhận dạng bài toán.</span></span></a></li>
-            <li><a class="path-step" href="#tu-tao"><span class="path-num">4</span><span class="path-body"><strong>Tự tạo bài toán</strong><span>Lập và giải hệ phương trình cân bằng tìm phản lực.</span></span></a></li>
-          </ol>
+        </div>
+        <div class="example-continue">
+          <p>Học xong 12 bước? Sang tab Làm bài để tự giải lại dầm này (L = 7 m, AC = 3 m, P = 14 kN): nhập phản lực, bí thì bấm Gợi ý.</p>
+          <button type="button" class="btn" id="btn-continue-example">Tự giải lại ví dụ này →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB LÀM BÀI: đề mẫu vẽ sẵn, lời giải từng bước, bài tập tự luyện ===== -->
+    <section class="tab-panel" id="tab-lam" role="tabpanel" aria-labelledby="tab-lam-btn" hidden>
+      <div class="container">
+        <div class="mode-switch" role="group" aria-label="Cách làm">
+          <button type="button" class="mode-opt" data-mode="self" aria-pressed="false">Tự làm</button>
+          <button type="button" class="mode-opt" data-mode="full" aria-pressed="true">Xem giải</button>
+        </div>
+        <div class="tool-slot" id="slot-lam">
+          <div class="tool" id="tinh-tool">
+        <div class="builder">
+          <form id="beam-form" class="builder-form" novalidate>
+            <fieldset class="field-group">
+              <legend>Dầm và liên kết</legend>
+              <div class="field">
+                <label for="in-L">Chiều dài dầm L (m)</label>
+                <input id="in-L" name="L" type="text" inputmode="decimal" autocomplete="off" value="6" aria-describedby="err-L">
+                <p class="field-error" id="err-L"></p>
+              </div>
+              <div class="field">
+                <label for="in-sup">Kiểu liên kết</label>
+                <select id="in-sup" name="sup">
+                  <option value="goi" selected>Hai gối: một gối cố định và một gối di động</option>
+                  <option value="ngam-trai">Ngàm A ở đầu trái</option>
+                  <option value="ngam-phai">Ngàm A ở đầu phải</option>
+                </select>
+              </div>
+              <div class="field-row tt-sup-row" id="in-goi">
+                <div class="field">
+                  <label for="in-pin">Gối cố định A: vị trí x (m)</label>
+                  <input id="in-pin" name="pin" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="err-pin">
+                  <p class="field-error" id="err-pin"></p>
+                </div>
+                <div class="field">
+                  <label for="in-roller">Gối di động B: vị trí x (m)</label>
+                  <input id="in-roller" name="roller" type="text" inputmode="decimal" autocomplete="off" value="6" aria-describedby="err-roller">
+                  <p class="field-error" id="err-roller"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-group">
+              <legend>Tải trọng</legend>
+              <p class="field-note">x đo từ đầu trái của dầm. Lực xiên: chọn chiều ↘ ↙ ↗ ↖ rồi nhập góc α giữa lực và phương ngang.
+                Lực phân bố đều q sẽ được thay bằng hợp lực Q đặt ở giữa đoạn.</p>
+              <div id="tt-loads" class="load-list"></div>
+              <button type="button" class="btn btn-outline btn-small" id="tt-add">+ Thêm tải trọng</button>
+              <p class="field-error" id="err-loads"></p>
+            </fieldset>
+
+            <p class="form-message" id="form-message" role="alert"></p>
+
+            <div class="builder-actions">
+              <button type="submit" class="btn">Vẽ sơ đồ</button>
+              <button type="button" class="btn btn-outline" id="btn-example">Ví dụ mẫu</button>
+            </div>
+          </form>
+
+          <div class="builder-output">
+            <div class="builder-figure">
+              <p class="figure-title" id="beam-title">Sơ đồ tĩnh</p>
+              <svg id="beam-svg" class="beam-svg" viewBox="0 0 480 244" role="img" aria-label="Sơ đồ tĩnh của dầm theo dữ liệu nhập"></svg>
+              <p class="figure-placeholder" id="beam-placeholder">Bấm <strong>“Vẽ sơ đồ”</strong> để vẽ dầm theo dữ liệu bạn nhập.</p>
+              <p class="figure-stale" id="beam-stale" hidden>Dữ liệu đã thay đổi. Bấm <strong>“Vẽ sơ đồ”</strong> để vẽ lại.</p>
+              <div class="builder-actions keep">
+                <button type="button" class="btn" id="btn-release" disabled aria-pressed="false">Giải phóng liên kết</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="solution" id="solution" hidden>
+          <div class="solution-block">
+            <h3>Hệ phương trình cân bằng</h3>
+            <p class="sign-rule">Quy ước dấu: lực hướng sang phải (+), lực hướng lên (+), mômen ngược chiều kim đồng hồ (+).</p>
+            <ol class="equations" id="equations"></ol>
+          </div>
+
+          <div class="solution-block">
+            <h3>Hướng dẫn giải từng bước</h3>
+            <ol class="solve-steps" id="solve-steps"></ol>
+            <div class="builder-actions">
+              <button type="button" class="btn" id="btn-next-step">Xem bước tiếp theo</button>
+              <button type="button" class="btn btn-outline" id="btn-all-steps">Xem tất cả</button>
+            </div>
+          </div>
+        </div>
+          </div>
+        </div>
+        <h2 class="tab-h2" id="bai-tap">Bài tập tự luyện</h2>
+        <p class="tab-lead">Đề mục 4.3.3 giáo trình. Làm ra giấy, nhập đáp số, bấm <strong>Kiểm tra đáp án</strong>. Giáo trình gọi phản lực gối di động là N, website gọi là Y.</p>
+        <div class="lt-list" id="tinh-luyen-tap"></div>
+      </div>
+      <div class="tra-theory">
+    <!-- ===== BÀI TẬP TƯƠNG TÁC ===== -->
+    <section data-fold data-fold-btn="Làm trắc nghiệm" data-fold-lead="8 câu trắc nghiệm, chọn xong là biết đúng sai." id="trac-nghiem" class="section">
+      <div class="container">
+        <p class="section-tag">Luyện tập</p>
+        <h2>Bài tập tương tác</h2>
+        <p class="hint">Chọn một đáp án cho mỗi câu. Kết quả và lời giải thích hiện ngay sau khi chọn. Điểm được lưu trên máy này; bấm <strong>Làm lại</strong> để làm từ đầu.</p>
+
+        <div class="quiz-score" aria-live="polite">
+          <span>Điểm: <strong id="quiz-score">0</strong> / <span id="quiz-total">0</span></span>
+          <span>Đã làm: <strong id="quiz-done">0</strong></span>
+          <button type="button" class="btn btn-outline btn-small" id="quiz-reset">Làm lại</button>
+        </div>
+
+        <div id="quiz" class="quiz">
+          <noscript><p>Cần bật JavaScript để làm bài tập tương tác.</p></noscript>
+        </div>
+      </div>
+    </section>
+
+
+      </div>
+    </section>
+
+    <!-- ===== TAB TRA CỨU: dấu, ký hiệu, công thức; lý thuyết đầy đủ gập sẵn ===== -->
+    <section class="tab-panel" id="tab-tra" role="tabpanel" aria-labelledby="tab-tra-btn" hidden>
+      <div class="container tra">
+        <h2 class="tab-h2">Công thức cần nhớ</h2>
+        <div class="formula-boxes">
+          <div class="fbox"><p class="fbox-name">Cân bằng: hình chiếu trục x</p><p class="fbox-tex"><span class="tex-inline" data-tex="\Sigma X = 0">ΣX = 0</span></p></div>
+          <div class="fbox"><p class="fbox-name">Cân bằng: hình chiếu trục y</p><p class="fbox-tex"><span class="tex-inline" data-tex="\Sigma Y = 0">ΣY = 0</span></p></div>
+          <div class="fbox"><p class="fbox-name">Cân bằng: mômen tại A</p><p class="fbox-tex"><span class="tex-inline" data-tex="\Sigma m_A(F) + \Sigma m = 0">Σm<sub>A</sub>(F) + Σm = 0</span></p></div>
+          <div class="fbox"><p class="fbox-name">Mômen của lực đối với O</p><p class="fbox-tex"><span class="tex-inline" data-tex="m_O(F) = \pm F\cdot d">m<sub>O</sub>(F) = ±F·d</span></p></div>
+        </div>
+        <p class="tab-note">Ngẫu lực m cộng thẳng vào phương trình mômen, không có trong ΣX, ΣY.</p>
+        <h2 class="tab-h2">Dấu cần nhớ</h2>
           <div class="sign-box">
             <p class="sign-box-title">Dấu cần nhớ ở bài này</p>
             <ul>
               <li>Lập phương trình: lực sang phải (+), lực hướng lên (+), mômen ngược chiều kim đồng hồ (+).</li>
               <li>Chiều phản lực là giả định; tính ra âm thì chiều thật ngược lại.</li>
             </ul>
-            <p class="sign-row-title">Dòng của bài này trong <a href="index.html#bang-dau">Bảng dấu toàn môn</a>:</p>
+            <p class="sign-row-title">Dòng của bài này trong <a href="bang-dau.html">Bảng dấu toàn môn</a>:</p>
             <div class="sign-table-wrap"><table class="sign-table sign-table-mini">
               <thead><tr><th scope="col">Bài · đại lượng</th><th scope="col">Quy tắc dấu</th><th scope="col">Quay ↺ ngược chiều kim đồng hồ thì</th></tr></thead>
               <tbody>
@@ -159,10 +455,12 @@
               <div><dt>Ngàm</dt><dd>phản lực gồm X<sub>A</sub>, Y<sub>A</sub> và mômen tại ngàm</dd></div>
             </dl>
           </details>
-        </nav>
+        <p class="tra-link"><a class="btn btn-outline" href="bang-dau.html">Bảng dấu toàn môn</a></p>
+        <p class="tra-scope"><strong>Công cụ ở tab Làm bài làm được:</strong> dầm nằm ngang; hai gối (gối cố định và gối di động) hoặc ngàm ở một đầu; tối đa 6 tải: lực tập trung (đứng hoặc xiên), mômen tập trung, lực phân bố đều q.</p>
+        <h2 class="tab-h2">Lý thuyết đầy đủ</h2>
+        <p class="tab-lead">Bấm từng mục để mở.</p>
       </div>
-    </div>
-
+      <div class="tra-theory">
     <!-- ===== LIÊN KẾT VÀ PHẢN LỰC LIÊN KẾT ===== -->
     <section data-fold data-fold-btn="Xem lý thuyết" data-fold-lead="Các loại liên kết, phản lực của từng loại và cách giải phóng liên kết." id="lien-ket" class="section">
       <div class="container">
@@ -630,244 +928,7 @@
       </div>
     </section>
 
-    <!-- ===== BÀI TẬP TƯƠNG TÁC ===== -->
-    <section data-fold data-fold-btn="Làm trắc nghiệm" data-fold-lead="8 câu trắc nghiệm, chọn xong là biết đúng sai." id="bai-tap" class="section section-alt">
-      <div class="container">
-        <p class="section-tag">Luyện tập</p>
-        <h2>Bài tập tương tác</h2>
-        <p class="hint">Chọn một đáp án cho mỗi câu. Kết quả và lời giải thích hiện ngay sau khi chọn. Điểm được lưu trên máy này; bấm <strong>Làm lại</strong> để làm từ đầu.</p>
 
-        <div class="quiz-score" aria-live="polite">
-          <span>Điểm: <strong id="quiz-score">0</strong> / <span id="quiz-total">0</span></span>
-          <span>Đã làm: <strong id="quiz-done">0</strong></span>
-          <button type="button" class="btn btn-outline btn-small" id="quiz-reset">Làm lại</button>
-        </div>
-
-        <div id="quiz" class="quiz">
-          <noscript><p>Cần bật JavaScript để làm bài tập tương tác.</p></noscript>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== HƯỚNG DẪN TỪNG BƯỚC ===== -->
-    <section id="huong-dan" class="section">
-      <div class="container">
-        <p class="section-tag">Ví dụ mẫu</p>
-        <h2>Hướng dẫn từng bước</h2>
-        <p class="problem">
-          <strong>Đề bài:</strong> Dầm AB nằm ngang, đầu A là <em>gối cố định</em>, đầu B là <em>gối di động</em>.
-          Tại C có lực <span class="tex-inline" data-tex="P">P</span> thẳng đứng hướng xuống. Hãy giải phóng liên kết và vẽ sơ đồ tĩnh của dầm sau khi giải phóng liên kết.
-        </p>
-        <p class="phase-banner"><span class="phase-title">Giai đoạn 1 · Nhận dạng bài toán</span>
-          Năm bước dưới đây giúp nhận dạng bài toán. Giai đoạn 2 (lập và giải phương trình) có ở mục
-          <a href="#tu-tao">Tự tạo bài toán</a>.</p>
-
-        <div class="stepper">
-          <div class="stepper-figure">
-            <svg id="fbd" class="fbd" data-step="1" viewBox="0 0 400 190" role="img" aria-label="Hình minh họa dầm AB theo từng bước">
-              <g class="beam-hl"><rect x="54" y="86" width="292" height="28" rx="6" class="highlight"/></g>
-              <g class="supports">
-                <!-- gối cố định A và gối di động B vẽ như \pinsup, \rollsup của tập bài giảng -->
-                <rect x="41.1" y="126.9" width="37.8" height="8.1" fill="url(#hatch)" class="tz-hatch"/>
-                <path d="M60 108L48.12 126.9L71.88 126.9Z" class="tz-sup"/>
-                <line x1="41.1" y1="126.9" x2="78.9" y2="126.9" class="tz-ground"/>
-                <circle cx="60" cy="108" r="2.7" class="tz-hinge"/>
-                <rect x="321.1" y="131.76" width="37.8" height="8.64" fill="url(#hatch)" class="tz-hatch"/>
-                <path d="M340 108L328.12 124.2L351.88 124.2Z" class="tz-sup"/>
-                <circle cx="333.52" cy="127.98" r="3.78" class="tz-roll"/>
-                <circle cx="346.48" cy="127.98" r="3.78" class="tz-roll"/>
-                <line x1="321.1" y1="131.76" x2="358.9" y2="131.76" class="tz-ground"/>
-                <circle cx="340" cy="108" r="2.7" class="tz-hinge"/>
-              </g>
-              <g class="support-hl">
-                <circle cx="60" cy="118" r="28" class="ring"/>
-                <circle cx="340" cy="120" r="28" class="ring"/>
-              </g>
-              <rect x="60" y="92" width="280" height="16" class="body"/>
-              <circle cx="60" cy="100" r="4" class="pin"/>
-              <circle cx="340" cy="100" r="4" class="pin"/>
-              <text x="44" y="84" class="lbl">A</text>
-              <text x="348" y="84" class="lbl">B</text>
-              <text x="186" y="126" class="lbl">C</text>
-              <g class="load-hl"><rect x="166" y="16" width="46" height="80" rx="6" class="highlight"/></g>
-              <g class="load">
-                <line x1="180" y1="25" x2="180" y2="89" class="force-blue"/>
-                <text x="188" y="40" class="lbl lbl-blue">P</text>
-              </g>
-              <g class="reactions">
-                <line x1="12" y1="100" x2="55" y2="100" class="force-red"/>
-                <text x="12" y="92" class="lbl lbl-red">X<tspan dy="4" class="sub">A</tspan></text>
-                <line x1="60" y1="170" x2="60" y2="108" class="force-red"/>
-                <text x="68" y="166" class="lbl lbl-red">Y<tspan dy="4" class="sub">A</tspan></text>
-                <line x1="340" y1="170" x2="340" y2="108" class="force-red"/>
-                <text x="348" y="166" class="lbl lbl-red">Y<tspan dy="4" class="sub">B</tspan></text>
-              </g>
-            </svg>
-          </div>
-
-          <div class="stepper-body">
-            <div class="progress" aria-hidden="true"><div class="progress-bar" id="step-progress"></div></div>
-            <ol class="step-list" id="step-list">
-              <li class="step" data-step="1">
-                <h3>Bước 1. Chọn vật khảo sát</h3>
-                <p>Vật khảo sát là <strong>dầm AB</strong> (vùng được tô vàng). Luôn tự hỏi: <em>“Mình đang xét vật nào?”</em></p>
-              </li>
-              <li class="step" data-step="2">
-                <h3>Bước 2. Xác định lực chủ động</h3>
-                <p>Lực chủ động tác dụng lên dầm là lực <strong class="txt-blue">P</strong> tại C, thẳng đứng hướng xuống (vùng được tô vàng).</p>
-              </li>
-              <li class="step" data-step="3">
-                <h3>Bước 3. Xác định các liên kết</h3>
-                <p>Hỏi: <em>“Vật nào đang giữ dầm?”</em> Có 2 liên kết (khoanh tròn):</p>
-                <ul>
-                  <li>Tại A: <strong>gối cố định</strong>.</li>
-                  <li>Tại B: <strong>gối di động</strong>.</li>
-                </ul>
-              </li>
-              <li class="step" data-step="4">
-                <h3>Bước 4. Giải phóng liên kết và thay bằng phản lực tương ứng</h3>
-                <p>Tách riêng dầm AB khỏi các gối đỡ, rồi thay mỗi liên kết bằng phản lực tương ứng:</p>
-                <ul>
-                  <li>Gối cố định A → <strong>X<sub>A</sub></strong> (ngang) và <strong>Y<sub>A</sub></strong> (đứng).</li>
-                  <li>Gối di động B → <strong>Y<sub>B</sub></strong> vuông góc mặt tựa (thẳng đứng).</li>
-                </ul>
-                <p class="tip">Chiều phản lực có thể <em>giả định</em>. Nếu sau này tính ra giá trị âm thì chiều thực ngược lại.</p>
-              </li>
-              <li class="step" data-step="5">
-                <h3>Bước 5. Lập hệ lực tác dụng lên vật khảo sát</h3>
-                <p>Hệ lực gồm: lực chủ động <strong class="txt-blue">P</strong> và các phản lực <strong class="txt-red">X<sub>A</sub>, Y<sub>A</sub>, Y<sub>B</sub></strong>.
-                  Đây là sơ đồ tĩnh của dầm sau khi giải phóng liên kết.</p>
-                <p class="term-note"><span class="term-word">Hệ lực phẳng bất kỳ</span> là các lực và mômen cùng nằm trên một mặt phẳng (mặt giấy), mỗi lực một hướng tùy ý. Dầm đứng yên khi hệ này thỏa ba phương trình ΣX = 0, ΣY = 0, Σm<sub>A</sub> = 0.</p>
-                <p>Kết thúc giai đoạn <strong>nhận dạng bài toán</strong>. Giai đoạn tiếp theo là <strong>lập và giải phương trình</strong>
-                  (đếm số ẩn, viết <span class="tex-inline" data-tex="\Sigma X = 0">ΣX = 0</span>, <span class="tex-inline" data-tex="\Sigma Y = 0">ΣY = 0</span>, phương trình mômen, tính phản lực, kiểm tra, kết luận) –
-                  xem ở mục <a href="#tu-tao">Tự tạo bài toán</a>.</p>
-              </li>
-            </ol>
-
-            <div class="step-controls">
-              <button type="button" class="btn btn-outline" id="step-prev">← Trước</button>
-              <span class="step-counter" id="step-counter" aria-live="polite">Bước 1 / 5</span>
-              <button type="button" class="btn" id="step-next">Tiếp →</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="example-continue">
-          <p>Đã nhận dạng xong? Sang giai đoạn 2: lập và giải phương trình cho chính dầm này.
-            Ví dụ không cho số nên công cụ dùng số thử: <strong>L = 7 m</strong>, <strong>AC = 3 m</strong>, <strong>P = 14 kN</strong> hướng xuống, không có mômen tập trung.</p>
-          <button type="button" class="btn" id="btn-continue-example">Giải tiếp ví dụ này →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== TỰ TẠO BÀI TOÁN PHẢN LỰC LIÊN KẾT ===== -->
-    <section id="tu-tao" class="section section-alt">
-      <div class="container">
-        <p class="section-tag">Thực hành</p>
-        <h2>Tự tạo bài toán phản lực liên kết</h2>
-        <p class="hint">Nhập số liệu cho dầm, bấm <strong>“Vẽ sơ đồ”</strong>, sau đó bấm <strong>“Giải phóng liên kết”</strong>
-          để xem sơ đồ tĩnh sau khi giải phóng liên kết, các phương trình cân bằng và lời giải từng bước.</p>
-        <p class="note-scope"><strong>Công cụ này làm được:</strong> dầm nằm ngang, liên kết bằng <strong>hai gối</strong> (một gối cố định và một gối di động, đặt ở đâu trên dầm cũng được; tên điểm tự đặt theo vị trí)
-          hoặc <strong>ngàm</strong> ở một đầu; tối đa 6 tải trọng: lực tập trung P (thẳng đứng hoặc xiên), mômen tập trung m, lực phân bố đều q.</p>
-
-        <div class="tool-howto">
-          <p class="tool-howto-title">Cách dùng (lần đầu làm theo thứ tự)</p>
-          <ol class="tool-howto-steps">
-            <li>Xem số liệu ví dụ có sẵn (hoặc bấm <strong>Nhập lại ví dụ mẫu</strong>), sửa nếu muốn. Mọi vị trí x đo từ <strong>đầu trái</strong> của dầm.</li>
-            <li>Bấm <strong>Vẽ sơ đồ</strong> để vẽ dầm.</li>
-            <li>Kéo xuống ngay dưới hình, bấm <strong>Giải phóng liên kết</strong>.</li>
-            <li>Bấm <strong>Xem bước tiếp theo</strong> để xem lời giải từng bước, hoặc <strong>Xem tất cả</strong>.</li>
-          </ol>
-        </div>
-
-        <div class="builder">
-          <form id="beam-form" class="builder-form" novalidate>
-            <fieldset class="field-group">
-              <legend>Dầm và liên kết</legend>
-              <div class="field">
-                <label for="in-L">Chiều dài dầm L (m)</label>
-                <input id="in-L" name="L" type="text" inputmode="decimal" autocomplete="off" value="6" aria-describedby="err-L">
-                <p class="field-error" id="err-L"></p>
-              </div>
-              <div class="field">
-                <label for="in-sup">Kiểu liên kết</label>
-                <select id="in-sup" name="sup">
-                  <option value="goi" selected>Hai gối: một gối cố định và một gối di động</option>
-                  <option value="ngam-trai">Ngàm A ở đầu trái</option>
-                  <option value="ngam-phai">Ngàm A ở đầu phải</option>
-                </select>
-              </div>
-              <div class="field-row tt-sup-row" id="in-goi">
-                <div class="field">
-                  <label for="in-pin">Gối cố định A: vị trí x (m)</label>
-                  <input id="in-pin" name="pin" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="err-pin">
-                  <p class="field-error" id="err-pin"></p>
-                </div>
-                <div class="field">
-                  <label for="in-roller">Gối di động B: vị trí x (m)</label>
-                  <input id="in-roller" name="roller" type="text" inputmode="decimal" autocomplete="off" value="6" aria-describedby="err-roller">
-                  <p class="field-error" id="err-roller"></p>
-                </div>
-              </div>
-            </fieldset>
-
-            <fieldset class="field-group">
-              <legend>Tải trọng</legend>
-              <p class="field-note">x đo từ đầu trái của dầm. Lực xiên: chọn chiều ↘ ↙ ↗ ↖ rồi nhập góc α giữa lực và phương ngang.
-                Lực phân bố đều q sẽ được thay bằng hợp lực Q đặt ở giữa đoạn.</p>
-              <div id="tt-loads" class="load-list"></div>
-              <button type="button" class="btn btn-outline btn-small" id="tt-add">+ Thêm tải trọng</button>
-              <p class="field-error" id="err-loads"></p>
-            </fieldset>
-
-            <p class="form-message" id="form-message" role="alert"></p>
-
-            <div class="builder-actions">
-              <button type="submit" class="btn">Vẽ sơ đồ</button>
-              <button type="button" class="btn btn-outline" id="btn-example">Nhập lại ví dụ mẫu</button>
-            </div>
-          </form>
-
-          <div class="builder-output">
-            <div class="builder-figure">
-              <p class="figure-title" id="beam-title">Sơ đồ tĩnh</p>
-              <svg id="beam-svg" class="beam-svg" viewBox="0 0 480 244" role="img" aria-label="Sơ đồ tĩnh của dầm theo dữ liệu nhập"></svg>
-              <p class="figure-placeholder" id="beam-placeholder">Bấm <strong>“Vẽ sơ đồ”</strong> để vẽ dầm theo dữ liệu bạn nhập.</p>
-              <p class="figure-stale" id="beam-stale" hidden>Dữ liệu đã thay đổi. Bấm <strong>“Vẽ sơ đồ”</strong> để vẽ lại.</p>
-              <div class="builder-actions">
-                <button type="button" class="btn" id="btn-release" disabled aria-pressed="false">Giải phóng liên kết</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="solution" id="solution" hidden>
-          <div class="solution-block">
-            <h3>Hệ phương trình cân bằng</h3>
-            <p class="sign-rule">Quy ước dấu: lực hướng sang phải (+), lực hướng lên (+), mômen ngược chiều kim đồng hồ (+).</p>
-            <ol class="equations" id="equations"></ol>
-          </div>
-
-          <div class="solution-block">
-            <h3>Hướng dẫn giải từng bước</h3>
-            <ol class="solve-steps" id="solve-steps"></ol>
-            <div class="builder-actions">
-              <button type="button" class="btn" id="btn-next-step">Xem bước tiếp theo</button>
-              <button type="button" class="btn btn-outline" id="btn-all-steps">Xem tất cả</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!-- ===== BÀI TẬP TỰ LUYỆN (Ví dụ giáo trình Chương 4) ===== -->
-    <section id="tu-luyen" class="section">
-      <div class="container">
-        <p class="section-tag">Bài tập</p>
-        <h2>Bài tập tự luyện</h2>
-        <p class="note-scope">Đề lấy từ các <strong>Ví dụ</strong> mục 4.3.3 của giáo trình. Làm ra giấy, nhập đáp số rồi bấm <strong>Kiểm tra đáp án</strong>.
-          Bí thì bấm <strong>Mở đề trong công cụ</strong> để xem sơ đồ và lời giải từng bước. Giáo trình gọi phản lực gối di động là N; website gọi là Y.</p>
-        <div class="lt-list" id="tinh-luyen-tap"></div>
-        <p class="back-home"><a class="btn btn-outline" href="index.html">← Về trang chủ</a></p>
       </div>
     </section>
 
@@ -902,5 +963,6 @@
   <script src="js/luyen-tap.js"></script>
   <script src="js/bai-toan.js"></script>
   <script src="js/ky-hieu.js"></script>
+  <script src="js/khung.js"></script>
 </body>
 </html>

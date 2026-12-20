@@ -372,3 +372,45 @@ Trình tự mỗi bước, giữ như các phiên trước:
 - Ở 320–360 px, nhãn trên hình 5,9 m của Uốn ("F" sát cung mômen) còn chạm nhẹ.
 - Bảng đối chiếu hai công thức mới áp dụng cho kiểm tra bền; dòng "Tham khảo" của chọn kích thước vẫn là một dòng chữ.
 - Thẻ "Em trả lời bằng" ở trang chủ nói chương trả lời câu hỏi bằng gì; chưa có ô "Trả lời câu hỏi của chương" ở cuối mỗi chương (cần giảng viên duyệt nội dung).
+
+## 13. Khung trang mới (nhánh `khung-moi`, 20/12/2026, chưa lên main)
+
+- Vòng E đã lên `main` (c4299a6) ngày 20/12. Nhánh `khung-moi` tách từ đó; **không đẩy lên main** khi giảng viên chưa đồng ý.
+- 20/12: giảng viên duyệt trang Uốn; đã áp khung 3 tab cho Tĩnh học, Kéo – nén, Xoắn và làm lại trang chủ (docs/05 mục "Khung mới"). Có trang `bang-dau.html` dùng chung; sửa menu điện thoại và thanh mục lục.
+- Không đổi: hàm tính, đáp số (so 39 bài với main: 0 khác), đề bài tập, hình SVG, nội dung lý thuyết (chỉ chuyển sang tab Tra cứu và gập sẵn). Có thêm chữ hướng dẫn: dòng quy tắc và câu hỏi khái niệm cho từng thẻ học.
+- Đo ở 390 px khi mới mở (tab Học): Tĩnh học 2,2 màn hình (trước 8,3), Kéo – nén 2,1 (trước 8,7), Xoắn 2,1 (trước 9,6), Uốn 1,7 (trước 9), trang chủ 1,6 (trước 5,5). Chỗ bấm thấy trên màn hình mỗi tab ≤ 13 (kể cả thanh đầu trang); không chữ dưới 14 px ngoài hình và chỉ số công thức; không nút thấp hơn 44 px; không cuộn ngang; không lỗi console; 3 bộ kiểm thử đạt; html-validate, stylelint sạch.
+- Ảnh trước/sau 390 và 1366 px: nhánh `claude/web-tham-my-ygzx7y-anh`, thư mục `khung`.
+- Giới hạn còn lại:
+  - Màu: phản lực trên hình giữ đỏ (giảng viên chọn 20/12, sau khi xem bản thử xanh dương đậm ở commit 1b8b2d1, đã hoàn lại). Mũi tên lực nén ở Kéo – nén vẫn xanh dương như mọi tải trọng.
+  - Nút gập phần nhập số ở tab Làm bài tên là "Tự tạo bài toán".
+  - Chữ trên hình (SVG) co theo bề rộng hình, ở 390 px khoảng 11–12 px.
+  - Tab Làm bài khi mở lời giải đầy đủ còn dài (Tĩnh học khoảng 5,7 màn hình ở 390 px) vì lời giải có nhiều bước.
+  - Câu khởi động của Uốn và một số giải thích trong lời giải dài hơn 2 dòng trên điện thoại.
+  - Tiến độ trên trang chủ chỉ đếm bài tự luyện đã kiểm tra; số thẻ đã học ở tab Học chưa được lưu.
+
+## 14. Hiệu chỉnh "thẩm mỹ bản cũ + sư phạm bản mới" (nhánh `khung-moi`, 20/12/2026, chưa lên main)
+
+- Sao lưu bản khung mới trước vòng này: nhánh `claude/web-tham-my-ygzx7y-sao-luu-khung-moi-1` (773217d). Bản xem thử cũ (công khai) giữ nguyên để đối chiếu; vòng này dùng bản xem thử mới, riêng tư.
+- Trang chủ: đầu trang navy có lưới bản vẽ nhẹ, hai cột; hình SVG máy nén kín đặt giữa dầm hai gối (gối cố định A, gối di động B) với 3 cách nhìn do người học bấm: Thực tế → Sơ đồ tính (P giữa nhịp, Y<sub>A</sub>, Y<sub>B</sub> = ?) → Biến dạng (đường đàn hồi, ghi "vẽ phóng đại"). Không có chuyển động tự chạy. Nút "Bắt đầu học" (có tiến độ thì "Học tiếp · Chương N") và "Khám phá 4 chương". Bốn chương lưới 2 × 2 (điện thoại một cột), mỗi thẻ hình nl-*.svg cùng bộ, câu hỏi, thanh tiến độ, "Vào học →".
+- Không lộ đáp án: trước khi trả lời, tiêu đề bước trung tính, chưa hiện dòng quy tắc, hình giữ như bước trước (Kéo – nén, Xoắn bước 1: chưa ghi "Đầu tự do", "Ngàm", chưa vẽ chiều vẽ; Tĩnh học: chưa tô sáng, chưa vẽ phản lực; Uốn: chưa hiện phản lực hay biểu đồ của bước). Trả lời đúng mới hiện quy tắc, giải thích và hình của bước.
+- Câu hỏi: mỗi phương án sai có nhận xét riêng; thứ tự phương án đảo theo lượt (hạt giống ngẫu nhiên khi mở trang), giữ nguyên trong lượt; chấm theo mã phương án; không đảo phương án là số (1, 2, 3).
+- Sửa lỗi mất hướng dẫn và dữ kiện: vẽ lại sơ đồ (Vẽ sơ đồ, Ví dụ mẫu, Đề ngẫu nhiên) dựng lại hướng dẫn hoặc lời giải của tab đang mở theo dữ kiện mới; chuyển tab không nạp lại ví dụ mẫu. Lực (mômen) đặt ngay tại đầu tự do: thẻ bước 3 (Xoắn bước 4) hỏi riêng tình huống này; tiêu đề bước và dòng kiểm tra trong lời giải không còn ghi "tại đầu tự do N<sub>z</sub> = 0".
+- Giao diện chương: nút "Tự tạo bài toán" ở góc trên hình (bỏ dải thông báo); bớt khung lồng nhau; đầu trang chương gọn hơn; từ 1000 px hình và thẻ học hai cột; mở phần tự tạo thì công cụ dùng cả bề ngang.
+- Trình chiếu: nút "Hiện đáp án" (chỉ hiện ở chế độ trình chiếu), phím Esc thoát, ← → chuyển bước kể cả khi thanh Trước/Tiếp ở ngoài màn hình; thanh Trước/Tiếp dính đáy màn hình.
+- Chuyên môn: bước "Đếm số ẩn" của Tĩnh học ghi rõ ba phương trình độc lập với cách đặt liên kết của dầm; phần mở rộng nói khi nào 3 phương trình chưa đủ (phản lực song song hoặc đồng quy).
+- Kiểm tra: 3 bộ kiểm thử đạt; chấm điểm 34 bài 0 lỗi; đáp số 39 bài không đổi so với main; html-validate, stylelint sạch; 7 cỡ màn hình (360, 390, 768, 1024, 1366×768, 1440×900, 1920×1080) không cuộn ngang, không lỗi console.
+- Còn hạn chế: hình kỹ thuật chưa được vẽ lại toàn bộ (mục 8 của yêu cầu); chữ trên hình ở điện thoại khoảng 11–12 px; tab Làm bài Tĩnh học khi xem giải còn dài; tiến độ chỉ đếm bài tự luyện.
+
+## 15. Hiệu chỉnh chuyên sâu (nhánh `khung-moi`, 20/12/2026, chưa lên main)
+
+Bắt đầu từ d3d94c8. Tám nhóm, mỗi nhóm một commit: 2b87929, 431bbc3, e1154e4, d449ed8, 456599a, 77d3d26, 0905ff6, rồi commit kiểm thử và tài liệu. Main và link sinh viên không đổi.
+
+1. **Tự làm không lộ đáp án** (`uon.js` `selfRevealStage`, `luyen-tap.js` `opts.onCheck`/`onShow`): Uốn vẽ hình theo phần em đã làm đúng hết (1 phản lực, 2 Qy, 3 Mx, 4 mặt cắt nguy hiểm) hoặc khi bấm Xem đáp số; Kéo – nén, Xoắn vẽ hình Tự làm với `noSign` (không ghi Kéo (+)/Nén (−), (+)/(−)). Quay lại tab Làm bài giữ công tắc Tự làm / Xem giải. Kiểm thử: `tests/tu-lam.test.js` (node) và `tests/trinh-duyet/tu-lam.mjs` (Playwright).
+   - Lỗi có từ trước, đã sửa: `khung.js` bị chép lặp ba lần khối `reapply` (mỗi lần đổi chế độ gắn thêm trình nghe sự kiện).
+2. **Bảng thành thẻ** (`main.js` khối cuối, `khung.css` "Bảng trên điện thoại"): mọi `table.summary-table`, `table.fc-table` được gắn nhãn cột (`.cell-label`, chép tiêu đề cột) và gói nội dung ô (`.cell-val`). Container query: bảng thường thành thẻ khi khung < 520 px, bảng ≥ 6 cột (`data-cards="wide"`) khi khung < 640 px; màn hình lớn mà bảng vẫn tràn thì `.is-cards` (đo bằng ResizeObserver). Uốn thêm cột Dài và ghi chú bên trái/bên phải điểm gián đoạn. Xoắn: bấm Tính góc xoắn / Kiểm tra cứng khi chưa có kết quả ứng suất thì báo, không lỗi.
+3. **Xem giải từng bước** (`khung.js` `stepify`): lời giải đầy đủ gồm `h3`, `.sol-main` (kết quả chính), các mục `h4` → mỗi mục một `details.sol-step`, nút Bước tiếp / Xem tất cả / Thu gọn lời giải. Tĩnh học: Xem giải mở từng bước (nút Thu gọn lời giải ở `bai-toan.js`), Tự làm có ô nhập phản lực (`TinhTool.self`). Ba mức gợi ý cho ô nhập (`q.hints`, nút Gợi ý trong `luyen-tap.js`): Uốn Tự làm (`reactionHints`, `qHints`, `mHints`), Tĩnh học (`reactHints`, cả bài tập). Chiều cao tab Làm bài lúc mới mở ở 390 × 844: Tĩnh học 2,97; Uốn 2,94; Xoắn 2,58; Kéo – nén 2,42 màn hình.
+4. **Tab Học đến kết quả cuối**: Tĩnh học bước 6–12 (thẻ `TINH_CARDS` 6–12, hình `#fbd` có lớp `dims`, `mom-a`, `mom-b`, `val-*` theo `data-step` 6–12). Kéo – nén, Xoắn, Uốn: `#hoc-path` (lộ trình) gọi các nút sẵn có của công cụ (`PATHS` trong `khung.js`). Xoắn phần 2–4 dùng Ví dụ 8 giáo trình; Uốn phần 2–3 đưa em tới ô tiết diện, [σ] để nhập theo đề (giáo trình chương 6 không có ví dụ mẫu kèm tiết diện).
+5. **Ôn kiến thức căn bản** (`#on-can-ban` trong mỗi trang chương, CSS `.on-cb*`): 18 mục, gập sẵn.
+6. **Trạng thái**: câu khởi động Uốn xóa kết luận khi sửa số; Học từng bước giữ bước và câu đã trả lời khi chuyển tab (`guide.src === current`); Tự làm giữ ô đã nhập khi chuyển tab (`snapSelf`/`restoreSelf` trong `khung.js`, so theo dữ kiện của đề).
+7. **Giao diện**: sơ đồ tính trang chủ sau khi giải phóng liên kết (không còn ký hiệu gối, X_A = 0 ghi trên hình); hình Uốn sát dầm khi chưa hiện phản lực (`tight`); tên chương bảng dấu 14 px; vùng bấm chân trang, tên trang 44 px; nút Hiện đáp án đổi trạng thái sau khi hiện.
+8. **Kiểm thử chuyên môn mục XII**: `tests/hieu-chinh-20-12.test.js` (Tĩnh học 7 m/14 kN; Kéo – nén +20/−30/+15; Xoắn +20/−30/+15 ngàm phải; Uốn A, B, C, kể cả b = 5,646 không thỏa và 5,647 thỏa).

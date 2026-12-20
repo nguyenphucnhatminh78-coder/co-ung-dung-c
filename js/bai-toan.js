@@ -1045,7 +1045,11 @@
       title: "Đếm số ẩn",
       body: "<p>Có 3 ẩn: " + reactNames.join(", ") + ". Các lực và mômen ở đây cùng nằm trên một mặt phẳng, mỗi lực một hướng " +
         "(giáo trình gọi là hệ lực phẳng bất kỳ). Hệ này có 3 phương trình cân bằng " +
-        "(ΣX = 0, ΣY = 0, Σm<sub>" + A + "</sub> = 0) → đủ để tìm cả 3 ẩn.</p>"
+        "(ΣX = 0, ΣY = 0, Σm<sub>" + A + "</sub> = 0). Với cách đặt liên kết của dầm này, ba phương trình độc lập nên tìm được cả 3 ẩn.</p>" +
+        "<details class=\"more-box\"><summary>Mở rộng: khi nào 3 phương trình chưa đủ?</summary>" +
+        "<p>Ba ẩn và ba phương trình chỉ giải được khi các phương trình độc lập, tức là liên kết giữ dầm ổn định. " +
+        "Ví dụ: nếu cả ba phản lực song song, hoặc giá của cả ba phản lực cùng đi qua một điểm, thì dầm vẫn chuyển động được và không tìm được phản lực. " +
+        "Các dầm trong công cụ này đều ổn định: hai gối đặt ở hai vị trí khác nhau và phản lực gối di động thẳng đứng, hoặc dầm có một ngàm.</p></details>"
     });
 
     // ΣX
@@ -1201,10 +1205,35 @@
 
   /* ===== Bài tập tự luyện ===== */
 
+  /* Ba mức gợi ý cho từng phản lực (hiệu chỉnh 20/12, mục IX): 1 nguyên lý, 2 lập phương trình (cánh tay đòn), 3 thay số.
+   * Mức 3 là chính phương trình có số của lời giải (buildSolution), chưa giải ra đáp số. */
+  function reactHints(r) {
+    var eqs = buildSolution(r).equations;
+    var nm = r.nm, goi = r.type === "goi";
+    var yRol = goi ? r.reactions.filter(function (rc) { return rc.kind === "F" && rc.plain.indexOf(nm.rol) > 0; })[0] : null;
+    function lever(x0, who) {
+      var parts = r.forces.map(function (f) { return f.html + " cách " + who + " " + fmt(Math.abs(f.x - x0)) + " m"; });
+      if (goi) parts.push((yRol ? yRol.html : "Y<sub>" + nm.rol + "</sub>") + " cách " + who + " " + fmt(Math.abs(nm.xRol - nm.xFix)) + " m");
+      return "Cánh tay đòn tính từ " + who + ": " + parts.join("; ") + "." + (r.moms.length ? " Mômen tập trung (" + r.moms.map(function (m) { return m.html; }).join(", ") + ") cộng thẳng, không nhân khoảng cách." : "");
+    }
+    return r.reactions.map(function (rc) {
+      if (rc.kind === "X") return ["Chiếu mọi lực lên phương ngang: viết ΣX = 0.",
+        "Lực hướng sang phải ghi (+), sang trái ghi (−). Lực thẳng đứng không có hình chiếu lên phương ngang.", eqs[0]];
+      if (rc.kind === "C") return ["Lấy mômen tại ngàm " + nm.fix + ": X<sub>" + nm.fix + "</sub>, Y<sub>" + nm.fix + "</sub> đi qua " + nm.fix + " nên không tạo mômen, phương trình chỉ còn ẩn " + rc.html + ".",
+        lever(nm.xFix, nm.fix) + " Ngược chiều kim đồng hồ ghi (+).", eqs[2]];
+      if (!goi) return ["Với ngàm, ΣY = 0 chỉ còn một ẩn " + rc.html + ".", "Lực hướng lên ghi (+), hướng xuống ghi (−).", eqs[1]];
+      if (yRol && rc === yRol) return ["Muốn tìm " + rc.html + ", em thử lấy mômen tại " + nm.fix + ": phản lực tại " + nm.fix + " không tạo mômen, phương trình chỉ còn một ẩn.",
+        lever(nm.xFix, nm.fix) + " Ngược chiều kim đồng hồ ghi (+).", eqs[2]];
+      return ["Có thể làm " + (yRol ? yRol.html : "phản lực gối di động") + " ở ô bên dưới trước, rồi dùng ΣY = 0; hoặc lấy mômen tại " + nm.rol + " để tìm thẳng " + rc.html + ".",
+        "Lực hướng lên ghi (+), hướng xuống ghi (−). Thay giá trị " + (yRol ? yRol.html : "") + " em vừa tính vào.", eqs[1]];
+    });
+  }
+
   function buildExercise(ex) {
     var v = validate(ex.data);
     var r = solve(v.model);
-    var reacts = r.reactions.map(function (rc) {
+    var hintsAll = reactHints(r);
+    var reacts = r.reactions.map(function (rc, ri) {
       return { label: rc.html, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.005, tol: 0.005, signCheck: true,
         signWhy: (rc.kind === "X" ? "Lực hướng sang phải ghi (+), sang trái ghi (−)." : rc.kind === "C" ? "Mômen ngược chiều kim đồng hồ ghi (+)." : "Lực hướng lên ghi (+), hướng xuống ghi (−).") +
           " Đáp số giáo trình thường chỉ ghi độ lớn, nên em xem chiều thật để thêm dấu.",
@@ -1218,7 +1247,8 @@
         hint: rc.kind === "X" ? "Chưa đúng. Viết ΣX = 0 (sang phải: dấu +)."
           : rc.kind === "C" ? "Chưa đúng. Viết Σm tại ngàm (ngược chiều kim đồng hồ: dấu +)."
           : r.type !== "goi" ? "Chưa đúng. Với ngàm, viết ΣY = 0: chỉ còn một ẩn " + rc.html + " (lực hướng lên: dấu +)."
-          : "Chưa đúng. Dùng phương trình mômen tại một liên kết (ngược chiều kim đồng hồ: dấu +), rồi ΣY = 0." };
+          : "Chưa đúng. Dùng phương trình mômen tại một liên kết (ngược chiều kim đồng hồ: dấu +), rồi ΣY = 0.",
+        hints: hintsAll[ri] };
     });
     var text = "<p>" + ex.intro + "</p>" + (ex.convert ? "<p>" + ex.convert + "</p>" : "") +
       "<p><strong>Yêu cầu:</strong> Xác định phản lực liên kết." + (ex.convert ? " Trọng lượng thanh đã đổi thành lực phân bố q ở trên; ngoài ra không có lực nào khác." : " Bỏ qua trọng lượng dầm.") + "</p>" +
@@ -1307,6 +1337,8 @@
       var done = shownSteps >= items.length;
       nextBtn.disabled = done;
       allBtn.disabled = done;
+      var fbtn = document.getElementById("btn-fold-steps");
+      if (fbtn) fbtn.disabled = shownSteps <= Math.max(1, folded + 1);
       nextBtn.textContent = done ? "Đã xem hết các bước" : "Xem bước tiếp theo (" + (shownSteps + 1) + "/" + items.length + ")";
     }
 
@@ -1325,7 +1357,9 @@
       }).join("");
       shownSteps = 1;
       folded = 0;
-      if (startAtSolve && sol.firstSolveStep > 0) {
+      // Khung mới: 5 bước nhận dạng đã học ở tab Học, nên lời giải ở tab Làm bài gập sẵn các bước này
+      var khung = !!document.querySelector(".khung");
+      if ((startAtSolve || khung) && sol.firstSolveStep > 0) {
         // Rà soát lần 4: "Giải tiếp ví dụ này" đưa người học tới bước "Đếm số ẩn", vẫn mở lại được các bước trước
         folded = sol.firstSolveStep;
         shownSteps = sol.firstSolveStep + 1;
@@ -1338,7 +1372,7 @@
           fb.addEventListener("click", function () { folded = 0; updateStepButtons(); });
           stepList.parentNode.insertBefore(fb, stepList);
         }
-        fb.textContent = "Xem lại " + sol.firstSolveStep + " bước nhận dạng (đã làm ở trên)";
+        fb.textContent = "Xem lại " + sol.firstSolveStep + " bước nhận dạng" + (khung ? "" : " (đã làm ở trên)");
       }
       startAtSolve = false;
       updateStepButtons();
@@ -1509,6 +1543,14 @@
       setReleased(!svg.classList.contains("released"));
     });
 
+    // Hiệu chỉnh 20/12 (mục VI): nút Thu gọn lời giải đưa về bước đầu của phần lập và giải phương trình
+    var foldBtn = document.createElement("button");
+    foldBtn.type = "button";
+    foldBtn.className = "btn btn-outline";
+    foldBtn.id = "btn-fold-steps";
+    foldBtn.textContent = "Thu gọn lời giải";
+    foldBtn.addEventListener("click", function () { shownSteps = Math.max(1, folded + 1); updateStepButtons(); });
+    allBtn.parentNode.appendChild(foldBtn);
     nextBtn.addEventListener("click", function () {
       shownSteps += 1;
       updateStepButtons();
@@ -1572,12 +1614,44 @@
     fill(EXAMPLE);
     lastW = svgWidth();
     // Mở một bộ số vào công cụ và vẽ (dùng cho kiểm thử hình vẽ, giống window.UonTool)
-    window.TinhTool = { load: function (p) { fill(JSON.parse(JSON.stringify(p))); return submit(); } };
+    window.TinhTool = { load: function (p) { fill(JSON.parse(JSON.stringify(p))); return submit(); },
+      // Khung mới: "Tự làm" mở lời giải từng bước một, "Xem giải" mở hết (chỉ đổi số bước đang hiện)
+      steps: function (all) {
+        if (!current || !svg.classList.contains("released")) return;
+        shownSteps = all ? stepList.children.length : Math.max(1, folded + 1);
+        updateStepButtons();
+      },
+      // Hiệu chỉnh 20/12: Tự làm có ô nhập phản lực (ba mức gợi ý) đặt trên lời giải từng bước; Xem giải bỏ ô này
+      self: function (on) {
+        var box = document.getElementById("tinh-self");
+        if (!on || !current) { if (box) { box.hidden = true; box.innerHTML = ""; } return; }
+        if (!box) {
+          box = document.createElement("div");
+          box.id = "tinh-self";
+          box.className = "tinh-self";
+          solution.insertBefore(box, solution.firstChild);
+        }
+        box.hidden = false;
+        var ex = { title: "Tự giải: tìm phản lực liên kết", tag: current.type === "goi" ? "Hai gối" : "Ngàm",
+          text: "<p>Lập phương trình cân bằng cho dầm trên hình rồi nhập phản lực <strong>có dấu</strong> theo chiều giả định: X sang phải (+), Y hướng lên (+)" +
+            (current.type === "goi" ? "" : ", mômen ngàm ngược chiều kim đồng hồ (+)") + ". Bí thì bấm Gợi ý, hoặc xem từng bước bên dưới.</p>",
+          questions: [], solution: "" };
+        var hs = reactHints(current);
+        ex.questions = current.reactions.map(function (rc, i) {
+          return { label: rc.html, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.005, tol: 0.005, signCheck: true, hints: hs[i],
+            hint: "Chưa đúng. Bấm Gợi ý để xem cách lập phương trình." };
+        });
+        ex.solution = "<p>" + current.reactions.map(function (rc) {
+          return rc.html + eq(rc.value) + fmt(rc.value) + (rc.kind === "C" ? " kN·m" : " kN") + (rc.value < -5e-4 ? " (ngược chiều giả định)" : "");
+        }).join("; ") + ".</p>";
+        if (window.LuyenTap) window.LuyenTap.render(box, [ex], { prefix: "tinhself" });
+      },
+      fold: function () { shownSteps = Math.max(1, folded + 1); updateStepButtons(); } };
   }
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { parseNum: parseNum, fmt: fmt, validate: validate, solve: solve, buildSolution: buildSolution,
-      buildExercise: buildExercise, pointNames: pointNames, EXERCISES: EXERCISES, EXAMPLE: EXAMPLE, GUIDED: GUIDED };
+      buildExercise: buildExercise, reactHints: reactHints, pointNames: pointNames, EXERCISES: EXERCISES, EXAMPLE: EXAMPLE, GUIDED: GUIDED };
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

@@ -373,7 +373,7 @@
         // Rà soát lần 2: "Làm thử 1 bài" chỉ hiện hình và bước đầu tiên; phần nhập dữ kiện gập vào nút "Đổi dữ kiện".
         var builder = show && show.closest ? show.closest(".builder") : null;
         if (builder) setTryMode(builder, true);
-        if (show) {
+        if (show && !a.hasAttribute("data-noscroll")) {
           openFoldFor(show);
           var target = builder ? builder.previousElementSibling || show : show;
           target.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -387,22 +387,32 @@
     if (on && !bar) {
       bar = document.createElement("div");
       bar.className = "try-bar";
-      bar.innerHTML = "<p class=\"try-bar-text\"><strong>Bài mở đầu.</strong> Nhìn hình, rồi làm từng bước ở phần hướng dẫn.</p>" +
-        "<button type=\"button\" class=\"btn btn-outline btn-small try-edit\" aria-expanded=\"false\">Đổi dữ kiện</button>";
+      var khung = !!document.querySelector(".khung");
+      bar.innerHTML = (khung ? "<p class=\"try-bar-text\">Muốn thử với số liệu khác?</p>"
+        : "<p class=\"try-bar-text\"><strong>Bài mở đầu.</strong> Nhìn hình, rồi làm từng bước ở phần hướng dẫn.</p>") +
+        "<button type=\"button\" class=\"btn btn-outline btn-small try-edit\" aria-expanded=\"false\">" + (khung ? "Tự tạo bài toán" : "Đổi dữ kiện") + "</button>";
       builder.parentNode.insertBefore(bar, builder);
-      bar.querySelector(".try-edit").addEventListener("click", function () {
+      var tb = bar.querySelector(".try-edit");
+      // Hiệu chỉnh 20/12: trong khung mới, nút "Tự tạo bài toán" nằm gọn ở góc trên của hình (cạnh nút Phóng to),
+      // không còn dải thông báo chạy hết bề ngang phía trên hình
+      var figBox = khung ? builder.querySelector(".builder-figure") : null;
+      if (figBox) { figBox.appendChild(tb); bar.hidden = true; }
+      tb.addEventListener("click", function () {
         var open = builder.classList.toggle("is-try");
         this.setAttribute("aria-expanded", String(!open));
-        this.textContent = open ? "Đổi dữ kiện" : "Gập phần nhập dữ kiện";
+        this.textContent = open ? (khung ? "Tự tạo bài toán" : "Đổi dữ kiện") : (khung ? "Gập phần tự tạo" : "Gập phần nhập dữ kiện");
       });
     }
     builder.classList.toggle("is-try", on);
     if (bar) {
-      var b = bar.querySelector(".try-edit");
+      var b = bar.querySelector(".try-edit") || builder.querySelector(".builder-figure > .try-edit");
+      var kh = !!document.querySelector(".khung");
       b.setAttribute("aria-expanded", String(!on));
-      b.textContent = on ? "Đổi dữ kiện" : "Gập phần nhập dữ kiện";
+      b.textContent = on ? (kh ? "Tự tạo bài toán" : "Đổi dữ kiện") : (kh ? "Gập phần tự tạo" : "Gập phần nhập dữ kiện");
     }
   }
+
+  window.TryMode = { set: setTryMode };
 
   // "Nhìn hình, chọn dấu": bấm sai thì giải thích vì sao, bấm đúng thì mở câu tiếp theo
   function initSignPick() {
@@ -627,24 +637,49 @@ document.addEventListener("click", function (e) {
  * Chọn một đáp án: hiện nhận xét, tô đáp án đúng, mở phần giải thích của bước. Không bắt buộc trả lời. */
 window.Predict = (function () {
   "use strict";
+  /* Hiệu chỉnh 20/12: thứ tự phương án được đảo theo một hạt giống chọn ngẫu nhiên khi mở trang (mỗi lượt học một thứ tự),
+   * nhưng giữ nguyên cho cùng một câu trong suốt lượt: chọn sai, mở gợi ý hay quay lại bước trước đều không đổi thứ tự.
+   * Chấm theo mã phương án (data-i là chỉ số gốc), không theo vị trí hiển thị.
+   * Không đảo khi câu hỏi đánh dấu fixed hoặc mọi phương án là số (thứ tự 1, 2, 3 có nghĩa). */
+  var SEED = Math.floor(Math.random() * 2147483647);
+  function hash(str) {
+    var h = SEED ^ 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function order(ask) {
+    var idx = ask.opts.map(function (o, i) { return i; });
+    var numeric = ask.opts.every(function (o) { return /^\s*[0-9]+\s*$/.test(String(o.t)); });
+    if (ask.fixed || numeric || idx.length < 2) return idx;
+    var h = hash(String(ask.q));
+    for (var k = idx.length - 1; k > 0; k--) {
+      h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+      var j = h % (k + 1), t = idx[k]; idx[k] = idx[j]; idx[j] = t;
+    }
+    return idx;
+  }
   function html(ask, id) {
     return "<div class=\"predict\" role=\"group\" aria-labelledby=\"" + id + "-q\">" +
       "<p class=\"predict-label\">Em đoán trước</p>" +
       "<p class=\"predict-q\" id=\"" + id + "-q\">" + ask.q + "</p>" +
-      "<div class=\"predict-opts\">" + ask.opts.map(function (o, i) {
+      "<div class=\"predict-opts\">" + order(ask).map(function (i) {
+        var o = ask.opts[i];
         return "<button type=\"button\" class=\"predict-opt\" data-i=\"" + i + "\">" + o.t + "</button>";
       }).join("") + "</div>" +
       "<p class=\"predict-fb\" aria-live=\"polite\"></p>" +
       "<div class=\"predict-tools\">" +
       (ask.hints && ask.hints.length ? "<button type=\"button\" class=\"btn btn-outline btn-small predict-hint\">Gợi ý</button>" : "") +
-      "<button type=\"button\" class=\"btn btn-outline btn-small predict-skip\">Bỏ qua, xem giải thích</button></div>" +
+      "<button type=\"button\" class=\"btn btn-outline btn-small predict-skip\">Bỏ qua, xem giải thích</button>" +
+      // Chỉ hiện ở chế độ trình chiếu: giảng viên mở đáp án mà không cần chọn phương án
+      "<button type=\"button\" class=\"btn btn-outline btn-small predict-show\">Hiện đáp án</button></div>" +
       "<ol class=\"predict-hints\" hidden></ol></div>";
   }
-  function bind(box, ask, seen, onSeen) {
+  function bind(box, ask, seen, onSeen, opt) {
     if (!box) return;
     var fb = box.querySelector(".predict-fb");
     var reveal = box.parentNode.querySelector(".predict-reveal");
     var skip = box.querySelector(".predict-skip");
+    if (opt && opt.noSkip && skip) { skip.parentNode.removeChild(skip); skip = null; }
     var opts = box.querySelectorAll(".predict-opt");
     var hintBtn = box.querySelector(".predict-hint"), hintList = box.querySelector(".predict-hints");
     var level = 0;
@@ -666,9 +701,20 @@ window.Predict = (function () {
         fb.innerHTML = (o.ok ? "✔ " : "✘ ") + o.fb;
         fb.className = "predict-fb " + (o.ok ? "is-ok" : "is-bad");
         if (o.ok) open();
+        var sb = box.querySelector(".predict-show");
+        if (o.ok && sb) { sb.textContent = "Đã hiện đáp án"; sb.disabled = true; }
       });
     });
     if (skip) skip.addEventListener("click", open);
+    var show = box.querySelector(".predict-show");
+    if (show) show.addEventListener("click", function () {
+      var ok = Array.prototype.filter.call(opts, function (x) { return ask.opts[Number(x.getAttribute("data-i"))].ok; })[0];
+      if (ok) ok.click();
+      // Hiệu chỉnh 20/12 (mục XI.7): đã hiện đáp án thì nút đổi trạng thái, không bấm lại
+      show.textContent = "Đã hiện đáp án";
+      show.disabled = true;
+    });
+    if (seen && show) { show.textContent = "Đã hiện đáp án"; show.disabled = true; }
     if (hintBtn) hintBtn.addEventListener("click", function () {
       if (level >= ask.hints.length) return;
       var li = document.createElement("li");
@@ -713,6 +759,8 @@ window.Predict = (function () {
       var d = Math.abs((r.top + r.bottom) / 2 - mid);
       if (d < bestD) { bestD = d; best = c; }
     });
+    // Không có thanh Trước/Tiếp trong màn hình (lời giải dài đẩy xuống dưới): dùng thanh của phần đang mở
+    if (!best) best = Array.prototype.filter.call(list, function (c) { return !!c.offsetParent; })[0] || null;
     return best;
   }
   document.addEventListener("DOMContentLoaded", function () {
@@ -730,6 +778,11 @@ window.Predict = (function () {
       if (st && st.getItem(KEY) === "1") setPresent(true, btn);
     }
     document.addEventListener("keydown", function (e) {
+      // Esc: thoát trình chiếu (không tác động khi đang gõ hoặc khi đang mở hộp phóng to hình)
+      if (e.key === "Escape" && document.documentElement.classList.contains("is-present") && !isTyping(e.target) && !document.querySelector("dialog[open]")) {
+        setPresent(false, document.querySelector(".present-toggle"));
+        return;
+      }
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || isTyping(e.target)) return;
       if (document.querySelector("dialog[open]")) return;
@@ -747,5 +800,85 @@ window.Predict = (function () {
         if (keep && keep.focus) keep.focus({ preventScroll: true });
       }
     });
+  });
+})();
+
+/* Sửa lỗi (20/12): thanh mục lục vuốt ngang bị cắt chữ ở mép phải mà không có dấu hiệu. Khi còn mục ở bên phải,
+ * thanh mờ dần ở mép phải và hiện mũi tên "›"; vuốt tới cuối thì hết mờ. */
+(function () {
+  "use strict";
+  function sync(nav, bar) {
+    var more = nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 4;
+    var less = nav.scrollLeft > 4;
+    bar.classList.toggle("has-more", more);
+    bar.classList.toggle("has-less", less);
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    Array.prototype.forEach.call(document.querySelectorAll(".subnav-bar"), function (bar) {
+      var nav = bar.querySelector(".subnav ul");
+      if (!nav) return;
+      var f = function () { sync(nav, bar); };
+      nav.addEventListener("scroll", f, { passive: true });
+      window.addEventListener("resize", f);
+      f();
+    });
+  });
+})();
+
+/* Bảng trên điện thoại (hiệu chỉnh chuyên sâu 20/12, mục V): dưới 600 px mỗi dòng bảng thành một thẻ.
+ * Mỗi ô nhận thêm nhãn cột (chép từ tiêu đề cột, giữ ký hiệu công thức); CSS chỉ hiện nhãn này khi màn hình hẹp.
+ * Số liệu không đổi: vẫn là ô của chính bảng do công cụ tính ra. */
+(function () {
+  "use strict";
+  var SEL = "table.summary-table, table.fc-table";
+  function label(table) {
+    if (table.getAttribute("data-cards")) return;
+    var head = table.tHead && table.tHead.rows[0];
+    if (!head || !table.tBodies.length) return;
+    var names = Array.prototype.map.call(head.cells, function (c) { return c.innerHTML; });
+    table.setAttribute("data-cards", names.length >= 6 ? "wide" : "1");
+    Array.prototype.forEach.call(table.tBodies, function (tb) {
+      Array.prototype.forEach.call(tb.rows, function (tr) {
+        Array.prototype.forEach.call(tr.cells, function (td, i) {
+          if (!names[i] || td.querySelector(".cell-label")) return;
+          // Nội dung ô gói vào một khối để thẻ có đúng hai cột: nhãn | giá trị
+          var v = document.createElement("span");
+          v.className = "cell-val";
+          while (td.firstChild) v.appendChild(td.firstChild);
+          td.appendChild(v);
+          var s = document.createElement("span");
+          s.className = "cell-label";
+          s.setAttribute("aria-hidden", "true");   // trình đọc màn hình vẫn đọc theo tiêu đề cột của bảng
+          s.innerHTML = names[i];
+          td.insertBefore(s, td.firstChild);
+        });
+      });
+    });
+  }
+  // Màn hình rộng mà bảng nhiều cột vẫn tràn khung: chuyển sang thẻ (đo lại khi đổi cỡ màn hình)
+  function fit(table) {
+    var wrap = table.parentElement;
+    if (!wrap) return;
+    table.classList.remove("is-cards");
+    if (table.scrollWidth > wrap.clientWidth + 1) table.classList.add("is-cards");
+  }
+  var ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(function (es) {
+    es.forEach(function (e) { var t = e.target.querySelector(SEL); if (t) fit(t); });
+  }) : null;
+  function scan(root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll(SEL), function (t) {
+      var fresh = !t.getAttribute("data-cards");
+      label(t);
+      if (fresh) { fit(t); if (ro && t.parentElement) ro.observe(t.parentElement); }
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    scan();
+    if (typeof MutationObserver === "undefined") return;
+    var t = 0;
+    new MutationObserver(function () {
+      if (t) return;
+      t = setTimeout(function () { t = 0; scan(); }, 30);
+    }).observe(document.body, { childList: true, subtree: true });
   });
 })();

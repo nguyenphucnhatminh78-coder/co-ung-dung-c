@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/khung.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#112054">
@@ -90,55 +91,156 @@
     </div>
   </header>
 
-  <main id="noi-dung">
-    <section class="hero hero-module">
+  <main id="noi-dung" class="khung">
+    <div class="chap-head">
       <div class="container">
-        <nav class="breadcrumb" aria-label="Vị trí trang"><a class="breadcrumb-link" href="index.html">Trang chủ</a> <span aria-hidden="true">›</span> <span>Uốn ngang phẳng</span></nav>
-        <p class="module-num">Chương 4</p>
+        <p class="chap-num">Chương 4</p>
         <h1>Uốn ngang phẳng</h1>
-        <p class="hero-question"><span>Câu hỏi của chương:</span> Dầm đỡ máy có đủ bền hay không?</p>
-        <p class="hero-lead">Phản lực liên kết, nội lực Q<sub>y</sub> và M<sub>x</sub>, ứng suất uốn và điều kiện bền của dầm chịu uốn ngang phẳng.</p>
-        <p class="hero-try"><a class="btn btn-try" href="#tu-tao-uon" data-try="#uon-example|#uon-btn-guide" data-try-show="#uon-svg">Làm thử 1 bài</a> <span>Làm bài mở đầu có sẵn, từng bước một, rồi mới đọc lý thuyết khi cần.</span></p>
-      </div>
-    </section>
-
-    <div class="subnav-bar">
-      <div class="container">
-        <nav class="subnav" aria-label="Các phần của chương Uốn ngang phẳng">
-          <ul>
-            <li><a class="subnav-link" href="#ly-thuyet">Lý thuyết</a></li>
-            <li><a class="subnav-link" href="#bieu-do-qy">Biểu đồ Q<sub>y</sub></a></li>
-            <li><a class="subnav-link" href="#bieu-do-mx">Biểu đồ M<sub>x</sub></a></li>
-            <li><a class="subnav-link" href="#ung-suat-uon">Ứng suất uốn</a></li>
-            <li><a class="subnav-link" href="#dieu-kien-ben">Điều kiện bền</a></li>
-            <li><a class="subnav-link" href="#tu-tao-uon">Tự tạo bài toán</a></li>
-            <li><a class="subnav-link" href="#bai-tap">Bài tập</a></li>
-          </ul>
-        </nav>
+        <p class="chap-q">Dầm đỡ máy có đủ bền hay không?</p>
       </div>
     </div>
 
-    <!-- ===== LỘ TRÌNH HỌC (chỉ điều hướng, không chứa công thức mới) ===== -->
-    <div class="path-wrap">
+    <div class="tabbar-wrap">
       <div class="container">
-        <nav class="path" aria-label="Lộ trình học Uốn">
-          <div class="trade-ex">
-            <img src="hinh/nl-uon.svg" width="228" height="186" alt="Máy nén đặt giữa dầm tựa trên gối cố định và gối di động, lực P hướng xuống làm dầm võng" decoding="async">
-            <div class="trade-ex-body">
-              <p class="trade-ex-title">Gặp ở nghề Nhiệt lạnh: dầm đỡ máy nén</p>
-              <p>Máy nén đặt giữa dầm, dầm tựa trên hai gối nên võng xuống. Chương này giúp em vẽ biểu đồ Q<sub>y</sub>, M<sub>x</sub> và kiểm tra dầm có đủ bền không.</p>
+        <div class="tabbar" role="tablist" aria-label="Các phần của chương Uốn ngang phẳng">
+          <button type="button" class="tab" role="tab" id="tab-hoc-btn" aria-controls="tab-hoc" aria-selected="true">Học</button>
+          <button type="button" class="tab" role="tab" id="tab-lam-btn" aria-controls="tab-lam" aria-selected="false" tabindex="-1">Làm bài</button>
+          <button type="button" class="tab" role="tab" id="tab-tra-btn" aria-controls="tab-tra" aria-selected="false" tabindex="-1">Tra cứu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TAB HỌC: bài mở đầu từng thẻ (hình, quy tắc, câu hỏi) ===== -->
+    <section class="tab-panel" id="tab-hoc" role="tabpanel" aria-labelledby="tab-hoc-btn">
+      <div class="container">
+        <details class="on-cb" id="on-can-ban">
+          <summary><span class="on-cb-title">Em cần ôn lại kiến thức căn bản</span><span class="on-cb-sub">4 mục ngắn: hình, tình huống, giải thích</span></summary>
+          <div class="on-cb-list">
+            <details class="on-cb-item"><summary>Vì sao dầm bị võng?</summary>
+              <div class="on-cb-body"><svg class="on-cb-fig" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><defs><marker id="u1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><path d="M14 26Q60 40 106 26" class="cb-curve"/><path d="M18 34L11 46L25 46Z" class="cb-sup"/><path d="M102 34L95 44L109 44Z" class="cb-sup"/><circle cx="98" cy="47" r="2.5" class="cb-sup"/><circle cx="106" cy="47" r="2.5" class="cb-sup"/><line x1="60" y1="4" x2="60" y2="28" class="cb-f" marker-end="url(#u1)"/></svg>
+                <div><p><strong>Tình huống:</strong> Tấm ván bắc qua rãnh: người đứng giữa ván thì ván cong xuống.</p><p>Tải vuông góc trục dầm làm dầm cong (uốn). Với dầm hai gối chịu tải hướng xuống, thớ dưới dãn ra, thớ trên co lại.</p>
+                </div></div></details>
+            <details class="on-cb-item"><summary>Lực cắt là gì?</summary>
+              <div class="on-cb-body"><svg class="on-cb-fig" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><defs><marker id="u2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><rect x="14" y="26" width="44" height="10" class="cb-box"/><rect x="62" y="30" width="44" height="10" class="cb-box"/><line x1="54" y1="48" x2="54" y2="30" class="cb-r" marker-end="url(#u2)"/><line x1="66" y1="22" x2="66" y2="38" class="cb-r" marker-end="url(#u2)"/><text x="80" y="18" class="cb-t cb-tr" text-anchor="start">Q</text></svg>
+                <div><p><strong>Tình huống:</strong> Kéo cắt giấy: hai lưỡi kéo đẩy hai phần tờ giấy trượt lệch nhau.</p><p>Lực cắt Q<sub>y</sub> là nội lực vuông góc trục dầm tại mặt cắt, có xu hướng làm hai phần dầm trượt lệch nhau theo phương ngang mặt cắt.</p>
+                </div></div></details>
+            <details class="on-cb-item"><summary>Mômen uốn là gì?</summary>
+              <div class="on-cb-body"><svg class="on-cb-fig" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><defs><marker id="u3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><path d="M14 26Q60 40 106 26" class="cb-curve"/><path d="M40 14A14 14 0 0 0 40 42" class="cb-arc" marker-end="url(#u3)"/><path d="M80 42A14 14 0 0 0 80 14" class="cb-arc" marker-end="url(#u3)"/></svg>
+                <div><p><strong>Tình huống:</strong> Bẻ cong một cây thước bằng hai tay: thước cong mà không đứt ngang.</p><p>Mômen uốn M<sub>x</sub> là nội lực dạng mômen tại mặt cắt, làm dầm cong. Nơi |M<sub>x</sub>| lớn nhất thường là mặt cắt nguy hiểm khi tiết diện không đổi.</p>
+                </div></div></details>
+            <details class="on-cb-item"><summary>Vì sao thay đổi vị trí tải làm thay đổi phản lực?</summary>
+              <div class="on-cb-body"><svg class="on-cb-fig" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><defs><marker id="u4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><rect x="14" y="26" width="92" height="8" class="cb-beam"/><path d="M18 34L11 46L25 46Z" class="cb-sup"/><path d="M102 34L95 44L109 44Z" class="cb-sup"/><circle cx="98" cy="47" r="2.5" class="cb-sup"/><circle cx="106" cy="47" r="2.5" class="cb-sup"/><line x1="36" y1="4" x2="36" y2="24" class="cb-f" marker-end="url(#u4)"/><line x1="18" y1="60" x2="18" y2="48" class="cb-r" marker-end="url(#u4)"/><line x1="102" y1="60" x2="102" y2="52" class="cb-r" marker-end="url(#u4)"/></svg>
+                <div><p><strong>Tình huống:</strong> Hai người khiêng một thanh gỗ có treo vật nặng: người đứng gần vật nặng phải gánh nhiều hơn.</p><p>Phản lực tính từ phương trình mômen: gối càng gần tải thì cánh tay đòn của gối kia càng dài, nên gối gần tải chịu phần lớn hơn.</p>
+                  <div class="on-cb-q"><p><strong>Thử nhanh:</strong> Dầm 4 m, gối A và C ở hai đầu, P = 20 kN cách A 1 m. Gối nào chịu nhiều hơn?</p><details class="on-cb-ans"><summary>Xem đáp án</summary><p>Gối A: Y<sub>A</sub> = 20·3/4 = 15 kN, còn Y<sub>C</sub> = 5 kN.</p></details></div>
+                </div></div></details>
+          </div>
+        </details>
+        <a class="btn-try" id="khung-try" href="#tab-hoc" data-try-show="#uon-svg" data-noscroll hidden>Bài mở đầu</a>
+        <div class="tool-slot" id="slot-hoc"></div>
+      </div>
+    </section>
+
+    <!-- ===== TAB LÀM BÀI: đề mẫu vẽ sẵn, lời giải từng bước, bài tập tự luyện ===== -->
+    <section class="tab-panel" id="tab-lam" role="tabpanel" aria-labelledby="tab-lam-btn" hidden>
+      <div class="container">
+        <div class="mode-switch" role="group" aria-label="Cách làm">
+          <button type="button" class="mode-opt" data-mode="self" aria-pressed="false">Tự làm</button>
+          <button type="button" class="mode-opt" data-mode="full" aria-pressed="true">Xem giải</button>
+        </div>
+        <div class="tool-slot" id="slot-lam">
+          <div class="tool" id="uon-tool">
+        <div class="builder nz-builder">
+          <form id="uon-form" class="builder-form" novalidate>
+            <fieldset class="field-group">
+              <legend>Dầm và liên kết</legend>
+              <div class="field">
+                <label for="uon-L">Chiều dài dầm L (m)</label>
+                <input id="uon-L" type="text" inputmode="decimal" autocomplete="off" aria-describedby="uon-err-L">
+                <p class="field-error" id="uon-err-L"></p>
+              </div>
+              <div class="field">
+                <label for="uon-sup">Kiểu liên kết</label>
+                <select id="uon-sup">
+                  <option value="goi">Hai gối: gối cố định + gối di động</option>
+                  <option value="ngam-trai">Ngàm ở đầu trái</option>
+                  <option value="ngam-phai">Ngàm ở đầu phải</option>
+                </select>
+              </div>
+              <div class="uon-goi" id="uon-goi">
+                <div class="field">
+                  <label for="uon-pin">Gối cố định tại x (m)</label>
+                  <input id="uon-pin" type="text" inputmode="decimal" autocomplete="off" aria-describedby="uon-err-pin">
+                  <p class="field-error" id="uon-err-pin"></p>
+                </div>
+                <div class="field">
+                  <label for="uon-roller">Gối di động tại x (m)</label>
+                  <input id="uon-roller" type="text" inputmode="decimal" autocomplete="off" aria-describedby="uon-err-roller">
+                  <p class="field-error" id="uon-err-roller"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-group">
+              <legend>Tải trọng</legend>
+              <p class="field-note">Chọn rõ chiều từng tải: lực/q <strong>hướng lên</strong> hoặc <strong>hướng xuống</strong>; mômen <strong>cùng</strong> hoặc <strong>ngược chiều kim đồng hồ</strong>. x đo từ đầu trái.</p>
+              <div id="uon-loads" class="load-list"></div>
+              <button type="button" class="btn btn-outline btn-small" id="uon-add">+ Thêm tải trọng</button>
+              <p class="field-error" id="uon-err-loads"></p>
+            </fieldset>
+
+            <p class="form-message" id="uon-message" role="alert"></p>
+
+            <div class="builder-actions">
+              <button type="submit" class="btn">Vẽ sơ đồ</button>
+              <button type="button" class="btn btn-outline" id="uon-example">Ví dụ mẫu</button>
+            </div>
+          </form>
+
+          <div class="builder-output">
+            <div class="builder-figure">
+              <p class="figure-title" id="uon-title">Sơ đồ tĩnh</p>
+              <svg id="uon-svg" class="nz-svg uon-svg" viewBox="0 0 640 200" role="img" aria-label="Sơ đồ tĩnh và biểu đồ Q y, M x"></svg>
+              <p class="section-note uon-dir-note" id="uon-dir-note" hidden>Hình vẽ phản lực theo <strong>chiều thật</strong>. Phương trình cân bằng dùng <strong>chiều giả định</strong>, nên phản lực nào ngược chiều giả định sẽ mang dấu âm trong phương trình.</p>
+              <p class="figure-placeholder" id="uon-placeholder">Bấm <strong>“Vẽ sơ đồ”</strong> để vẽ dầm theo dữ liệu bạn nhập.</p>
+              <p class="figure-stale" id="uon-stale" hidden>Dữ liệu đã thay đổi. Bấm <strong>“Vẽ sơ đồ”</strong> để vẽ lại.</p>
+              <div class="builder-actions">
+                <button type="button" class="btn btn-outline" id="uon-btn-guide" disabled aria-pressed="false">Học từng bước</button>
+                <button type="button" class="btn btn-outline" id="uon-btn-self" disabled aria-pressed="false">Tự luyện</button>
+                <button type="button" class="btn btn-outline" id="uon-btn-full" disabled aria-pressed="false">Xem lời giải đầy đủ</button>
+                <button type="button" class="btn btn-outline" id="uon-btn-ben" disabled aria-pressed="false">Ứng suất · Bền</button>
+              </div>
             </div>
           </div>
-          <p class="path-title">Học theo 5 bước</p>
-          <ol class="path-steps">
-            <li><a class="path-step" href="#phan-luc"><span class="path-num">1</span><span class="path-body"><strong>Tìm phản lực</strong><span>Vẽ sơ đồ tĩnh, tìm phản lực tại gối hoặc ngàm.</span></span></a></li>
-            <li><a class="path-step" href="#bieu-do-qy"><span class="path-num">2</span><span class="path-body"><strong>Vẽ biểu đồ Q<sub>y</sub></strong><span>Đi từ trái qua phải: lực tập trung → bước nhảy; đoạn không có tải → Q<sub>y</sub> không đổi.</span></span></a></li>
-            <li><a class="path-step" href="#bieu-do-mx"><span class="path-num">3</span><span class="path-body"><strong>Vẽ biểu đồ M<sub>x</sub></strong><span>M<sub>x</sub> thay đổi bằng diện tích biểu đồ Q<sub>y</sub>. Tìm |M<sub>x</sub>|<sub>max</sub>.</span></span></a></li>
-            <li><a class="path-step" href="#ung-suat-uon"><span class="path-num">4</span><span class="path-body"><strong>Tính W<sub>x</sub></strong><span>Tính mômen chống uốn W<sub>x</sub> theo dạng mặt cắt (cm³).</span></span></a></li>
-            <li><a class="path-step" href="#dieu-kien-ben"><span class="path-num">5</span><span class="path-body"><strong>Kiểm tra bền</strong><span><span class="tex-inline" data-tex="\sigma_{\max} = \dfrac{\left|M_x\right|_{\max}}{W_x} \le [\sigma]">σ<sub>max</sub> = |M<sub>x</sub>|<sub>max</sub> / W<sub>x</sub> ≤ [σ]</span>.</span></span></a></li>
-          </ol>
-          <p class="path-more">5 bước này là phần <strong>Cơ bản</strong>, nên học trước; phần <strong>Mở rộng</strong> (vẫn có trong giáo trình) được gập sẵn. Luyện tập ở <a href="#tu-tao-uon">Tự tạo bài toán</a> và <a href="#bai-tap">Bài tập tự luyện</a>.</p>
-          <div class="sign-box">
+        </div>
+
+        <div class="warmup" id="uon-warmup" hidden></div>
+        <div class="nz-panel" id="uon-panel" hidden></div>
+          </div>
+        </div>
+        <div class="lam-next">
+          <button type="button" class="btn btn-outline" data-click="uon-btn-ben">Kiểm tra bền · chọn kích thước</button>
+        </div>
+        <h2 class="tab-h2" id="bai-tap">Bài tập tự luyện</h2>
+        <p class="tab-lead">Đề mục 6.3 giáo trình. Làm ra giấy, nhập đáp số, bấm <strong>Kiểm tra đáp án</strong>. Phản lực hướng lên nhập dấu (+).</p>
+        <div class="lt-list" id="uon-luyen-tap"></div>
+
+      </div>
+    </section>
+
+    <!-- ===== TAB TRA CỨU: dấu, ký hiệu, công thức; lý thuyết đầy đủ gập sẵn ===== -->
+    <section class="tab-panel" id="tab-tra" role="tabpanel" aria-labelledby="tab-tra-btn" hidden>
+      <div class="container tra">
+        <h2 class="tab-h2">Công thức cần nhớ</h2>
+        <div class="formula-boxes">
+          <div class="fbox"><p class="fbox-name">Điều kiện bền</p><p class="fbox-tex"><span class="tex-inline" data-tex="\sigma_{\max} = \dfrac{\left|M_x\right|_{\max}}{W_x} \le [\sigma]">σ<sub>max</sub> = |M<sub>x</sub>|<sub>max</sub> / W<sub>x</sub> ≤ [σ]</span></p></div>
+          <div class="fbox"><p class="fbox-name">Chọn kích thước</p><p class="fbox-tex"><span class="tex-inline" data-tex="W_x \ge \dfrac{\left|M_x\right|_{\max}}{[\sigma]}">W<sub>x</sub> ≥ |M<sub>x</sub>|<sub>max</sub> / [σ]</span></p></div>
+          <div class="fbox"><p class="fbox-name">Tròn đặc (giáo trình)</p><p class="fbox-tex"><span class="tex-inline" data-tex="W_x \approx 0{,}1D^{3}">W<sub>x</sub> ≈ 0,1D³</span></p></div>
+          <div class="fbox"><p class="fbox-name">Vành khăn, η = d/D</p><p class="fbox-tex"><span class="tex-inline" data-tex="W_x \approx 0{,}1D^{3}(1 - \eta^{4})">W<sub>x</sub> ≈ 0,1D³(1 − η⁴)</span></p></div>
+          <div class="fbox"><p class="fbox-name">Chữ nhật b × h</p><p class="fbox-tex"><span class="tex-inline" data-tex="W_x = \dfrac{b \cdot h^{2}}{6}">W<sub>x</sub> = b·h²/6</span></p></div>
+        </div>
+        <p class="tab-note">Đổi kN·m sang kN·cm (nhân 100) trước khi chia cho [σ] (kN/cm²).</p>
+        <h2 class="tab-h2">Dấu cần nhớ</h2>
+                  <div class="sign-box">
             <p class="sign-box-title">Dấu cần nhớ ở bài này</p>
             <ul>
               <li>Giá trị dương vẽ phía trên trục, âm vẽ phía dưới.</li>
@@ -146,7 +248,7 @@
               <li>M<sub>x</sub>: mômen tập trung cùng chiều kim đồng hồ → nhảy lên, ngược chiều → nhảy xuống (khác với lúc lập phương trình ở Tĩnh học).</li>
               <li>Phản lực nhập dấu (+) nếu hướng lên.</li>
             </ul>
-            <p class="sign-row-title">Dòng của bài này trong <a href="index.html#bang-dau">Bảng dấu toàn môn</a>:</p>
+            <p class="sign-row-title">Dòng của bài này trong Bảng dấu toàn môn:</p>
             <div class="sign-table-wrap"><table class="sign-table sign-table-mini">
               <thead><tr><th scope="col">Bài · đại lượng</th><th scope="col">Quy tắc dấu</th><th scope="col">Quay ↺ ngược chiều kim đồng hồ thì</th></tr></thead>
               <tbody>
@@ -173,10 +275,12 @@
               <div><dt>b, h</dt><dd>bề rộng, chiều cao của mặt cắt chữ nhật (cm)</dd></div>
             </dl>
           </details>
-        </nav>
+        <p class="tra-link"><a class="btn btn-outline" href="bang-dau.html">Bảng dấu toàn môn</a></p>
+        <p class="tra-scope"><strong>Công cụ ở tab Làm bài làm được:</strong> dầm nằm ngang; hai gối (gối cố định và gối di động, đặt ở vị trí bất kỳ, có thể có đầu thừa) hoặc ngàm ở đầu trái hay phải; lực tập trung thẳng đứng, mômen tập trung, lực phân bố đều q; tối đa 6 tải.</p>
+        <h2 class="tab-h2">Lý thuyết đầy đủ</h2>
+        <p class="tab-lead">Bấm từng mục để mở.</p>
       </div>
-    </div>
-
+      <div class="tra-theory">
     <!-- ===== LÝ THUYẾT CƠ BẢN (giáo trình mục 6.1; docs/04 mục 2) ===== -->
     <section data-fold data-fold-btn="Xem lý thuyết" data-fold-lead="Dầm chịu uốn ngang phẳng là gì, nội lực Q<sub>y</sub> và M<sub>x</sub>." id="ly-thuyet" class="section">
       <div class="container">
@@ -396,105 +500,9 @@
     </section>
 
     <!-- ===== TỰ TẠO BÀI TOÁN UỐN ===== -->
-    <section class="section section-alt">
-      <div class="container">
-        <p class="section-tag">Thực hành</p>
-        <h2 id="tu-tao-uon">Tự tạo bài toán uốn: phản lực, Q<sub>y</sub>, M<sub>x</sub>, ứng suất và điều kiện bền</h2>
-        <p class="note-scope"><strong>Công cụ này làm được:</strong> dầm nằm ngang; <strong>hai gối</strong> (gối cố định + gối di động, đặt ở vị trí bất kỳ, có thể có đầu thừa)
-          hoặc <strong>ngàm</strong> ở đầu trái/phải; lực tập trung thẳng đứng, mômen tập trung, lực phân bố đều q. Nhập tối đa 6 tải.</p>
-
-        <div class="tool-howto">
-          <p class="tool-howto-title">Cách dùng (lần đầu làm theo thứ tự)</p>
-          <ol class="tool-howto-steps">
-            <li>Bấm <strong>Ví dụ mẫu</strong> để có sẵn một đề (hoặc tự nhập dầm, liên kết, tải trọng).</li>
-            <li>Bấm <strong>Vẽ sơ đồ tĩnh</strong>.</li>
-            <li>Kéo xuống ngay dưới hình, chọn <strong>Học từng bước</strong> (làm từng bước, có câu hỏi nhỏ), <strong>Tự luyện</strong> (em tự làm rồi kiểm tra) hoặc <strong>Xem lời giải đầy đủ</strong>.</li>
-            <li>Bấm <strong>Ứng suất · Bền</strong> để kiểm tra điều kiện bền.</li>
-          </ol>
-          <p class="tool-howto-tip">Lần đầu nên chọn <strong>Học từng bước</strong>.</p>
-        </div>
-
-        <div class="builder nz-builder">
-          <form id="uon-form" class="builder-form" novalidate>
-            <fieldset class="field-group">
-              <legend>Dầm và liên kết</legend>
-              <div class="field">
-                <label for="uon-L">Chiều dài dầm L (m)</label>
-                <input id="uon-L" type="text" inputmode="decimal" autocomplete="off" aria-describedby="uon-err-L">
-                <p class="field-error" id="uon-err-L"></p>
-              </div>
-              <div class="field">
-                <label for="uon-sup">Kiểu liên kết</label>
-                <select id="uon-sup">
-                  <option value="goi">Hai gối: gối cố định + gối di động</option>
-                  <option value="ngam-trai">Ngàm ở đầu trái</option>
-                  <option value="ngam-phai">Ngàm ở đầu phải</option>
-                </select>
-              </div>
-              <div class="uon-goi" id="uon-goi">
-                <div class="field">
-                  <label for="uon-pin">Gối cố định tại x (m)</label>
-                  <input id="uon-pin" type="text" inputmode="decimal" autocomplete="off" aria-describedby="uon-err-pin">
-                  <p class="field-error" id="uon-err-pin"></p>
-                </div>
-                <div class="field">
-                  <label for="uon-roller">Gối di động tại x (m)</label>
-                  <input id="uon-roller" type="text" inputmode="decimal" autocomplete="off" aria-describedby="uon-err-roller">
-                  <p class="field-error" id="uon-err-roller"></p>
-                </div>
-              </div>
-            </fieldset>
-
-            <fieldset class="field-group">
-              <legend>Tải trọng</legend>
-              <p class="field-note">Chọn rõ chiều từng tải: lực/q <strong>hướng lên</strong> hoặc <strong>hướng xuống</strong>; mômen <strong>cùng</strong> hoặc <strong>ngược chiều kim đồng hồ</strong>. x đo từ đầu trái.</p>
-              <div id="uon-loads" class="load-list"></div>
-              <button type="button" class="btn btn-outline btn-small" id="uon-add">+ Thêm tải trọng</button>
-              <p class="field-error" id="uon-err-loads"></p>
-            </fieldset>
-
-            <p class="form-message" id="uon-message" role="alert"></p>
-
-            <div class="builder-actions">
-              <button type="submit" class="btn">Vẽ sơ đồ tĩnh</button>
-              <button type="button" class="btn btn-outline" id="uon-example">Ví dụ mẫu</button>
-            </div>
-          </form>
-
-          <div class="builder-output">
-            <div class="builder-figure">
-              <p class="figure-title" id="uon-title">Sơ đồ tĩnh</p>
-              <svg id="uon-svg" class="nz-svg uon-svg" viewBox="0 0 640 200" role="img" aria-label="Sơ đồ tĩnh và biểu đồ Q y, M x"></svg>
-              <p class="section-note uon-dir-note" id="uon-dir-note" hidden>Hình vẽ phản lực theo <strong>chiều thật</strong>. Phương trình cân bằng dùng <strong>chiều giả định</strong>, nên phản lực nào ngược chiều giả định sẽ mang dấu âm trong phương trình.</p>
-              <p class="figure-placeholder" id="uon-placeholder">Bấm <strong>“Vẽ sơ đồ tĩnh”</strong> để vẽ dầm theo dữ liệu bạn nhập.</p>
-              <p class="figure-stale" id="uon-stale" hidden>Dữ liệu đã thay đổi. Bấm <strong>“Vẽ sơ đồ tĩnh”</strong> để vẽ lại.</p>
-              <div class="builder-actions">
-                <button type="button" class="btn btn-outline" id="uon-btn-guide" disabled aria-pressed="false">Học từng bước</button>
-                <button type="button" class="btn btn-outline" id="uon-btn-self" disabled aria-pressed="false">Tự luyện</button>
-                <button type="button" class="btn btn-outline" id="uon-btn-full" disabled aria-pressed="false">Xem lời giải đầy đủ</button>
-                <button type="button" class="btn btn-outline" id="uon-btn-ben" disabled aria-pressed="false">Ứng suất · Bền</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="warmup" id="uon-warmup" hidden></div>
-        <div class="nz-panel" id="uon-panel" hidden></div>
       </div>
     </section>
 
-    <!-- ===== BÀI TẬP TỰ LUYỆN (giáo trình mục 6.3) ===== -->
-    <section id="bai-tap" class="section">
-      <div class="container">
-        <p class="section-tag">Bài tập</p>
-        <h2>Bài tập tự luyện</h2>
-        <p class="note-scope">Đề lấy từ phần <strong>Bài tập</strong> (mục 6.3) của giáo trình. Làm ra giấy, nhập đáp số rồi bấm <strong>Kiểm tra đáp án</strong>.
-          Bí thì bấm <strong>Mở đề trong công cụ</strong> để xem sơ đồ, biểu đồ Q<sub>y</sub>, M<sub>x</sub> và hướng dẫn từng bước.
-          Phản lực nhập dấu (+) nếu hướng lên. Đáp số tính tay theo dạng gần đúng của giáo trình (0,1D³) vẫn được chấp nhận.</p>
-        <div class="lt-list" id="uon-luyen-tap"></div>
-        <p class="back-home"><a class="btn btn-outline" href="index.html">← Về trang chủ</a></p>
-      </div>
-    </section>
     <nav class="chapter-nav" aria-label="Chuyển chương">
       <div class="container chapter-nav-grid">
         <a class="chapter-link" href="xoan.html"><small>← Chương trước</small><strong>Xoắn thuần túy</strong></a>
@@ -526,5 +534,6 @@
   <script src="js/luyen-tap.js"></script>
   <script src="js/uon.js"></script>
   <script src="js/ky-hieu.js"></script>
+  <script src="js/khung.js"></script>
 </body>
 </html>

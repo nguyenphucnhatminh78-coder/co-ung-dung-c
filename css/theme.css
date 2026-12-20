@@ -4451,3 +4451,42 @@ html.is-present {
 .builder-figure:has(> .fig-zoom-btn) > .figure-title {
   padding-right: 96px;
 }
+
+/* Sửa lỗi (20/12): menu điện thoại khi mở bị lộ chữ của trang phía sau. Nền đặc, không trong suốt; phủ kín bề ngang;
+ * phần trang phía dưới menu được làm tối để menu tách hẳn khỏi nội dung. */
+@media (max-width: 720px) {
+  .main-nav.open {
+    z-index: 60;
+    background: #1b2f62;
+    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--c-ink) 45%, transparent);
+    clip-path: inset(0 0 -100vmax 0);
+  }
+}
+
+/* Sửa lỗi (20/12): thanh mục lục vuốt ngang có dấu hiệu còn mục bên phải (mờ dần và mũi tên ›) */
+.subnav-bar .subnav {
+  position: relative;
+}
+
+.subnav-bar.has-more .subnav ul {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+}
+
+.subnav-bar.has-more.has-less .subnav ul {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 48px), transparent);
+}
+
+.subnav-bar.has-more .subnav::after {
+  content: "›";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  color: var(--c-primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  transform: translateY(-55%);
+  pointer-events: none;
+}
