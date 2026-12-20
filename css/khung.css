@@ -1351,3 +1351,86 @@ table.is-cards tfoot th {
 .reveal-ask-btns .btn {
   min-height: 44px;
 }
+
+/* D6 (rà soát lần 5, ưu tiên 2): hai công thức khác kết luận. Nền hổ phách, không có dấu tích xanh chung */
+.strength-result.warn-card {
+  border-color: var(--c-warn);
+  background: color-mix(in srgb, var(--c-warn) 8%, var(--c-surface));
+}
+
+.warn-card .tau-check-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.warn-card .strength-verdict {
+  margin: 0;
+  color: color-mix(in srgb, var(--c-warn) 55%, var(--c-ink));
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.warn-card .warn-icon {
+  background: var(--c-warn);
+}
+
+.warn-lead,
+.warn-why,
+.warn-concl,
+.warn-design {
+  margin: 0 0 8px;
+}
+
+.warn-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.warn-side {
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--green);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+}
+
+.warn-side.is-fail {
+  border-left-color: var(--red);
+}
+
+.warn-side p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.warn-side-lab {
+  font-weight: 700;
+}
+
+.warn-side-f {
+  color: var(--muted);
+}
+
+.warn-side-v {
+  font-variant-numeric: tabular-nums;
+}
+
+.warn-side-c {
+  font-weight: 700;
+  color: var(--green);
+}
+
+.warn-side.is-fail .warn-side-c {
+  color: var(--red);
+}
+
+.warn-design {
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--c-warn) 30%, var(--c-surface));
+  color: var(--muted);
+}

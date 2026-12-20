@@ -653,28 +653,41 @@ function buildGuide(r) {
     return pi ? "W<sub>x</sub> = πD³/32" + ring : "W<sub>x</sub> ≈ 0,1D³" + ring;
   }
 
-  /* Hai công thức cho hai kết luận khác nhau (rà soát lần 4, trang 6): bảng đối chiếu nằm NGOÀI khung kết luận,
-   * mỗi dòng ghi tên công thức, giá trị, giới hạn in cùng số chữ số, và kết luận riêng. */
-  function formulaCompare(rows, what) {
-    return "<div class=\"formula-compare\" role=\"note\"><p class=\"fc-head\">Hai công thức cho hai kết luận khác nhau vì " + what + " rất gần giới hạn</p>" +
-      "<div class=\"table-wrap\"><table class=\"fc-table\"><thead><tr><th scope=\"col\"></th><th scope=\"col\">Công thức</th><th scope=\"col\">Giá trị</th><th scope=\"col\">Kết luận</th></tr></thead><tbody>" +
-      rows.map(function (r) {
-        return "<tr><th scope=\"row\">" + r.label + "</th><td>" + r.formula + "</td><td>" + r.value + "</td><td class=\"" + (r.ok ? "fc-ok" : "fc-fail") + "\">" + (r.ok ? "✔ Thỏa" : "✘ Không thỏa") + "</td></tr>";
-      }).join("") + "</tbody></table></div>" +
-      "<p class=\"field-note\">Website kết luận theo công thức của giáo trình, giống cách làm bài. Dòng đối chiếu chỉ để tham khảo.</p></div>";
+  /* D6 (rà soát lần 5, ưu tiên 2): hai công thức khác kết luận thì thẻ cảnh báo nền hổ phách đứng đầu, không có dấu tích
+   * xanh chung. Hai kết quả đặt cạnh nhau, nêu nguyên nhân (xấp xỉ của giáo trình), tách kết luận bài tập với quyết định
+   * thiết kế thật. o: { what (kiểm tra gì), obj, qty, apx {formula, value, ok}, pi {...}, vA, vP (giá trị đầy đủ), lines } */
+  function warnCard(o) {
+    var lead = o.apx.ok && !o.pi.ok ? "Theo xấp xỉ của giáo trình, bài đạt. Theo công thức có π, " + o.qty + " vượt giới hạn."
+      : "Theo xấp xỉ của giáo trình, bài chưa đạt. Theo công thức có π, " + o.qty + " không vượt giới hạn.";
+    var side = function (lab, r) {
+      return "<div class=\"warn-side " + (r.ok ? "is-ok" : "is-fail") + "\"><p class=\"warn-side-lab\">" + lab + "</p><p class=\"warn-side-f\">" + r.formula + "</p>" +
+        "<p class=\"warn-side-v\">" + r.value + "</p><p class=\"warn-side-c\"><span aria-hidden=\"true\">" + (r.ok ? "✔ " : "✘ ") + "</span>" + (r.ok ? "Thỏa" : "Không thỏa") + "</p></div>";
+    };
+    var dv = Math.abs(1 - o.vA / o.vP) * 100, dw = Math.abs(o.vP / o.vA - 1) * 100;
+    return "<div class=\"strength-result warn-card\" role=\"status\">" +
+      "<div class=\"tau-check-head\"><span class=\"tau-check-icon warn-icon\" aria-hidden=\"true\">!</span>" +
+      "<p class=\"strength-verdict\">Hai công thức cho kết luận khác nhau</p></div>" +
+      "<p class=\"warn-lead\">" + lead + " Hãy so sánh hai dòng dưới đây trước khi kết luận.</p>" +
+      "<div class=\"warn-two\">" + side("Giáo trình (xấp xỉ)", o.apx) + side("Công thức có π", o.pi) + "</div>" +
+      "<p class=\"warn-why\"><strong>Vì sao khác:</strong> giáo trình lấy " + o.apx.formula + ", lớn hơn công thức có π khoảng " + fmtD(dw, 1) + " %, nên " + o.qty +
+      " tính theo giáo trình nhỏ hơn khoảng " + fmtD(dv, 1) + " %. " + o.qty + " lại rất sát giới hạn, nên chênh lệch nhỏ này đổi kết luận.</p>" +
+      (o.lines || "") +
+      "<p class=\"warn-concl\"><strong>Kết luận của bài tập (theo giáo trình):</strong> " + o.obj + " " + (o.apx.ok ? "thỏa" : "không thỏa") + " điều kiện " + o.what + ".</p>" +
+      "<p class=\"warn-design\"><strong>Khi thiết kế thật:</strong> kết quả sát giới hạn như thế này chưa đủ để kết luận an toàn. Cần chọn kích thước lớn hơn rồi kiểm tra lại. Website chỉ minh họa cách làm bài theo giáo trình.</p></div>";
   }
 
   function bendResult(c) {
     var top = Math.max(c.sigma, c.allow) * 1.12;
     var pct = function (v) { return v > 0 ? Math.max(1.5, Math.round(v / top * 1000) / 10) : 0; };
-    var cmp = "";
     if (c.differs) {
       var pp = fmtPair(c.sPi, c.allow), pg = fmtPair(c.sigma, c.allow);
-      var dg = Math.max(pp.a.split(",")[1] ? pp.a.split(",")[1].length : 0, pg.a.split(",")[1] ? pg.a.split(",")[1].length : 0, 3);
-      cmp = formulaCompare([
-        { label: "Giáo trình", formula: wName(c, false), value: "σ<sub>max</sub> = " + fmtD(c.sigma, dg) + " " + (c.ok ? "≤" : ">") + " " + fmtD(c.allow, dg), ok: c.ok },
-        { label: "Đối chiếu", formula: wName(c, true), value: "σ<sub>max</sub> = " + fmtD(c.sPi, dg) + " " + (c.okPi ? "≤" : ">") + " " + fmtD(c.allow, dg), ok: c.okPi }
-      ], "σ<sub>max</sub>");
+      var dd = Math.max(pp.a.split(",")[1] ? pp.a.split(",")[1].length : 0, pg.a.split(",")[1] ? pg.a.split(",")[1].length : 0, 3);
+      return warnCard({ what: "bền", obj: "dầm", qty: "σ<sub>max</sub>", vA: c.sigma, vP: c.sPi,
+        apx: { formula: wName(c, false), value: "σ<sub>max</sub> = " + fmtD(c.sigma, dd) + " " + (c.ok ? "≤" : ">") + " [σ] = " + fmtD(c.allow, dd) + " kN/cm²", ok: c.ok },
+        pi: { formula: wName(c, true), value: "σ<sub>max</sub> = " + fmtD(c.sPi, dd) + " " + (c.okPi ? "≤" : ">") + " [σ] = " + fmtD(c.allow, dd) + " kN/cm²", ok: c.okPi },
+        lines: "<p class=\"strength-line\">Mặt cắt nguy hiểm: <strong>" + (c.where || "—") + "</strong>, |" + MX + "|<sub>max</sub> = " + fmt(c.M) + " kN·m = " + fmt(c.Mcm) + " kN·cm; " +
+          wName(c, false) + " = " + fmt(c.geo.W) + " cm³, " + wName(c, true) + " = " + fmt(c.geo.Wpi) + " cm³.</p>" +
+          "<p class=\"field-note\">Kết luận dựa trên giá trị tính đầy đủ, không dựa trên số đã làm tròn.</p>" });
     }
     var zeroNote = c.M === 0 ? "<p class=\"field-note\">|" + MX + "|<sub>max</sub> = 0: tải truyền thẳng vào gối nên σ<sub>max</sub> = 0. Kết luận đúng cho mô hình dầm này, nhưng không cho biết mặt cắt cần lớn bao nhiêu.</p>" : "";
     return "<div class=\"strength-result tau-check " + (c.ok ? "is-ok" : "is-fail") + "\" role=\"status\">" +
@@ -688,7 +701,7 @@ function buildGuide(r) {
       "<span class=\"tau-meter-bar " + (c.ok ? "is-ok" : "is-fail") + "\" style=\"width:" + pct(c.sigma) + "%\"></span><span class=\"tau-meter-limit\" style=\"left:" + pct(c.allow) + "%\"></span></span>" +
       "<span class=\"tau-meter-val\">" + c.sText + "</span></div><div class=\"tau-meter-row\"><span class=\"tau-meter-name\">[σ]</span><span class=\"tau-meter-track\">" +
       "<span class=\"tau-meter-bar is-allow\" style=\"width:" + pct(c.allow) + "%\"></span><span class=\"tau-meter-limit\" style=\"left:" + pct(c.allow) + "%\"></span></span>" +
-      "<span class=\"tau-meter-val\">" + c.aText + "</span></div></div></div>" + cmp;
+      "<span class=\"tau-meter-val\">" + c.aText + "</span></div></div></div>";
   }
 
   // "Hướng dẫn tôi kiểm tra bền" (4 bước)
@@ -713,7 +726,7 @@ function buildGuide(r) {
   // Chọn kích thước theo điều kiện bền: Wx ≥ |Mx|max / [σ]
   function chooseSize(r, allow, kind, param) {
     var Wmin = r.Mmax * 100 / allow;
-    var out = { Wmin: Wmin, kind: kind, zero: !(r.Mmax > 1e-9) };
+    var out = { Wmin: Wmin, Mcm: r.Mmax * 100, kind: kind, zero: !(r.Mmax > 1e-9) };
     if (kind === "circle") { out.D = Math.cbrt(Wmin / 0.1); out.Dpi = Math.cbrt(32 * Wmin / Math.PI); }
     else if (kind === "ring") { var k = 1 - Math.pow(param, 4); out.D = Math.cbrt(Wmin / (0.1 * k)); out.Dpi = Math.cbrt(32 * Wmin / (Math.PI * k)); out.d = out.D * param; out.eta = param; }
     else if (kind === "rect") { out.b = Math.cbrt(6 * Wmin / (param * param)); out.h = out.b * param; out.k = param; }
@@ -728,11 +741,12 @@ function buildGuide(r) {
     var up = function (x) { return Math.ceil(x * 1000 - 1e-6) / 1000; };
     var down = function (x) { return Math.floor(x * 1000 + 1e-6) / 1000; };
     var p = {};
-    if (o.kind === "circle") { p.D = up(o.D); p.W = 0.1 * Math.pow(p.D, 3); }
+    if (o.kind === "circle") { p.D = up(o.D); p.W = 0.1 * Math.pow(p.D, 3); p.Wpi = Math.PI * Math.pow(p.D, 3) / 32; }
     else if (o.kind === "ring") {
       p.D = up(o.D); p.d = down(o.eta * p.D);
       p.W = 0.1 * (Math.pow(p.D, 4) - Math.pow(p.d, 4)) / p.D;
       while (p.W < o.Wmin) { p.D = Math.round((p.D + 0.001) * 1000) / 1000; p.d = down(o.eta * p.D); p.W = 0.1 * (Math.pow(p.D, 4) - Math.pow(p.d, 4)) / p.D; }
+      p.Wpi = Math.PI / 32 * (Math.pow(p.D, 4) - Math.pow(p.d, 4)) / p.D;
     } else if (o.kind === "rect") {
       p.b = up(o.b); p.h = up(o.k * p.b); p.W = p.b * p.h * p.h / 6;
       while (p.W < o.Wmin) { p.b = Math.round((p.b + 0.001) * 1000) / 1000; p.h = up(o.k * p.b); p.W = p.b * p.h * p.h / 6; }
@@ -743,12 +757,31 @@ function buildGuide(r) {
   // Số tối thiểu in 6 chữ số thập phân (đủ thấy 10,000333), dấu ≈ vì đã làm tròn
   function fmtMin(x) { return fmtD(x, 6); }
 
+  /* D6: kích thước chọn theo giáo trình (W ≈ 0,1D³) chưa đủ nếu kiểm lại bằng công thức có π: cảnh báo hổ phách ở đầu */
+  function sizeWarn(o) {
+    var p = o.pick;
+    if (!p || !p.Wpi || leqLimit(o.Wmin, p.Wpi)) return "";
+    var ring = o.kind === "ring";
+    var allow = o.Mcm / o.Wmin, sP = o.Mcm / p.Wpi;
+    var pk = ring ? "D = " + fmt(p.D) + " cm, d = " + fmt(p.d) + " cm" : "D = " + fmt(p.D) + " cm";
+    return "<div class=\"strength-result warn-card warn-size\" role=\"status\">" +
+      "<div class=\"tau-check-head\"><span class=\"tau-check-icon warn-icon\" aria-hidden=\"true\">!</span>" +
+      "<p class=\"strength-verdict\">Kích thước theo giáo trình chưa đủ nếu tính bằng công thức có π</p></div>" +
+      "<div class=\"warn-two\"><div class=\"warn-side is-ok\"><p class=\"warn-side-lab\">Giáo trình (xấp xỉ)</p><p class=\"warn-side-f\">W<sub>x</sub> ≈ 0,1D³" + (ring ? "(1 − η⁴)" : "") + "</p>" +
+      "<p class=\"warn-side-v\">D<sub>min</sub> ≈ " + fmtMin(o.D) + " cm → chọn " + pk + "</p></div>" +
+      "<div class=\"warn-side is-fail\"><p class=\"warn-side-lab\">Công thức có π</p><p class=\"warn-side-f\">W<sub>x</sub> = πD³/32" + (ring ? " · (1 − η⁴)" : "") + "</p>" +
+      "<p class=\"warn-side-v\">D<sub>min</sub> ≈ " + fmtMin(o.Dpi) + " cm. Với " + pk + ": σ<sub>max</sub> = " + fmtD(sP, 4) + " &gt; [σ] = " + fmtD(allow, 4) + " kN/cm²</p></div></div>" +
+      "<p class=\"warn-concl\"><strong>Kết luận của bài tập (theo giáo trình):</strong> chọn " + pk + ".</p>" +
+      "<p class=\"warn-design\"><strong>Khi thiết kế thật:</strong> kích thước sát giới hạn như thế này chưa đủ để kết luận an toàn. Cần chọn kích thước lớn hơn rồi kiểm tra lại. Website chỉ minh họa cách làm bài theo giáo trình.</p></div>";
+  }
+
   function chooseText(o) {
     if (o.zero) {
       return "<p>|" + MX + "|<sub>max</sub> = 0: tải truyền trực tiếp vào gối, dầm không bị uốn trong mô hình này.</p>" +
         "<p class=\"field-note\">Điều kiện bền uốn trong mô hình này chưa đủ để chọn kích thước mặt cắt (W<sub>x</sub> ≥ 0 đúng với mọi mặt cắt).</p>";
     }
-    var s = "<p>W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] = " + fmtMin(o.Wmin) + " cm³.</p>";
+    var warn = sizeWarn(o);
+    var s = warn + "<p>W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] = " + fmtMin(o.Wmin) + " cm³.</p>";
     var p = o.pick;
     if (o.kind === "circle") {
       s += "<p>Tròn đặc, giáo trình W<sub>x</sub> ≈ 0,1D³: 0,1D³ ≥ W<sub>x</sub> ⇒ D<sub>min</sub> = ∛(W<sub>x</sub>/0,1) ≈ " + fmtMin(o.D) + " cm.</p>" +
@@ -767,6 +800,8 @@ function buildGuide(r) {
         "<p class=\"size-pick\">Chọn theo bước 0,001 cm: <strong>b = " + fmt(p.b) + " cm</strong> (làm tròn lên), <strong>h = " + fmt(o.k) + " · b = " + fmt(p.h) + " cm</strong> (tính từ b đã chọn, làm tròn lên). " +
         "Kiểm lại: W<sub>x</sub> = b·h²/6 = " + fmtMin(p.W) + " cm³ ≥ " + fmtMin(o.Wmin) + " cm³.</p>";
     }
+    // Đã có thẻ cảnh báo so sánh hai công thức ở đầu thì bỏ dòng "Tham khảo" trùng lặp
+    if (warn) s = s.replace(/<p class="approx">Tham khảo[^]*?<\/p>/, "");
     return s + "<p class=\"field-note\">Bước 0,001 cm chỉ là ví dụ học tập; thực tế chọn kích thước tròn số lớn hơn rồi kiểm tra lại.</p>";
   }
 
