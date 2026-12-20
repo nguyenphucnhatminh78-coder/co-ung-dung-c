@@ -74,7 +74,8 @@ a {
   top: 8px;
   background: var(--primary);
   color: var(--c-surface);
-  padding: 8px 12px;
+  min-height: 44px;
+  padding: 10px 12px;
   border-radius: var(--radius-sm);
   z-index: 100;
 }

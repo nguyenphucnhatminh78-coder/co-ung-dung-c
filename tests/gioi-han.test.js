@@ -90,9 +90,11 @@ var tauEdge = (18.634 * 100) / (0.2 * Math.pow(11, 3));
 var rT2 = { maxTau: tauEdge, rows: [{ MzCm: 1863.4, Wpi: Math.PI * Math.pow(11, 3) / 16 }], danger: [] };
 var ct = X.checkTau(rT2, 7);
 var htmlT = X.tauCheckResult(ct);
-expect("Xoắn bền · giáo trình thỏa, π không thỏa: có bảng đối chiếu", /fc-table/.test(htmlT), true);
-expect("Xoắn bền · bảng đối chiếu nằm ngoài khung kết luận", htmlT.indexOf("fc-table") > htmlT.lastIndexOf("strength-verdict"), true);
-expect("Xoắn bền · bảng có một dòng thỏa, một dòng không thỏa", /fc-ok/.test(htmlT) && /fc-fail/.test(htmlT), true);
+/* D6 (rà soát lần 5, ưu tiên 2): hai công thức khác kết luận thì thẻ cảnh báo hổ phách đứng đầu, không có dấu tích xanh chung */
+expect("Xoắn bền · giáo trình thỏa, π không thỏa: thẻ cảnh báo hổ phách", /warn-card/.test(htmlT), true);
+expect("Xoắn bền · không có khung xanh 'thỏa' chung", /tau-check is-ok|strength-result tau-check is-ok/.test(htmlT), false);
+expect("Xoắn bền · hai kết quả đặt cạnh nhau: một thỏa, một không thỏa", /warn-side is-ok/.test(htmlT) && /warn-side is-fail/.test(htmlT), true);
+expect("Xoắn bền · có nguyên nhân và tách kết luận bài tập với thiết kế thật", /Vì sao khác/.test(htmlT) && /Kết luận của bài tập/.test(htmlT) && /Khi thiết kế thật/.test(htmlT), true);
 var c22 = X.checkStiff(t, 0.022001, "radm");
 expect("Xoắn cứng · [θ] = 0,022001 in đủ chữ số ở cả hai số so sánh", /0,022001/.test(c22.allowText + " " + (c22.piAllowText || "")), true);
 

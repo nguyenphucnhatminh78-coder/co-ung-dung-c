@@ -662,8 +662,9 @@
     /* ----- Nhãn lực (bên phải thanh), tên điểm (bên trái), kích thước (ngoài cùng bên trái) ----- */
     var loadLabs = arrows.map(function (a) {
       var t1 = a.f.name + " = " + fmt(a.f.P) + " kN";
-      // Hình đề bài tập (view.noSign) không ghi kéo/nén: sinh viên tự đọc dấu theo chiều mũi tên
-      var t2 = view.noSign ? "" : a.f.sign > 0 ? "Kéo (+)" : "Nén (−)";
+      // Hình đề bài tập (view.noSign) không ghi dấu: sinh viên tự đọc dấu theo chiều mũi tên.
+      // D6 (rà soát lần 5): cạnh ngoại lực ghi bước nhảy của Nz, không ghi "Kéo"/"Nén" (hai chữ này dành cho nội lực của đoạn)
+      var t2 = view.noSign ? "" : "Bước nhảy " + (a.f.sign > 0 ? "+" : "−") + fmt(a.f.P) + " kN";
       return { a: a, t1: t1, t2: t2, w: Math.max(textWidth(t1, F_MAIN), t2 ? textWidth(t2, F_SMALL) : 0), h: t2 ? 35 : 18, c: a.py + a.len / 2 };
     });
     spreadV(loadLabs, top + 2, Y0 + Math.max(bottomExt, 0) + 6, 4);
@@ -1599,12 +1600,15 @@ function buildGuide(res, pts) {
     }
 
     function markStale() {
+      setSelfDone(false);
       if (!current) return;
       current = null;
       setMode(null);
       modeButtons.forEach(function (b) { b.disabled = true; });
       svg.classList.add("is-stale");
       stale.hidden = false;
+      // D6 (rà soát lần 5, trang 7): bỏ dòng "Đã vẽ…" của lần vẽ trước, để không cùng lúc báo "đã vẽ" và "vẽ lại" trên hình cũ
+      setMessage("", "");
     }
 
     // Bề rộng viewBox ≈ bề rộng hiển thị, để chữ trên hình luôn đủ lớn
@@ -1625,6 +1629,13 @@ function buildGuide(res, pts) {
 
     function nzSegNames(pts) {
       return nzRes().segments.map(function (sg) { return segName(pts, sg.x0, sg.x1); });
+    }
+
+    // D6: đánh dấu đã tự làm đúng hết biểu đồ nội lực (khung.js mới mở công cụ tính phụ khi đang Tự làm)
+    function setSelfDone(v) {
+      var t = document.getElementById("nz-tool");
+      if (!t) return;
+      if (v) t.setAttribute("data-self-done", "1"); else t.removeAttribute("data-self-done");
     }
 
     function render() {
@@ -1685,6 +1696,7 @@ function buildGuide(res, pts) {
 
     /* ----- Vẽ sơ đồ thanh ----- */
     function submit() {
+      setSelfDone(false);
       var v = validate({ L: inL.value, loads: rows.map(function (r) { return { x: r.x, P: r.P, sign: r.sign }; }) });
       errL.textContent = v.errors.L;
       if (v.errors.L) inL.setAttribute("aria-invalid", "true"); else inL.removeAttribute("aria-invalid");
@@ -1816,6 +1828,7 @@ function buildGuide(res, pts) {
         "<p class=\"hint\">Vẽ từ đầu tự do đến ngàm. Với mỗi đoạn (tên đoạn ghi dưới biểu đồ), chọn dấu và nhập trị số " + NZ + ". " +
         "Hình sẽ vẽ thử theo lựa chọn của bạn (nét đứt).</p>" +
         "<div class=\"self-list\">" + rowsHtml + "</div>" +
+        "<div class=\"lt-hint-box\"><button type=\"button\" class=\"btn btn-outline btn-small lt-hint-btn\" id=\"nz-hint\">Gợi ý 1/3</button><ol class=\"lt-hints\" aria-live=\"polite\"></ol></div>" +
         "<p class=\"form-message\" id=\"nz-self-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"nz-check\">Kiểm tra</button>" +
         "<button type=\"button\" class=\"btn btn-outline\" id=\"nz-self-reset\">Làm lại</button>" +
@@ -1845,12 +1858,40 @@ function buildGuide(res, pts) {
         });
         return { vals: vals, errs: errs };
       }
+      /* D6 (rà soát lần 5, mục IV): ba mức gợi ý theo ba lần bấm. Mức 1 nhớ quy tắc, mức 2 cách làm và số liệu,
+       * mức 3 là phép cộng còn thiếu kết quả của đoạn đầu tiên em chưa làm đúng. Đáp số chỉ hiện khi bấm Xem đáp án. */
+      (function () {
+        var hb = document.getElementById("nz-hint"), ol = hb.parentNode.querySelector(".lt-hints"), lv = 0;
+        var segs = res.segments, loads = current.model.loads.slice().sort(function (a, b) { return a.x - b.x; });
+        hb.addEventListener("click", function () {
+          if (lv >= 3) return;
+          var txt;
+          if (lv === 0) txt = "" + NZ + " của một đoạn bằng tổng đại số các lực nằm giữa đầu tự do và mặt cắt. Lực hướng ra xa mặt cắt mang dấu (+), hướng vào mặt cắt mang dấu (−).";
+          else if (lv === 1) txt = "Đi từ đầu tự do lên ngàm. Mỗi lực gặp trên đường làm " + NZ + " nhảy đúng bằng trị số của lực: mũi tên ra xa ngàm là (+), về phía ngàm là (−). Các lực: " + loads.map(function (l) { return l.name + " = " + fmt(l.P) + " kN tại x = " + fmt(l.x) + " m"; }).join("; ") + ".";
+          else {
+            // Đoạn đầu tiên chưa được chấm đúng mà phía trước đã có tải (đoạn chưa có tải nào thì quá dễ, không cần gợi ý)
+            var open = segs.map(function (sg, i) { return i; }).filter(function (i) { return !(self.checked && !self.wrong[i]); });
+            var k = open.filter(function (i) { return loads.some(function (l) { return l.x <= segs[i].x0 + 1e-9; }); })[0];
+            if (k === undefined) k = open.length ? open[0] : 0;
+            var sg = segs[k], before = loads.filter(function (l) { return l.x <= sg.x0 + 1e-9; });
+            txt = "Đoạn " + names[k] + ": " + NZ + " = " + (before.length ? before.map(function (l) { return "(" + (l.sign > 0 ? "+" : "−") + fmt(l.P) + ")"; }).join(" + ") + " = ?"
+              : "0 (chưa có " + "lực" + " nào giữa đầu tự do và mặt cắt)") + ". Em tính rồi điền vào ô của đoạn " + names[k] + ".";
+          }
+          var li = document.createElement("li");
+          li.innerHTML = "<span class=\"lt-hint-lv\">Gợi ý " + (lv + 1) + ":</span> " + txt;
+          ol.appendChild(li);
+          lv++;
+          hb.textContent = lv >= 3 ? "Đã xem hết gợi ý" : "Gợi ý " + (lv + 1) + "/3";
+          hb.disabled = lv >= 3;
+        });
+      })();
       var selfMsg = document.getElementById("nz-self-msg");
       panel.querySelector(".self-list").addEventListener("input", onChange);
       panel.querySelector(".self-list").addEventListener("change", onChange);
       function onChange() {
         self.values = readStudent(false).vals;
         self.checked = false;
+        setSelfDone(false);
         selfRows.forEach(function (row) { row.classList.remove("is-ok", "is-wrong"); row.querySelector(".self-result").innerHTML = ""; });
         selfMsg.textContent = "";
         selfMsg.className = "form-message";
@@ -1869,6 +1910,7 @@ function buildGuide(res, pts) {
         var d = diagnose(nzRes(), st.vals, currentPoints());
         self.wrong = d.map(function (r) { return !r.ok; });
         self.checked = true;
+        setSelfDone(d.every(function (r) { return r.ok; }));
         var good = 0;
         d.forEach(function (r, i) {
           selfRows[i].classList.toggle("is-ok", r.ok);
@@ -1894,6 +1936,7 @@ function buildGuide(res, pts) {
     }
 
     function startSelf() {
+      setSelfDone(false);
       self = { values: nzRes().segments.map(function () { return null; }), wrong: [], checked: false };
       setMode("self");
       showSelf();

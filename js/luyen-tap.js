@@ -318,7 +318,13 @@
         score.className = "lt-score";
         if (done[card.getAttribute("data-k")]) { done[card.getAttribute("data-k")] = false; updateBar(); }
       }
-      function onEdit() { clearMarks(); saveCard(card, false); }
+      function onEdit(e) {
+        clearMarks();
+        saveCard(card, false);
+        // D6: báo cho công cụ (Tự làm) ô nào vừa sửa, để khóa lại phần phụ thuộc cho tới khi kiểm tra lại
+        var qd = e && e.target && e.target.closest ? e.target.closest(".lt-q") : null;
+        if (opts.onEdit && qd) opts.onEdit(Number(qd.getAttribute("data-j")), ex);
+      }
       card.querySelectorAll(".lt-q input, .lt-q select").forEach(function (inp) {
         inp.addEventListener("input", onEdit);
         inp.addEventListener("change", onEdit);

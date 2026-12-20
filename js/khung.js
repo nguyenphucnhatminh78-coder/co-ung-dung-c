@@ -152,7 +152,7 @@
   });
 
   Array.prototype.forEach.call(main.querySelectorAll(".mode-opt"), function (o) {
-    o.addEventListener("click", function () { setLamMode(o.getAttribute("data-mode")); });
+    o.addEventListener("click", function () { closeAsk(false); setLamMode(o.getAttribute("data-mode")); });
   });
   Array.prototype.forEach.call(main.querySelectorAll("[data-click]"), function (b) {
     b.addEventListener("click", function () {
@@ -172,6 +172,82 @@
   function lamMode() {
     var on = main.querySelector(".mode-opt[aria-pressed=\"true\"]");
     return on ? on.getAttribute("data-mode") : "full";
+  }
+
+  /* ===== D6 (rà soát lần 5, ưu tiên 1): một trạng thái lộ đáp án chung cho cả chương =====
+   * Ở tab Làm bài, khi công tắc đang là Tự làm, công cụ tính phụ (ứng suất, bền, biến dạng; τ, góc xoắn; kiểm tra bền, chọn
+   * kích thước) cần biểu đồ nội lực nên sẽ làm hiện đáp số. Chỉ mở khi em đã làm đúng hết phần nội lực (công cụ gắn
+   * data-self-done="1") hoặc em chọn Xem giải. Ở lại Tự làm thì giữ nguyên số em đã nhập và hình đề. */
+  var HELPER = { nz: "nz-btn-stress", mz: "mz-btn-tau", uon: "uon-btn-ben" }[P];
+  var NEED = { nz: "biểu đồ N<sub>z</sub>", mz: "biểu đồ M<sub>z</sub>", uon: "phản lực, Q<sub>y</sub> và M<sub>x</sub>" }[P];
+  var askBypass = false;
+  function selfLocked() {
+    var t = tool();
+    return current === "lam" && lamMode() === "self" && !(t && t.getAttribute("data-self-done") === "1");
+  }
+  function closeAsk(focusBack) {
+    var a = $("reveal-ask");
+    if (!a) return;
+    var back = a._from;
+    a.parentNode.removeChild(a);
+    if (focusBack && back && back.focus) back.focus();
+  }
+  function openAsk(from) {
+    closeAsk(false);
+    var a = document.createElement("div");
+    a.id = "reveal-ask";
+    a.className = "reveal-ask";
+    a.setAttribute("role", "alertdialog");
+    a.setAttribute("aria-labelledby", "reveal-ask-t");
+    a.setAttribute("aria-describedby", "reveal-ask-d");
+    a.innerHTML = "<p class=\"reveal-ask-t\" id=\"reveal-ask-t\">Phần này cần sử dụng kết quả nội lực. Em muốn tiếp tục tự làm hay xem lời giải?</p>" +
+      "<p class=\"reveal-ask-d\" id=\"reveal-ask-d\">Em làm đúng hết " + NEED + " ở phần Tự làm rồi bấm Kiểm tra thì phần này tự mở, không cần xem giải.</p>" +
+      "<div class=\"reveal-ask-btns\"><button type=\"button\" class=\"btn\" data-a=\"stay\">Tiếp tục tự làm</button>" +
+      "<button type=\"button\" class=\"btn btn-outline\" data-a=\"show\">Xem giải</button></div>";
+    a._from = from;
+    var host = from.closest(".lam-next") || from.closest(".builder-actions") || from.parentNode;
+    host.parentNode.insertBefore(a, host.nextSibling);
+    a.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); closeAsk(true); } });
+    a.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-a]") : null;
+      if (!b) return;
+      if (b.getAttribute("data-a") === "stay") { closeAsk(true); return; }
+      closeAsk(false);
+      // Xem giải: chuyển cả chương sang Xem giải rồi mới mở công cụ em vừa chọn
+      setLamMode("full");
+      askBypass = true;
+      try { click(HELPER); } finally { askBypass = false; }
+      var pn = $(P + "-panel");
+      if (pn && pn.scrollIntoView) pn.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    var stay = a.querySelector("[data-a=stay]");
+    if (stay) stay.focus({ preventScroll: true });
+    if (a.scrollIntoView) a.scrollIntoView({ block: "nearest" });
+  }
+  if (HELPER) {
+    main.addEventListener("click", function (e) {
+      if (askBypass || !selfLocked()) return;
+      var b = e.target.closest ? e.target.closest("#" + HELPER + ", [data-click=\"" + HELPER + "\"], [data-go=\"" + HELPER + "\"]") : null;
+      if (!b) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openAsk(b);
+    }, true);
+  }
+  // Công tắc luôn theo đúng trạng thái của công cụ: bấm "Xem đáp án" trong phần Tự làm là chuyển sang Xem giải
+  function watchModeButtons() {
+    if (TINH || typeof MutationObserver === "undefined") return;
+    var bf = $(P + "-btn-full"), bs = $(P + "-btn-self");
+    if (!bf || !bs) return;
+    new MutationObserver(function () {
+      if (current !== "lam") return;
+      var m = pressed(P + "-btn-full") ? "full" : pressed(P + "-btn-self") ? "self" : null;
+      if (!m || m === lamMode()) return;
+      Array.prototype.forEach.call(main.querySelectorAll(".mode-opt"), function (o) {
+        o.setAttribute("aria-pressed", String(o.getAttribute("data-mode") === m));
+      });
+      closeAsk(false);
+    }).observe(bf, { attributes: true, attributeFilter: ["aria-pressed"] });
   }
 
   /* ===== TĨNH HỌC: 5 thẻ nhận dạng bài toán ở tab Học =====
@@ -254,6 +330,32 @@
         ["Dầm chưa cân bằng", false, "Ba phương trình cân bằng đều thỏa và đã kiểm tra bằng Σm<sub>B</sub> = 0, nên dầm cân bằng."]],
       hints: ["So dấu kết quả với chiều đã vẽ.", "Dương: cùng chiều giả định.", "Đáp án: chiều thật hướng lên."] }
   ];
+  /* D6 (rà soát lần 5, mục IV): lộ trình Tĩnh học cùng kiểu ba chương kia: Nhận dạng → Giải phóng → Cân bằng → Phản lực → Kiểm tra.
+   * 12 thẻ chia thành 5 phần; lộ trình chỉ đánh dấu phần đang học (đi qua từng thẻ bằng nút Tiếp vì mỗi thẻ có câu hỏi). */
+  var TINH_PHASES = [["Nhận dạng", 1, 3], ["Giải phóng liên kết", 4, 5], ["Cân bằng", 6, 8], ["Phản lực", 9, 10], ["Kiểm tra", 11, 12]];
+  function buildTinhPath() {
+    var stepper = main.querySelector("#tab-hoc .stepper"), list = $("step-list");
+    if (!stepper || !list || $("hoc-path")) return;
+    var nav = document.createElement("nav");
+    nav.id = "hoc-path";
+    nav.className = "hoc-path hoc-path-static";
+    nav.setAttribute("aria-label", "Lộ trình bài học");
+    nav.innerHTML = "<p class=\"hoc-path-title\">Lộ trình bài học</p><ol>" + TINH_PHASES.map(function (ph, i) {
+      return "<li><span class=\"hoc-path-btn\" data-i=\"" + i + "\"><span class=\"hoc-path-no\">" + (i + 1) + "</span>" + ph[0] +
+        " <span class=\"hoc-path-range\">(bước " + ph[1] + "–" + ph[2] + ")</span></span></li>";
+    }).join("") + "</ol>";
+    stepper.parentNode.insertBefore(nav, stepper);
+    function sync() {
+      var k = Array.prototype.findIndex.call(list.querySelectorAll(".step"), function (li) { return li.classList.contains("active"); }) + 1;
+      Array.prototype.forEach.call(nav.querySelectorAll(".hoc-path-btn"), function (b, i) {
+        var on = k >= TINH_PHASES[i][1] && k <= TINH_PHASES[i][2];
+        if (on) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      });
+    }
+    new MutationObserver(sync).observe(list, { attributes: true, subtree: true, attributeFilter: ["class"] });
+    sync();
+  }
+
   function initTinhCards() {
     var steps = Array.prototype.slice.call(main.querySelectorAll("#step-list .step"));
     var next = $("step-next");
@@ -313,22 +415,30 @@
   /* ===== Tab Học: lộ trình đến kết quả cuối của chương (hiệu chỉnh chuyên sâu 20/12, mục VII) =====
    * Phần 1 là Học từng bước vẽ biểu đồ (có câu hỏi). Các phần sau dùng đúng các phần "Hướng dẫn tôi…" sẵn có của công cụ
    * (ứng suất, kiểm tra bền, biến dạng / góc xoắn, kiểm tra cứng / chọn kích thước); số liệu lấy từ đề đang xét hoặc ví dụ giáo trình. */
+  /* D6 (rà soát lần 5, mục IV): lộ trình bốn chương cùng một kiểu, mỗi phần là một bước của bài toán.
+   * Phần tử thứ 3 (tùy chọn) cho biết phần đó ứng với bước nào của Học từng bước ({ g: [chỉ số bước] }) hoặc của công cụ
+   * kiểm tra bền ({ ben: "w" | "check" | "size" }), để lộ trình tự đánh dấu phần đang học. */
   var PATHS = {
     nz: [["Biểu đồ " + "N<sub>z</sub>", ["nz-btn-guide"]],
-      ["Ứng suất từng đoạn", ["nz-btn-stress", "nz-stress-go"]],
+      ["Ứng suất σ<sub>z</sub>", ["nz-btn-stress", "nz-stress-go"]],
       ["Kiểm tra bền", ["nz-btn-stress", "nz-stress-go", "nz-check-guide"]],
-      ["Biến dạng dài", ["nz-btn-stress", "nz-stress-go", "nz-elong-guide"]]],
+      ["Biến dạng dài ΔL", ["nz-btn-stress", "nz-stress-go", "nz-elong-guide"]]],
     mz: [["Biểu đồ M<sub>z</sub>", ["mz-btn-guide"]],
-      ["Ứng suất tiếp, kiểm tra bền", ["mz-btn-tau", "@ex", "mz-tau-go", "mz-check-guide"]],
-      ["Góc xoắn", ["mz-btn-tau", "@ex", "mz-tau-go", "mz-twist-guide"]],
+      ["Ứng suất τ<sub>max</sub>", ["mz-btn-tau", "@ex", "mz-tau-go"]],
+      ["Kiểm tra bền", ["mz-btn-tau", "@ex", "mz-tau-go", "mz-check-guide"]],
+      ["Góc xoắn φ", ["mz-btn-tau", "@ex", "mz-tau-go", "mz-twist-guide"]],
       ["Kiểm tra cứng", ["mz-btn-tau", "@ex", "mz-tau-go", "mz-twist-go", "mz-stiff-guide"]]],
-    uon: [["Phản lực, Q<sub>y</sub>, M<sub>x</sub>", ["uon-btn-guide"]],
-      ["Kiểm tra bền", ["uon-btn-ben", "uon-ben-guide"]],
-      ["Chọn kích thước", ["uon-btn-ben", "uon-size-go"]]]
+    uon: [["Phản lực", ["uon-btn-guide"], { g: [0, 1] }],
+      ["Q<sub>y</sub>", ["uon-btn-guide"], { g: [2] }],
+      ["M<sub>x</sub>", ["uon-btn-guide"], { g: [3] }],
+      ["Mặt cắt nguy hiểm", ["uon-btn-guide"], { g: [4] }],
+      ["W<sub>x</sub>", ["uon-btn-ben", "uon-ben-guide"], { ben: "w" }],
+      ["Kiểm tra bền", ["uon-btn-ben", "uon-ben-guide"], { ben: "check" }],
+      ["Chọn kích thước", ["uon-btn-ben", "uon-size-go"], { ben: "size" }]]
   };
   // Xoắn: phần 2–4 cần d, [τ], G, [θ]: dùng Ví dụ 8 của giáo trình (Hình 8.18, có đủ các số này) khi đề đang xét chưa có
-  var PATH_NOTE = { mz: "Phần 2–4 dùng Ví dụ 8 của giáo trình (Hình 8.18): có đủ d, [τ], G và [θ].",
-    nz: "Phần 2–4 dùng F, [σ], E điền sẵn trong công cụ (sửa được).", uon: "Phần 2–3 cần tiết diện và [σ] của đề: em nhập theo đề (ví dụ Bài 3, Bài 4 mục 6.3 giáo trình) rồi bấm Hướng dẫn tôi kiểm tra bền." };
+  var PATH_NOTE = { mz: "Phần 2–5 dùng Ví dụ 8 của giáo trình (Hình 8.18): có đủ d, [τ], G và [θ].",
+    nz: "Phần 2–4 dùng F, [σ], E điền sẵn trong công cụ (sửa được).", uon: "Phần 1–4 là Học từng bước trên đề đang xét. Phần 5–7 cần tiết diện và [σ] của đề: em nhập theo đề (ví dụ Bài 3, Bài 4 mục 6.3 giáo trình), hoặc xem <a href=\"#vi-du-tron-ven\">ví dụ trọn vẹn 7 bước</a> bên dưới." };
   function buildPath() {
     var steps = PATHS[P], slot = $("slot-hoc");
     if (!steps || !slot || $("hoc-path")) return;
@@ -341,8 +451,10 @@
     }).join("") + "</ol><p class=\"hoc-path-note\">" + PATH_NOTE[P] + "</p>";
     slot.parentNode.insertBefore(nav, slot);
     var exDone = false;
+    var picked = -1;
     function run(i) {
       var stop = false;
+      picked = i;
       ensureDrawn();
       steps[i][1].forEach(function (id) {
         if (id === "@ex") {
@@ -378,6 +490,35 @@
       var b = e.target.closest ? e.target.closest(".hoc-path-btn") : null;
       if (b) run(Number(b.getAttribute("data-i")));
     });
+    // Đánh dấu phần đang học theo bước của Học từng bước hoặc công cụ kiểm tra bền (Uốn)
+    function mark(i) {
+      Array.prototype.forEach.call(nav.querySelectorAll(".hoc-path-btn"), function (b, j) {
+        if (j === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      });
+    }
+    function syncPath() {
+      if (current !== "hoc") return;
+      var pn = $(P + "-panel");
+      if (!pn) return;
+      var k = -1;
+      if (pressed(P + "-btn-guide")) {
+        var c = pn.querySelector(".step-counter"), m = c ? /Bước (\d+)/.exec(c.textContent) : null;
+        var gi = m ? Number(m[1]) - 1 : 0;
+        steps.forEach(function (st, j) { if (st[2] && st[2].g && st[2].g.indexOf(gi) >= 0) k = j; });
+      } else if (P === "uon" && pressed("uon-btn-ben")) {
+        var size = $("uon-size-out"), bc = pn.querySelector("#uon-ben-out .step-counter, .guide-block .step-counter");
+        var bm = bc ? /Bước (\d+)/.exec(bc.textContent) : null;
+        var want = size && size.innerHTML.trim() ? "size" : bm && Number(bm[1]) <= 2 ? "w" : "check";
+        steps.forEach(function (st, j) { if (st[2] && st[2].ben === want) k = j; });
+        // Em vừa bấm một phần của công cụ kiểm tra bền: giữ phần em chọn cho tới khi có kết quả chọn kích thước
+        if (picked >= 0 && steps[picked][2] && steps[picked][2].ben && want !== "size") k = picked;
+      }
+      if (k >= 0) mark(k);
+    }
+    var pnl = $(P + "-panel");
+    if (pnl && typeof MutationObserver !== "undefined" && steps.some(function (st) { return st[2]; })) {
+      new MutationObserver(syncPath).observe(pnl, { childList: true, subtree: true, characterData: true });
+    }
     // Nút "Phần tiếp theo" ở bước cuối của Học từng bước cũng chuyển lộ trình sang phần 2
     main.addEventListener("click", function (e) {
       var go = e.target.closest ? e.target.closest("[data-go]") : null;
@@ -488,6 +629,7 @@
     var h = location.hash;
     show(fromHash());
     var el = h.length > 1 ? document.getElementById(decodeURIComponent(h.slice(1))) : null;
+    if (el && el.tagName === "DETAILS") el.open = true;
     if (el && el.scrollIntoView && !el.classList.contains("tab-panel")) el.scrollIntoView({ block: "start" });
   });
   document.addEventListener("DOMContentLoaded", function () {
@@ -497,10 +639,12 @@
       buildPicker();
       initTinhCards();
       watchFull();
-      if (!TINH) buildPath();
+      watchModeButtons();
+      if (!TINH) buildPath(); else buildTinhPath();
       show(name);
       if (h && h !== "#lam-bai" && h !== "#tra-cuu" && !/^#tu-tao/.test(h)) {
         var el = document.getElementById(decodeURIComponent(h.slice(1)));
+        if (el && el.tagName === "DETAILS") el.open = true;
         if (el && el.scrollIntoView) el.scrollIntoView({ block: "start" });
       }
     }, 0);

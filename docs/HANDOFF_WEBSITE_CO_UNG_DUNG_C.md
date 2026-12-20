@@ -401,7 +401,7 @@ Trình tự mỗi bước, giữ như các phiên trước:
 - Kiểm tra: 3 bộ kiểm thử đạt; chấm điểm 34 bài 0 lỗi; đáp số 39 bài không đổi so với main; html-validate, stylelint sạch; 7 cỡ màn hình (360, 390, 768, 1024, 1366×768, 1440×900, 1920×1080) không cuộn ngang, không lỗi console.
 - Còn hạn chế: hình kỹ thuật chưa được vẽ lại toàn bộ (mục 8 của yêu cầu); chữ trên hình ở điện thoại khoảng 11–12 px; tab Làm bài Tĩnh học khi xem giải còn dài; tiến độ chỉ đếm bài tự luyện.
 
-## 15. Hiệu chỉnh chuyên sâu (nhánh `khung-moi`, 20/12/2026, chưa lên main)
+## 15. Hiệu chỉnh chuyên sâu (nhánh `khung-moi`, 20/12/2026; đã lên main qua PR #54)
 
 Bắt đầu từ d3d94c8. Tám nhóm, mỗi nhóm một commit: 2b87929, 431bbc3, e1154e4, d449ed8, 456599a, 77d3d26, 0905ff6, rồi commit kiểm thử và tài liệu. Main và link sinh viên không đổi.
 
@@ -414,3 +414,32 @@ Bắt đầu từ d3d94c8. Tám nhóm, mỗi nhóm một commit: 2b87929, 431bbc
 6. **Trạng thái**: câu khởi động Uốn xóa kết luận khi sửa số; Học từng bước giữ bước và câu đã trả lời khi chuyển tab (`guide.src === current`); Tự làm giữ ô đã nhập khi chuyển tab (`snapSelf`/`restoreSelf` trong `khung.js`, so theo dữ kiện của đề).
 7. **Giao diện**: sơ đồ tính trang chủ sau khi giải phóng liên kết (không còn ký hiệu gối, X_A = 0 ghi trên hình); hình Uốn sát dầm khi chưa hiện phản lực (`tight`); tên chương bảng dấu 14 px; vùng bấm chân trang, tên trang 44 px; nút Hiện đáp án đổi trạng thái sau khi hiện.
 8. **Kiểm thử chuyên môn mục XII**: `tests/hieu-chinh-20-12.test.js` (Tĩnh học 7 m/14 kN; Kéo – nén +20/−30/+15; Xoắn +20/−30/+15 ngàm phải; Uốn A, B, C, kể cả b = 5,646 không thỏa và 5,647 thỏa).
+
+## 16. Hiệu chỉnh D6 theo rà soát lần 5 (nhánh `claude/web-tham-my-ygzx7y-d6`, 20/12/2026, chưa lên main)
+
+Nhánh tạo từ main `d6ec462`; chỉ commit cục bộ, chưa đẩy lên GitHub, chưa gộp vào main. Mỗi nhóm một commit.
+
+- **Lộ đáp số qua công cụ phụ (P0).** `js/khung.js` có một trạng thái lộ đáp án chung cho cả chương: ở tab Làm bài, công tắc
+  Tự làm, bấm "Ứng suất · Bền · Biến dạng" (Kéo – nén), "Tính τ · Bền · Góc xoắn · Cứng" (Xoắn), "Kiểm tra bền · chọn kích thước"
+  (Uốn) thì hiện hộp hỏi "Phần này cần sử dụng kết quả nội lực. Em muốn tiếp tục tự làm hay xem lời giải?" [Tiếp tục tự làm]
+  [Xem giải]. Ở lại giữ số đã nhập và hình đề; Xem giải đổi công tắc rồi mới mở công cụ. Công cụ mở thẳng khi em đã làm đúng hết
+  phần nội lực (module gắn `data-self-done="1"` lên `#<mod>-tool`; sửa ô, vẽ lại, đề mới thì bỏ). Bấm "Xem đáp án" trong Tự làm
+  thì công tắc tự chuyển sang Xem giải. Tĩnh học đã kiểm: Tự làm không lộ phản lực ở mọi nút.
+- **Hai công thức khác kết luận (P0).** Uốn (`warnCard`, `sizeWarn`) và Xoắn (`warnCard`, `sizeWarnX`, `loadWarn`): kiểm tra bền,
+  kiểm tra cứng, chọn kích thước, tải trọng cho phép. Khi xấp xỉ của giáo trình (0,1D³, 0,2D³, 0,1D⁴) và công thức có π khác kết
+  luận: thẻ đầu nền hổ phách, không có dấu tích xanh chung, hai kết quả đặt cạnh nhau, nêu nguyên nhân (xấp xỉ lớn hơn khoảng 1,9 %),
+  tách "Kết luận của bài tập (theo giáo trình)" với "Khi thiết kế thật". Kết luận vẫn theo giáo trình; công thức, hệ số không đổi.
+- **Dấu (P0).** Hình Kéo – nén ghi "Bước nhảy ±P kN" cạnh ngoại lực; chữ kéo/nén chỉ dùng cho nội lực đoạn. Hình con mắt "nhìn vào mặt
+  cắt" khi xét dấu M<sub>z</sub> ở Tra cứu Xoắn và Bảng dấu. Hướng nhìn của φ: chưa thêm (ngoài giáo trình, chờ giảng viên).
+- **Sư phạm (P1).** Câu khởi động Uốn: gợi ý ba mức theo ba lần bấm (lần 4 mới hiện đáp số), nhận xét riêng cho 10, 20, 5 kN; sửa số sau
+  khi đúng thì khóa lại nút câu sau và phản lực trên hình. Tự làm Uốn: `LuyenTap` có `opts.onEdit(j, ex)`; sửa ô thì hình thôi hiện
+  phần đó trở đi. Tự làm Kéo – nén, Xoắn: gợi ý ba mức theo số liệu đề. Lộ trình 4 chương cùng kiểu (Tĩnh học 5 phần đánh dấu theo thẻ;
+  Xoắn 5 phần; Uốn 7 phần đánh dấu theo bước). Ví dụ Uốn trọn vẹn 7 bước `#vi-du-tron-ven` (tab Học Uốn), mỗi bước sáu câu.
+- **Giao diện.** `window.fixedBarsBottom()` và biến `--bars-h` (js/main.js): đổi bước Tĩnh học thì cuộn cho hình và tiêu đề nằm dưới các
+  thanh cố định + 16 px. Lời mời "Tự giải lại ví dụ này" chỉ hiện từ bước 12. `markStale` bỏ dòng "Đã vẽ…". Ký hiệu KaTeX có chữ đọc
+  được cho trình đọc màn hình (`.visually-hidden` trong `.sym`). Trang chủ: câu chuyển sang Tĩnh học, 4 hình chương cùng tỉ lệ
+  (`--wpt`), thẻ thẳng hàng; Sơ đồ tính dời hình lên. Trị số biểu đồ Uốn 14 px. Bớt chữ in hoa.
+- **Kiểm thử mới.** `tests/d6-tinh-toan.test.js` (ca A1–A7, ví dụ trọn vẹn), `tests/d6-bien.test.js` (dữ liệu biên),
+  `tests/trinh-duyet/lo-dap-an.mjs`, `goi-y-trang-thai.mjs`, `giao-dien.mjs` (12 cỡ khung nhìn, tràn ngang, lỗi JS, chiều cao Làm bài).
+- **Chờ giảng viên quyết.** Hướng nhìn của φ; có thêm thẻ cảnh báo hổ phách cho mọi bài chọn D tròn (xấp xỉ luôn nhỏ hơn π khoảng 0,6 %)
+  hay chỉ khi kiểm tra lại; số liệu minh họa 10 × 20 cm, [σ] = 3 của ví dụ trọn vẹn.

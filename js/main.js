@@ -14,6 +14,35 @@
   };
 })();
 
+/* D6: mép dưới thật của các thanh cố định ở đầu trang (đầu trang, thanh tab, thanh mục lục; có thể 2 dòng, đổi theo cỡ màn hình
+ * và chế độ Trình chiếu). Dùng để cuộn tới một mục mà không để thanh che tiêu đề. Cũng ghi vào biến CSS --bars-h. */
+window.fixedBarsBottom = function () {
+  var els = Array.prototype.slice.call(document.querySelectorAll(".site-header, .tabbar-wrap, .subnav-bar"));
+  var bottom = 0;
+  for (var pass = 0; pass < 3; pass++) {
+    els.forEach(function (x) {
+      var cs = getComputedStyle(x);
+      if (cs.position !== "sticky" && cs.position !== "fixed") return;
+      if (cs.display === "none" || cs.visibility === "hidden") return;
+      var r = x.getBoundingClientRect();
+      if (r.height > 0 && r.top <= bottom + 1 && r.bottom > bottom) bottom = r.bottom;
+    });
+  }
+  return Math.round(bottom);
+};
+(function () {
+  "use strict";
+  function measure() {
+    // Đo khi trang ở đầu: thanh tab nằm ngay dưới đầu trang
+    var h = document.querySelector(".site-header"), t = document.querySelector(".tabbar-wrap");
+    var sum = (h ? h.offsetHeight : 0) + (t ? t.offsetHeight : 0);
+    if (sum) document.documentElement.style.setProperty("--bars-h", sum + "px");
+  }
+  document.addEventListener("DOMContentLoaded", measure);
+  window.addEventListener("resize", measure);
+  window.addEventListener("load", measure);
+})();
+
 /* Cơ ứng dụng C – Học từ căn bản
  * Các tính năng tương tác: menu điện thoại, thẻ giải phóng liên kết,
  * bài tập trắc nghiệm và hướng dẫn từng bước.
@@ -286,14 +315,31 @@
       progress.style.width = (current / total) * 100 + "%";
       prevBtn.disabled = current === 1;
       nextBtn.textContent = current === total ? "Làm lại ↺" : "Tiếp →";
+      // D6 (rà soát lần 5, trang 6): lời mời "Tự giải lại ví dụ này" chỉ hiện khi đã tới bước cuối (giữ hiện sau đó)
+      var cont = document.querySelector(".example-continue");
+      if (cont) { if (current === total) reachedEnd = true; cont.hidden = !reachedEnd; }
+    }
+    var reachedEnd = false;
+
+    /* D6 (rà soát lần 5, trang 6): đổi bước mà phần đầu của hình hoặc tiêu đề bước đã khuất dưới các thanh cố định
+     * (đầu trang + thanh tab, đo chiều cao thật) thì cuộn lại cho cả hai nằm dưới mép thanh thêm 16 px. */
+    function keepInView() {
+      var bars = window.fixedBarsBottom ? window.fixedBarsBottom() : 0;
+      var act = document.querySelector("#step-list .step.active h3");
+      var tops = [figure.getBoundingClientRect().top];
+      if (act) tops.push(act.getBoundingClientRect().top);
+      var top = Math.min.apply(null, tops);
+      if (top < bars + 12) window.scrollBy(0, top - (bars + 16));
     }
 
     prevBtn.addEventListener("click", function () {
       show(current - 1);
+      keepInView();
     });
 
     nextBtn.addEventListener("click", function () {
       show(current === total ? 1 : current + 1);
+      keepInView();
     });
 
     show(1);

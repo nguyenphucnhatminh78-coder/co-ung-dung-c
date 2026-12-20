@@ -9,7 +9,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
 let fails = 0;
 function expect(name, ok, extra) { if (!ok) fails++; console.log((ok ? "ok   " : "SAI  ") + name + (ok ? "" : "  " + (extra || ""))); }
 // Chữ không được có trên hình Tự làm lúc chưa làm: trị số phản lực, nhãn kéo/nén, (+)/(−) của ngoại lực, trị số biểu đồ
-const BAN = { uon: [/Y[AC] = /, /Qy \(kN\)/, /Mx \(kN·m\)/], "keo-nen": [/Kéo \(\+\)/, /Nén \(−\)/], xoan: [/\(\+\)/, /\(−\)/], "tinh-hoc": [/[XY][AB] = /] };
+const BAN = { uon: [/Y[AC] = /, /Qy \(kN\)/, /Mx \(kN·m\)/], "keo-nen": [/Kéo \(\+\)/, /Nén \(−\)/, /Bước nhảy/], xoan: [/\(\+\)/, /\(−\)/], "tinh-hoc": [/[XY][AB] = /] };
 async function figText(p) {
   return p.evaluate(() => [...document.querySelectorAll("#tab-lam svg")].filter((s) => s.getBoundingClientRect().height > 0)
     .map((s) => [...s.querySelectorAll("text")].map((t) => t.textContent).join("|")).join(" || "));

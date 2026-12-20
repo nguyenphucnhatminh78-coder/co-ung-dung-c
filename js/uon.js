@@ -653,28 +653,41 @@ function buildGuide(r) {
     return pi ? "W<sub>x</sub> = πD³/32" + ring : "W<sub>x</sub> ≈ 0,1D³" + ring;
   }
 
-  /* Hai công thức cho hai kết luận khác nhau (rà soát lần 4, trang 6): bảng đối chiếu nằm NGOÀI khung kết luận,
-   * mỗi dòng ghi tên công thức, giá trị, giới hạn in cùng số chữ số, và kết luận riêng. */
-  function formulaCompare(rows, what) {
-    return "<div class=\"formula-compare\" role=\"note\"><p class=\"fc-head\">Hai công thức cho hai kết luận khác nhau vì " + what + " rất gần giới hạn</p>" +
-      "<div class=\"table-wrap\"><table class=\"fc-table\"><thead><tr><th scope=\"col\"></th><th scope=\"col\">Công thức</th><th scope=\"col\">Giá trị</th><th scope=\"col\">Kết luận</th></tr></thead><tbody>" +
-      rows.map(function (r) {
-        return "<tr><th scope=\"row\">" + r.label + "</th><td>" + r.formula + "</td><td>" + r.value + "</td><td class=\"" + (r.ok ? "fc-ok" : "fc-fail") + "\">" + (r.ok ? "✔ Thỏa" : "✘ Không thỏa") + "</td></tr>";
-      }).join("") + "</tbody></table></div>" +
-      "<p class=\"field-note\">Website kết luận theo công thức của giáo trình, giống cách làm bài. Dòng đối chiếu chỉ để tham khảo.</p></div>";
+  /* D6 (rà soát lần 5, ưu tiên 2): hai công thức khác kết luận thì thẻ cảnh báo nền hổ phách đứng đầu, không có dấu tích
+   * xanh chung. Hai kết quả đặt cạnh nhau, nêu nguyên nhân (xấp xỉ của giáo trình), tách kết luận bài tập với quyết định
+   * thiết kế thật. o: { what (kiểm tra gì), obj, qty, apx {formula, value, ok}, pi {...}, vA, vP (giá trị đầy đủ), lines } */
+  function warnCard(o) {
+    var lead = o.apx.ok && !o.pi.ok ? "Theo xấp xỉ của giáo trình, bài đạt. Theo công thức có π, " + o.qty + " vượt giới hạn."
+      : "Theo xấp xỉ của giáo trình, bài chưa đạt. Theo công thức có π, " + o.qty + " không vượt giới hạn.";
+    var side = function (lab, r) {
+      return "<div class=\"warn-side " + (r.ok ? "is-ok" : "is-fail") + "\"><p class=\"warn-side-lab\">" + lab + "</p><p class=\"warn-side-f\">" + r.formula + "</p>" +
+        "<p class=\"warn-side-v\">" + r.value + "</p><p class=\"warn-side-c\"><span aria-hidden=\"true\">" + (r.ok ? "✔ " : "✘ ") + "</span>" + (r.ok ? "Thỏa" : "Không thỏa") + "</p></div>";
+    };
+    var dv = Math.abs(1 - o.vA / o.vP) * 100, dw = Math.abs(o.vP / o.vA - 1) * 100;
+    return "<div class=\"strength-result warn-card\" role=\"status\">" +
+      "<div class=\"tau-check-head\"><span class=\"tau-check-icon warn-icon\" aria-hidden=\"true\">!</span>" +
+      "<p class=\"strength-verdict\">Hai công thức cho kết luận khác nhau</p></div>" +
+      "<p class=\"warn-lead\">" + lead + " Hãy so sánh hai dòng dưới đây trước khi kết luận.</p>" +
+      "<div class=\"warn-two\">" + side("Giáo trình (xấp xỉ)", o.apx) + side("Công thức có π", o.pi) + "</div>" +
+      "<p class=\"warn-why\"><strong>Vì sao khác:</strong> giáo trình lấy " + o.apx.formula + ", lớn hơn công thức có π khoảng " + fmtD(dw, 1) + " %, nên " + o.qty +
+      " tính theo giáo trình nhỏ hơn khoảng " + fmtD(dv, 1) + " %. " + o.qty + " lại rất sát giới hạn, nên chênh lệch nhỏ này đổi kết luận.</p>" +
+      (o.lines || "") +
+      "<p class=\"warn-concl\"><strong>Kết luận của bài tập (theo giáo trình):</strong> " + o.obj + " " + (o.apx.ok ? "thỏa" : "không thỏa") + " điều kiện " + o.what + ".</p>" +
+      "<p class=\"warn-design\"><strong>Khi thiết kế thật:</strong> kết quả sát giới hạn như thế này chưa đủ để kết luận an toàn. Cần chọn kích thước lớn hơn rồi kiểm tra lại. Website chỉ minh họa cách làm bài theo giáo trình.</p></div>";
   }
 
   function bendResult(c) {
     var top = Math.max(c.sigma, c.allow) * 1.12;
     var pct = function (v) { return v > 0 ? Math.max(1.5, Math.round(v / top * 1000) / 10) : 0; };
-    var cmp = "";
     if (c.differs) {
       var pp = fmtPair(c.sPi, c.allow), pg = fmtPair(c.sigma, c.allow);
-      var dg = Math.max(pp.a.split(",")[1] ? pp.a.split(",")[1].length : 0, pg.a.split(",")[1] ? pg.a.split(",")[1].length : 0, 3);
-      cmp = formulaCompare([
-        { label: "Giáo trình", formula: wName(c, false), value: "σ<sub>max</sub> = " + fmtD(c.sigma, dg) + " " + (c.ok ? "≤" : ">") + " " + fmtD(c.allow, dg), ok: c.ok },
-        { label: "Đối chiếu", formula: wName(c, true), value: "σ<sub>max</sub> = " + fmtD(c.sPi, dg) + " " + (c.okPi ? "≤" : ">") + " " + fmtD(c.allow, dg), ok: c.okPi }
-      ], "σ<sub>max</sub>");
+      var dd = Math.max(pp.a.split(",")[1] ? pp.a.split(",")[1].length : 0, pg.a.split(",")[1] ? pg.a.split(",")[1].length : 0, 3);
+      return warnCard({ what: "bền", obj: "dầm", qty: "σ<sub>max</sub>", vA: c.sigma, vP: c.sPi,
+        apx: { formula: wName(c, false), value: "σ<sub>max</sub> = " + fmtD(c.sigma, dd) + " " + (c.ok ? "≤" : ">") + " [σ] = " + fmtD(c.allow, dd) + " kN/cm²", ok: c.ok },
+        pi: { formula: wName(c, true), value: "σ<sub>max</sub> = " + fmtD(c.sPi, dd) + " " + (c.okPi ? "≤" : ">") + " [σ] = " + fmtD(c.allow, dd) + " kN/cm²", ok: c.okPi },
+        lines: "<p class=\"strength-line\">Mặt cắt nguy hiểm: <strong>" + (c.where || "—") + "</strong>, |" + MX + "|<sub>max</sub> = " + fmt(c.M) + " kN·m = " + fmt(c.Mcm) + " kN·cm; " +
+          wName(c, false) + " = " + fmt(c.geo.W) + " cm³, " + wName(c, true) + " = " + fmt(c.geo.Wpi) + " cm³.</p>" +
+          "<p class=\"field-note\">Kết luận dựa trên giá trị tính đầy đủ, không dựa trên số đã làm tròn.</p>" });
     }
     var zeroNote = c.M === 0 ? "<p class=\"field-note\">|" + MX + "|<sub>max</sub> = 0: tải truyền thẳng vào gối nên σ<sub>max</sub> = 0. Kết luận đúng cho mô hình dầm này, nhưng không cho biết mặt cắt cần lớn bao nhiêu.</p>" : "";
     return "<div class=\"strength-result tau-check " + (c.ok ? "is-ok" : "is-fail") + "\" role=\"status\">" +
@@ -688,7 +701,7 @@ function buildGuide(r) {
       "<span class=\"tau-meter-bar " + (c.ok ? "is-ok" : "is-fail") + "\" style=\"width:" + pct(c.sigma) + "%\"></span><span class=\"tau-meter-limit\" style=\"left:" + pct(c.allow) + "%\"></span></span>" +
       "<span class=\"tau-meter-val\">" + c.sText + "</span></div><div class=\"tau-meter-row\"><span class=\"tau-meter-name\">[σ]</span><span class=\"tau-meter-track\">" +
       "<span class=\"tau-meter-bar is-allow\" style=\"width:" + pct(c.allow) + "%\"></span><span class=\"tau-meter-limit\" style=\"left:" + pct(c.allow) + "%\"></span></span>" +
-      "<span class=\"tau-meter-val\">" + c.aText + "</span></div></div></div>" + cmp;
+      "<span class=\"tau-meter-val\">" + c.aText + "</span></div></div></div>";
   }
 
   // "Hướng dẫn tôi kiểm tra bền" (4 bước)
@@ -713,7 +726,7 @@ function buildGuide(r) {
   // Chọn kích thước theo điều kiện bền: Wx ≥ |Mx|max / [σ]
   function chooseSize(r, allow, kind, param) {
     var Wmin = r.Mmax * 100 / allow;
-    var out = { Wmin: Wmin, kind: kind, zero: !(r.Mmax > 1e-9) };
+    var out = { Wmin: Wmin, Mcm: r.Mmax * 100, kind: kind, zero: !(r.Mmax > 1e-9) };
     if (kind === "circle") { out.D = Math.cbrt(Wmin / 0.1); out.Dpi = Math.cbrt(32 * Wmin / Math.PI); }
     else if (kind === "ring") { var k = 1 - Math.pow(param, 4); out.D = Math.cbrt(Wmin / (0.1 * k)); out.Dpi = Math.cbrt(32 * Wmin / (Math.PI * k)); out.d = out.D * param; out.eta = param; }
     else if (kind === "rect") { out.b = Math.cbrt(6 * Wmin / (param * param)); out.h = out.b * param; out.k = param; }
@@ -728,11 +741,12 @@ function buildGuide(r) {
     var up = function (x) { return Math.ceil(x * 1000 - 1e-6) / 1000; };
     var down = function (x) { return Math.floor(x * 1000 + 1e-6) / 1000; };
     var p = {};
-    if (o.kind === "circle") { p.D = up(o.D); p.W = 0.1 * Math.pow(p.D, 3); }
+    if (o.kind === "circle") { p.D = up(o.D); p.W = 0.1 * Math.pow(p.D, 3); p.Wpi = Math.PI * Math.pow(p.D, 3) / 32; }
     else if (o.kind === "ring") {
       p.D = up(o.D); p.d = down(o.eta * p.D);
       p.W = 0.1 * (Math.pow(p.D, 4) - Math.pow(p.d, 4)) / p.D;
       while (p.W < o.Wmin) { p.D = Math.round((p.D + 0.001) * 1000) / 1000; p.d = down(o.eta * p.D); p.W = 0.1 * (Math.pow(p.D, 4) - Math.pow(p.d, 4)) / p.D; }
+      p.Wpi = Math.PI / 32 * (Math.pow(p.D, 4) - Math.pow(p.d, 4)) / p.D;
     } else if (o.kind === "rect") {
       p.b = up(o.b); p.h = up(o.k * p.b); p.W = p.b * p.h * p.h / 6;
       while (p.W < o.Wmin) { p.b = Math.round((p.b + 0.001) * 1000) / 1000; p.h = up(o.k * p.b); p.W = p.b * p.h * p.h / 6; }
@@ -743,12 +757,31 @@ function buildGuide(r) {
   // Số tối thiểu in 6 chữ số thập phân (đủ thấy 10,000333), dấu ≈ vì đã làm tròn
   function fmtMin(x) { return fmtD(x, 6); }
 
+  /* D6: kích thước chọn theo giáo trình (W ≈ 0,1D³) chưa đủ nếu kiểm lại bằng công thức có π: cảnh báo hổ phách ở đầu */
+  function sizeWarn(o) {
+    var p = o.pick;
+    if (!p || !p.Wpi || leqLimit(o.Wmin, p.Wpi)) return "";
+    var ring = o.kind === "ring";
+    var allow = o.Mcm / o.Wmin, sP = o.Mcm / p.Wpi;
+    var pk = ring ? "D = " + fmt(p.D) + " cm, d = " + fmt(p.d) + " cm" : "D = " + fmt(p.D) + " cm";
+    return "<div class=\"strength-result warn-card warn-size\" role=\"status\">" +
+      "<div class=\"tau-check-head\"><span class=\"tau-check-icon warn-icon\" aria-hidden=\"true\">!</span>" +
+      "<p class=\"strength-verdict\">Kích thước theo giáo trình chưa đủ nếu tính bằng công thức có π</p></div>" +
+      "<div class=\"warn-two\"><div class=\"warn-side is-ok\"><p class=\"warn-side-lab\">Giáo trình (xấp xỉ)</p><p class=\"warn-side-f\">W<sub>x</sub> ≈ 0,1D³" + (ring ? "(1 − η⁴)" : "") + "</p>" +
+      "<p class=\"warn-side-v\">D<sub>min</sub> ≈ " + fmtMin(o.D) + " cm → chọn " + pk + "</p></div>" +
+      "<div class=\"warn-side is-fail\"><p class=\"warn-side-lab\">Công thức có π</p><p class=\"warn-side-f\">W<sub>x</sub> = πD³/32" + (ring ? " · (1 − η⁴)" : "") + "</p>" +
+      "<p class=\"warn-side-v\">D<sub>min</sub> ≈ " + fmtMin(o.Dpi) + " cm. Với " + pk + ": σ<sub>max</sub> = " + fmtD(sP, 4) + " &gt; [σ] = " + fmtD(allow, 4) + " kN/cm²</p></div></div>" +
+      "<p class=\"warn-concl\"><strong>Kết luận của bài tập (theo giáo trình):</strong> chọn " + pk + ".</p>" +
+      "<p class=\"warn-design\"><strong>Khi thiết kế thật:</strong> kích thước sát giới hạn như thế này chưa đủ để kết luận an toàn. Cần chọn kích thước lớn hơn rồi kiểm tra lại. Website chỉ minh họa cách làm bài theo giáo trình.</p></div>";
+  }
+
   function chooseText(o) {
     if (o.zero) {
       return "<p>|" + MX + "|<sub>max</sub> = 0: tải truyền trực tiếp vào gối, dầm không bị uốn trong mô hình này.</p>" +
         "<p class=\"field-note\">Điều kiện bền uốn trong mô hình này chưa đủ để chọn kích thước mặt cắt (W<sub>x</sub> ≥ 0 đúng với mọi mặt cắt).</p>";
     }
-    var s = "<p>W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] = " + fmtMin(o.Wmin) + " cm³.</p>";
+    var warn = sizeWarn(o);
+    var s = warn + "<p>W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] = " + fmtMin(o.Wmin) + " cm³.</p>";
     var p = o.pick;
     if (o.kind === "circle") {
       s += "<p>Tròn đặc, giáo trình W<sub>x</sub> ≈ 0,1D³: 0,1D³ ≥ W<sub>x</sub> ⇒ D<sub>min</sub> = ∛(W<sub>x</sub>/0,1) ≈ " + fmtMin(o.D) + " cm.</p>" +
@@ -767,6 +800,8 @@ function buildGuide(r) {
         "<p class=\"size-pick\">Chọn theo bước 0,001 cm: <strong>b = " + fmt(p.b) + " cm</strong> (làm tròn lên), <strong>h = " + fmt(o.k) + " · b = " + fmt(p.h) + " cm</strong> (tính từ b đã chọn, làm tròn lên). " +
         "Kiểm lại: W<sub>x</sub> = b·h²/6 = " + fmtMin(p.W) + " cm³ ≥ " + fmtMin(o.Wmin) + " cm³.</p>";
     }
+    // Đã có thẻ cảnh báo so sánh hai công thức ở đầu thì bỏ dòng "Tham khảo" trùng lặp
+    if (warn) s = s.replace(/<p class="approx">Tham khảo[^]*?<\/p>/, "");
     return s + "<p class=\"field-note\">Bước 0,001 cm chỉ là ví dụ học tập; thực tế chọn kích thước tròn số lớn hơn rồi kiểm tra lại.</p>";
   }
 
@@ -1173,7 +1208,7 @@ function buildGuide(r) {
        * ghi hai đầu; M ghi tại các điểm và cực trị. Mỗi nhãn thử vài chỗ (xa trục dần, lệch ngang), chọn chỗ không
        * chồng nhãn khác, chấm tiết diện nguy hiểm, tên biểu đồ; nhãn phải dời xa thì có đường dẫn về điểm của nó. */
       var labBox = [], placed = [], vals = [];
-      var VPX = 12.5;
+      var VPX = 14;   // D6: trị số trên biểu đồ 14 px (rà soát lần 5: số nhỏ hơn rõ so với chữ của thẻ)
       var vW = function (str) { return (window.TikzVe && window.TikzVe.measure ? window.TikzVe.measure(str, VPX) : String(str).length * 7) + 2; };
       var reqs = [];
       var addReq = function (x, v, anchor, cls) {
@@ -1207,15 +1242,17 @@ function buildGuide(r) {
         r.segments.forEach(function (sg) { if (sg.zero) addReq(X(sg.zero.x), sg.zero.M, "middle", " uon-val-ext"); });
       }
       // Vật cản: tên biểu đồ, chấm tiết diện nguy hiểm
-      labBox.push([4, 8 + vW(kind === "Q" ? "Qy (kN)" : "Mx (kN·m)"), y0 - 20, y0 - 3]);
+      labBox.push([0, 16 + vW(kind === "Q" ? "Qy (kN)" : "Mx (kN·m)") * 1.2, y0 - 22, y0 - 1]);   // D6: hộp tên biểu đồ rộng hơn (chữ KaTeX rộng hơn ước lượng)
       // Chấm tiết diện nguy hiểm: chừa phía trên/dưới sát chấm cho chính giá trị của nó
       if (kind === "M") r.MmaxAt.forEach(function (w) { labBox.push([X(w.x) - 6, X(w.seg ? w.x2 : w.x) + 6, Y(w.M) - 2, Y(w.M) + 2]); });
+      // D6: chấm đỏ bán kính 5: trị số của chính điểm đó đặt cách chấm thêm vài px, không chạm chấm
+      var dotGap = function (q) { return kind === "M" && r.MmaxAt.some(function (w) { return Math.abs(X(w.x) - q.x) < 8 && near(w.M, q.v); }) ? 5 : 0; };
       reqs.sort(function (p1, p2) { return Math.abs(p2.v) - Math.abs(p1.v); });
       reqs.forEach(function (q) {
         var str = fmt(q.v), w = vW(str), side = q.v > 0 ? -1 : 1, py = Y(q.v);
         var bx = function (x, yb, an) {
           var l = an === "end" ? x - w : an === "start" ? x : x - w / 2;
-          return [l, l + w, yb - 11, yb + 3];
+          return [l, l + w, yb - 12, yb + 3];
         };
         var clampX = function (x, an) {
           var b1 = bx(x, 0, an);
@@ -1223,7 +1260,7 @@ function buildGuide(r) {
         };
         var cands = [];
         for (var k = 0; k < 6; k++) {
-          var yb = py + (side < 0 ? -5 - 14 * k : 13 + 14 * k);
+          var yb = py + (side < 0 ? -5 - dotGap(q) - 16 * k : 14 + dotGap(q) + 16 * k);
           cands.push([q.x, yb, q.anchor, k]);
           if (q.anchor === "middle") { cands.push([q.x - 3, yb, "end", k + 0.5], [q.x + 3, yb, "start", k + 0.5]); }
           else cands.push([q.x + (q.anchor === "start" ? -1 : 1) * (w + 6), yb, q.anchor, k + 0.5]);
@@ -1508,7 +1545,15 @@ function buildGuide(r) {
       msg.className = "form-message" + (kind ? " is-" + kind : "");
     }
 
+    // D6: đánh dấu đã tự làm đúng hết phản lực, Qy, Mx (khung.js mới mở công cụ Kiểm tra bền khi đang Tự làm)
+    function setSelfDone(v) {
+      var t = document.getElementById("uon-tool");
+      if (!t) return;
+      if (v) t.setAttribute("data-self-done", "1"); else t.removeAttribute("data-self-done");
+    }
+
     function markStale() {
+      setSelfDone(false);
       if (!current) return;
       current = null;
       if (ben.res) { ben.res = null; ben.mode = null; ben.step = 0; ben.wasRes = true; }
@@ -1516,6 +1561,8 @@ function buildGuide(r) {
       modeButtons.forEach(function (b) { b.disabled = true; });
       svg.classList.add("is-stale");
       stale.hidden = false;
+      // D6 (rà soát lần 5, trang 7): bỏ dòng "Đã vẽ…" của lần vẽ trước, để không cùng lúc báo "đã vẽ" và "vẽ lại" trên hình cũ
+      setMsg("", "");
     }
 
     function showGoi() { goiBox.hidden = supType.value !== "goi"; }
@@ -1583,6 +1630,7 @@ function buildGuide(r) {
     }
 
     function submit() {
+      setSelfDone(false);
       var v = validate({ L: inL.value, support: { type: supType.value, pin: inPin.value, roller: inRol.value },
         loads: rows.map(function (r) { return { kind: r.kind, x: r.x, x2: r.x2, val: r.val, dir: r.dir }; }) });
       document.getElementById("uon-err-L").textContent = v.errors.L;
@@ -1689,13 +1737,21 @@ function buildGuide(r) {
         "giá trị " + QY + " ở đầu và cuối mỗi đoạn và " + MX + " tại các điểm, rồi bấm Kiểm tra đáp án. Bí thì chọn <strong>Học từng bước</strong>.</p><div id=\"uon-self\"></div></div>";
       panel.hidden = false;
       selfStage = { k: 0, shown: false };
+      setSelfDone(false);
       render();
       if (window.LuyenTap) window.LuyenTap.render(document.getElementById("uon-self"), [selfExercise(current)], { prefix: "uonself",
         onCheck: function (ok, ex) {
           var k = selfRevealStage(ex.questions, ok, selfStage.k);
+          setSelfDone(selfStage.shown || ok.every(Boolean));
           if (k !== selfStage.k) { selfStage.k = k; render(); }
         },
-        onShow: function (open) { selfStage.shown = open; render(); } });
+        onShow: function (open) { selfStage.shown = open; setSelfDone(open); render(); },
+        // D6: sửa một ô sau khi đã đúng thì hình thôi hiện phần đó và các phần sau (phần trước độc lập vẫn giữ)
+        onEdit: function (j, ex) {
+          setSelfDone(selfStage.shown);
+          var g = ex.questions[j] && ex.questions[j].grp;
+          if (g && selfStage.k >= g) { selfStage.k = g - 1; render(); }
+        } });
     }
 
     function textbookChips() {
@@ -1737,6 +1793,9 @@ function buildGuide(r) {
         bad: "AB và BC đều dài 2 m. Lực nằm chính giữa. Em thử chọn lại nhé.",
         good: "Đúng. Tổng lực đỡ là 20 kN. Mỗi gối đỡ bao nhiêu?", ask: "Mỗi gối đỡ", ans: 10,
         done: "Đúng: Y<sub>A</sub> = Y<sub>C</sub> = 10 kN. Giờ vẽ biểu đồ theo các bước bên dưới.",
+        // D6 (rà soát lần 5, trang 5): ba mức gợi ý theo ba lần bấm; mức 3 là phương trình còn thiếu một bước, chưa ghi đáp số
+        hints: ["Lực đặt chính giữa nhịp. Hai gối ở hai bên, cách lực bằng nhau.", "Tổng hai phản lực bằng tải trọng: Y<sub>A</sub> + Y<sub>C</sub> = 20 kN, và Y<sub>A</sub> = Y<sub>C</sub>.",
+          "Em hãy hoàn thành phương trình 2 × Y<sub>A</sub> = 20."],
         why: "<p>Lấy mômen tại A: 4·Y<sub>C</sub> − 20·2 = 0, suy ra Y<sub>C</sub> = 10 kN. Cân bằng lực đứng: Y<sub>A</sub> = 20 − 10 = 10 kN.</p>" +
           "<p>Nếu dời tải khỏi giữa nhịp, hai phản lực sẽ khác nhau.</p>",
         next: "Thử dời lực đến cách A 1 m" },
@@ -1745,8 +1804,15 @@ function buildGuide(r) {
         opts: ["A đỡ nhiều hơn", "Hai gối bằng nhau", "C đỡ nhiều hơn"], ok: 0, hint: "Gối nào ở gần lực hơn thì đỡ nhiều hơn.",
         bad: "Lực cách A 1 m nhưng cách C 3 m, tức là gần A hơn. Em thử chọn lại nhé.",
         good: "Đúng. A gần lực hơn nên đỡ nhiều hơn. Y<sub>A</sub> bằng bao nhiêu?", ask: "Y<sub>A</sub> =", ans: 15,
-        done: "Đúng: Y<sub>A</sub> = 15 kN, Y<sub>C</sub> = 20 − 15 = 5 kN. Giờ vẽ biểu đồ theo các bước bên dưới.",
-        why: "<p>Lấy mômen tại A: 4·Y<sub>C</sub> − 20·1 = 0, suy ra Y<sub>C</sub> = 5 kN. Cân bằng lực đứng: Y<sub>A</sub> = 20 − 5 = 15 kN.</p>" }
+        done: "Đúng: Y<sub>A</sub> = 15 kN. Kiểm tra bằng Y<sub>C</sub> = 20 − Y<sub>A</sub> = 5 kN. Gối A gần lực (1 m) nên đỡ phần lớn; gối C xa lực (3 m) nên đỡ phần nhỏ. Giờ vẽ biểu đồ theo các bước bên dưới.",
+        hints: ["Em thử lấy mômen tại C. Phản lực nào sẽ biến mất?", "Từ C đến A dài 4 m. Từ C đến lực P dài 3 m.",
+          "Em hãy hoàn thành phương trình 4 × Y<sub>A</sub> = 20 × 3."],
+        // Sai thường gặp có nhận xét riêng (không đoán: chỉ khi số nhập trùng đúng giá trị của lỗi đó)
+        errs: [[10, "10 + 10 = 20 nên tổng lực đứng vẫn đúng, nhưng 15 + 5 cũng bằng 20. Tổng lực đứng chưa đủ để chia tải; hai gối chỉ đỡ bằng nhau khi lực ở giữa nhịp. Cần thêm một phương trình mômen."],
+          [20, "20 kN là cả tải trọng. Gối C cũng đỡ một phần, nên Y<sub>A</sub> nhỏ hơn 20 kN."],
+          [5, "5 kN là phản lực tại C (gối xa lực). Gối A ở gần lực hơn nên đỡ phần lớn hơn."]],
+        why: "<p>Lấy mômen tại C: Y<sub>C</sub> đi qua C nên không có mặt trong phương trình. 4·Y<sub>A</sub> = 20·3, suy ra Y<sub>A</sub> = 15 kN. Kiểm tra: Y<sub>C</sub> = 20 − 15 = 5 kN; lấy mômen tại A: 4·Y<sub>C</sub> = 20·1 = 20, đúng.</p>" +
+          "<p>Vì sao gối gần lực đỡ nhiều hơn: với gối A, cánh tay đòn của P đối với gối kia (C) là 3 m, gần bằng cả nhịp 4 m, nên Y<sub>A</sub> = 20·3/4. Với gối C, cánh tay đòn của P đối với A chỉ 1 m, nên Y<sub>C</sub> = 20·1/4.</p>" }
     ];
     var warmBox = document.getElementById("uon-warmup");
     function warmup(k) {
@@ -1776,31 +1842,65 @@ function buildGuide(r) {
             "<input id=\"uon-warm-in\" class=\"lt-input\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\"> kN " +
             "<button type=\"button\" class=\"btn btn-small\" id=\"uon-warm-go\">Kiểm tra</button></div><p class=\"warmup-msg\" id=\"uon-warm-res\" role=\"status\"></p>";
           var inp = document.getElementById("uon-warm-in"), res = document.getElementById("uon-warm-res");
+          var hintBox = document.createElement("div");
+          hintBox.className = "lt-hint-box warm-hints";
+          hintBox.innerHTML = "<button type=\"button\" class=\"btn btn-outline btn-small lt-hint-btn\" id=\"uon-warm-hint\">Gợi ý 1/3</button><ol class=\"lt-hints\" aria-live=\"polite\"></ol>";
+          more.insertBefore(hintBox, res.nextSibling);
+          var hintBtn = document.getElementById("uon-warm-hint"), hintList = hintBox.querySelector(".lt-hints"), hintN = 0;
+          // Ba lần bấm: Gợi ý 1 (nhớ kiến thức), 2 (cách làm + số liệu), 3 (phương trình còn thiếu một bước); bấm thêm mới hiện đáp số
+          hintBtn.addEventListener("click", function () {
+            if (hintN < w.hints.length) {
+              var li = document.createElement("li");
+              li.innerHTML = "<strong>Gợi ý " + (hintN + 1) + ":</strong> " + w.hints[hintN];
+              hintList.appendChild(li);
+              hintN++;
+              hintBtn.textContent = hintN < w.hints.length ? "Gợi ý " + (hintN + 1) + "/3" : "Xem đáp số";
+            } else {
+              var la = document.createElement("li");
+              la.innerHTML = "<strong>Đáp số:</strong> " + w.ask.replace(/\s*=\s*$/, "") + " = " + w.ans + " kN.";
+              hintList.appendChild(la);
+              hintBtn.disabled = true;
+              hintBtn.textContent = "Đã hiện đáp số";
+            }
+          });
           inp.focus();
-          // Hiệu chỉnh 20/12 (mục X.1): sửa số đã nhập thì xóa ngay kết luận cũ (không giữ dòng xanh của số trước)
-          inp.addEventListener("input", function () { res.textContent = ""; res.className = "warmup-msg"; });
+          // Hiệu chỉnh 20/12 (mục X.1) và D6: sửa số đã nhập thì xóa ngay kết luận cũ và khóa lại bước phụ thuộc
+          // (nút sang câu sau, phản lực trên hình) cho tới khi kiểm tra lại đúng. Không bao giờ để dòng đúng và dòng sai cùng hiện.
+          var solved = false, advanced = false;
+          function relock() {
+            if (!solved) return;
+            solved = false;
+            var ex = more.querySelector(".warm-extra");
+            if (ex) ex.parentNode.removeChild(ex);
+            panelEl.classList.add("warmup-wait");
+            if (advanced && mode === "guide" && guide && guide.i === 1) { guide.i = 0; render(); showGuide(); }
+            advanced = false;
+          }
+          inp.addEventListener("input", function () { res.textContent = ""; res.className = "warmup-msg"; relock(); });
           function check() {
             var v = window.LuyenTap ? window.LuyenTap.parseNum(inp.value) : parseNum(inp.value);
+            relock();
             if (isNaN(v)) { res.textContent = "Hãy nhập một số (ví dụ 10)."; res.className = "warmup-msg is-bad"; return; }
             if (Math.abs(v - w.ans) > 1e-6) {
-              res.innerHTML = Math.abs(v + w.ans) < 1e-6 ? "Phản lực hướng lên nên mang dấu (+). Em thử lại nhé."
-                : Math.abs(v - (20 - w.ans)) < 1e-6 && Math.abs(w.ans - 10) > 1e-6 ? "Đó là phản lực tại C. Gối A ở gần lực hơn nên đỡ phần lớn hơn. Em thử lại nhé."
-                : "Chưa đúng. Tổng hai phản lực phải bằng 20 kN. Em thử lại nhé.";
+              var known = (w.errs || []).filter(function (e) { return Math.abs(v - e[0]) < 1e-6; })[0];
+              res.innerHTML = Math.abs(v + w.ans) < 1e-6 ? "Đúng trị số nhưng sai dấu: phản lực hướng lên nên mang dấu (+). Em thử lại nhé."
+                : known ? known[1] + " Em thử lại nhé."
+                : "Chưa đúng. Em bấm <strong>Gợi ý</strong> để xem bước còn thiếu.";
               res.className = "warmup-msg is-bad"; return;
             }
             res.innerHTML = w.done;
             res.className = "warmup-msg is-ok";
+            solved = true;
             panelEl.classList.remove("warmup-wait");
             // Đáp đúng: hiện hai phản lực trên hình (bước 2 của hướng dẫn), rồi mới sang biểu đồ
-            if (mode === "guide" && guide && guide.i === 0) { guide.i = 1; render(); showGuide(); }
-            if (!res.nextSibling) {
-              var extra = document.createElement("div");
-              extra.innerHTML = "<details class=\"tier tier-why\"><summary>Vì sao? Kiểm tra bằng phương trình</summary>" + w.why + "</details>" +
-                (w.next ? "<div class=\"builder-actions\"><button type=\"button\" class=\"btn btn-outline btn-small\" id=\"uon-warm-next\">" + w.next + "</button></div>" : "");
-              res.parentNode.appendChild(extra);
-              var nx = document.getElementById("uon-warm-next");
-              if (nx) nx.addEventListener("click", function () { warmup(k + 1); });
-            }
+            if (mode === "guide" && guide && guide.i === 0) { guide.i = 1; advanced = true; render(); showGuide(); }
+            var extra = document.createElement("div");
+            extra.className = "warm-extra";
+            extra.innerHTML = "<details class=\"tier tier-why\"><summary>Vì sao? Kiểm tra bằng phương trình</summary>" + w.why + "</details>" +
+              (w.next ? "<div class=\"builder-actions\"><button type=\"button\" class=\"btn btn-outline btn-small\" id=\"uon-warm-next\">" + w.next + "</button></div>" : "");
+            more.appendChild(extra);
+            var nx = document.getElementById("uon-warm-next");
+            if (nx) nx.addEventListener("click", function () { warmup(k + 1); });
           }
           document.getElementById("uon-warm-go").addEventListener("click", check);
           inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); check(); } });
