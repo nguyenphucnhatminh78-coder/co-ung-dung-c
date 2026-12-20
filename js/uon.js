@@ -1482,6 +1482,8 @@ function buildGuide(r) {
     var current = null;
     var mode = null;
     var guide = null;
+    // Tự làm: hình chỉ hiện đến phần em đã làm đúng (1 phản lực, 2 lực cắt, 3 mômen, 4 mặt cắt nguy hiểm), hoặc toàn bộ khi bấm Xem đáp số
+    var selfStage = { k: 0, shown: false };
 
     function svgWidth() {
       var w = svg.getBoundingClientRect().width;
@@ -1490,7 +1492,7 @@ function buildGuide(r) {
 
     function render() {
       if (!current) return;
-      var view = mode === "guide" ? guide.steps[guide.i].view : mode ? { stage: 4 } : { stage: 0 };
+      var view = mode === "guide" ? guide.steps[guide.i].view : mode === "self" ? { stage: selfStage.shown ? 4 : selfStage.k } : mode ? { stage: 4 } : { stage: 0 };
       // Khung mới: câu hỏi của bước chưa trả lời thì hình giữ như bước trước (chưa lộ phản lực, biểu đồ của bước này)
       if (mode === "guide" && document.querySelector(".khung") && guide.i > 0 && !(guide.seen || {})[guide.i]) view = guide.steps[guide.i - 1].view;
       view.W = svgWidth();
@@ -1677,7 +1679,14 @@ function buildGuide(r) {
       panel.innerHTML = "<div class=\"solution-block\"><h3>Tự luyện</h3><p class=\"hint\">Tính phản lực (dấu (+) nếu hướng lên; mômen ngàm (+) nếu ngược chiều kim đồng hồ), " +
         "giá trị " + QY + " ở đầu và cuối mỗi đoạn và " + MX + " tại các điểm, rồi bấm Kiểm tra đáp án. Bí thì chọn <strong>Học từng bước</strong>.</p><div id=\"uon-self\"></div></div>";
       panel.hidden = false;
-      if (window.LuyenTap) window.LuyenTap.render(document.getElementById("uon-self"), [selfExercise(current)], { prefix: "uonself" });
+      selfStage = { k: 0, shown: false };
+      render();
+      if (window.LuyenTap) window.LuyenTap.render(document.getElementById("uon-self"), [selfExercise(current)], { prefix: "uonself",
+        onCheck: function (ok, ex) {
+          var k = selfRevealStage(ex.questions, ok, selfStage.k);
+          if (k !== selfStage.k) { selfStage.k = k; render(); }
+        },
+        onShow: function (open) { selfStage.shown = open; render(); } });
     }
 
     function textbookChips() {
@@ -1952,37 +1961,45 @@ function buildGuide(r) {
   }
 
   // Bài "Tôi tự làm" cho đề hiện tại (dùng khung js/luyen-tap.js)
+  // Tự làm (hiệu chỉnh 20/12): hình hiện đến phần nào. Mỗi phần (1 phản lực, 2 lực cắt, 3 mômen, 4 |Mx|max) chỉ hiện khi
+  // đúng HẾT các ô của phần đó và mọi phần trước; đúng một phản lực chưa hiện phản lực còn lại. Đã hiện thì giữ (k cũ).
+  function selfRevealStage(questions, ok, k) {
+    k = k || 0;
+    while (k < 4 && questions.every(function (q, j) { return !(q.grp <= k + 1) || ok[j]; })) k++;
+    return k;
+  }
+
   function selfExercise(r) {
     var qs = [];
     r.reactions.forEach(function (rc) {
       if (rc.kind === "X") return;
-      qs.push({ label: rc.name, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.01, tol: 0.005, signCheck: true,
+      qs.push({ grp: 1, label: rc.name, unit: rc.kind === "C" ? "kN·m" : "kN", answer: rc.value, abs: 0.01, tol: 0.005, signCheck: true,
         hint: "Chưa đúng. Lập phương trình cân bằng mômen (ngược chiều kim đồng hồ dương)." });
     });
     r.segments.forEach(function (sg) {
-      if (sg.q === 0) qs.push({ label: QY + " đoạn " + sg.name, unit: "kN", answer: sg.Q0, abs: 0.01, tol: 0.005, signCheck: true });
+      if (sg.q === 0) qs.push({ grp: 2, label: QY + " đoạn " + sg.name, unit: "kN", answer: sg.Q0, abs: 0.01, tol: 0.005, signCheck: true });
       else {
-        qs.push({ label: QY + " đầu đoạn " + sg.name, unit: "kN", answer: sg.Q0, abs: 0.01, tol: 0.005, signCheck: true });
-        qs.push({ label: QY + " cuối đoạn " + sg.name, unit: "kN", answer: sg.Q1, abs: 0.01, tol: 0.005, signCheck: true });
+        qs.push({ grp: 2, label: QY + " đầu đoạn " + sg.name, unit: "kN", answer: sg.Q0, abs: 0.01, tol: 0.005, signCheck: true });
+        qs.push({ grp: 2, label: QY + " cuối đoạn " + sg.name, unit: "kN", answer: sg.Q1, abs: 0.01, tol: 0.005, signCheck: true });
       }
     });
     r.points.forEach(function (p, i) {
       if (i === 0 && Math.abs(p.MR) < 1e-6) return;
       if (i === r.points.length - 1 && Math.abs(p.ML) < 1e-6) return;
-      if (near(p.ML, p.MR)) qs.push({ label: MX + " tại " + p.name, unit: "kN·m", answer: p.ML, abs: 0.01, tol: 0.005, signCheck: true });
+      if (near(p.ML, p.MR)) qs.push({ grp: 3, label: MX + " tại " + p.name, unit: "kN·m", answer: p.ML, abs: 0.01, tol: 0.005, signCheck: true });
       else {
-        if (i > 0) qs.push({ label: MX + " ngay bên trái " + p.name, unit: "kN·m", answer: p.ML, abs: 0.01, tol: 0.005, signCheck: true });
-        if (i < r.points.length - 1) qs.push({ label: MX + " ngay bên phải " + p.name, unit: "kN·m", answer: p.MR, abs: 0.01, tol: 0.005, signCheck: true });
+        if (i > 0) qs.push({ grp: 3, label: MX + " ngay bên trái " + p.name, unit: "kN·m", answer: p.ML, abs: 0.01, tol: 0.005, signCheck: true });
+        if (i < r.points.length - 1) qs.push({ grp: 3, label: MX + " ngay bên phải " + p.name, unit: "kN·m", answer: p.MR, abs: 0.01, tol: 0.005, signCheck: true });
       }
     });
-    qs.push({ label: "|" + MX + "|<sub>max</sub>", unit: "kN·m", answer: r.Mmax, abs: 0.01, tol: 0.005 });
+    qs.push({ grp: 4, label: "|" + MX + "|<sub>max</sub>", unit: "kN·m", answer: r.Mmax, abs: 0.01, tol: 0.005 });
     return { title: "Đề hiện tại", tag: "Phản lực · " + QY + " · " + MX, text: "<p>" + supportText(r) + " " + r.model.loads.map(function (ld, i) { return loadText(r.model, r.points, i); }).join("; ") + ".</p>",
       questions: qs, solution: "<p>" + r.reactions.filter(function (rc) { return rc.kind !== "X"; }).map(function (rc) { return rc.name + " = " + fmt(rc.value) + (rc.kind === "F" && rc.value < 0 ? " (dấu − nghĩa là phản lực thật hướng xuống)" : ""); }).join("; ") +
         ". |" + MX + "|<sub>max</sub> = " + fmt(r.Mmax) + " kN·m.</p><p>Xem chi tiết ở <strong>Học từng bước</strong>.</p>" };
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { parseNum: parseNum, fmt: fmt, validate: validate, solve: solve, buildGuide: buildGuide, selfExercise: selfExercise,
+    module.exports = { parseNum: parseNum, fmt: fmt, validate: validate, solve: solve, buildGuide: buildGuide, selfExercise: selfExercise, selfRevealStage: selfRevealStage,
       validateSection: validateSection, sectionWx: sectionWx, checkBend: checkBend, bendSteps: bendSteps, bendResult: bendResult,
       chooseSize: chooseSize, chooseText: chooseText, EXERCISES_UON: EXERCISES_UON, buildExerciseUon: buildExerciseUon,
       reactionSteps: reactionSteps, checkStep: checkStep, signNotes: signNotes, TEXTBOOK: TEXTBOOK, EXAMPLE: EXAMPLE };

@@ -1646,7 +1646,7 @@ function buildGuide(res, pts) {
       }
       else if (mode === "self") {
         var names = nzSegNames(pts);
-        view = { diagram: true, upto: 0, student: self.values, wrong: self.checked ? self.wrong : null,
+        view = { diagram: true, upto: 0, noSign: true, student: self.values, wrong: self.checked ? self.wrong : null,
           badgeSegs: res.segments.map(function (sg, i) {
             return { x0: sg.x0, x1: sg.x1, name: names[i], wrong: self.checked && self.wrong[i] };
           }) };

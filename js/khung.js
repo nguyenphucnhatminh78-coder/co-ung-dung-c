@@ -43,20 +43,6 @@
   }
 
   function setLamMode(m) {
-    /* Sửa lỗi 20/12 (Kéo – nén: đổi vị trí P1 về x = 0, bấm Vẽ sơ đồ thì mất khung hướng dẫn): vẽ lại sơ đồ đưa công cụ về
-   * trạng thái chưa chọn cách học. Sau mỗi lần vẽ lại (nút Vẽ sơ đồ, Ví dụ mẫu, Đề ngẫu nhiên), dựng lại đúng phần của tab đang mở
-   * theo dữ kiện mới: tab Học dựng lại hướng dẫn từ bước 1, tab Làm bài giữ công tắc Tự làm / Xem giải. */
-  function reapply() {
-    if (current === "hoc" && !TINH) { if (drawn() && !pressed(P + "-btn-guide")) click(P + "-btn-guide"); }
-    else if (current === "lam") setLamMode(lamMode());
-  }
-  var form = $(TINH ? "beam-form" : P + "-form");
-  if (form) form.addEventListener("submit", function () { setTimeout(reapply, 0); });
-  [TINH ? "btn-example" : P + "-example", P + "-random"].forEach(function (id) {
-    var b = $(id);
-    if (b) b.addEventListener("click", function () { setTimeout(reapply, 0); });
-  });
-
   Array.prototype.forEach.call(main.querySelectorAll(".mode-opt"), function (o) {
       o.setAttribute("aria-pressed", String(o.getAttribute("data-mode") === m));
     });
@@ -76,8 +62,9 @@
     var w = $(P + "-warmup");
     if (w) w.hidden = true;
     if (TINH) { if (!lamStarted) setLamMode("full"); lamStarted = true; return; }
-    var self = pressed(P + "-btn-self");
-    if (!self && !pressed(P + "-btn-full")) setLamMode("full");
+    // Quay lại tab Làm bài: giữ công tắc Tự làm / Xem giải em đã chọn (tab Học dùng chung công cụ nên đã đổi chế độ)
+    var m = lamMode();
+    if (!pressed(P + (m === "self" ? "-btn-self" : "-btn-full"))) setLamMode(m);
   }
 
   function show(name, focus) {
@@ -235,21 +222,7 @@
     var cont = $("btn-continue-example");
     if (cont) cont.addEventListener("click", function () {
       lamStarted = true;
-      /* Sửa lỗi 20/12 (Kéo – nén: đổi vị trí P1 về x = 0, bấm Vẽ sơ đồ thì mất khung hướng dẫn): vẽ lại sơ đồ đưa công cụ về
-   * trạng thái chưa chọn cách học. Sau mỗi lần vẽ lại (nút Vẽ sơ đồ, Ví dụ mẫu, Đề ngẫu nhiên), dựng lại đúng phần của tab đang mở
-   * theo dữ kiện mới: tab Học dựng lại hướng dẫn từ bước 1, tab Làm bài giữ công tắc Tự làm / Xem giải. */
-  function reapply() {
-    if (current === "hoc" && !TINH) { if (drawn() && !pressed(P + "-btn-guide")) click(P + "-btn-guide"); }
-    else if (current === "lam") setLamMode(lamMode());
-  }
-  var form = $(TINH ? "beam-form" : P + "-form");
-  if (form) form.addEventListener("submit", function () { setTimeout(reapply, 0); });
-  [TINH ? "btn-example" : P + "-example", P + "-random"].forEach(function (id) {
-    var b = $(id);
-    if (b) b.addEventListener("click", function () { setTimeout(reapply, 0); });
-  });
-
-  Array.prototype.forEach.call(main.querySelectorAll(".mode-opt"), function (o) {
+      Array.prototype.forEach.call(main.querySelectorAll(".mode-opt"), function (o) {
         o.setAttribute("aria-pressed", String(o.getAttribute("data-mode") === "self"));
       });
       var sol = $("solution");

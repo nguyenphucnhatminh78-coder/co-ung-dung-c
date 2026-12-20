@@ -349,6 +349,8 @@
         done[card.getAttribute("data-k")] = all;
         updateBar();
         saveCard(card, true);
+        // Hiệu chỉnh chuyên sâu 20/12: công cụ (Tự làm) chỉ hiện trên hình phần đã làm đúng
+        if (opts.onCheck) opts.onCheck(res.map(function (r) { return !!r.ok; }), ex);
       });
       var show = card.querySelector(".lt-show");
       var sol = card.querySelector(".lt-solution");
@@ -356,6 +358,7 @@
         sol.hidden = !sol.hidden;
         show.setAttribute("aria-expanded", String(!sol.hidden));
         show.textContent = sol.hidden ? "Xem đáp số" : "Ẩn đáp số";
+        if (opts.onShow) opts.onShow(!sol.hidden, ex);
       });
       var open = card.querySelector(".lt-open");
       if (open) open.addEventListener("click", function () { ex.open(); });
