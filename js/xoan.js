@@ -2137,6 +2137,7 @@ function buildGuide(res, pts) {
     }
 
     function markStale() {
+      setSelfDone(false);
       if (!current) return;
       current = null;
       setMode(null);
@@ -2163,6 +2164,13 @@ function buildGuide(res, pts) {
     function segNames() {
       var pts = curPts();
       return curRes().segments.map(function (sg) { return segName(pts, sg.x0, sg.x1); });
+    }
+
+    // D6: đánh dấu đã tự làm đúng hết biểu đồ nội lực (khung.js mới mở công cụ tính phụ khi đang Tự làm)
+    function setSelfDone(v) {
+      var t = document.getElementById("mz-tool");
+      if (!t) return;
+      if (v) t.setAttribute("data-self-done", "1"); else t.removeAttribute("data-self-done");
     }
 
     function render() {
@@ -2219,6 +2227,7 @@ function buildGuide(res, pts) {
 
     /* ----- Vẽ sơ đồ trục ----- */
     function submit() {
+      setSelfDone(false);
       var fM = UNIT_M[momUnit()].f;
       var v = validate({ L: inL.value, moments: rows.map(function (r) { return { x: r.x, M: toBase(r.M, fM), sign: r.sign }; }) });
       errL.textContent = v.errors.L;
@@ -2397,6 +2406,7 @@ function buildGuide(res, pts) {
       function onChange() {
         self.values = readStudent(false).vals;
         self.checked = false;
+        setSelfDone(false);
         selfRows.forEach(function (row) { row.classList.remove("is-ok", "is-wrong"); row.querySelector(".self-result").innerHTML = ""; });
         selfMsg.textContent = "";
         selfMsg.className = "form-message";
@@ -2417,6 +2427,7 @@ function buildGuide(res, pts) {
         var d = diagnoseWithSections(curRes(), st.vals, curPts());
         self.wrong = d.map(function (r) { return !r.ok; });
         self.checked = true;
+        setSelfDone(d.every(function (r) { return r.ok; }));
         var good = 0;
         d.forEach(function (r, i) {
           selfRows[i].classList.toggle("is-ok", r.ok);
@@ -2442,6 +2453,7 @@ function buildGuide(res, pts) {
     }
 
     function startSelf() {
+      setSelfDone(false);
       self = { values: curRes().segments.map(function () { return null; }), wrong: [], checked: false };
       setMode("self");
       showSelf();

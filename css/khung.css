@@ -1319,3 +1319,35 @@ table.is-cards tfoot th {
   .footer-nav ul { gap: 0 12px; margin-bottom: 0; }
   .site-footer { padding: 8px 0 16px; }
 }
+
+/* D6 (rà soát lần 5): hỏi trước khi công cụ tính phụ làm hiện đáp số ở chế độ Tự làm */
+.reveal-ask {
+  margin: 8px 0 16px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--c-warn) 45%, var(--c-surface));
+  border-left: 4px solid var(--c-warn);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-warn) 7%, var(--c-surface));
+}
+
+.reveal-ask-t {
+  margin: 0 0 4px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.reveal-ask-d {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.reveal-ask-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reveal-ask-btns .btn {
+  min-height: 44px;
+}

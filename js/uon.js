@@ -1508,7 +1508,15 @@ function buildGuide(r) {
       msg.className = "form-message" + (kind ? " is-" + kind : "");
     }
 
+    // D6: đánh dấu đã tự làm đúng hết phản lực, Qy, Mx (khung.js mới mở công cụ Kiểm tra bền khi đang Tự làm)
+    function setSelfDone(v) {
+      var t = document.getElementById("uon-tool");
+      if (!t) return;
+      if (v) t.setAttribute("data-self-done", "1"); else t.removeAttribute("data-self-done");
+    }
+
     function markStale() {
+      setSelfDone(false);
       if (!current) return;
       current = null;
       if (ben.res) { ben.res = null; ben.mode = null; ben.step = 0; ben.wasRes = true; }
@@ -1583,6 +1591,7 @@ function buildGuide(r) {
     }
 
     function submit() {
+      setSelfDone(false);
       var v = validate({ L: inL.value, support: { type: supType.value, pin: inPin.value, roller: inRol.value },
         loads: rows.map(function (r) { return { kind: r.kind, x: r.x, x2: r.x2, val: r.val, dir: r.dir }; }) });
       document.getElementById("uon-err-L").textContent = v.errors.L;
@@ -1689,13 +1698,15 @@ function buildGuide(r) {
         "giá trị " + QY + " ở đầu và cuối mỗi đoạn và " + MX + " tại các điểm, rồi bấm Kiểm tra đáp án. Bí thì chọn <strong>Học từng bước</strong>.</p><div id=\"uon-self\"></div></div>";
       panel.hidden = false;
       selfStage = { k: 0, shown: false };
+      setSelfDone(false);
       render();
       if (window.LuyenTap) window.LuyenTap.render(document.getElementById("uon-self"), [selfExercise(current)], { prefix: "uonself",
         onCheck: function (ok, ex) {
           var k = selfRevealStage(ex.questions, ok, selfStage.k);
+          setSelfDone(selfStage.shown || ok.every(Boolean));
           if (k !== selfStage.k) { selfStage.k = k; render(); }
         },
-        onShow: function (open) { selfStage.shown = open; render(); } });
+        onShow: function (open) { selfStage.shown = open; setSelfDone(open); render(); } });
     }
 
     function textbookChips() {

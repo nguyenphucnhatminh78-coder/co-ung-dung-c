@@ -152,7 +152,7 @@
   });
 
   Array.prototype.forEach.call(main.querySelectorAll(".mode-opt"), function (o) {
-    o.addEventListener("click", function () { setLamMode(o.getAttribute("data-mode")); });
+    o.addEventListener("click", function () { closeAsk(false); setLamMode(o.getAttribute("data-mode")); });
   });
   Array.prototype.forEach.call(main.querySelectorAll("[data-click]"), function (b) {
     b.addEventListener("click", function () {
@@ -172,6 +172,82 @@
   function lamMode() {
     var on = main.querySelector(".mode-opt[aria-pressed=\"true\"]");
     return on ? on.getAttribute("data-mode") : "full";
+  }
+
+  /* ===== D6 (rà soát lần 5, ưu tiên 1): một trạng thái lộ đáp án chung cho cả chương =====
+   * Ở tab Làm bài, khi công tắc đang là Tự làm, công cụ tính phụ (ứng suất, bền, biến dạng; τ, góc xoắn; kiểm tra bền, chọn
+   * kích thước) cần biểu đồ nội lực nên sẽ làm hiện đáp số. Chỉ mở khi em đã làm đúng hết phần nội lực (công cụ gắn
+   * data-self-done="1") hoặc em chọn Xem giải. Ở lại Tự làm thì giữ nguyên số em đã nhập và hình đề. */
+  var HELPER = { nz: "nz-btn-stress", mz: "mz-btn-tau", uon: "uon-btn-ben" }[P];
+  var NEED = { nz: "biểu đồ N<sub>z</sub>", mz: "biểu đồ M<sub>z</sub>", uon: "phản lực, Q<sub>y</sub> và M<sub>x</sub>" }[P];
+  var askBypass = false;
+  function selfLocked() {
+    var t = tool();
+    return current === "lam" && lamMode() === "self" && !(t && t.getAttribute("data-self-done") === "1");
+  }
+  function closeAsk(focusBack) {
+    var a = $("reveal-ask");
+    if (!a) return;
+    var back = a._from;
+    a.parentNode.removeChild(a);
+    if (focusBack && back && back.focus) back.focus();
+  }
+  function openAsk(from) {
+    closeAsk(false);
+    var a = document.createElement("div");
+    a.id = "reveal-ask";
+    a.className = "reveal-ask";
+    a.setAttribute("role", "alertdialog");
+    a.setAttribute("aria-labelledby", "reveal-ask-t");
+    a.setAttribute("aria-describedby", "reveal-ask-d");
+    a.innerHTML = "<p class=\"reveal-ask-t\" id=\"reveal-ask-t\">Phần này cần sử dụng kết quả nội lực. Em muốn tiếp tục tự làm hay xem lời giải?</p>" +
+      "<p class=\"reveal-ask-d\" id=\"reveal-ask-d\">Em làm đúng hết " + NEED + " ở phần Tự làm rồi bấm Kiểm tra thì phần này tự mở, không cần xem giải.</p>" +
+      "<div class=\"reveal-ask-btns\"><button type=\"button\" class=\"btn\" data-a=\"stay\">Tiếp tục tự làm</button>" +
+      "<button type=\"button\" class=\"btn btn-outline\" data-a=\"show\">Xem giải</button></div>";
+    a._from = from;
+    var host = from.closest(".lam-next") || from.closest(".builder-actions") || from.parentNode;
+    host.parentNode.insertBefore(a, host.nextSibling);
+    a.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); closeAsk(true); } });
+    a.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-a]") : null;
+      if (!b) return;
+      if (b.getAttribute("data-a") === "stay") { closeAsk(true); return; }
+      closeAsk(false);
+      // Xem giải: chuyển cả chương sang Xem giải rồi mới mở công cụ em vừa chọn
+      setLamMode("full");
+      askBypass = true;
+      try { click(HELPER); } finally { askBypass = false; }
+      var pn = $(P + "-panel");
+      if (pn && pn.scrollIntoView) pn.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    var stay = a.querySelector("[data-a=stay]");
+    if (stay) stay.focus({ preventScroll: true });
+    if (a.scrollIntoView) a.scrollIntoView({ block: "nearest" });
+  }
+  if (HELPER) {
+    main.addEventListener("click", function (e) {
+      if (askBypass || !selfLocked()) return;
+      var b = e.target.closest ? e.target.closest("#" + HELPER + ", [data-click=\"" + HELPER + "\"], [data-go=\"" + HELPER + "\"]") : null;
+      if (!b) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openAsk(b);
+    }, true);
+  }
+  // Công tắc luôn theo đúng trạng thái của công cụ: bấm "Xem đáp án" trong phần Tự làm là chuyển sang Xem giải
+  function watchModeButtons() {
+    if (TINH || typeof MutationObserver === "undefined") return;
+    var bf = $(P + "-btn-full"), bs = $(P + "-btn-self");
+    if (!bf || !bs) return;
+    new MutationObserver(function () {
+      if (current !== "lam") return;
+      var m = pressed(P + "-btn-full") ? "full" : pressed(P + "-btn-self") ? "self" : null;
+      if (!m || m === lamMode()) return;
+      Array.prototype.forEach.call(main.querySelectorAll(".mode-opt"), function (o) {
+        o.setAttribute("aria-pressed", String(o.getAttribute("data-mode") === m));
+      });
+      closeAsk(false);
+    }).observe(bf, { attributes: true, attributeFilter: ["aria-pressed"] });
   }
 
   /* ===== TĨNH HỌC: 5 thẻ nhận dạng bài toán ở tab Học =====
@@ -497,6 +573,7 @@
       buildPicker();
       initTinhCards();
       watchFull();
+      watchModeButtons();
       if (!TINH) buildPath();
       show(name);
       if (h && h !== "#lam-bai" && h !== "#tra-cuu" && !/^#tu-tao/.test(h)) {
