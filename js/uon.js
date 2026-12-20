@@ -1208,7 +1208,7 @@ function buildGuide(r) {
        * ghi hai đầu; M ghi tại các điểm và cực trị. Mỗi nhãn thử vài chỗ (xa trục dần, lệch ngang), chọn chỗ không
        * chồng nhãn khác, chấm tiết diện nguy hiểm, tên biểu đồ; nhãn phải dời xa thì có đường dẫn về điểm của nó. */
       var labBox = [], placed = [], vals = [];
-      var VPX = 12.5;
+      var VPX = 14;   // D6: trị số trên biểu đồ 14 px (rà soát lần 5: số nhỏ hơn rõ so với chữ của thẻ)
       var vW = function (str) { return (window.TikzVe && window.TikzVe.measure ? window.TikzVe.measure(str, VPX) : String(str).length * 7) + 2; };
       var reqs = [];
       var addReq = function (x, v, anchor, cls) {
@@ -1242,15 +1242,17 @@ function buildGuide(r) {
         r.segments.forEach(function (sg) { if (sg.zero) addReq(X(sg.zero.x), sg.zero.M, "middle", " uon-val-ext"); });
       }
       // Vật cản: tên biểu đồ, chấm tiết diện nguy hiểm
-      labBox.push([4, 8 + vW(kind === "Q" ? "Qy (kN)" : "Mx (kN·m)"), y0 - 20, y0 - 3]);
+      labBox.push([0, 16 + vW(kind === "Q" ? "Qy (kN)" : "Mx (kN·m)") * 1.2, y0 - 22, y0 - 1]);   // D6: hộp tên biểu đồ rộng hơn (chữ KaTeX rộng hơn ước lượng)
       // Chấm tiết diện nguy hiểm: chừa phía trên/dưới sát chấm cho chính giá trị của nó
       if (kind === "M") r.MmaxAt.forEach(function (w) { labBox.push([X(w.x) - 6, X(w.seg ? w.x2 : w.x) + 6, Y(w.M) - 2, Y(w.M) + 2]); });
+      // D6: chấm đỏ bán kính 5: trị số của chính điểm đó đặt cách chấm thêm vài px, không chạm chấm
+      var dotGap = function (q) { return kind === "M" && r.MmaxAt.some(function (w) { return Math.abs(X(w.x) - q.x) < 8 && near(w.M, q.v); }) ? 5 : 0; };
       reqs.sort(function (p1, p2) { return Math.abs(p2.v) - Math.abs(p1.v); });
       reqs.forEach(function (q) {
         var str = fmt(q.v), w = vW(str), side = q.v > 0 ? -1 : 1, py = Y(q.v);
         var bx = function (x, yb, an) {
           var l = an === "end" ? x - w : an === "start" ? x : x - w / 2;
-          return [l, l + w, yb - 11, yb + 3];
+          return [l, l + w, yb - 12, yb + 3];
         };
         var clampX = function (x, an) {
           var b1 = bx(x, 0, an);
@@ -1258,7 +1260,7 @@ function buildGuide(r) {
         };
         var cands = [];
         for (var k = 0; k < 6; k++) {
-          var yb = py + (side < 0 ? -5 - 14 * k : 13 + 14 * k);
+          var yb = py + (side < 0 ? -5 - dotGap(q) - 16 * k : 14 + dotGap(q) + 16 * k);
           cands.push([q.x, yb, q.anchor, k]);
           if (q.anchor === "middle") { cands.push([q.x - 3, yb, "end", k + 0.5], [q.x + 3, yb, "start", k + 0.5]); }
           else cands.push([q.x + (q.anchor === "start" ? -1 : 1) * (w + 6), yb, q.anchor, k + 0.5]);
