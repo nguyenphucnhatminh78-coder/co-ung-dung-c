@@ -373,10 +373,16 @@ Trình tự mỗi bước, giữ như các phiên trước:
 - Bảng đối chiếu hai công thức mới áp dụng cho kiểm tra bền; dòng "Tham khảo" của chọn kích thước vẫn là một dòng chữ.
 - Thẻ "Em trả lời bằng" ở trang chủ nói chương trả lời câu hỏi bằng gì; chưa có ô "Trả lời câu hỏi của chương" ở cuối mỗi chương (cần giảng viên duyệt nội dung).
 
-## 13. Khung trang mới (nhánh `khung-moi`, 20/12/2026, đang chờ duyệt)
+## 13. Khung trang mới (nhánh `khung-moi`, 20/12/2026, chưa lên main)
 
-- Vòng E đã lên `main` (c4299a6) ngày 20/12. Nhánh `khung-moi` tách từ đó; **không đẩy lên main**.
-- Đã làm: trang Uốn theo khung 3 tab (docs/05 mục "Khung mới"), trang `bang-dau.html`, sửa menu điện thoại và thanh mục lục (mọi trang).
-- Đo ở 390 px: tab Học cao 1,7 màn hình; hình đầu tiên bắt đầu ở 398 px; chỗ bấm trong tab: Học 5, Làm bài 10, Tra cứu 7 (thấy trên màn hình kể cả thanh đầu trang: 10, 10, 6); không chữ dưới 14 px ngoài hình và chỉ số công thức; không nút thấp hơn 44 px; không cuộn ngang; không lỗi console; kiểm thử đạt; đáp số 39 bài không đổi.
-- Chưa làm (chờ duyệt Uốn): Tĩnh học, Kéo – nén, Xoắn theo khung; trang chủ ("Học tiếp", 4 thẻ có thanh tiến độ, nút Bảng dấu, bỏ hình dầm; bỏ bảng dấu khỏi trang chủ).
-- Giới hạn còn lại: chữ trên hình vẽ (SVG) theo bề rộng hình, ở 390 px có chữ khoảng 11–12 px; phản lực trên hình vẽ màu đỏ theo kiểu tập bài giảng, trong khi yêu cầu mới là đỏ chỉ dùng cho (−); câu khởi động của Uốn có câu dài hơn 2 dòng trên điện thoại.
+- Vòng E đã lên `main` (c4299a6) ngày 20/12. Nhánh `khung-moi` tách từ đó; **không đẩy lên main** khi giảng viên chưa đồng ý.
+- 20/12: giảng viên duyệt trang Uốn; đã áp khung 3 tab cho Tĩnh học, Kéo – nén, Xoắn và làm lại trang chủ (docs/05 mục "Khung mới"). Có trang `bang-dau.html` dùng chung; sửa menu điện thoại và thanh mục lục.
+- Không đổi: hàm tính, đáp số (so 39 bài với main: 0 khác), đề bài tập, hình SVG, nội dung lý thuyết (chỉ chuyển sang tab Tra cứu và gập sẵn). Có thêm chữ hướng dẫn: dòng quy tắc và câu hỏi khái niệm cho từng thẻ học.
+- Đo ở 390 px khi mới mở (tab Học): Tĩnh học 2,2 màn hình (trước 8,3), Kéo – nén 2,1 (trước 8,7), Xoắn 2,1 (trước 9,6), Uốn 1,7 (trước 9), trang chủ 1,6 (trước 5,5). Chỗ bấm thấy trên màn hình mỗi tab ≤ 13 (kể cả thanh đầu trang); không chữ dưới 14 px ngoài hình và chỉ số công thức; không nút thấp hơn 44 px; không cuộn ngang; không lỗi console; 3 bộ kiểm thử đạt; html-validate, stylelint sạch.
+- Ảnh trước/sau 390 và 1366 px: nhánh `claude/web-tham-my-ygzx7y-anh`, thư mục `khung`.
+- Giới hạn còn lại:
+  - Màu trên hình chưa đổi: phản lực vẽ đỏ theo kiểu tập bài giảng, lực tập trung xanh dương cả khi là lực nén; yêu cầu mới là xanh = (+), đỏ = (−). Chờ giảng viên chọn màu.
+  - Chữ trên hình (SVG) co theo bề rộng hình, ở 390 px khoảng 11–12 px.
+  - Tab Làm bài khi mở lời giải đầy đủ còn dài (Tĩnh học khoảng 5,7 màn hình ở 390 px) vì lời giải có nhiều bước.
+  - Câu khởi động của Uốn và một số giải thích trong lời giải dài hơn 2 dòng trên điện thoại.
+  - Tiến độ trên trang chủ chỉ đếm bài tự luyện đã kiểm tra; số thẻ đã học ở tab Học chưa được lưu.

@@ -1126,6 +1126,52 @@
     };
   }
 
+  /* Khung mới (khung-moi): mỗi bước "Học từng bước" là một thẻ: một quy tắc ngắn, một câu hỏi bấm chọn.
+   * Bước nào đã có câu hỏi dự đoán theo số liệu (predictSeg) thì dùng câu đó; bước còn lại dùng câu hỏi khái niệm dưới đây.
+   * Chỉ là chữ hướng dẫn; không đổi lời giải hay số liệu của bước. */
+  function stepCard(no, sub) {
+    var C = {
+      1: { rule: "Vẽ " + NZ + " từ đầu tự do đến ngàm.",
+        q: "Biểu đồ " + NZ + " bắt đầu vẽ từ đâu?", opts: [{ t: "Đầu tự do", ok: true }, { t: "Ngàm" }, { t: "Giữa thanh" }],
+        why: "Ở ngàm có phản lực chưa biết.",
+        hints: ["Bắt đầu ở chỗ đã biết " + NZ + ".", "Ở đầu tự do không có lực nào: " + NZ + " = 0.", "Đáp án: đầu tự do."] },
+      2: { rule: "Điểm đặt lực và chỗ đổi tiết diện chia thanh thành các đoạn.",
+        q: "Điểm nào là ranh giới giữa hai đoạn?", opts: [{ t: "Điểm đặt lực hoặc chỗ đổi tiết diện", ok: true }, { t: "Trung điểm của thanh" }, { t: "Chỉ có ngàm" }],
+        why: "Trên mỗi đoạn, " + NZ + " và F không đổi.",
+        hints: ["Mỗi đoạn có " + NZ + " và F không đổi.", NZ + " đổi tại lực; F đổi tại chỗ đổi tiết diện.", "Đáp án: điểm đặt lực hoặc chỗ đổi tiết diện."] },
+      3: { rule: "Tại đầu tự do, " + NZ + " = 0.",
+        q: "Tại đầu tự do, " + NZ + " bằng bao nhiêu?", opts: [{ t: "0", ok: true }, { t: "Bằng lực lớn nhất" }, { t: "Bằng phản lực ở ngàm" }],
+        why: "Biểu đồ khởi đầu tại trục.",
+        hints: ["Chưa gặp lực nào thì chưa có nội lực.", "Biểu đồ luôn khởi đầu tại trục.", "Đáp án: 0."] },
+      4: { rule: "Gặp lực tập trung: " + NZ + " nhảy, độ lớn bằng trị số lực.",
+        q: "Gặp một lực tập trung, " + NZ + " nhảy một lượng bằng gì?", opts: [{ t: "Trị số của lực đó", ok: true }, { t: "Nửa trị số lực" }, { t: "Không nhảy" }],
+        why: "Lực kéo nhảy (+), lực nén nhảy (−).",
+        hints: ["Bước nhảy xảy ra ngay tại điểm đặt lực.", "Độ lớn bước nhảy không bị chia đôi.", "Đáp án: trị số của lực đó."] },
+      5: { rule: "Đoạn không có lực: " + NZ + " không đổi. " + NZ + " &gt; 0 kéo, &lt; 0 nén.",
+        q: "Trên đoạn không có lực, " + NZ + " thế nào?", opts: [{ t: "Không đổi", ok: true }, { t: "Tăng dần" }, { t: "Giảm về 0" }],
+        why: "Biểu đồ là đoạn song song với trục.",
+        hints: [NZ + " chỉ đổi khi gặp lực.", "Đoạn này không có lực nào.", "Đáp án: không đổi."] },
+      6: { rule: "Mỗi lực mới: nhảy thêm, rồi giữ không đổi tới lực sau.",
+        q: "Sau lực cuối cùng, " + NZ + " thế nào tới ngàm?", opts: [{ t: "Giữ không đổi", ok: true }, { t: "Về 0 ngay" }, { t: "Tăng dần" }],
+        why: "Không còn lực nào nên không nhảy nữa.",
+        hints: [NZ + " chỉ đổi khi gặp lực.", "Phía sau lực cuối không còn lực nào.", "Đáp án: giữ không đổi."] },
+      7: { rule: "Tại ngàm, phản lực đưa biểu đồ trở về trục.",
+        q: "Biểu đồ " + NZ + " kết thúc ở đâu?", opts: [{ t: "Trở về trục", ok: true }, { t: "Ở giá trị lớn nhất" }, { t: "Tùy từng bài" }],
+        why: "Khởi đầu tại trục thì kết thúc tại trục.",
+        hints: ["Ở ngàm có phản lực.", "Phản lực bằng |" + NZ + "| đoạn cuối.", "Đáp án: trở về trục."] },
+      8: { rule: NZ + " &gt; 0: đoạn chịu kéo. " + NZ + " &lt; 0: đoạn chịu nén.",
+        q: "Đoạn có " + NZ + " âm thì chịu gì?", opts: [{ t: "Nén", ok: true }, { t: "Kéo" }, { t: "Không chịu lực" }],
+        why: "Âm là nén, thanh co lại.",
+        hints: ["Nhìn dấu của " + NZ + ".", "Dương là kéo.", "Đáp án: nén."] }
+    };
+    var c = C[no];
+    if (!c) return null;
+    if (no === 6 && sub) c.rule = "Gặp lực tiếp theo: nhảy thêm, rồi giữ không đổi.";
+    return { rule: c.rule, ask: { q: c.q, hints: c.hints, opts: c.opts.map(function (o) {
+      return { t: o.t, ok: !!o.ok, fb: o.ok ? "Đúng. " + c.why : "Chưa đúng. Đọc lại quy tắc rồi chọn lại." };
+    }) } };
+  }
+
   function buildGuide(res, pts) {
     pts = pts || specialPoints(res, []);
     var steps = [];
@@ -1680,11 +1726,15 @@
     function showGuide() {
       var st = guide.steps[guide.i];
       var counter = "Bước " + st.no + " / 8" + (st.sub ? " · lực tiếp theo " + st.sub + "/" + st.subTotal : "");
+      // Khung mới: thẻ có một quy tắc và một câu hỏi; làm đúng mới mở thẻ kế (các trang khác giữ cách cũ)
+      var card = document.querySelector(".khung") && window.Predict ? stepCard(st.no, st.sub) : null;
+      var ask = st.ask || (card ? card.ask : null);
       panel.innerHTML =
         "<div class=\"solution-block guide-block\">" +
         "<div class=\"progress\" aria-hidden=\"true\"><div class=\"progress-bar\" style=\"width:" + Math.round((guide.i + 1) / guide.steps.length * 100) + "%\"></div></div>" +
         "<div class=\"guide-step\" aria-live=\"polite\"><h3>Bước " + st.no + ". " + st.title + "</h3>" +
-        (st.ask ? window.Predict.html(st.ask, "nz-pd") + "<div class=\"predict-reveal\"" + (guide.seen[guide.i] ? "" : " hidden") + ">" + st.html + "</div>" : st.html) + "</div>" +
+        (card ? "<p class=\"step-rule\">" + card.rule + "</p>" : "") +
+        (ask ? window.Predict.html(ask, "nz-pd") + "<div class=\"predict-reveal\"" + (guide.seen[guide.i] ? "" : " hidden") + ">" + st.html + "</div>" : st.html) + "</div>" +
         "<div class=\"step-controls\"><button type=\"button\" class=\"btn btn-outline\" id=\"nz-g-prev\"" + (guide.i === 0 ? " disabled" : "") + ">← Trước</button>" +
         "<span class=\"step-counter\">" + counter + "</span>" +
         "<button type=\"button\" class=\"btn\" id=\"nz-g-next\">" + (guide.i === guide.steps.length - 1 ? "Làm lại ↺" : "Tiếp →") + "</button></div>" +
@@ -1692,7 +1742,12 @@
         (guide.i === guide.steps.length - 1 ? "<p class=\"guide-next\">Đã vẽ xong biểu đồ. Phần tiếp theo: <button type=\"button\" class=\"btn btn-outline btn-small\" data-go=\"nz-btn-stress\"><span>Ứng suất · Bền · Biến dạng →</span></button></p>" : "") +
         "</div>";
       panel.hidden = false;
-      if (st.ask) window.Predict.bind(panel.querySelector(".predict"), st.ask, guide.seen[guide.i], function () { if (!guide.seen[guide.i]) { guide.seen[guide.i] = true; render(); } });
+      var nextB = document.getElementById("nz-g-next");
+      if (card && !guide.seen[guide.i]) nextB.disabled = true;
+      if (ask) window.Predict.bind(panel.querySelector(".predict"), ask, guide.seen[guide.i], function () {
+        if (!guide.seen[guide.i]) { guide.seen[guide.i] = true; render(); }
+        nextB.disabled = false;
+      }, card ? { noSkip: true } : undefined);
       document.getElementById("nz-g-prev").addEventListener("click", function () {
         guide.i = Math.max(0, guide.i - 1);
         render();
@@ -1930,14 +1985,23 @@
       ];
     }
 
-    function showStress() {
-      panel.innerHTML =
-        "<div class=\"solution-block\"><h3>Tính ứng suất từng đoạn</h3>" +
-        "<div class=\"tb-examples\"><p class=\"tb-examples-title\">Thử nhanh với ví dụ của giáo trình</p><div class=\"tb-examples-list\">" +
+    // Ví dụ giáo trình: khung mới dùng một ô chọn (ít chỗ bấm trên điện thoại); trang khác giữ hàng nút
+    function tbPicker() {
+      if (document.querySelector(".khung")) {
+        return "<div class=\"tb-pick\"><label for=\"nz-tb-pick\">Chọn ví dụ giáo trình</label><select id=\"nz-tb-pick\"><option value=\"\">— Chọn để điền sẵn đề —</option>" +
+          TEXTBOOK.map(function (ex, i) { return "<option value=\"" + i + "\">" + ex.label + " · " + ex.note.replace(/<[^>]+>/g, "") + "</option>"; }).join("") + "</select></div>";
+      }
+      return "<div class=\"tb-examples\"><p class=\"tb-examples-title\">Thử nhanh với ví dụ của giáo trình</p><div class=\"tb-examples-list\">" +
         TEXTBOOK.map(function (ex, i) {
           return "<button type=\"button\" class=\"tb-chip\" data-ex=\"" + i + "\"><strong>" + ex.label + "</strong><span>" + ex.note + "</span></button>";
         }).join("") +
-        "</div><p class=\"field-note\">Bấm một ví dụ: website tự điền lực, diện tích F và E theo đề rồi tính ngay. Dữ liệu đang nhập sẽ được thay bằng đề của ví dụ.</p></div>" +
+        "</div><p class=\"field-note\">Bấm một ví dụ: website tự điền lực, diện tích F và E theo đề rồi tính ngay. Dữ liệu đang nhập sẽ được thay bằng đề của ví dụ.</p></div>";
+    }
+
+    function showStress() {
+      panel.innerHTML =
+        "<div class=\"solution-block\"><h3>Tính ứng suất từng đoạn</h3>" +
+        tbPicker() +
         "<p class=\"unit-line\">Đơn vị: " + NZ + " (kN) · F (cm²) → " + SIG + " (kN/cm²) · Công thức: " + SIG + " = " + NZ + " / F</p>" +
         "<div class=\"field f0-field\"><label for=\"nz-F0\">F ban đầu của thanh (cm²)</label>" +
         "<input id=\"nz-F0\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-F0-err\">" +
@@ -1983,6 +2047,8 @@
       panel.querySelectorAll(".tb-chip").forEach(function (b) {
         b.addEventListener("click", function () { loadTextbook(TEXTBOOK[Number(b.getAttribute("data-ex"))]); });
       });
+      var tbSel = document.getElementById("nz-tb-pick");
+      if (tbSel) tbSel.addEventListener("change", function () { if (tbSel.value !== "") loadTextbook(TEXTBOOK[Number(tbSel.value)]); });
 
       var F0in = document.getElementById("nz-F0");
       var secBox = document.getElementById("nz-sections");

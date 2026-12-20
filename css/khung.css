@@ -337,3 +337,137 @@
     max-height: calc(100vh - 220px);
   }
 }
+
+/* Tĩnh học: nút Giải phóng liên kết vẫn hiện dưới hình (khái niệm chính của chương) */
+.khung .builder-figure > .builder-actions.keep {
+  display: flex;
+}
+
+/* Tĩnh học, công tắc Tự làm: ẩn hệ phương trình viết sẵn, lời giải mở từng bước */
+.khung .solution.is-self > .solution-block:first-child {
+  display: none;
+}
+
+.tra-scope {
+  margin: 16px 0 0;
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+}
+
+/* ===== Trang chủ khung mới: Học tiếp, 4 thẻ chương có thanh tiến độ, nút Bảng dấu ===== */
+.home-top {
+  padding: 24px 0 8px;
+}
+
+.home-top h1 {
+  margin: 0;
+  color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
+}
+
+.home-sub {
+  margin: 4px 0 16px;
+  color: var(--c-muted);
+}
+
+.home-next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  max-width: 560px;
+  min-height: 64px;
+  padding: 12px 16px;
+  text-align: left;
+}
+
+.home-next-label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.home-next-ch {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.home-note {
+  margin: 8px 0 0;
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+}
+
+.home-list {
+  padding: 8px 0 40px;
+}
+
+.home-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-card-link {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  min-height: 44px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  text-decoration: none;
+}
+
+.home-card-link:hover {
+  border-color: var(--c-primary);
+}
+
+.home-card-link:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.home-card-num {
+  color: var(--c-navy);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.home-card-name {
+  color: var(--c-primary);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.home-card-q {
+  font-size: var(--fs-md);
+}
+
+.home-progress {
+  display: block;
+  height: 8px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--border);
+}
+
+.home-progress-bar {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--c-primary);
+}
+
+.home-card-meta {
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+}

@@ -1325,7 +1325,9 @@
       }).join("");
       shownSteps = 1;
       folded = 0;
-      if (startAtSolve && sol.firstSolveStep > 0) {
+      // Khung mới: 5 bước nhận dạng đã học ở tab Học, nên lời giải ở tab Làm bài gập sẵn các bước này
+      var khung = !!document.querySelector(".khung");
+      if ((startAtSolve || khung) && sol.firstSolveStep > 0) {
         // Rà soát lần 4: "Giải tiếp ví dụ này" đưa người học tới bước "Đếm số ẩn", vẫn mở lại được các bước trước
         folded = sol.firstSolveStep;
         shownSteps = sol.firstSolveStep + 1;
@@ -1338,7 +1340,7 @@
           fb.addEventListener("click", function () { folded = 0; updateStepButtons(); });
           stepList.parentNode.insertBefore(fb, stepList);
         }
-        fb.textContent = "Xem lại " + sol.firstSolveStep + " bước nhận dạng (đã làm ở trên)";
+        fb.textContent = "Xem lại " + sol.firstSolveStep + " bước nhận dạng" + (khung ? "" : " (đã làm ở trên)");
       }
       startAtSolve = false;
       updateStepButtons();
@@ -1572,7 +1574,13 @@
     fill(EXAMPLE);
     lastW = svgWidth();
     // Mở một bộ số vào công cụ và vẽ (dùng cho kiểm thử hình vẽ, giống window.UonTool)
-    window.TinhTool = { load: function (p) { fill(JSON.parse(JSON.stringify(p))); return submit(); } };
+    window.TinhTool = { load: function (p) { fill(JSON.parse(JSON.stringify(p))); return submit(); },
+      // Khung mới: "Tự làm" mở lời giải từng bước một, "Xem giải" mở hết (chỉ đổi số bước đang hiện)
+      steps: function (all) {
+        if (!current || !svg.classList.contains("released")) return;
+        shownSteps = all ? stepList.children.length : Math.max(1, folded + 1);
+        updateStepButtons();
+      } };
   }
 
   if (typeof module !== "undefined" && module.exports) {
