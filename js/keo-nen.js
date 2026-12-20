@@ -2401,7 +2401,10 @@ function buildGuide(res, pts) {
       if (!current) return;
       var gRes = nzRes();
       // atFree: có lực đặt ngay tại đầu tự do (thẻ bước 3 hỏi đúng tình huống này)
-      guide = { steps: buildGuide(gRes, currentPoints()), i: 0, seen: {}, atFree: !!(gRes.jumps[0] && gRes.jumps[0].x < 1e-9) };
+      // Hiệu chỉnh 20/12 (mục X.2): cùng một đề thì quay lại đúng bước đang học, giữ các câu đã trả lời
+      if (!guide || guide.src !== current) {
+        guide = { steps: buildGuide(gRes, currentPoints()), i: 0, seen: {}, atFree: !!(gRes.jumps[0] && gRes.jumps[0].x < 1e-9), src: current };
+      }
       setMode("guide");
       showGuide();
     });

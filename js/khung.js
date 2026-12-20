@@ -69,8 +69,39 @@
     if (!pressed(P + (m === "self" ? "-btn-self" : "-btn-full"))) setLamMode(m);
   }
 
+  /* Hiệu chỉnh 20/12 (mục X.2): Tự làm dùng chung công cụ với tab Học, nên khi chuyển tab bài em đang làm dở bị dựng lại.
+   * Chụp lại ô em đã nhập trước khi rời tab Làm bài, rồi điền lại khi quay về nếu đề không đổi (so theo dữ kiện của đề). */
+  var selfSnap = null;
+  function formKey() {
+    var f = $(TINH ? "beam-form" : P + "-form");
+    return f ? Array.prototype.map.call(f.querySelectorAll("input, select"), function (x) { return x.value; }).join("|") : "";
+  }
+  function selfFields() { var pn = $(P + "-panel"); return pn ? Array.prototype.slice.call(pn.querySelectorAll("input, select")) : []; }
+  function snapSelf() {
+    if (TINH || current !== "lam" || lamMode() !== "self") return;
+    var pn = $(P + "-panel");
+    selfSnap = { key: formKey(), vals: selfFields().map(function (x) { return x.value; }),
+      checked: !!(pn && pn.querySelector(".lt-q.is-ok, .lt-q.is-wrong, .self-row.is-ok, .self-row.is-wrong, [class*=is-ok], [class*=is-wrong]")) };
+  }
+  function restoreSelf() {
+    var snap = selfSnap;
+    selfSnap = null;
+    if (!snap || snap.key !== formKey() || lamMode() !== "self") return;
+    var els = selfFields();
+    if (els.length !== snap.vals.length) return;
+    els.forEach(function (x, i) {
+      if (x.value === snap.vals[i]) return;
+      x.value = snap.vals[i];
+      x.dispatchEvent(new Event("input", { bubbles: true }));
+      x.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    // Đã bấm Kiểm tra trước khi rời tab: chấm lại để giữ dấu đúng/sai (hình Tự làm hiện lại đúng phần đã đạt)
+    if (snap.checked) { var chk = $(P + "-panel").querySelector(".lt-check, #" + P + "-check"); if (chk) chk.click(); }
+  }
+
   function show(name, focus) {
     if (name === current) return;
+    snapSelf();
     current = name;
     tabs.forEach(function (t) {
       var on = t.id === "tab-" + name + "-btn";
@@ -83,7 +114,7 @@
     var slot = $("slot-" + name), tl = tool();
     if (slot && tl && tl.parentNode !== slot) slot.appendChild(tl);
     if (name === "hoc") startHoc();
-    if (name === "lam") startLam();
+    if (name === "lam") { startLam(); restoreSelf(); }
     if (history.replaceState) history.replaceState(null, "", location.pathname + location.search + HASH[name]);
   }
 

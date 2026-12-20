@@ -3028,7 +3028,10 @@ function buildGuide(res, pts) {
       if (!current) return;
       var gRes = curRes();
       // atFree: có mômen đặt ngay tại đầu trái (thẻ bước 4 hỏi đúng tình huống này)
-      guide = { steps: buildGuide(gRes, curPts()), i: 0, seen: {}, atFree: !!(gRes.jumps[0] && gRes.jumps[0].x < 1e-9) };
+      // Hiệu chỉnh 20/12 (mục X.2): cùng một đề thì quay lại đúng bước đang học, giữ các câu đã trả lời
+      if (!guide || guide.src !== current) {
+        guide = { steps: buildGuide(gRes, curPts()), i: 0, seen: {}, atFree: !!(gRes.jumps[0] && gRes.jumps[0].x < 1e-9), src: current };
+      }
       setMode("guide");
       showGuide();
     });

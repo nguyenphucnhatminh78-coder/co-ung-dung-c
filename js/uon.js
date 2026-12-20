@@ -1775,6 +1775,8 @@ function buildGuide(r) {
             "<button type=\"button\" class=\"btn btn-small\" id=\"uon-warm-go\">Kiểm tra</button></div><p class=\"warmup-msg\" id=\"uon-warm-res\" role=\"status\"></p>";
           var inp = document.getElementById("uon-warm-in"), res = document.getElementById("uon-warm-res");
           inp.focus();
+          // Hiệu chỉnh 20/12 (mục X.1): sửa số đã nhập thì xóa ngay kết luận cũ (không giữ dòng xanh của số trước)
+          inp.addEventListener("input", function () { res.textContent = ""; res.className = "warmup-msg"; });
           function check() {
             var v = window.LuyenTap ? window.LuyenTap.parseNum(inp.value) : parseNum(inp.value);
             if (isNaN(v)) { res.textContent = "Hãy nhập một số (ví dụ 10)."; res.className = "warmup-msg is-bad"; return; }
@@ -1814,7 +1816,12 @@ function buildGuide(r) {
     });
 
     btnFull.addEventListener("click", function () { if (current) { setMode("full"); showFull(); } });
-    btnGuide.addEventListener("click", function () { if (current) { guide = { steps: buildGuide(current), i: 0 }; setMode("guide"); showGuide(); } });
+    btnGuide.addEventListener("click", function () {
+      if (!current) return;
+      // Hiệu chỉnh 20/12 (mục X.2): cùng một đề thì quay lại đúng bước đang học (chuyển tab rồi quay lại không về bước 1)
+      if (!guide || guide.src !== current) guide = { steps: buildGuide(current), i: 0, src: current };
+      setMode("guide"); showGuide();
+    });
     btnSelf.addEventListener("click", function () { if (current) { setMode("self"); showSelf(); } });
     btnBen.addEventListener("click", function () { if (current) { setMode("ben"); showBen(); } });
 
