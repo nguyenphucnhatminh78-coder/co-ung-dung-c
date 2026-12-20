@@ -662,8 +662,9 @@
     /* ----- Nhãn lực (bên phải thanh), tên điểm (bên trái), kích thước (ngoài cùng bên trái) ----- */
     var loadLabs = arrows.map(function (a) {
       var t1 = a.f.name + " = " + fmt(a.f.P) + " kN";
-      // Hình đề bài tập (view.noSign) không ghi kéo/nén: sinh viên tự đọc dấu theo chiều mũi tên
-      var t2 = view.noSign ? "" : a.f.sign > 0 ? "Kéo (+)" : "Nén (−)";
+      // Hình đề bài tập (view.noSign) không ghi dấu: sinh viên tự đọc dấu theo chiều mũi tên.
+      // D6 (rà soát lần 5): cạnh ngoại lực ghi bước nhảy của Nz, không ghi "Kéo"/"Nén" (hai chữ này dành cho nội lực của đoạn)
+      var t2 = view.noSign ? "" : "Bước nhảy " + (a.f.sign > 0 ? "+" : "−") + fmt(a.f.P) + " kN";
       return { a: a, t1: t1, t2: t2, w: Math.max(textWidth(t1, F_MAIN), t2 ? textWidth(t2, F_SMALL) : 0), h: t2 ? 35 : 18, c: a.py + a.len / 2 };
     });
     spreadV(loadLabs, top + 2, Y0 + Math.max(bottomExt, 0) + 6, 4);

@@ -1434,3 +1434,39 @@ table.is-cards tfoot th {
   border-top: 1px solid color-mix(in srgb, var(--c-warn) 30%, var(--c-surface));
   color: var(--muted);
 }
+
+/* D6: hình hướng nhìn khi xét dấu Mz (Tra cứu Xoắn, Bảng dấu) */
+.eye-wrap {
+  max-width: 420px;
+  margin: 16px 0 0;
+}
+
+.eye-fig {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--c-ink);
+}
+
+.eye-lab {
+  fill: var(--c-ink);
+  font-size: 16px;
+}
+
+.eye-strong {
+  font-weight: 700;
+}
+
+.eye-mom {
+  stroke: var(--c-moment);
+}
+
+.eye-mom-fill {
+  fill: var(--c-moment);
+}
+
+.eye-wrap figcaption {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
