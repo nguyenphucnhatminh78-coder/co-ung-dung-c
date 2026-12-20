@@ -390,12 +390,12 @@
       var khung = !!document.querySelector(".khung");
       bar.innerHTML = (khung ? "<p class=\"try-bar-text\">Muốn thử với số liệu khác?</p>"
         : "<p class=\"try-bar-text\"><strong>Bài mở đầu.</strong> Nhìn hình, rồi làm từng bước ở phần hướng dẫn.</p>") +
-        "<button type=\"button\" class=\"btn btn-outline btn-small try-edit\" aria-expanded=\"false\">" + (khung ? "Đổi số liệu" : "Đổi dữ kiện") + "</button>";
+        "<button type=\"button\" class=\"btn btn-outline btn-small try-edit\" aria-expanded=\"false\">" + (khung ? "Tự tạo bài toán" : "Đổi dữ kiện") + "</button>";
       builder.parentNode.insertBefore(bar, builder);
       bar.querySelector(".try-edit").addEventListener("click", function () {
         var open = builder.classList.toggle("is-try");
         this.setAttribute("aria-expanded", String(!open));
-        this.textContent = open ? (khung ? "Đổi số liệu" : "Đổi dữ kiện") : (khung ? "Gập số liệu" : "Gập phần nhập dữ kiện");
+        this.textContent = open ? (khung ? "Tự tạo bài toán" : "Đổi dữ kiện") : (khung ? "Gập phần tự tạo" : "Gập phần nhập dữ kiện");
       });
     }
     builder.classList.toggle("is-try", on);
@@ -403,7 +403,7 @@
       var b = bar.querySelector(".try-edit");
       var kh = !!document.querySelector(".khung");
       b.setAttribute("aria-expanded", String(!on));
-      b.textContent = on ? (kh ? "Đổi số liệu" : "Đổi dữ kiện") : (kh ? "Gập số liệu" : "Gập phần nhập dữ kiện");
+      b.textContent = on ? (kh ? "Tự tạo bài toán" : "Đổi dữ kiện") : (kh ? "Gập phần tự tạo" : "Gập phần nhập dữ kiện");
     }
   }
 

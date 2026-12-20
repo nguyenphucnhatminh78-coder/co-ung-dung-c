@@ -381,7 +381,8 @@ Trình tự mỗi bước, giữ như các phiên trước:
 - Đo ở 390 px khi mới mở (tab Học): Tĩnh học 2,2 màn hình (trước 8,3), Kéo – nén 2,1 (trước 8,7), Xoắn 2,1 (trước 9,6), Uốn 1,7 (trước 9), trang chủ 1,6 (trước 5,5). Chỗ bấm thấy trên màn hình mỗi tab ≤ 13 (kể cả thanh đầu trang); không chữ dưới 14 px ngoài hình và chỉ số công thức; không nút thấp hơn 44 px; không cuộn ngang; không lỗi console; 3 bộ kiểm thử đạt; html-validate, stylelint sạch.
 - Ảnh trước/sau 390 và 1366 px: nhánh `claude/web-tham-my-ygzx7y-anh`, thư mục `khung`.
 - Giới hạn còn lại:
-  - Màu trên hình chưa đổi: phản lực vẽ đỏ theo kiểu tập bài giảng, lực tập trung xanh dương cả khi là lực nén; yêu cầu mới là xanh = (+), đỏ = (−). Chờ giảng viên chọn màu.
+  - Màu: phản lực trên hình giữ đỏ (giảng viên chọn 20/12, sau khi xem bản thử xanh dương đậm ở commit 1b8b2d1, đã hoàn lại). Mũi tên lực nén ở Kéo – nén vẫn xanh dương như mọi tải trọng.
+  - Nút gập phần nhập số ở tab Làm bài tên là "Tự tạo bài toán".
   - Chữ trên hình (SVG) co theo bề rộng hình, ở 390 px khoảng 11–12 px.
   - Tab Làm bài khi mở lời giải đầy đủ còn dài (Tĩnh học khoảng 5,7 màn hình ở 390 px) vì lời giải có nhiều bước.
   - Câu khởi động của Uốn và một số giải thích trong lời giải dài hơn 2 dòng trên điện thoại.

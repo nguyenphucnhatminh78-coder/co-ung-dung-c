@@ -644,7 +644,7 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Trang chương có `<main class="khung">`, 3 tab **Học · Làm bài · Tra cứu** (`js/khung.js`, `css/khung.css`). Bỏ thẻ "Học theo N bước" và thanh mục lục neo.
   - Một khối công cụ duy nhất (`#uon-tool`) được chuyển giữa tab Học và tab Làm bài; dùng các nút sẵn có của công cụ nên lời giải, đáp số không đổi.
   - Tab Học: bài mở đầu (câu khởi động, rồi các bước học từng bước). Mỗi bước là một thẻ: một quy tắc ngắn và một câu hỏi bấm chọn (`stepCard` trong js/uon.js, chỉ là chữ hướng dẫn); làm đúng mới mở nút Tiếp và phần "Xem cách làm trên bài này"; gợi ý mức 3 nêu đáp án.
-  - Tab Làm bài: đề mẫu vẽ sẵn kèm lời giải; phần nhập số gập vào nút "Đổi số liệu"; công tắc "Tự làm / Xem giải"; ô "Chọn đề khác" thay 8 nút đề; nút "Kiểm tra bền · chọn kích thước"; bài tập tự luyện hiện từng bài qua ô "Chọn bài".
+  - Tab Làm bài: đề mẫu vẽ sẵn kèm lời giải; phần nhập số gập vào nút "Tự tạo bài toán" (giảng viên đặt tên ngày 20/12; trước là "Đổi số liệu"); công tắc "Tự làm / Xem giải"; ô "Chọn đề khác" thay 8 nút đề; nút "Kiểm tra bền · chọn kích thước"; bài tập tự luyện hiện từng bài qua ô "Chọn bài".
   - Tab Tra cứu: 5 công thức đóng khung, dấu cần nhớ, ký hiệu, nút "Bảng dấu toàn môn" (trang riêng `bang-dau.html`), lý thuyết đầy đủ gập sẵn.
   - Cỡ chữ trong khung: 14 / 16 / 18 / 24 px; nút, ô chọn, ô nhập cao tối thiểu 44 px. Nút "Vẽ sơ đồ tĩnh" đổi thành "Vẽ sơ đồ".
   - Địa chỉ `#lam-bai`, `#tra-cuu` mở thẳng tab; địa chỉ của một mục trong tab (ví dụ `#bai-tap`) mở tab chứa mục đó.
@@ -654,3 +654,4 @@ Không được rút ngắn phần giải chi tiết. Trường hợp cũ (A t�
   - Tra cứu mỗi chương: công thức đóng khung lấy từ công thức đã có trong trang, dấu cần nhớ, ký hiệu, nút Bảng dấu, một dòng "Công cụ ở tab Làm bài làm được", lý thuyết đầy đủ gập sẵn.
   - Trang chủ: tiêu đề, nút "Học tiếp" (chương xa nhất đã bắt đầu; làm hết bài thì sang chương sau; chưa có gì thì "Bắt đầu học · Chương 1"), 4 thẻ chương có thanh tiến độ (số bài tự luyện đã bấm "Kiểm tra đáp án" / tổng số bài, đọc từ localStorage, `js/trang-chu.js`), nút "Bảng dấu toàn môn". Bỏ hình dầm đầu trang và bảng dấu trên trang chủ.
   - Địa chỉ cũ `#tu-tao…`, `#tu-luyen` mở tab Làm bài; `#huong-dan` mở tab Học.
+  - Màu phản lực trên hình: giữ **đỏ** như tập bài giảng (giảng viên chọn ngày 20/12, "cho dễ thấy"), dù quy ước chung của khung là xanh = (+), đỏ = (−).
