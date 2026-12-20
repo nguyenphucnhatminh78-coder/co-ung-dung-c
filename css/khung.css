@@ -629,7 +629,7 @@
   display: grid;
   grid-template-columns: 168px minmax(0, 1fr);
   gap: 20px;
-  align-items: center;
+  align-items: start;
   height: 100%;
   padding: 20px;
   border: 1px solid var(--border);
@@ -665,6 +665,13 @@
   height: auto;
 }
 
+/* D6 (rà soát lần 5): bốn hình chương cùng một tỉ lệ (cùng cỡ nét, cỡ chữ của TikZ). --wpt là bề rộng gốc (pt) của hình. */
+.home-card-fig img[style*="--wpt"] {
+  width: calc(var(--wpt) * 0.79px);
+  max-width: none;
+  max-height: none;
+}
+
 .home-card-body {
   display: grid;
   gap: 4px;
@@ -674,8 +681,6 @@
   color: var(--c-navy);
   font-size: var(--fs-sm);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .home-card-name {
@@ -788,6 +793,10 @@
 
   .home-card-fig img {
     max-height: 100px;
+  }
+
+  .home-card-fig img[style*="--wpt"] {
+    width: calc(var(--wpt) * 0.51px);
   }
 }
 
@@ -952,8 +961,6 @@
   }
   table[data-cards] tr > :first-child .cell-label {
     font-size: var(--fs-sm);
-    text-transform: uppercase;
-    letter-spacing: .04em;
     color: var(--muted);
   }
   table[data-cards] tr > :first-child .cell-label:empty { display: none; }
@@ -1039,8 +1046,6 @@
   }
   table[data-cards="wide"] tr > :first-child .cell-label {
     font-size: var(--fs-sm);
-    text-transform: uppercase;
-    letter-spacing: .04em;
     color: var(--muted);
   }
   table[data-cards="wide"] tr > :first-child .cell-label:empty { display: none; }
@@ -1126,8 +1131,6 @@ table.is-cards tr > :first-child {
 }
 table.is-cards tr > :first-child .cell-label {
   font-size: var(--fs-sm);
-  text-transform: uppercase;
-  letter-spacing: .04em;
   color: var(--muted);
 }
 table.is-cards tr > :first-child .cell-label:empty { display: none; }
@@ -1184,8 +1187,6 @@ table.is-cards tfoot th {
   flex: none;
   color: var(--c-primary);
   font-size: var(--fs-sm);
-  text-transform: uppercase;
-  letter-spacing: .03em;
 }
 .khung .sol-step-body { padding: 0 16px 12px; }
 .khung .sol-step-body > :first-child { margin-top: 0; }
@@ -1495,4 +1496,34 @@ html:has(main.khung) {
 .vd-six dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 480px) {
   .vd-six > div { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* D6 (rà soát lần 5, trang 6): câu chuyển từ tải giữa nhịp ở trang chủ sang bài Tĩnh học đặt lực lệch tâm */
+.hero2-next {
+  margin: 0;
+  color: color-mix(in srgb, var(--c-surface) 88%, transparent);
+  font-size: var(--fs-md);
+}
+
+.hero2-next a {
+  color: var(--c-surface);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+/* D6 (rà soát lần 5): Sơ đồ tính bớt khoảng trống phía trên (sơ đồ không có máy nén nên dời cả hình lên) */
+.hero2-fig[data-state="so-do"] .hero2-svg > :not(defs) {
+  transform: translateY(-34px);
+}
+
+/* D6: tiến độ và "Vào học" thẳng hàng giữa hai thẻ cùng hàng (đẩy xuống đáy thẻ) */
+.home-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: stretch;
+}
+
+.home-card-body > :nth-last-child(3) {
+  margin-top: auto;
 }
