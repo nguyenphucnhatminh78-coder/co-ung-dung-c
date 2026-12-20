@@ -35,6 +35,25 @@
     var c = info[k];
     btn.href = c.a.getAttribute("href") + (c.started ? "#bai-tap" : "");
     if (lab) lab.textContent = "Học tiếp";
-    if (ch) ch.textContent = c.a.querySelector(".home-card-num").textContent + " · " + c.a.querySelector(".home-card-name").textContent;
+    if (ch) { ch.textContent = c.a.querySelector(".home-card-num").textContent + " · " + c.a.querySelector(".home-card-name").textContent; ch.hidden = false; }
+  });
+
+  /* Hình đầu trang: ba cách nhìn cùng một dầm (Thực tế → Sơ đồ tính → Biến dạng). Chỉ đổi khi người học bấm, không chạy hiệu ứng liên tục. */
+  var CAP = {
+    "thuc-te": "Máy nén đặt giữa dầm; dầm tựa trên gối cố định A và gối di động B.",
+    "so-do": "Sơ đồ tính: máy nén thay bằng lực P đặt giữa nhịp. Phản lực Y<sub>A</sub>, Y<sub>B</sub> là ẩn, tìm ở chương Tĩnh học.",
+    "bien-dang": "Dưới tác dụng của P, dầm bị uốn. Chương Uốn kiểm tra dầm có đủ bền hay không."
+  };
+  document.addEventListener("DOMContentLoaded", function () {
+    var fig = document.querySelector(".hero2-fig"), cap = document.getElementById("hero2-cap");
+    if (!fig) return;
+    Array.prototype.forEach.call(fig.querySelectorAll(".hero2-tab"), function (b) {
+      b.addEventListener("click", function () {
+        var st = b.getAttribute("data-state");
+        fig.setAttribute("data-state", st);
+        Array.prototype.forEach.call(fig.querySelectorAll(".hero2-tab"), function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+        if (cap) cap.innerHTML = CAP[st];
+      });
+    });
   });
 })();

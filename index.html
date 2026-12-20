@@ -37,60 +37,162 @@
   </header>
 
   <main id="noi-dung" class="khung khung-home">
-    <section class="home-top" aria-labelledby="home-title">
-      <div class="container">
-        <h1 id="home-title">Cơ ứng dụng C</h1>
-        <p class="home-sub">Học từ căn bản, hiểu từng bước.</p>
-        <a class="btn home-next" id="home-next" href="tinh-hoc.html"><span class="home-next-label">Bắt đầu học</span> <span class="home-next-ch" id="home-next-ch">Chương 1 · Tĩnh học</span></a>
-        <p class="home-note" id="home-next-note">Tiến độ lưu trên máy này, không gửi đi đâu.</p>
+    <section class="hero2" aria-labelledby="home-title">
+      <div class="container hero2-grid">
+        <div class="hero2-text">
+          <p class="hero2-kicker">Cơ ứng dụng C</p>
+          <h1 id="home-title">Học từ căn bản.<br>Hiểu từng bước.</h1>
+          <p class="hero2-lead">Từ những hiện tượng quen thuộc trong kỹ thuật đến cách phân tích lực và kiểm tra độ bền.</p>
+          <div class="hero2-actions">
+            <a class="btn hero2-start" id="home-next" href="tinh-hoc.html"><span class="home-next-label">Bắt đầu học</span><span class="home-next-ch" id="home-next-ch" hidden></span></a>
+            <a class="btn hero2-ghost" href="#chuong">Khám phá 4 chương</a>
+          </div>
+          <p class="hero2-note" id="home-next-note">Tiến độ lưu trên máy này, không gửi đi đâu.</p>
+        </div>
+
+        <figure class="hero2-fig" data-state="thuc-te">
+          <p class="hero2-q">Máy nén đặt trên dầm. Mỗi gối đỡ chịu bao nhiêu lực?</p>
+          <div class="hero2-card">
+            <svg class="hero2-svg" viewBox="0 0 520 300" role="img" aria-labelledby="hero2-cap">
+              <defs>
+                <linearGradient id="h2-shell" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0" stop-color="#8d98a8"/><stop offset="0.35" stop-color="#e9edf3"/><stop offset="0.6" stop-color="#c3cbd6"/><stop offset="1" stop-color="#6d7889"/>
+                </linearGradient>
+                <linearGradient id="h2-beam" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#f3f5f8"/><stop offset="1" stop-color="#c9d0da"/>
+                </linearGradient>
+                <pattern id="h2-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <line x1="0" y1="0" x2="0" y2="6" stroke="#7a828f" stroke-width="1.2"/>
+                </pattern>
+                <marker id="h2-load" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="11" markerHeight="7.7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#005ac8"/></marker>
+                <marker id="h2-react" viewBox="0 0 10 7" refX="8.8" refY="3.5" markerWidth="11" markerHeight="7.7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M10 3.5 L0 0 L3.2 3.5 L0 7 Z" fill="#cd1e1e"/></marker>
+              </defs>
+
+              <!-- Máy nén (máy nén kín kiểu piston): vỏ hình trụ đứng, chân đế bắt bu lông, ống hút và ống đẩy bằng đồng -->
+              <g class="h2-comp">
+                <path d="M247 104 V62 Q247 54 255 54 H338" class="h2-pipe"/>
+                <path d="M276 102 V76 Q276 70 282 70 H338" class="h2-pipe"/>
+                <path d="M224 186 V120 A36 18 0 0 1 296 120 V186 Z" fill="url(#h2-shell)" stroke="#2b3442" stroke-width="1.6"/>
+                <path d="M224 148 H296" stroke="#2b3442" stroke-width="1.1" opacity="0.6"/>
+                <rect x="296" y="150" width="16" height="20" rx="2" fill="#d3d9e2" stroke="#2b3442" stroke-width="1.2"/>
+                <rect x="206" y="184" width="108" height="10" rx="2" fill="#4f5a6b" stroke="#2b3442" stroke-width="1.2"/>
+                <circle cx="216" cy="189" r="2.2" fill="#e9edf3"/><circle cx="304" cy="189" r="2.2" fill="#e9edf3"/>
+                <path d="M300 108 L352 108" class="h2-lead"/>
+                <text x="356" y="113" class="h2-txt">máy nén</text>
+              </g>
+
+              <!-- Dầm: thẳng (thực tế, sơ đồ tính) hoặc võng (biến dạng, vẽ phóng đại) -->
+              <rect class="h2-beam h2-beam-flat" x="60" y="194" width="400" height="12" rx="1.5" fill="url(#h2-beam)" stroke="#2b3442" stroke-width="1.6"/>
+              <g class="h2-bent">
+                <line x1="60" y1="200" x2="460" y2="200" class="h2-axis0"/>
+                <path d="M60 188.71 L64 189.41 L68 190.12 L72 190.82 L76 191.53 L80 192.24 L84 192.94 L88 193.65 L92 194.35 L96 195.06 L100 195.76 L104 196.47 L108 197.16 L112 197.86 L116 198.55 L120 199.24 L124 199.92 L128 200.59 L132 201.26 L136 201.92 L140 202.57 L144 203.21 L148 203.84 L152 204.46 L156 205.06 L160 205.65 L164 206.23 L168 206.80 L172 207.35 L176 207.88 L180 208.40 L184 208.90 L188 209.38 L192 209.84 L196 210.28 L200 210.70 L204 211.10 L208 211.48 L212 211.83 L216 212.16 L220 212.47 L224 212.75 L228 213.00 L232 213.23 L236 213.43 L240 213.60 L244 213.74 L248 213.85 L252 213.93 L256 213.98 L260 214.00 L264 213.98 L268 213.93 L272 213.85 L276 213.74 L280 213.60 L284 213.43 L288 213.23 L292 213.00 L296 212.75 L300 212.47 L304 212.16 L308 211.83 L312 211.48 L316 211.10 L320 210.70 L324 210.28 L328 209.84 L332 209.38 L336 208.90 L340 208.40 L344 207.88 L348 207.35 L352 206.80 L356 206.23 L360 205.65 L364 205.06 L368 204.46 L372 203.84 L376 203.21 L380 202.57 L384 201.92 L388 201.26 L392 200.59 L396 199.92 L400 199.24 L404 198.55 L408 197.86 L412 197.16 L416 196.47 L420 195.76 L424 195.06 L428 194.35 L432 193.65 L436 192.94 L440 192.24 L444 191.53 L448 190.82 L452 190.12 L456 189.41 L460 188.71 L460 200.71 L456 201.41 L452 202.12 L448 202.82 L444 203.53 L440 204.24 L436 204.94 L432 205.65 L428 206.35 L424 207.06 L420 207.76 L416 208.47 L412 209.16 L408 209.86 L404 210.55 L400 211.24 L396 211.92 L392 212.59 L388 213.26 L384 213.92 L380 214.57 L376 215.21 L372 215.84 L368 216.46 L364 217.06 L360 217.65 L356 218.23 L352 218.80 L348 219.35 L344 219.88 L340 220.40 L336 220.90 L332 221.38 L328 221.84 L324 222.28 L320 222.70 L316 223.10 L312 223.48 L308 223.83 L304 224.16 L300 224.47 L296 224.75 L292 225.00 L288 225.23 L284 225.43 L280 225.60 L276 225.74 L272 225.85 L268 225.93 L264 225.98 L260 226.00 L256 225.98 L252 225.93 L248 225.85 L244 225.74 L240 225.60 L236 225.43 L232 225.23 L228 225.00 L224 224.75 L220 224.47 L216 224.16 L212 223.83 L208 223.48 L204 223.10 L200 222.70 L196 222.28 L192 221.84 L188 221.38 L184 220.90 L180 220.40 L176 219.88 L172 219.35 L168 218.80 L164 218.23 L160 217.65 L156 217.06 L152 216.46 L148 215.84 L144 215.21 L140 214.57 L136 213.92 L132 213.26 L128 212.59 L124 211.92 L120 211.24 L116 210.55 L112 209.86 L108 209.16 L104 208.47 L100 207.76 L96 207.06 L92 206.35 L88 205.65 L84 204.94 L80 204.24 L76 203.53 L72 202.82 L68 202.12 L64 201.41 L60 200.71 Z" fill="url(#h2-beam)" stroke="#2b3442" stroke-width="1.6"/>
+              </g>
+
+              <!-- Gối cố định A, gối di động B (đúng ký hiệu tập bài giảng) -->
+              <g class="h2-sup">
+                <path d="M90 206 L76 230 H104 Z" fill="#fff" stroke="#2b3442" stroke-width="1.6"/>
+                <rect x="68" y="230" width="44" height="8" fill="url(#h2-hatch)"/><line x1="68" y1="230" x2="112" y2="230" stroke="#2b3442" stroke-width="1.6"/>
+                <circle cx="90" cy="206" r="3" fill="#fff" stroke="#2b3442" stroke-width="1.4"/>
+                <path d="M430 206 L418 224 H442 Z" fill="#fff" stroke="#2b3442" stroke-width="1.6"/>
+                <circle cx="423" cy="228.5" r="4" fill="#fff" stroke="#2b3442" stroke-width="1.4"/><circle cx="437" cy="228.5" r="4" fill="#fff" stroke="#2b3442" stroke-width="1.4"/>
+                <rect x="408" y="232.5" width="44" height="8" fill="url(#h2-hatch)"/><line x1="408" y1="232.5" x2="452" y2="232.5" stroke="#2b3442" stroke-width="1.6"/>
+                <circle cx="430" cy="206" r="3" fill="#fff" stroke="#2b3442" stroke-width="1.4"/>
+                <text x="66" y="186" class="h2-pt">A</text><text x="442" y="186" class="h2-pt">B</text>
+              </g>
+
+              <!-- Sơ đồ tính: máy nén thay bằng lực tập trung P giữa nhịp; phản lực chưa biết -->
+              <g class="h2-load">
+                <line x1="260" y1="104" x2="260" y2="192" stroke="#005ac8" stroke-width="2.6" marker-end="url(#h2-load)"/>
+                <text x="238" y="124" class="h2-sym h2-blue">P</text>
+              </g>
+              <g class="h2-model">
+                <line x1="90" y1="292" x2="90" y2="246" stroke="#cd1e1e" stroke-width="2.6" marker-end="url(#h2-react)"/>
+                <line x1="430" y1="292" x2="430" y2="248" stroke="#cd1e1e" stroke-width="2.6" marker-end="url(#h2-react)"/>
+                <text x="100" y="284" class="h2-sym h2-red">Y<tspan class="h2-sub" dy="4">A</tspan><tspan dy="-4"> = ?</tspan></text>
+                <text x="364" y="284" class="h2-sym h2-red">Y<tspan class="h2-sub" dy="4">B</tspan><tspan dy="-4"> = ?</tspan></text>
+              </g>
+
+              <!-- Biến dạng: đường đàn hồi (vẽ phóng đại) -->
+              <g class="h2-def">
+                <text x="260" y="278" class="h2-txt h2-mid">dầm võng xuống (bị uốn)</text>
+                <text x="260" y="296" class="h2-note h2-mid">Độ võng vẽ phóng đại để dễ thấy</text>
+              </g>
+            </svg>
+          </div>
+          <div class="hero2-tabs" role="group" aria-label="Cách nhìn hình">
+            <button type="button" class="hero2-tab" data-state="thuc-te" aria-pressed="true">Thực tế</button>
+            <button type="button" class="hero2-tab" data-state="so-do" aria-pressed="false">Sơ đồ tính</button>
+            <button type="button" class="hero2-tab" data-state="bien-dang" aria-pressed="false">Biến dạng</button>
+          </div>
+          <figcaption class="hero2-cap" id="hero2-cap" aria-live="polite">Máy nén đặt giữa dầm; dầm tựa trên gối cố định A và gối di động B.</figcaption>
+        </figure>
       </div>
     </section>
 
-    <section class="home-list" aria-labelledby="home-ch-title">
+    <section class="home-list" id="chuong" aria-labelledby="home-ch-title">
       <div class="container">
-        <h2 class="tab-h2" id="home-ch-title">4 chương</h2>
+        <div class="home-list-head">
+          <h2 class="tab-h2" id="home-ch-title">4 chương</h2>
+          <a class="btn btn-outline home-sign" href="bang-dau.html">Bảng dấu toàn môn</a>
+        </div>
         <ol class="home-cards">
           <li class="home-card">
             <a class="home-card-link" href="tinh-hoc.html" data-lt="thlt" data-total="4">
-              <span class="home-card-num">Chương 1</span>
-              <span class="home-card-name">Tĩnh học</span>
-              <span class="home-card-q">Vì sao giá đỡ có thể giữ được máy nén?</span>
-              <span class="home-progress" aria-hidden="true"><span class="home-progress-bar"></span></span>
-              <span class="home-card-meta">Chưa làm bài tự luyện · 4 bài</span>
+              <span class="home-card-fig"><img src="hinh/nl-tinh.svg" width="174" height="229" alt="Giá đỡ dàn nóng gồm thanh ngang và thanh xiên bắt vào tường bằng hai vít; lực P hướng xuống" loading="lazy" decoding="async"></span>
+              <span class="home-card-body">
+                <span class="home-card-num">Chương 1</span>
+                <span class="home-card-name">Tĩnh học</span>
+                <span class="home-card-q">Vì sao giá đỡ có thể giữ được máy nén?</span>
+                <span class="home-progress" aria-hidden="true"><span class="home-progress-bar"></span></span>
+                <span class="home-card-meta">Chưa làm bài tự luyện · 4 bài</span>
+                <span class="home-card-go">Vào học →</span>
+              </span>
             </a>
           </li>
           <li class="home-card">
             <a class="home-card-link" href="keo-nen.html" data-lt="nzlt" data-total="7">
-              <span class="home-card-num">Chương 2</span>
-              <span class="home-card-name">Kéo – nén đúng tâm</span>
-              <span class="home-card-q">Thanh treo có chịu được tải trọng hay không?</span>
-              <span class="home-progress" aria-hidden="true"><span class="home-progress-bar"></span></span>
-              <span class="home-card-meta">Chưa làm bài tự luyện · 7 bài</span>
+              <span class="home-card-fig"><img src="hinh/nl-keo.svg" width="213" height="203" alt="Dàn lạnh treo dưới trần bằng hai thanh ty, lực P hướng xuống làm ty bị kéo" loading="lazy" decoding="async"></span>
+              <span class="home-card-body">
+                <span class="home-card-num">Chương 2</span>
+                <span class="home-card-name">Kéo – nén đúng tâm</span>
+                <span class="home-card-q">Thanh treo có chịu được tải trọng hay không?</span>
+                <span class="home-progress" aria-hidden="true"><span class="home-progress-bar"></span></span>
+                <span class="home-card-meta">Chưa làm bài tự luyện · 7 bài</span>
+                <span class="home-card-go">Vào học →</span>
+              </span>
             </a>
           </li>
           <li class="home-card">
             <a class="home-card-link" href="xoan.html" data-lt="mzlt" data-total="9">
-              <span class="home-card-num">Chương 3</span>
-              <span class="home-card-name">Xoắn thuần túy</span>
-              <span class="home-card-q">Trục truyền động chịu mômen xoắn như thế nào?</span>
-              <span class="home-progress" aria-hidden="true"><span class="home-progress-bar"></span></span>
-              <span class="home-card-meta">Chưa làm bài tự luyện · 9 bài</span>
+              <span class="home-card-fig"><img src="hinh/nl-xoan.svg" width="247" height="146" alt="Động cơ nối với cánh quạt qua một trục; hai mômen m ngược chiều làm trục bị xoắn" loading="lazy" decoding="async"></span>
+              <span class="home-card-body">
+                <span class="home-card-num">Chương 3</span>
+                <span class="home-card-name">Xoắn thuần túy</span>
+                <span class="home-card-q">Trục truyền động chịu mômen xoắn như thế nào?</span>
+                <span class="home-progress" aria-hidden="true"><span class="home-progress-bar"></span></span>
+                <span class="home-card-meta">Chưa làm bài tự luyện · 9 bài</span>
+                <span class="home-card-go">Vào học →</span>
+              </span>
             </a>
           </li>
           <li class="home-card">
             <a class="home-card-link" href="uon.html" data-lt="uonlt" data-total="14">
-              <span class="home-card-num">Chương 4</span>
-              <span class="home-card-name">Uốn ngang phẳng</span>
-              <span class="home-card-q">Dầm đỡ máy có đủ bền hay không?</span>
-              <span class="home-progress" aria-hidden="true"><span class="home-progress-bar"></span></span>
-              <span class="home-card-meta">Chưa làm bài tự luyện · 14 bài</span>
+              <span class="home-card-fig"><img src="hinh/nl-uon.svg" width="228" height="186" alt="Máy nén đặt trên dầm hai gối, lực P làm dầm võng" loading="lazy" decoding="async"></span>
+              <span class="home-card-body">
+                <span class="home-card-num">Chương 4</span>
+                <span class="home-card-name">Uốn ngang phẳng</span>
+                <span class="home-card-q">Dầm đỡ máy có đủ bền hay không?</span>
+                <span class="home-progress" aria-hidden="true"><span class="home-progress-bar"></span></span>
+                <span class="home-card-meta">Chưa làm bài tự luyện · 14 bài</span>
+                <span class="home-card-go">Vào học →</span>
+              </span>
             </a>
           </li>
         </ol>
-        <p class="tra-link"><a class="btn btn-outline" href="bang-dau.html">Bảng dấu toàn môn</a></p>
       </div>
     </section>
   </main>
+
 
   <footer class="site-footer">
     <div class="container">

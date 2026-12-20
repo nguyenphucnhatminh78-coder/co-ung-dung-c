@@ -354,58 +354,270 @@
   font-size: var(--fs-sm);
 }
 
-/* ===== Trang chủ khung mới: Học tiếp, 4 thẻ chương có thanh tiến độ, nút Bảng dấu ===== */
-.home-top {
-  padding: 24px 0 8px;
+/* ===== Trang chủ (hiệu chỉnh 20/12): đầu trang navy có lưới bản vẽ nhẹ, hình máy nén 3 trạng thái, 4 chương lưới 2 × 2 ===== */
+.hero2 {
+  padding: 40px 0 36px;
+  background-color: #14234f;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px),
+    linear-gradient(rgb(255 255 255 / 7%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 7%) 1px, transparent 1px);
+  background-size: 16px 16px, 16px 16px, 80px 80px, 80px 80px;
+  color: #fff;
 }
 
-.home-top h1 {
+.hero2-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 40px;
+  align-items: center;
+}
+
+.hero2-kicker {
+  margin: 0 0 8px;
+  color: #9ec5ff;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.khung .hero2 h1 {
   margin: 0;
-  color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
+  color: #fff;
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
-.home-sub {
-  margin: 4px 0 16px;
-  color: var(--c-muted);
+.hero2-lead {
+  max-width: 34ch;
+  margin: 16px 0 24px;
+  color: #d7e3f7;
+  font-size: var(--fs-lg);
+  line-height: 1.55;
 }
 
-.home-next {
+.hero2-actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.khung .hero2-start {
+  display: inline-flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  width: 100%;
-  max-width: 560px;
-  min-height: 64px;
-  padding: 12px 16px;
-  text-align: left;
+  justify-content: center;
+  min-width: 168px;
+  padding: 10px 24px;
+  border: 0;
+  background: #fff;
+  color: #14234f;
+  line-height: 1.25;
+}
+
+.khung .hero2-start:hover,
+.khung .hero2-start:focus-visible {
+  background: #e4edff;
+  color: #14234f;
 }
 
 .home-next-label {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  opacity: 0.9;
-}
-
-.home-next-ch {
-  font-size: var(--fs-lg);
   font-weight: 700;
 }
 
-.home-note {
-  margin: 8px 0 0;
-  color: var(--c-muted);
+.home-next-ch {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.khung .hero2-ghost {
+  border: 1.5px solid rgb(255 255 255 / 55%);
+  background: transparent;
+  color: #fff;
+}
+
+.khung .hero2-ghost:hover,
+.khung .hero2-ghost:focus-visible {
+  border-color: #fff;
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+.hero2-note {
+  margin: 12px 0 0;
+  color: #9fb3d6;
   font-size: var(--fs-sm);
 }
 
+.hero2-fig {
+  margin: 0;
+}
+
+.hero2-q {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.hero2-card {
+  padding: 12px 12px 4px;
+  border-radius: 12px;
+  background: #fbfcfe;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 28%);
+}
+
+.hero2-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hero2-tabs {
+  display: inline-grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 4px;
+  margin-top: 12px;
+  padding: 4px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 10px;
+}
+
+.hero2-tab {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: #d7e3f7;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hero2-tab[aria-pressed="true"] {
+  background: #fff;
+  color: #14234f;
+}
+
+.hero2-tab:focus-visible {
+  outline: 3px solid #9ec5ff;
+  outline-offset: 2px;
+}
+
+.hero2-cap {
+  min-height: 3em;
+  margin-top: 8px;
+  color: #d7e3f7;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* Hình đầu trang: chữ và nét */
+.h2-pipe {
+  fill: none;
+  stroke: #b8733a;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.h2-lead {
+  stroke: #5f646e;
+  stroke-width: 1;
+}
+
+.h2-txt {
+  fill: #2b3442;
+  font: 500 18px/1 var(--font-sans, system-ui, sans-serif);
+}
+
+.h2-note {
+  fill: #5f646e;
+  font: italic 14px/1 var(--font-sans, system-ui, sans-serif);
+}
+
+.h2-mid {
+  text-anchor: middle;
+}
+
+.h2-pt,
+.h2-sym {
+  fill: #1a2230;
+  font: italic 22px/1 "KaTeX_Math", "Times New Roman", serif;
+}
+
+.h2-sub {
+  font-size: 14px;
+}
+
+.h2-blue {
+  fill: #005ac8;
+}
+
+.h2-red {
+  fill: #cd1e1e;
+}
+
+.h2-axis0 {
+  stroke: #5f646e;
+  stroke-width: 1;
+  stroke-dasharray: 6 4;
+}
+
+.hero2-svg .h2-model,
+.hero2-svg .h2-load,
+.hero2-svg .h2-bent,
+.hero2-svg .h2-def {
+  display: none;
+}
+
+.hero2-fig[data-state="so-do"] .h2-model,
+.hero2-fig[data-state="so-do"] .h2-load,
+.hero2-fig[data-state="bien-dang"] .h2-load,
+.hero2-fig[data-state="bien-dang"] .h2-bent,
+.hero2-fig[data-state="bien-dang"] .h2-def {
+  display: inline;
+}
+
+.hero2-fig[data-state="so-do"] .h2-comp,
+.hero2-fig[data-state="bien-dang"] .h2-comp {
+  display: none;
+}
+
+.hero2-fig[data-state="bien-dang"] .h2-load {
+  transform: translateY(20px);
+}
+
+.hero2-fig[data-state="bien-dang"] .h2-beam-flat {
+  display: none;
+}
+
+/* Bốn chương: lưới 2 × 2 (máy tính), một cột (điện thoại); mỗi thẻ hình bên trái, chữ bên phải */
 .home-list {
-  padding: 8px 0 40px;
+  padding: 32px 0 48px;
+}
+
+.home-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.home-list-head .tab-h2 {
+  margin: 0;
 }
 
 .home-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -413,19 +625,22 @@
 
 .home-card-link {
   display: grid;
-  gap: 4px;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
   height: 100%;
-  min-height: 44px;
-  padding: 16px;
+  padding: 20px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: 12px;
   background: var(--c-surface);
   color: var(--c-ink);
   text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .home-card-link:hover {
   border-color: var(--c-primary);
+  box-shadow: 0 6px 18px rgb(20 35 79 / 10%);
 }
 
 .home-card-link:focus-visible {
@@ -433,30 +648,51 @@
   outline-offset: 2px;
 }
 
+.home-card-fig {
+  display: grid;
+  place-items: center;
+  height: 150px;
+  border-radius: 8px;
+  background: #f4f7fc;
+}
+
+.home-card-fig img {
+  max-width: 88%;
+  max-height: 136px;
+  width: auto;
+  height: auto;
+}
+
+.home-card-body {
+  display: grid;
+  gap: 4px;
+}
+
 .home-card-num {
   color: var(--c-navy);
   font-size: var(--fs-sm);
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .home-card-name {
-  color: var(--c-primary);
+  color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
   font-size: var(--fs-lg);
   font-weight: 700;
 }
 
 .home-card-q {
   font-size: var(--fs-md);
+  line-height: 1.45;
 }
 
 .home-progress {
   display: block;
-  height: 8px;
+  height: 6px;
   margin-top: 8px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 3px;
   background: var(--border);
 }
 
@@ -470,4 +706,85 @@
 .home-card-meta {
   color: var(--c-muted);
   font-size: var(--fs-sm);
+}
+
+.home-card-go {
+  margin-top: 4px;
+  color: var(--c-primary);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .hero2-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .home-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .hero2 {
+    padding: 24px 0;
+  }
+
+  .khung .hero2 h1 {
+    font-size: 1.75rem;
+  }
+
+  .hero2-lead {
+    margin: 12px 0 16px;
+    font-size: var(--fs-md);
+  }
+
+  .hero2-q {
+    font-size: var(--fs-md);
+  }
+
+  .hero2-tabs {
+    display: grid;
+  }
+
+  .hero2-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .khung .hero2-start,
+  .khung .hero2-ghost {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: var(--fs-sm);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .khung .hero2-start {
+    align-items: center;
+  }
+
+  .hero2-note {
+    display: none;
+  }
+
+  .hero2-card {
+    padding: 6px 6px 0;
+  }
+
+  .home-card-link {
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .home-card-fig {
+    height: 112px;
+  }
+
+  .home-card-fig img {
+    max-height: 100px;
+  }
 }
