@@ -1526,7 +1526,9 @@ function buildGuide(r) {
     var btnSelf = document.getElementById("uon-btn-self");
     var btnBen = document.getElementById("uon-btn-ben");
     var modeButtons = [btnFull, btnGuide, btnSelf, btnBen];
-    var ben = { sec: { kind: "rect" }, allow: "", res: null, mode: null, step: 0, sizeKind: "circle", sizeParam: "" };
+    // Rà soát 23/12 (việc 5): điền sẵn mặt cắt và [σ] theo Ví dụ 7 (Hình 6.17) của giáo trình: tròn đặc D = 12 cm, [σ] = 20 kN/cm²
+    var BEN_DEFAULT = { kind: "circle", D: "12" }, BEN_ALLOW = "20";
+    var ben = { sec: { kind: BEN_DEFAULT.kind, D: BEN_DEFAULT.D }, allow: BEN_ALLOW, res: null, mode: null, step: 0, sizeKind: "circle", sizeParam: "" };
     var rows = [];
     var nextId = 1;
     var current = null;
@@ -1948,6 +1950,7 @@ function buildGuide(r) {
         "<div class=\"field\"><label for=\"uon-sk\">Dạng mặt cắt</label><select id=\"uon-sk\">" + kindOpts + "</select></div>" +
         "<div class=\"uon-sec-fields\" id=\"uon-sec-fields\"></div>" +
         "<div class=\"field f0-field\"><label for=\"uon-allow\">Ứng suất cho phép [σ] (kN/cm²)</label><input id=\"uon-allow\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"uon-allow-err\"><p class=\"field-error\" id=\"uon-allow-err\"></p></div>" +
+        "<p class=\"field-note\">Ô điền sẵn theo Ví dụ 7 (Hình 6.17) của giáo trình: tròn đặc D = 12 cm, [σ] = 20 kN/cm². Đề khác thì sửa ô.</p>" +
         "<p class=\"form-message\" id=\"uon-ben-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"uon-ben-go\">Kiểm tra bền</button><button type=\"button\" class=\"btn btn-outline\" id=\"uon-ben-guide\">Hướng dẫn tôi kiểm tra bền</button></div>" +
         "<div id=\"uon-ben-out\"></div></div>" +

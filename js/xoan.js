@@ -2347,7 +2347,8 @@ function buildGuide(res, pts) {
       }
       var res = buildMz(v.model);
       current = { model: v.model, res: res, pts: specialPoints(res) };
-      tau = { s0: { kind: "dac", D: "", d: "" }, changes: [], nextId: 1, result: null, step: 0, allow: "", check: null, cmode: null, cstep: 0,
+      // Rà soát 23/12 (việc 5): điền sẵn d và [τ] theo Ví dụ 8 (Hình 8.18) của giáo trình: d = 7,5 cm, [τ] = 12 kN/cm²
+      tau = { s0: { kind: "dac", D: "7,5", d: "" }, changes: [], nextId: 1, result: null, step: 0, allow: "12", check: null, cmode: null, cstep: 0,
         G: G_DEFAULT, twist: null, tmode: null, tstep: 0, allowTh: "0,15", thUnit: "degm", stiff: null, smode: null, sstep: 0,
         dUnit: "cm", sUnit: "kNcm2", gUnit: "kNcm2", design: null };
       placeholder.hidden = true;
@@ -2642,6 +2643,7 @@ function buildGuide(res, pts) {
         TMAX + " = |" + MZ + "| / " + WO + "</p>" +
         "<div class=\"field mz-unit-d ext-only\"><label for=\"mz-unit-d\">Đơn vị đường kính D, d</label><select id=\"mz-unit-d\">" + unitOptions(UNIT_D, tau.dUnit) + "</select></div>" +
         "<h4>Tiết diện ban đầu (từ đầu trái)</h4>" +
+        "<p class=\"field-note\">Ô điền sẵn theo Ví dụ 8 (Hình 8.18) của giáo trình: tròn đặc d = 7,5 cm, [τ] = 12 kN/cm². Đề khác thì sửa ô.</p>" +
         "<div class=\"section-row mz-sec-row\" id=\"mz-s0\"></div>" +
         "<h4>Điểm đổi tiết diện</h4>" +
         "<p class=\"field-note\">Mỗi điểm có vị trí x (0 &lt; x &lt; L) và tiết diện mới của đoạn phía sau điểm đó. Điểm đổi tiết diện <strong>không phải mômen ngoài</strong>: " +

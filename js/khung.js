@@ -479,7 +479,7 @@
   };
   // Xoắn: phần 2–4 cần d, [τ], G, [θ]: dùng Ví dụ 8 của giáo trình (Hình 8.18, có đủ các số này) khi đề đang xét chưa có
   var PATH_NOTE = { mz: "Phần 2–5 dùng Ví dụ 8 của giáo trình (Hình 8.18): có đủ d, [τ], G và [θ].",
-    nz: "Phần 2–4 dùng F, [σ], E điền sẵn trong công cụ (sửa được).", uon: "Phần 1–4 là Học từng bước trên đề đang xét. Phần 5–7 cần tiết diện và [σ] của đề: em nhập theo đề (ví dụ Bài 3, Bài 4 mục 6.3 giáo trình), hoặc xem <a href=\"#vi-du-tron-ven\">ví dụ trọn vẹn 7 bước</a> bên dưới." };
+    nz: "Phần 2–4 dùng F, [σ], E điền sẵn trong công cụ (sửa được).", uon: "Phần 1–4 là Học từng bước trên đề đang xét. Phần 5–7 điền sẵn mặt cắt và [σ] theo Ví dụ 7 (Hình 6.17) của giáo trình: tròn đặc D = 12 cm, [σ] = 20 kN/cm² (sửa được)." };
   function buildPath() {
     var steps = PATHS[P], slot = $("slot-hoc");
     if (!steps || !slot || $("hoc-path")) return;
