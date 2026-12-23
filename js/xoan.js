@@ -1954,7 +1954,7 @@ function buildGuide(res, pts) {
       moments: [{ x: "0", M: "15", sign: "pos" }, { x: "0,5", M: "22", sign: "neg" }, { x: "0,8", M: "19", sign: "neg" }],
       s0: { kind: "rong", D: "10", d: "6" }, changes: [], sec: "tròn rỗng D = 10 cm, d = 0,6D = 6 cm",
       allow: "15", G: "8000", ask: "twist", acceptBoth: true,
-      book: "b. Trục AD thỏa điều kiện bền (τ<sub>max</sub> ≈ 14,94 ≤ 15; nếu tính chính xác có π thì 15,21 &gt; 15). c. φ<sub>AD</sub> = −0,0109 rad." },
+      book: "b. Trục AD thỏa điều kiện bền. c. φ<sub>AD</sub> = −0,0109 rad." },
     { title: "Bài 6 (Hình 8.25)", lens: [30, 30, 30], L: "0,9",
       moments: [{ x: "0", M: "9", sign: "pos" }, { x: "0,3", M: "15", sign: "neg" }, { x: "0,6", M: "4", sign: "pos" }],
       s0: { kind: "dac", D: "8", d: "" }, changes: [{ x: "0,6", kind: "dac", D: "12", d: "" }], sec: "trục bậc: d₁ = 8 cm đoạn AC, d₂ = 12 cm đoạn CD",

@@ -84,20 +84,21 @@
   /* Hiệu chỉnh D7 23/12 (P0): ba loại câu số.
    * A. Giá trị tính được (mặc định): so với đáp số trong dung sai.
    * B. Kích thước chọn (q.pick): thay kích thước em chọn vào điều kiện bền của giáo trình. Đúng khi thỏa điều kiện
-   *    và nhỏ nhất theo bước em ghi (0,1 cm hoặc 0,01 cm: bớt một bước thì không thỏa). Không chấm theo dung sai.
+   *    và nhỏ nhất theo bước 0,1 cm (bớt 0,1 cm thì không thỏa; số lẻ hơn bước thì nhắc làm tròn lên). Không chấm theo dung sai.
    * C. Tải hoặc mômen cho phép lớn nhất (q.upper): không nhận số lớn hơn giới hạn, dù chỉ lớn hơn một chút. */
   function checkPick(q, p) {
-    var x = p.x, pk = q.pick, u = unitText(q);
+    var x = p.x, pk = q.pick, u = unitText(q), st = 0.1;   // bước 0,1 cm (giảng viên chọn 23/12/2026)
     if (!(x > 0)) return { ok: false, x: x, method: -1, msg: "Kích thước phải là số dương." };
-    var st = p.dec <= 1 ? 0.1 : p.dec === 2 ? 0.01 : 0;
-    if (!st) return { ok: false, pending: true, x: x, method: -1,
-      msg: "Kích thước chọn ghi theo bước 0,1" + u + " (một chữ số thập phân) hoặc 0,01" + u + ". Em hãy làm tròn lên rồi kiểm tra lại." };
-    var prev = Math.round((x - st) * 1000) / 1000;
+    var onGrid = Math.abs(x * 10 - Math.round(x * 10)) < 1e-6;
+    if (!onGrid && pk.ok(x)) return { ok: false, pending: true, x: x, method: -1,
+      msg: "Kích thước này đủ bền, nhưng ô này chọn theo bước 0,1" + u + ": làm tròn LÊN tới một chữ số thập phân rồi kiểm tra lại." };
+    if (onGrid) x = Math.round(x * 10) / 10;
+    var prev = Math.round((x - st) * 10) / 10;
     if (pk.ok(x)) {
-      if (!pk.ok(prev)) return { ok: true, x: x, method: 0, msg: "Đúng. " + pk.why(x) + " Bớt " + fmtIn(st) + u + " thì không thỏa, nên đây là kích thước nhỏ nhất." };
+      if (!pk.ok(prev)) return { ok: true, x: x, method: 0, msg: "Đúng. " + pk.why(x) + " Bớt 0,1" + u + " thì không thỏa, nên đây là kích thước nhỏ nhất." };
       if (pk.okPi && pk.okPi(x) && !pk.okPi(prev))
-        return { ok: true, x: x, method: 1, msg: "Đúng nếu em dùng công thức chính xác có π. Theo công thức của giáo trình, kích thước nhỏ hơn vẫn thỏa điều kiện bền." };
-      return { ok: false, x: x, method: -1, msg: "Kích thước này đủ bền nhưng chưa phải nhỏ nhất: bớt " + fmtIn(st) + u + " vẫn thỏa điều kiện bền. Em hãy chọn số nhỏ nhất (làm tròn lên từ giá trị tính được)." };
+        return { ok: true, x: x, method: 1, msg: "Đúng nếu em dùng công thức chính xác có π. Theo công thức của giáo trình, kích thước nhỏ hơn 0,1" + u + " vẫn thỏa điều kiện bền." };
+      return { ok: false, x: x, method: -1, msg: "Kích thước này đủ bền nhưng chưa phải nhỏ nhất: bớt 0,1" + u + " vẫn thỏa điều kiện bền. Em hãy chọn số nhỏ nhất (làm tròn lên từ giá trị tính được)." };
     }
     var near = pk.min > 0 && Math.abs(x - pk.min) <= 0.02 * pk.min;
     return { ok: false, x: x, method: -1, msg: (near

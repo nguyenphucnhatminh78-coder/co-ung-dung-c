@@ -589,7 +589,8 @@
         var want = size && size.innerHTML.trim() ? "size" : bm && Number(bm[1]) <= 2 ? "w" : "check";
         steps.forEach(function (st, j) { if (st[2] && st[2].ben === want) k = j; });
         // Em vừa bấm một phần của công cụ kiểm tra bền: giữ phần em chọn cho tới khi có kết quả chọn kích thước
-        if (picked >= 0 && steps[picked][2] && steps[picked][2].ben && want !== "size") k = picked;
+        // (rà soát 23/12: kể cả khi đã có kết quả chọn kích thước; em bấm "Tính kích thước" thì về phần 7)
+        if (picked >= 0 && steps[picked][2] && steps[picked][2].ben) k = picked;
       }
       if (k >= 0) mark(k);
       lockMarks();
@@ -600,6 +601,7 @@
     }
     // Nút "Phần tiếp theo" ở bước cuối của Học từng bước cũng chuyển lộ trình sang phần 2
     main.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("#uon-size-go") && e.isTrusted) picked = -1;
       var go = e.target.closest ? e.target.closest("[data-go]") : null;
       if (go && current === "hoc") setTimeout(function () { run(1); }, 0);
     });
