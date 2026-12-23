@@ -2276,6 +2276,8 @@ function buildGuide(res, pts) {
         stress.step = 0;
         clearCheck();
         clearElong();
+        // lời báo "Hãy bấm Tính ứng suất… trước" không còn đúng nữa
+        [checkMsg, elongMsg].forEach(function (m) { if (/trước/.test(m.textContent)) { m.textContent = ""; m.className = "form-message"; } });
         strengthBox.hidden = false;
         elongBox.hidden = false;
         renderStressOut();
@@ -2292,6 +2294,12 @@ function buildGuide(res, pts) {
       });
 
       function runElong(emode) {
+        if (!stress.result) {
+          clearElong();
+          elongMsg.textContent = "Hãy bấm Tính ứng suất ở trên trước, rồi mới tính biến dạng.";
+          elongMsg.className = "form-message is-error";
+          return;
+        }
         var v = validateE(stress.E);
         eErr.textContent = v.error;
         if (v.error) eIn.setAttribute("aria-invalid", "true"); else eIn.removeAttribute("aria-invalid");
@@ -2352,6 +2360,13 @@ function buildGuide(res, pts) {
       });
 
       function runCheck(cmode) {
+        // Sửa 24/12: chưa có kết quả ứng suất (F = 0, ô trống, hoặc vừa sửa F) thì báo, không im lặng
+        if (!stress.result) {
+          clearCheck();
+          checkMsg.textContent = "Hãy bấm Tính ứng suất ở trên trước, rồi mới kiểm tra bền.";
+          checkMsg.className = "form-message is-error";
+          return;
+        }
         var v = validateAllow(stress.allow);
         allowErr.textContent = v.error;
         if (v.error) allowIn.setAttribute("aria-invalid", "true"); else allowIn.removeAttribute("aria-invalid");

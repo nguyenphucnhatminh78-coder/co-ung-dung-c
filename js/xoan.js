@@ -2780,6 +2780,7 @@ function buildGuide(res, pts) {
       });
       document.getElementById("mz-dz-load").addEventListener("click", function () {
         var a = readTau(), G = readG(), th = readTh();
+        if (!tau.result) return dzError("Hãy bấm Tính ứng suất tiếp ở trên trước (em vừa sửa tiết diện), rồi mới tính tải trọng cho phép.");
         if (a === null && (G === null || th === null)) return dzError("Hãy nhập [τ] (hoặc G và [θ]) ở các khu phía trên.");
         dzMsg.textContent = ""; dzMsg.className = "form-message";
         var rowsL = allowLoads(tau.result, a, G, th);
@@ -2818,6 +2819,10 @@ function buildGuide(res, pts) {
         tau.result = null;
         strengthBox.hidden = true;
         twistBox.hidden = true;
+        designBox.hidden = true;
+        dzOut.innerHTML = "";
+        dzMsg.textContent = "";
+        dzMsg.className = "form-message";
         clearCheck();
         clearTwist();
         out.innerHTML = "";
@@ -2889,6 +2894,8 @@ function buildGuide(res, pts) {
         tau.step = 0;
         clearCheck();
         clearTwist();
+        // lời báo "Hãy bấm Tính ứng suất tiếp… trước" không còn đúng nữa
+        [checkMsg, twistMsg, stiffMsg, dzMsg].forEach(function (m) { if (/trước/.test(m.textContent)) { m.textContent = ""; m.className = "form-message"; } });
         strengthBox.hidden = false;
         twistBox.hidden = false;
         designBox.hidden = false;
@@ -3045,6 +3052,13 @@ function buildGuide(res, pts) {
       });
 
       function runCheck(cmode) {
+        // Sửa 24/12: chưa có kết quả ứng suất (ô D trống, D = 0, hoặc vừa sửa D) thì báo, không im lặng
+        if (!tau.result) {
+          clearCheck();
+          checkMsg.textContent = "Hãy bấm Tính ứng suất tiếp ở trên trước, rồi mới kiểm tra bền.";
+          checkMsg.className = "form-message is-error";
+          return;
+        }
         var v = validateAllowTau(tau.allow);
         allowErr.textContent = v.error;
         if (v.error) allowIn.setAttribute("aria-invalid", "true"); else allowIn.removeAttribute("aria-invalid");

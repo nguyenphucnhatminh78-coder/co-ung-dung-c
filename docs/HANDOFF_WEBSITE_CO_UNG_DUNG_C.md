@@ -457,7 +457,7 @@ kèm ảnh: lời giải phản lực, ô chọn dạng mặt cắt, khung công
 - Kiểm thử: `tests/trinh-duyet/goi-y-trang-thai.mjs` đọc gợi ý bằng chữ gốc (trước đọc innerText, nay KaTeX nhân đôi chữ).
 - Quy ước chi tiết: docs/05 mục ký hiệu (D7).
 
-## 18. Rà soát 23/12/2026 và hiệu chỉnh D7 trước phản biện (nhánh `khung-moi`, từ main cc17894; CHƯA lên main, chờ giảng viên duyệt)
+## 18. Rà soát 23/12/2026 và hiệu chỉnh D7 trước phản biện (lên main 23/12 qua PR #57, main 9622c5f; bản cũ cc17894 ở nhánh `claude/web-tham-my-ygzx7y-sao-luu-d7`)
 
 Hai bản yêu cầu của giảng viên ngày 23/12/2026: "Hoàn thiện website — tự kiểm tra, tự sửa đến khi đạt" (11:54) và
 "Nhiệm vụ D7 – hiệu chỉnh trước phản biện và phát hành" (12:12; không merge, không phát hành, không đổi quyền truy cập). Việc 6 (trang Giới thiệu, 404) giảng viên bỏ.
@@ -473,3 +473,24 @@ Hai bản yêu cầu của giảng viên ngày 23/12/2026: "Hoàn thiện websit
   (tiêu chí a–i, VII, VIII), `tests/chay-tat-ca.mjs` (một lệnh chạy tất cả, tự bật máy chủ tĩnh). Báo cáo: `docs/BAO_CAO_RA_SOAT.md`.
 - Còn chờ giảng viên: hướng nhìn φ (Xoắn), dữ liệu ví dụ 10 × 20 cm, [σ] = 3 (Uốn), các "phát hiện mới" ở docs/06 mục 6.
 
+
+## 19. Sửa 24/12/2026: nút không im lặng khi chưa có kết quả ứng suất (nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`, từ main 9622c5f; CHƯA lên main)
+
+Lỗi trên bản đang chạy (đã dựng lại được, trình duyệt báo lỗi JavaScript "Cannot read properties of null"):
+- Xoắn · Học: Lộ trình phần 2, sửa D = 0 hoặc để trống, rồi phần 3–5: nút Kiểm tra bền, Hướng dẫn kiểm tra bền không làm gì.
+- Kéo – nén · Học: Lộ trình phần 2, sửa F = 0, rồi phần 3 hoặc 4: Kiểm tra bền, Tính biến dạng không làm gì.
+- Xoắn: tính ứng suất tiếp, sửa D (kể cả D = 9), rồi Tải trọng cho phép: không làm gì (khu Chọn kích thước · Tải cho phép không ẩn theo khi sửa D).
+- Ô trả lời: "12 kN" báo "Số không được có khoảng trắng ở giữa", sai nguyên nhân.
+
+Đã sửa:
+- `js/xoan.js`: Kiểm tra bền, Tải trọng cho phép khi chưa có kết quả ứng suất báo "Hãy bấm Tính ứng suất tiếp ở trên trước…"; sửa tiết diện thì khu
+  Chọn kích thước · Tải trọng cho phép ẩn theo như Kiểm tra bền, Góc xoắn; tính lại thành công thì xóa các lời báo "… trước".
+- `js/keo-nen.js`: Kiểm tra bền, Tính biến dạng khi chưa có kết quả ứng suất báo "Hãy bấm Tính ứng suất ở trên trước…".
+- `js/khung.js`: Lộ trình bấm nút tính mà nút đó báo lỗi thì dừng, cuộn tới lời báo; Uốn phần 5–7 gặp ô dữ kiện trống thì ghi
+  "Ô này còn trống: em nhập số theo đề rồi bấm lại." ngay dưới ô (trước đây chỉ đặt con trỏ vào ô, không nói gì).
+- `js/luyen-tap.js`: ô trả lời có ghi đơn vị báo "Chỉ nhập số, không ghi đơn vị (đơn vị đã ghi sẵn ở đề và bên cạnh ô)."
+- Không đổi công thức, đáp số, cách chấm.
+- Kiểm thử mới: `tests/sua-24-12.test.js` (18 ca đọc ô nhập), `tests/trinh-duyet/nut-bao-loi.mjs` (bản cũ sai 29 kiểm tra, bản mới đạt hết).
+
+Chưa làm: `color-mix()` không có màu dự phòng (298 chỗ trong CSS) chỉ ảnh hưởng trình duyệt cũ (Chrome < 111, Safari < 16.2, Firefox < 113);
+thêm màu dự phòng cho từng chỗ là việc lớn, để sau cùng với việc vẽ chậm (lazy render).
