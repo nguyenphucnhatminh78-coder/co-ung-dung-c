@@ -140,8 +140,8 @@ const STYLE = () => {
   const ALLOWED = [14, 16, 18, 24];
   const fonts = {};
   for (const e of main.querySelectorAll("*")) {
-    if (!shown(e) || e.closest(".katex-mathml, .visually-hidden")) continue;
-    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    if (!shown(e) || e.closest(".katex-mathml, .visually-hidden") || e.classList.contains("vlist-s")) continue;   // vlist-s: khoảng trắng 0 px của KaTeX
+    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.replace(/\u200b/g, "").trim())) continue;
     const fs = Math.round(parseFloat(getComputedStyle(e).fontSize) * 10) / 10;
     const inSvg = !!e.closest("svg"), sub = !!e.closest("sub, sup, .msupsub, .vlist"), kx = !!e.closest(".katex");
     const homeTitle = e.closest("h1") && /index\.html$|\/$/.test(location.pathname);
@@ -185,7 +185,7 @@ const STYLE = () => {
 };
 
 /* ============ a, i: các trang ở 320/390/1280 ============ */
-if (run("a")) {
+if (run("a")) try {
 const VIEWS = [["index", ""], ["bang-dau", ""]];
 for (const pg of CHAP) for (const t of ["", "#lam-bai", "#tra-cuu"]) VIEWS.push([pg, t]);
 const TABLIM = { "": 2.5, "#lam-bai": 3, "#tra-cuu": 4 };
@@ -223,10 +223,10 @@ if (CMP) {
   }
 }
 
-}
+} catch (e) { rec("lỗi", false, "bài thử dừng: " + e.message.split("\n")[0]); }
 
 /* ============ b: đi hết các bước Học, Lộ trình, mở lời giải ============ */
-if (run("b")) {
+if (run("b")) try {
 for (const pg of CHAP) {
   const { p, ctx, errs } = await open(`${BASE}/${pg}.html`, 390);
   // Uốn: hai câu khởi động (chọn phương án, nhập số)
@@ -286,10 +286,10 @@ for (const pg of CHAP) {
   await ctx.close();
 }
 
-}
+} catch (e) { rec("lỗi", false, "bài thử dừng: " + e.message.split("\n")[0]); }
 
 /* ============ c, e, f: 34 bài tập ============ */
-if (run("c")) {
+if (run("c")) try {
 let nEx = 0, signCards = 0, signNeed = 0;
 for (const pg of CHAP) {
   const { p, ctx, errs } = await open(`${BASE}/${pg}.html#lam-bai`, 390);
@@ -372,10 +372,10 @@ for (const pg of CHAP) {
 rec("c", nEx === 34, `số bài tập là ${nEx}, cần 34`);
 rec("f", signNeed === 10 && signCards === 10, `bài Uốn khác dấu: cần 10, đếm được ${signNeed}, có câu ${signCards}`);
 
-}
+} catch (e) { rec("lỗi", false, "bài thử dừng: " + e.message.split("\n")[0]); }
 
 /* ============ h: chuỗi chuyển chế độ không lộ đáp án ============ */
-if (run("h")) {
+if (run("h")) try {
 const BAN = { uon: [/Y[AC] = /, /Qy \(kN\)/, /Mx \(kN·m\)/], "keo-nen": [/Kéo \(\+\)/, /Nén \(−\)/, /Bước nhảy/], xoan: [/\(\+\)/, /\(−\)/], "tinh-hoc": [/[XY][AB] = /] };
 const figText = (p) => p.evaluate(() => [...document.querySelectorAll("#tab-lam svg")].filter((s) => s.getBoundingClientRect().height > 0)
   .map((s) => [...s.querySelectorAll("text")].map((t) => t.textContent).join("|")).join(" || "));
@@ -402,10 +402,10 @@ for (const pg of CHAP) {
   await ctx.close();
 }
 
-}
+} catch (e) { rec("lỗi", false, "bài thử dừng: " + e.message.split("\n")[0]); }
 
 /* ============ VII: kích thước màn hình, trình chiếu ============ */
-if (run("VII")) {
+if (run("VII")) try {
 const SIZES = [[320, 568], [360, 800], [390, 844], [430, 932], [599, 900], [600, 900], [768, 1024], [1366, 768], [1440, 900], [1920, 1080]];
 for (const [W, H] of SIZES) {
   for (const pg of ["index", ...CHAP]) for (const t of pg === "index" ? [""] : ["", "#lam-bai"]) {
@@ -417,12 +417,12 @@ for (const [W, H] of SIZES) {
 }
 for (const pg of CHAP) {
   const { p, ctx, errs } = await open(`${BASE}/${pg}.html`, 1366, 768);
-  // tới bước 2 rồi bật trình chiếu: vẫn ở bước 2
+  // tới bước 2 (nếu có câu đoán thì thử từng phương án) rồi bật trình chiếu: vẫn ở bước đó
   for (let k = 0; k < 4; k++) {
-    const o = await p.evaluate(() => { const vis = (e) => e && e.offsetParent !== null; const x = [...document.querySelectorAll(".predict-opt")].filter(vis); return x.length; });
-    if (!o) break;
-    await p.locator(".predict-opt:visible").nth(k % 3).click(); await sleep(p, 150);
     if (await p.locator(NEXT[pg]).isEnabled().catch(() => false)) break;
+    const n = await p.evaluate((k) => { const vis = (e) => e && e.offsetParent !== null; const x = [...document.querySelectorAll(".predict-opt")].filter(vis); if (x[k]) x[k].click(); return x.length; }, k);
+    if (!n) break;
+    await sleep(p, 150);
   }
   if (await p.locator(NEXT[pg]).isEnabled().catch(() => false)) { await p.click(NEXT[pg]); await sleep(p, 250); }
   const cnt = async () => p.evaluate(() => ((document.querySelector("#step-counter, .step-counter") || {}).textContent || "").replace(/\s*·.*$/, ""));
@@ -439,10 +439,10 @@ for (const pg of CHAP) {
   await ctx.close();
 }
 
-}
+} catch (e) { rec("lỗi", false, "bài thử dừng: " + e.message.split("\n")[0]); }
 
 /* ============ VIII: nút, ô nhập không đè chữ hay nét vẽ trong hình; điều hướng ============ */
-if (run("VIII")) {
+if (run("VIII")) try {
 for (const pg of CHAP) for (const t of ["", "#lam-bai"]) {
   const { p, ctx } = await open(`${BASE}/${pg}.html${t}`, 390);
   const nCards = await p.$$eval(".lt-card", (x) => x.length);
@@ -473,12 +473,12 @@ for (const pg of CHAP) for (const t of ["", "#lam-bai"]) {
   await ctx.close();
 }
 
-}
+} catch (e) { rec("lỗi", false, "bài thử dừng: " + e.message.split("\n")[0]); }
 
 await b.close();
 
 /* ---------- Kết quả ---------- */
-const ORDER = ["a", "b", "c", "e", "f", "h", "i", "VII", "VIII"];
+const ORDER = ["a", "b", "c", "e", "f", "h", "i", "VII", "VIII", "lỗi"];
 let fail = 0;
 for (const c of ORDER) {
   const r = R[c] || { dat: 0, sai: [] };
