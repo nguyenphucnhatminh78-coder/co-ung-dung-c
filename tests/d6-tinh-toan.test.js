@@ -77,15 +77,18 @@ var hb = U.bendResult(cD);
 expect("Uốn D = 18,821: thẻ cảnh báo hổ phách đứng đầu, có hai kết quả và hai kết luận tách nhau",
   hb.indexOf("warn-card") >= 0 && hb.indexOf("warn-side is-ok") >= 0 && hb.indexOf("warn-side is-fail") >= 0 && /Kết luận của bài tập/.test(hb) && /Khi thiết kế thật/.test(hb));
 var os = U.chooseSize(u7, 3, "circle");
-expect("Uốn chọn D theo giáo trình 18,821; π cần 18,936641…: thẻ cảnh báo ở đầu", os.pick.D === 18.821 && Math.abs(os.Dpi - 18.936641) < 1e-6 && U.chooseText(os).indexOf("<div class=\"strength-result warn-card") === 0);
+/* Rà soát 23/12: dòng "Chọn" đứng đầu (bước 0,1 cm); so sánh công thức có π gấp trong "Mở rộng", không có thẻ cảnh báo */
+expect("Uốn chọn D = 18,9 (bước 0,1 cm); π cần 18,936641…: dòng Chọn ở đầu, π trong Mở rộng", os.pick.D === 18.9 && Math.abs(os.Dpi - 18.936641) < 1e-6 && U.chooseText(os).indexOf("<p class=\"size-pick\">") === 0 && /<details class="size-more"><summary>Mở rộng/.test(U.chooseText(os)) && !/warn-card|chưa đủ/.test(U.chooseText(os)));
 
 /* Ví dụ Uốn trọn vẹn ở tab Học (uon.html #vi-du-tron-ven): mọi số in trên trang khớp với phép tính */
 var html = require("fs").readFileSync(require("path").join(__dirname, "..", "uon.html"), "utf8");
 var vd = html.slice(html.indexOf("id=\"vi-du-tron-ven\""), html.indexOf("</details>\n      </div>\n    </section>", html.indexOf("id=\"vi-du-tron-ven\"")));
 var Wx = 10 * 20 * 20 / 6, Jx = 10 * Math.pow(20, 3) / 12, Dmin = Math.cbrt(2000 / 3 / 0.1), DminPi = Math.cbrt(32 * 2000 / 3 / Math.PI);
 expect("Ví dụ trọn vẹn: YA = YC = 10, Mx(B) = 20 kN·m = 2000 kN·cm", near(reac(u7, "YA"), 10) && near(reac(u7, "YC"), 10) && near(u7.Mmax, 20) && /2000 kN·cm/.test(vd));
-expect("Ví dụ trọn vẹn: Jx = 6666,67; Wx = 666,67; σ = 3; h = 10 thì σ = 12", /6666,67/.test(vd) && /666,67 cm³/.test(vd) && near(Jx, 6666.6667, 1e-6) && near(Wx, 666.6667, 1e-6) && near(2000 / Wx, 3) && near(2000 / (10 * 100 / 6), 12));
-expect("Ví dụ trọn vẹn: D ≥ 18,8207; chọn 18,821; có π cần ≥ 18,9366", /18,8207/.test(vd) && /18,821 cm/.test(vd) && /18,9366/.test(vd) && Dmin.toFixed(4) === "18.8207" && DminPi.toFixed(4) === "18.9366", [Dmin, DminPi]);
+expect("Ví dụ trọn vẹn: Jx = 20000/3 ≈ 6666,67; Wx = 2000/3 ≈ 666,67; σ = 3; h = 10 thì σ = 12", /20000\/3 ≈ 6666,67/.test(vd) && /2000\/3 ≈ 666,67 cm³/.test(vd) && !/= 666,67/.test(vd) && near(Jx, 6666.6667, 1e-6) && near(Wx, 666.6667, 1e-6) && near(2000 / Wx, 3) && near(2000 / (10 * 100 / 6), 12));
+/* Hiệu chỉnh D7 23/12 mục IV: D ≥ 18,820721 (0,1D³) và 18,936641 (π); D = 18,821: 2,99987 thỏa, 3,05564 không thỏa; chọn 18,9 (bước 0,1 cm) */
+expect("Ví dụ trọn vẹn: D ≥ 18,820721 / 18,936641; D = 18,821 cho 2,99987 / 3,05564; chọn D = 18,9 cm", /18,820721/.test(vd) && /18,936641/.test(vd) && /2,99987/.test(vd) && /3,05564/.test(vd) && /Chọn D = 18,9 cm/.test(vd) &&
+  Dmin.toFixed(6) === "18.820721" && DminPi.toFixed(6) === "18.936641" && (2000 / (0.1 * Math.pow(18.821, 3))).toFixed(5) === "2.99987" && (2000 / (Math.PI * Math.pow(18.821, 3) / 32)).toFixed(5) === "3.05564", [Dmin, DminPi]);
 
 if (fails) { console.log("\n" + fails + " kiểm thử SAI"); process.exit(1); }
 console.log("\nTất cả ca tính D6 đều đúng.");

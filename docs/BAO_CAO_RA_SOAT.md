@@ -1,0 +1,146 @@
+# Báo cáo rà soát và hiệu chỉnh D7 — 23/12/2026
+
+Nhánh `khung-moi`, tính từ bản đang chạy cho sinh viên (main `cc17894`). **Chưa gộp main, chưa phát hành, không đổi quyền truy cập.**
+Theo hai bản yêu cầu của giảng viên ngày 23/12/2026: "Hoàn thiện website — tự kiểm tra, tự sửa đến khi đạt" (11:54, việc 6 đã bỏ lúc 12:03)
+và "Nhiệm vụ D7 – hiệu chỉnh trước phản biện và phát hành" (12:12). Bước làm tròn ô "Chọn kích thước": 0,1 cm (giảng viên chọn 13:33).
+
+---
+
+## A. Lỗi tìm thấy và nguyên nhân
+
+| # | Lỗi | Nguyên nhân |
+|---|---|---|
+| 1 | **Xoắn Bài 11 (Hình 8.30):** nhập d = 9,08 cm được chấm đúng, nhưng τ = 1200/(0,2·9,08³) ≈ 8,015 > [τ] = 8. | Ô d<sub>min</sub> chấm theo dung sai 2 % quanh giá trị tính được, không thay kích thước vào điều kiện bền. |
+| 2 | **Uốn Bài 3 (Hình 6.20):** 12,88; 12,89 được chấm đúng, nhưng σ ≈ 14,040 và 14,008 > [σ] = 14. | Như trên. |
+| 3 | Xoắn Bài 8: M<sub>z,max</sub> cho phép nhận cả số lớn hơn 6,144 kN·mm (đến +2 %). | Câu "tải cho phép lớn nhất" chấm như giá trị tính được. |
+| 4 | Số in quá nhiều chữ số (12,89232; 156,312271; 0,009549…), "chọn theo bước 0,001 cm", thẻ "Kích thước theo giáo trình chưa đủ…". | Hàm in giữ 6 chữ số; chọn kích thước theo bước 0,001 cm. |
+| 5 | Lời bình về giáo trình trên trang ("giáo trình in thiếu dấu phẩy", "lại cho d = 0,6D", "sách làm tròn ghi 1,59 cm" — sách in 1,6). | Ghi chú cũ đặt trong đề, đáp số. |
+| 6 | 10 bài Uốn: website ghi phản lực âm, giáo trình ghi độ lớn, không có câu giải thích. | Chưa có. |
+| 7 | Lộ trình: Uốn mục 2–4 bấm không phản hồi; Tĩnh học trông như nút nhưng không bấm được. | Mục chưa tới bị bỏ qua lặng lẽ; Tĩnh học dùng thẻ tĩnh. |
+| 8 | Hình "Hướng dẫn vẽ M<sub>z</sub>" (Xoắn) lòi 15 px khỏi thẻ ở 390 px; nút Tiếp (Tĩnh học) tràn ở 320 px; liên kết "Bảng dấu toàn môn" cao 18 px. | Luật CSS cho hình tràn mép dùng cho mọi `svg.nz-svg`; khoảng cách nút cố định. |
+| 9 | **Nút "Phóng to" đè nhãn P₂** trên 14 hình bài tập Uốn (ảnh `docs/anh-ra-soat/truoc-1366-uon-bai1a-hinh.jpg`). | Nút đặt tuyệt đối ở góc trên phải hình. |
+| 10 | Gợi ý câu khởi động Uốn khi nhập 10 lộ "15 + 5". | Lời nhận xét viết sẵn chứa đáp số. |
+| 11 | Ví dụ trọn vẹn Uốn ghi "W<sub>x</sub> = 666,67" (số đã làm tròn mà dùng "="). | Chép số làm tròn vào bước sau. |
+| 12 | Công cụ Uốn, Xoắn: ô mặt cắt, [σ], [τ] để trống, Lộ trình Uốn phần 5–7 dừng ở ô trống. | Chưa có số điền sẵn. |
+| 13 | (Lượt phản biện) nút "Dùng kích thước này để kiểm tra" làm tròn b, d theo hướng yếu đi; "Tính F" điền F 3 chữ số; Xoắn \|M<sub>z</sub>\|<sub>max</sub> = 0 ra "D = 0", NaN; tổng ΔL, φ ghi "=" với các số hạng đã làm tròn. | Làm tròn gần nhất thay vì lên/xuống; thiếu nhánh M = 0. |
+
+## B. Đã sửa (8 nhóm commit trên `khung-moi`)
+
+1. `fa0d084` Lộ trình bấm được và có báo; hình Xoắn trong thẻ; nút Tiếp ở 320 px; bỏ liên kết 18 px; HANDOFF mục 13–17 ghi đúng đã lên main.
+2. `ebba4c2` Câu "Hai kết quả là một" dưới 10 bài Uốn khác dấu; lời ghi trung tính; gợi ý không lộ đáp số (dùng đúng câu giảng viên đưa); nút Phóng to lên hàng riêng; docs/06; kiểm thử đối chiếu độc lập.
+3. `8a7f840` **Ba loại câu số** (giá trị tính được / kích thước chọn / tải cho phép); lời giải "Theo giáo trình" → "Chọn" → đổi kN·m sang kN·cm → kiểm tra lại; so sánh có π gấp vào "Mở rộng (không bắt buộc)"; quy tắc ghi số; Xoắn Bài 11 ghi rõ mô hình trong công cụ.
+4. `1b0e362` Điền sẵn: Uốn tròn đặc D = 12 cm, [σ] = 20 kN/cm² (Ví dụ 7, Hình 6.17); Xoắn d = 7,5 cm, [τ] = 12 kN/cm² (Ví dụ 8, Hình 8.18).
+5. `cf23682` Ví dụ trọn vẹn Uốn bước 5–7; "Cách sửa từng bước" hiện dần ở Làm bài cả 4 chương (điểm → cánh tay đòn → phương trình → tự giải).
+6. `adaf0ae` Bước 0,1 cm cho ô Chọn; `tests/trinh-duyet/ra-soat.mjs`; `tests/chay-tat-ca.mjs`.
+7. `baa5169` Sửa theo vòng chạy 1 (chỉ số KaTeX dưới 12 px trong chữ mới; Lộ trình Uốn phần 5, 6 sau khi đã chọn kích thước); docs/06 cập nhật.
+8. `306f024` Sửa 9 chỗ của lượt phản biện; docs/05 mục D.4; HANDOFF mục 18; `tests/hoi-quy-d7.test.js` (25 ca).
+
+## C. Thay đổi liên quan công thức, kết quả số, nội dung giáo trình (để giảng viên duyệt)
+
+**Không đổi công thức, hệ số, đáp số tính được, quy ước dấu, ký hiệu, dung sai chấm giá trị tính được.** Đối chiếu độc lập vẫn khớp 100 % (mục D).
+
+| Thay đổi | Căn cứ |
+|---|---|
+| Ô mới "Chọn D / d / h, làm tròn lên" ở Uốn Bài 2, 3, 6; Kéo – nén Bài 2, 4; Xoắn Bài 11. Đáp án: 11,3; 12,9; 11,6; 1,6; 2; 9,1 cm. Chấm bằng điều kiện bền của giáo trình, nhỏ nhất theo bước 0,1 cm. | Yêu cầu D7 mục II (ba loại câu); bước 0,1 cm giảng viên chọn 13:33. |
+| Số lẻ hơn bước mà đủ bền (ví dụ 9,09; 12,90 coi là 12,9) → nhắc làm tròn lên, chưa chấm sai. Số đủ bền theo công thức có π (Uốn Bài 3: 13,0; Xoắn Bài 11: 9,2) → nhận, kèm câu "Đúng nếu em dùng công thức chính xác có π". | Giữ cách nhận đáp số có π đã có từ 15/12/2026. **Xin thầy xác nhận** có giữ cách nhận này cho ô Chọn không. |
+| Xoắn Bài 8: M<sub>z,max</sub> cho phép > 6,144 kN·mm không còn được nhận (6,14 vẫn nhận). | Yêu cầu D7 mục II, loại C. |
+| Chữ nhật b = h/k (Uốn Bài 2): chọn h trước (h = 11,3 cm, b ≈ 7,533 cm) thay cho chọn b trước. | Yêu cầu 11:54 việc 2 ghi "Chọn: h = 11,3 cm". |
+| Kéo – nén "Tính F" hiện F ≈ 3,142 cm² nhưng vẫn điền 3,1416 để tính. Đề Tĩnh học Ví dụ 1 giữ số đúng 0,54936 kN/m, 0,7848 kN (đổi N → kN, không làm tròn). | Không đổi số liệu đề. |
+| Ví dụ trọn vẹn Uốn: chọn D = 18,9 cm (trước: 18,821 cm). Dữ liệu 10 × 20 cm, [σ] = 3 kN/cm² giữ nguyên, ghi là số liệu minh họa. | Yêu cầu D7 mục IV; bước 0,1 cm. Dữ liệu chờ thầy quyết (yêu cầu 11:54). |
+
+## D. Bảng đối chiếu độc lập 34 bài
+
+`tests/doi-chieu-doc-lap.test.js` tự giải lại 34 bài bằng phương trình cân bằng, Nz/Mz/Qy/Mx, công thức giáo trình (không gọi hàm giải của website),
+so với đáp án website chấm và với đáp số in trong giáo trình. Kết quả: **Tĩnh học 12/12, Kéo – nén 63/63, Xoắn 75/75, Uốn 66/66 khớp (217/217).**
+Dấu và kết luận bền khớp hết. Hai chỗ lệch 2,3·10⁻⁶ tương đối (Kéo – nén Bài 2b, 4b: website dùng F = 3,1416 cm², bản độc lập dùng π·d²/4) nằm trong dung sai so sánh 10⁻⁵, nhỏ hơn rất nhiều dung sai chấm 4 %.
+Câu chọn kích thước: hàm chấm nhận số độc lập và loại số nhỏ hơn 0,1 cm ở cả 6 bài.
+Bảng đầy đủ: [`docs/BANG_DOI_CHIEU_34_BAI.md`](BANG_DOI_CHIEU_34_BAI.md).
+
+| Ca giảng viên nêu | Giá trị | Kết quả chấm mới |
+|---|---|---|
+| Xoắn Bài 11, d = 9,08 | τ ≈ 8,0148 > 8 | Không đúng: "ứng suất vẫn vượt giới hạn cho phép" |
+| Xoắn Bài 11, d = 9,09 | τ ≈ 7,988 ≤ 8 | Nhắc làm tròn lên theo bước 0,1 cm |
+| Xoắn Bài 11, d = 9,1 | τ ≈ 7,962 ≤ 8 | Đúng |
+| Uốn Bài 3, D = 12,88 / 12,89 | σ ≈ 14,040 / 14,008 > 14 | Không đúng |
+| Uốn Bài 3, D = 12,90 | σ ≈ 13,975 ≤ 14 | Đúng |
+| Uốn Bài 3 với π, D = 13,0 | σ ≈ 13,906 ≤ 14 | Đúng, kèm câu về công thức có π |
+
+## E. Ảnh trước / sau (390 px và 1366 px)
+
+Thư mục `docs/anh-ra-soat/` (trước = main cc17894, sau = khung-moi):
+
+| Cảnh | Trước | Sau |
+|---|---|---|
+| Uốn Bài 3: lời giải chọn kích thước, 390 px | `truoc-390-uon-bai3-loigiai.jpg` (thẻ "chưa đủ", 12,89232) | `sau-390-uon-bai3-loigiai.jpg` ("Theo giáo trình / Chọn") |
+| Uốn Bài 3: nhập 12,88, 390 px | `truoc-390-uon-bai3-cham-12-88.jpg` (✔ xanh) | `sau-390-uon-bai3-cham-12-88.jpg` (✘, σ ≈ 14,04 > 14) |
+| Xoắn Bài 11: lời giải, 390 px | `truoc-390-xoan-bai11-loigiai.jpg` | `sau-390-xoan-bai11-loigiai.jpg` |
+| Ví dụ trọn vẹn Uốn bước 7, 390 px | `truoc-390-uon-vidu-buoc7.jpg` | `sau-390-uon-vidu-buoc7.jpg` |
+| Tĩnh học: Lộ trình, 390 px | `truoc-390-tinh-hoc-lotrinh.jpg` | `sau-390-tinh-hoc-lotrinh.jpg` (báo "Em làm xong bước 1 … trước") |
+| Uốn Bài 1a: hình, 390 px và 1366 px | `truoc-390-…`, `truoc-1366-uon-bai1a-hinh.jpg` (Phóng to đè P₂) | `sau-390-…`, `sau-1366-uon-bai1a-hinh.jpg` |
+| Uốn Bài 3: lời giải, 1366 px | `truoc-1366-uon-bai3-loigiai.jpg` | `sau-1366-uon-bai3-loigiai.jpg` |
+
+## F. Kết quả kiểm thử
+
+Một lệnh: `node tests/chay-tat-ca.mjs` (tự bật máy chủ tĩnh; cần Playwright cho phần trình duyệt). Gồm 9 bộ Node và 5 bộ trình duyệt.
+
+Hai lần chạy liên tiếp trên mã cuối (sau lượt phản biện), ngày 23/12/2026: **14/14 bộ đạt cả hai lần.**
+
+| Bộ | Lần 2 | Lần 3 |
+|---|---|---|
+| 9 bộ Node: cham-diem, d6-bien, d6-tinh-toan, doi-chieu-doc-lap, gioi-han, hieu-chinh-20-12, hoi-quy-d7, tinh-hoc, tu-lam | đạt | đạt |
+| trinh-duyet/giao-dien.mjs | đạt (194 s) | đạt (187 s) |
+| trinh-duyet/goi-y-trang-thai.mjs | đạt | đạt |
+| trinh-duyet/lo-dap-an.mjs | đạt | đạt |
+| trinh-duyet/ra-soat.mjs | đạt (437 s) | đạt (412 s) |
+| trinh-duyet/tu-lam.mjs | đạt | đạt |
+
+Tiêu chí của `tests/trinh-duyet/ra-soat.mjs` (lần chạy cuối, có so với bản trước bằng `--so-voi`):
+
+| Tiêu chí | Nội dung | Kết quả |
+|---|---|---|
+| a | 14 trang × 320/390/1280: lỗi JS, tràn ngang, ảnh hỏng, phần tử lòi khỏi thẻ, NaN/undefined/null/LaTeX thô | 210 kiểm tra, 0 sai |
+| b | Đi hết các bước Học 4 chương (trả lời câu đoán), mọi mục Lộ trình có phản hồi, mở mọi lời giải | 63 kiểm tra, 0 sai |
+| c | 34 bài: nhập đúng → đúng hết; đổi dấu → "Sai dấu"; chữ, ô trống, số âm, 1e400 không hỏng; sửa rồi chấm lại | 331 kiểm tra, 0 sai |
+| d | Phản lực, đáp số khớp bảng giáo trình | `doi-chieu-doc-lap.test.js` 217/217 |
+| e | Quy tắc ghi số trên trang và trong mọi đề, lời giải | 80 kiểm tra, 0 sai |
+| f | Câu "Hai kết quả là một" đúng 10 bài, đúng một lần | 15 kiểm tra, 0 sai |
+| h | Chuỗi Xem giải → Tự làm → Đổi đề → Phóng to → Thu nhỏ → Kiểm tra → Sửa → Xem giải → Tự làm không lộ đáp án | 26 kiểm tra, 0 sai (thêm `tu-lam.mjs`, `lo-dap-an.mjs`) |
+| i | Chiều cao tab ở 390 × 844 (Học ≤ 2,5; Làm bài ≤ 3; Tra cứu ≤ 4 màn hình); cỡ chữ, vùng bấm ≥ 44 px, một nút chính mỗi màn hình, ghi chú ≤ 2 dòng không tệ hơn bản trước | 68 kiểm tra, 0 sai |
+| j | Mọi kiểm thử cũ | đạt (bảng trên) |
+| VII | 10 cỡ màn hình 320×568 … 1920×1080: không lỗi, không tràn; trình chiếu 1366×768 giữ bước đang học | 98 kiểm tra, 0 sai |
+| VIII | 25 ca hồi quy (`hoi-quy-d7.test.js`); nút, ô nhập không đè chữ hay nét vẽ trong hình; điều hướng tab | 25/25; 20 kiểm tra, 0 sai |
+
+Vòng sửa – chạy: vòng 1 tìm 101 chỗ sai ở bài thử (phần lớn do bài thử đọc sai khung lời nhắn, 1 lỗi Lộ trình Uốn, 1 cỡ chữ), sửa xong vòng 2;
+lượt phản biện tìm thêm 9 chỗ, sửa xong; sau đó lệnh chạy tất cả đạt hai lần liên tiếp.
+
+## G. Chưa kiểm được
+
+- Hình 1c (Uốn Bài 1c) và số liệu chỉ có trên hình: bản chữ của giáo trình không có hình; chiều tải đọc từ ảnh và đối chiếu bằng đáp số phản lực.
+- Trình duyệt thật trên điện thoại (Safari iOS, Chrome Android): bài thử chạy Chromium giả lập khổ màn hình, chưa chạy trên máy thật.
+- Thu phóng bằng hai ngón và bàn phím ảo che ô nhập: chưa đo tự động.
+- Sơ đồ Xoắn Bài 8, 9, 11 (yêu cầu D7 mục VI): giáo trình không có đủ số liệu trên bản chữ (chiều dài, vị trí) nên chưa vẽ thêm.
+
+## H. Việc cần giảng viên quyết
+
+1. Ô "Chọn kích thước": có tiếp tục nhận số nhỏ nhất theo công thức có π (Uốn Bài 3 chọn 13,0; Xoắn Bài 11 chọn 9,2) không.
+2. Ví dụ trọn vẹn Uốn (10 × 20 cm, [σ] = 3 kN/cm², số liệu minh họa): giữ, đổi sang một ví dụ giáo trình, hay bỏ.
+3. Hướng nhìn φ ở Xoắn (đề xuất trước: biểu tượng mắt chỉ hướng nhìn).
+4. Các "phát hiện mới" ở `docs/06_KHAC_BIET_VOI_GIAO_TRINH.md` mục 6 (33 dòng), trong đó: Uốn Bài 10 hỏi "tại A và E" nhưng đáp số là X<sub>B</sub>, Y<sub>B</sub>;
+   Xoắn Bài 2 hỏi "Tính D" nhưng đáp số ghi d; Kéo – nén hai bài cùng số "Bài 6"; Xoắn Ví dụ 6 in [τ] = 10 N/cm².
+5. Hai số giáo trình in nhỏ hơn số tính được (đã ghi ở docs/06, không bình luận trên trang): Uốn Bài 2 h ≥ 11,2 cm, tính được 11,2035 cm
+   (với h = 11,2 cm, σ ≈ 16,02 > 16); Kéo – nén Bài 4 d ≥ 1,95 cm, tính được 1,95441 cm (với d = 1,95 cm, σ ≈ 16,07 > 16). Ô Chọn của website chấm 11,3 và 2 cm.
+
+## I. Commit và tệp
+
+Commit (trên `khung-moi`, chưa đẩy lên main): `fa0d084`, `ebba4c2`, `8a7f840`, `1b0e362`, `cf23682`, `adaf0ae`, `baa5169`, `306f024` và commit báo cáo này.
+
+Tệp đổi: `css/khung.css`, `js/bai-toan.js`, `js/keo-nen.js`, `js/khung.js`, `js/luyen-tap.js`, `js/uon.js`, `js/xoan.js`, `keo-nen.html`, `tinh-hoc.html`, `uon.html`.
+Tài liệu: `docs/05_QUY_UOC_WEBSITE.md` (mục D.4), `docs/06_KHAC_BIET_VOI_GIAO_TRINH.md` (mới), `docs/HANDOFF_WEBSITE_CO_UNG_DUNG_C.md` (mục 13–18),
+`docs/BANG_DOI_CHIEU_34_BAI.md` (mới), `docs/BAO_CAO_RA_SOAT.md` (tệp này), `docs/anh-ra-soat/` (16 ảnh).
+Kiểm thử: `tests/doi-chieu-doc-lap.test.js`, `tests/hoi-quy-d7.test.js`, `tests/trinh-duyet/ra-soat.mjs`, `tests/chay-tat-ca.mjs` (mới); `tests/cham-diem.test.js`,
+`tests/d6-tinh-toan.test.js`, `tests/gioi-han.test.js` (cập nhật theo cách hiển thị mới).
+
+## J. Mức sẵn sàng
+
+Sẵn sàng để giảng viên xem bản xem thử riêng và duyệt. Mọi tiêu chí tự kiểm đạt hai lần liên tiếp; không còn lỗi đã biết trong phạm vi hai bản yêu cầu.
+Chưa gộp main, chưa phát hành: chờ giảng viên duyệt và quyết các mục H.

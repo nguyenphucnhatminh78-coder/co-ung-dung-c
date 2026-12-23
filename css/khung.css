@@ -1478,7 +1478,7 @@ html:has(main.khung) {
 }
 
 /* D6: lộ trình Tĩnh học chỉ để đánh dấu phần đang học (không bấm) */
-.hoc-path-static .hoc-path-btn { cursor: default; }
+
 .hoc-path-range { color: var(--muted); font-weight: 400; }
 
 /* D6: ví dụ Uốn trọn vẹn (tab Học), mỗi bước sáu câu */
@@ -1526,4 +1526,73 @@ html:has(main.khung) {
 
 .home-card-body > :nth-last-child(3) {
   margin-top: auto;
+}
+
+/* Rà soát 23/12 (việc 1): phần lộ trình chưa tới mờ đi; bấm thì có dòng báo bên dưới */
+.hoc-path-btn.is-locked { opacity: 0.55; }
+.hoc-path-msg { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid var(--c-primary); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface)); font-size: var(--fs-sm); color: var(--ink); }
+.hoc-path-msg[hidden] { display: none; }
+
+/* Rà soát 23/12 (việc 1): Xoắn, hình "Hướng dẫn vẽ biểu đồ M_z" nằm gọn trong thẻ trên điện thoại (không tràn ra hai mép thẻ) */
+@media (max-width: 600px) {
+  .xo-builder .builder-figure > svg.nz-svg {
+    width: 100%;
+    margin-right: 0;
+    margin-left: 0;
+  }
+}
+
+/* Rà soát 23/12: khung 320 px, nút Tiếp của Học từng bước không tràn khỏi thẻ */
+@media (max-width: 359px) {
+  .step-controls { gap: 4px; }
+  .step-controls .btn { padding: 8px 10px; }
+}
+
+/* Rà soát 23/12: nút Phóng to của hình bài tập nằm trên một hàng riêng phía trên hình, không đè lên nhãn tải (P₂ …) */
+.lt-figure {
+  display: flex;
+  flex-direction: column;
+}
+
+.lt-figure > .fig-zoom-btn {
+  position: static;
+  order: -1;
+  align-self: flex-end;
+  margin: 0 0 4px;
+}
+
+/* Rà soát 23/12 (việc 2): chọn kích thước. Dòng "Theo giáo trình" lớn nhất, dòng "Chọn" ngay dưới, so sánh có π gấp lại */
+.size-book {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.size-book + .size-pick {
+  margin-top: 0;
+}
+
+.size-more {
+  margin: 8px 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.size-more > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--c-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.size-more > p {
+  margin: 0 0 8px;
+}
+
+/* Cách sửa từng bước hiện dần (hiệu chỉnh D7 23/12): dòng báo còn bước tiếp theo */
+.lt-fix > li.lt-fix-more {
+  list-style: none;
+  color: var(--c-muted);
 }

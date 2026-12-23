@@ -333,26 +333,67 @@
   /* D6 (rà soát lần 5, mục IV): lộ trình Tĩnh học cùng kiểu ba chương kia: Nhận dạng → Giải phóng → Cân bằng → Phản lực → Kiểm tra.
    * 12 thẻ chia thành 5 phần; lộ trình chỉ đánh dấu phần đang học (đi qua từng thẻ bằng nút Tiếp vì mỗi thẻ có câu hỏi). */
   var TINH_PHASES = [["Nhận dạng", 1, 3], ["Giải phóng liên kết", 4, 5], ["Cân bằng", 6, 8], ["Phản lực", 9, 10], ["Kiểm tra", 11, 12]];
+  /* Rà soát 23/12 (việc 1): lộ trình Tĩnh học bấm được như ba chương kia. Phần đã tới: chuyển tới bước đầu của phần đó
+   * (đi lùi/tiến bằng nút Trước/Tiếp, bước đã trả lời mới tiến được). Phần chưa tới: mờ đi, bấm thì báo làm phần đang học trước. */
+  function pathMsg(nav, text) {
+    var m = nav.querySelector(".hoc-path-msg");
+    if (!m) {
+      m = document.createElement("p");
+      m.className = "hoc-path-msg";
+      m.setAttribute("role", "status");
+      nav.appendChild(m);
+    }
+    m.hidden = !text;
+    m.textContent = "";
+    if (text) setTimeout(function () { m.innerHTML = text; }, 30);
+  }
   function buildTinhPath() {
     var stepper = main.querySelector("#tab-hoc .stepper"), list = $("step-list");
     if (!stepper || !list || $("hoc-path")) return;
     var nav = document.createElement("nav");
     nav.id = "hoc-path";
-    nav.className = "hoc-path hoc-path-static";
+    nav.className = "hoc-path";
     nav.setAttribute("aria-label", "Lộ trình bài học");
     nav.innerHTML = "<p class=\"hoc-path-title\">Lộ trình bài học</p><ol>" + TINH_PHASES.map(function (ph, i) {
-      return "<li><span class=\"hoc-path-btn\" data-i=\"" + i + "\"><span class=\"hoc-path-no\">" + (i + 1) + "</span>" + ph[0] +
-        " <span class=\"hoc-path-range\">(bước " + ph[1] + "–" + ph[2] + ")</span></span></li>";
+      return "<li><button type=\"button\" class=\"hoc-path-btn\" data-i=\"" + i + "\"><span class=\"hoc-path-no\">" + (i + 1) + "</span>" + ph[0] +
+        " <span class=\"hoc-path-range\">(bước " + ph[1] + "–" + ph[2] + ")</span></button></li>";
     }).join("") + "</ol>";
     stepper.parentNode.insertBefore(nav, stepper);
+    var reached = 1;
+    function cur() {
+      return Array.prototype.findIndex.call(list.querySelectorAll(".step"), function (li) { return li.classList.contains("active"); }) + 1;
+    }
     function sync() {
-      var k = Array.prototype.findIndex.call(list.querySelectorAll(".step"), function (li) { return li.classList.contains("active"); }) + 1;
+      var k = cur();
+      // Đã tới bước k; bước k đã trả lời đúng (nút Tiếp mở) thì coi như tới được bước k + 1
+      var nx = $("step-next");
+      reached = Math.max(reached, k + (nx && !nx.disabled ? 1 : 0));
       Array.prototype.forEach.call(nav.querySelectorAll(".hoc-path-btn"), function (b, i) {
         var on = k >= TINH_PHASES[i][1] && k <= TINH_PHASES[i][2];
         if (on) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+        b.classList.toggle("is-locked", TINH_PHASES[i][1] > reached);
       });
     }
+    nav.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".hoc-path-btn") : null;
+      if (!b) return;
+      var i = Number(b.getAttribute("data-i")), want = TINH_PHASES[i][1];
+      sync();
+      if (want > reached) {
+        var at = TINH_PHASES.filter(function (ph) { return cur() >= ph[1] && cur() <= ph[2]; })[0];
+        pathMsg(nav, "Em làm xong bước " + cur() + (at ? " (phần " + at[0] + ")" : "") + " trước, rồi mới sang phần " + TINH_PHASES[i][0] + ".");
+        return;
+      }
+      pathMsg(nav, "");
+      var guard = 0;
+      while (cur() > want && guard++ < 20) $("step-prev").click();
+      while (cur() < want && guard++ < 40) { var nx = $("step-next"); if (!nx || nx.disabled) break; nx.click(); }
+      var act = list.querySelector(".step.active h3");
+      if (act && act.scrollIntoView) act.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
     new MutationObserver(sync).observe(list, { attributes: true, subtree: true, attributeFilter: ["class"] });
+    var nb = $("step-next");
+    if (nb) new MutationObserver(sync).observe(nb, { attributes: true, attributeFilter: ["disabled"] });
     sync();
   }
 
@@ -438,7 +479,7 @@
   };
   // Xoắn: phần 2–4 cần d, [τ], G, [θ]: dùng Ví dụ 8 của giáo trình (Hình 8.18, có đủ các số này) khi đề đang xét chưa có
   var PATH_NOTE = { mz: "Phần 2–5 dùng Ví dụ 8 của giáo trình (Hình 8.18): có đủ d, [τ], G và [θ].",
-    nz: "Phần 2–4 dùng F, [σ], E điền sẵn trong công cụ (sửa được).", uon: "Phần 1–4 là Học từng bước trên đề đang xét. Phần 5–7 cần tiết diện và [σ] của đề: em nhập theo đề (ví dụ Bài 3, Bài 4 mục 6.3 giáo trình), hoặc xem <a href=\"#vi-du-tron-ven\">ví dụ trọn vẹn 7 bước</a> bên dưới." };
+    nz: "Phần 2–4 dùng F, [σ], E điền sẵn trong công cụ (sửa được).", uon: "Phần 1–4 là Học từng bước trên đề đang xét. Phần 5–7 điền sẵn mặt cắt tròn đặc D = 12 cm và [σ] theo Ví dụ 7 (Hình 6.17) của giáo trình (sửa được)." };
   function buildPath() {
     var steps = PATHS[P], slot = $("slot-hoc");
     if (!steps || !slot || $("hoc-path")) return;
@@ -452,8 +493,45 @@
     slot.parentNode.insertBefore(nav, slot);
     var exDone = false;
     var picked = -1;
+    // Rà soát 23/12 (việc 1): phần của Học từng bước (g) chưa tới thì báo "làm xong bước … trước" và làm mờ phần đó
+    var reachedG = 0;
+    function guideAt() {
+      var pn = $(P + "-panel"), c = pn && pressed(P + "-btn-guide") ? pn.querySelector(".step-counter") : null;
+      var m = c ? /Bước (\d+)/.exec(c.textContent) : null;
+      if (!m) return -1;
+      var gi = Number(m[1]) - 1, nx = $(P + "-g-next");
+      reachedG = Math.max(reachedG, gi + (nx && !nx.disabled ? 1 : 0));
+      return gi;
+    }
+    function lockMarks() {
+      guideAt();
+      Array.prototype.forEach.call(nav.querySelectorAll(".hoc-path-btn"), function (b, j) {
+        var g = steps[j][2] && steps[j][2].g;
+        b.classList.toggle("is-locked", !!g && g[0] > reachedG);
+      });
+    }
     function run(i) {
       var stop = false;
+      var g = steps[i][2] && steps[i][2].g;
+      if (g) {
+        var gi = guideAt();
+        if (gi >= 0 && g[0] > reachedG) {
+          var here = steps.filter(function (st) { return st[2] && st[2].g && st[2].g.indexOf(gi) >= 0; })[0];
+          pathMsg(nav, "Em làm xong bước " + (gi + 1) + (here ? " (phần " + here[0] + ")" : "") + " trước, rồi mới sang phần " + steps[i][0] + ".");
+          return;
+        }
+        if (gi >= 0) {
+          pathMsg(nav, "");
+          var guard = 0, pv, nx2;
+          while ((gi = guideAt()) > g[0] && guard++ < 20 && (pv = $(P + "-g-prev")) && !pv.disabled) pv.click();
+          while ((gi = guideAt()) < g[0] && guard++ < 40 && (nx2 = $(P + "-g-next")) && !nx2.disabled) nx2.click();
+          var pn0 = $(P + "-panel"), gb = pn0 && pn0.querySelector(".guide-block");
+          mark(i);
+          if (gb && gb.scrollIntoView) gb.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+      }
+      pathMsg(nav, g && g[0] > reachedG ? "Em bắt đầu từ bước 1 (phần " + steps[0][0] + "), làm xong từng bước rồi mới tới phần " + steps[i][0] + "." : "");
       picked = i;
       ensureDrawn();
       steps[i][1].forEach(function (id) {
@@ -511,9 +589,11 @@
         var want = size && size.innerHTML.trim() ? "size" : bm && Number(bm[1]) <= 2 ? "w" : "check";
         steps.forEach(function (st, j) { if (st[2] && st[2].ben === want) k = j; });
         // Em vừa bấm một phần của công cụ kiểm tra bền: giữ phần em chọn cho tới khi có kết quả chọn kích thước
-        if (picked >= 0 && steps[picked][2] && steps[picked][2].ben && want !== "size") k = picked;
+        // (rà soát 23/12: kể cả khi đã có kết quả chọn kích thước; em bấm "Tính kích thước" thì về phần 7)
+        if (picked >= 0 && steps[picked][2] && steps[picked][2].ben) k = picked;
       }
       if (k >= 0) mark(k);
+      lockMarks();
     }
     var pnl = $(P + "-panel");
     if (pnl && typeof MutationObserver !== "undefined" && steps.some(function (st) { return st[2]; })) {
@@ -521,6 +601,7 @@
     }
     // Nút "Phần tiếp theo" ở bước cuối của Học từng bước cũng chuyển lộ trình sang phần 2
     main.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("#uon-size-go") && e.isTrusted) picked = -1;
       var go = e.target.closest ? e.target.closest("[data-go]") : null;
       if (go && current === "hoc") setTimeout(function () { run(1); }, 0);
     });

@@ -36,7 +36,7 @@
         loads: [{ kind: "q", x: "0", x2: "8", val: "0,54936", dir: "down" }, { kind: "P", x: "5", val: "0,7848", dir: "down" }] },
       intro: "Thanh đồng chất AC dài 8 m, khối lượng 56 kg trên một mét chiều dài, giữ nằm ngang nhờ bản lề A (gối cố định) và gối C. " +
         "Đặt vật nặng 80 kg lên thanh tại B, cách A 5 m. Lấy g = 9,81 m/s².",
-      convert: "Trọng lượng thanh là lực phân bố đều q = 56·9,81 = 549,36 N/m = 0,54936 kN/m; vật nặng P = 80·9,81 = 784,8 N = 0,7848 kN.",
+      convert: "Trọng lượng thanh là lực phân bố đều q = 56·9,81 = 549,36 N/m = 0,54936 kN/m; vật nặng P = 80·9,81 = 784,8 N = 0,7848 kN (số đúng, không làm tròn).",
       book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 2492 N, N<sub>C</sub> = 2688 N (website ghi Y<sub>C</sub>, đơn vị kN: ≈ 2,492 kN và ≈ 2,688 kN)." },
     { title: "Ví dụ 2 (Hình 4.5)",
       data: { L: "4", support: { type: "goi", pin: "0", roller: "4" }, names: { pin: "A", roller: "B", pts: [[2, "C"]] },

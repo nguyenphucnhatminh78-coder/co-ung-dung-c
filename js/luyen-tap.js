@@ -81,10 +81,40 @@
   // Nếu ô có giới hạn (limit, ví dụ [σ]), số nhập chỉ khớp một cách khi nằm cùng phía giới hạn với số đúng của cách đó.
   // Trả về { ok, msg, x, method, pending } với method = cách khớp (−1 nếu không khớp);
   // pending: chưa chấm được vì số ghi quá ít chữ số hoặc đúng bằng giới hạn (ô kết luận đi kèm cũng chờ).
+  /* Hiệu chỉnh D7 23/12 (P0): ba loại câu số.
+   * A. Giá trị tính được (mặc định): so với đáp số trong dung sai.
+   * B. Kích thước chọn (q.pick): thay kích thước em chọn vào điều kiện bền của giáo trình. Đúng khi thỏa điều kiện
+   *    và nhỏ nhất theo bước 0,1 cm (bớt 0,1 cm thì không thỏa; số lẻ hơn bước thì nhắc làm tròn lên). Không chấm theo dung sai.
+   * C. Tải hoặc mômen cho phép lớn nhất (q.upper): không nhận số lớn hơn giới hạn, dù chỉ lớn hơn một chút. */
+  function checkPick(q, p) {
+    var x = p.x, pk = q.pick, u = unitText(q), st = 0.1;   // bước 0,1 cm (giảng viên chọn 23/12/2026)
+    if (!(x > 0)) return { ok: false, x: x, method: -1, msg: "Kích thước phải là số dương." };
+    var onGrid = Math.abs(x * 10 - Math.round(x * 10)) < 1e-9;
+    if (!onGrid && pk.ok(x)) return { ok: false, pending: true, x: x, method: -1,
+      msg: "Kích thước này đủ bền, nhưng ô này chọn theo bước 0,1" + u + ": làm tròn LÊN tới một chữ số thập phân rồi kiểm tra lại." };
+    if (onGrid) x = Math.round(x * 10) / 10;
+    var prev = Math.round((x - st) * 10) / 10;
+    if (pk.ok(x)) {
+      if (!pk.ok(prev)) return { ok: true, x: x, method: 0, msg: "Đúng. " + pk.why(x) + " Bớt 0,1" + u + " thì không thỏa, nên đây là kích thước nhỏ nhất." };
+      if (pk.okPi && pk.okPi(x) && !pk.okPi(prev))
+        return { ok: true, x: x, method: 1, msg: "Đúng nếu em dùng công thức chính xác có π. Theo công thức của giáo trình, kích thước nhỏ hơn 0,1" + u + " vẫn thỏa điều kiện bền." };
+      return { ok: false, x: x, method: -1, msg: "Kích thước này đủ bền nhưng chưa phải nhỏ nhất: bớt 0,1" + u + " vẫn thỏa điều kiện bền. Em hãy chọn số nhỏ nhất (làm tròn lên từ giá trị tính được)." };
+    }
+    var near = pk.min > 0 && Math.abs(x - pk.min) <= 0.02 * pk.min;
+    return { ok: false, x: x, method: -1, msg: (near
+      ? "Em đã tính gần đúng giá trị cần tìm. Tuy nhiên, nếu chọn kích thước này thì ứng suất vẫn vượt giới hạn cho phép. Em hãy làm tròn lên và kiểm tra lại."
+      : "Kích thước này chưa đủ bền.") + " " + pk.why(x) + fixList(q) };
+  }
+
   function checkNum(q, raw) {
     var p = parseInput(raw);
     if (p.err) return { ok: false, empty: !!p.empty, msg: p.err, method: -1 };
+    if (q.pick) return checkPick(q, p);
     var x = p.x;
+    if (q.upper && x > q.answer * (1 + 1e-9) + 1e-12)
+      return { ok: false, x: x, method: -1, msg: (Math.abs(x - q.answer) <= 0.02 * Math.abs(q.answer)
+        ? "Em đã tính gần đúng, nhưng số này lớn hơn giá trị cho phép lớn nhất " + (q.upperName || "") + ": dùng số này thì ứng suất vượt giới hạn. Giá trị cho phép phải làm tròn xuống."
+        : "Số này lớn hơn giá trị cho phép lớn nhất.") + fixList(q) };
     var cands = [q.answer].concat(q.alt || []);
     var hasLimit = typeof q.limit === "number" && isFinite(q.limit);
     function side(v) { return v <= q.limit; }
@@ -297,6 +327,7 @@
 
     container.querySelectorAll(".lt-card").forEach(function (card) {
       var ex = list[Number(card.getAttribute("data-k"))];
+      card._ex = ex; // kiểm thử trình duyệt (tests/trinh-duyet/ra-soat.mjs) đọc câu hỏi và đáp án của bài
       var score = card.querySelector(".lt-score"), fb = card.querySelector(".lt-feedback");
       var toggle = card.querySelector(".lt-toggle");
       if (toggle) toggle.addEventListener("click", function () {
@@ -348,6 +379,17 @@
         qds.forEach(function (qd) { raws[Number(qd.getAttribute("data-j"))] = qd.querySelector("input, select").value; });
         var res = checkAll(ex.questions, raws);
         var good = 0, notes = [], blanks = 0;
+        // Hiệu chỉnh D7 23/12 (mục V): "Cách sửa từng bước" hiện dần, mỗi lần kiểm tra vẫn sai thì thêm một bước
+        // (điểm lấy mômen → cánh tay đòn → phương trình → tự giải); đáp số chỉ có ở nút Xem đáp số.
+        var tries = card._tries || (card._tries = {});
+        function stepwise(msg, jj) {
+          var m = /<ol class="lt-fix">([^]*?)<\/ol>/.exec(msg);
+          if (!m) return msg;
+          var items = m[1].match(/<li>[^]*?<\/li>/g) || [];
+          var k = Math.min(items.length, tries[jj] || 1);
+          var more = k < items.length ? "<li class=\"lt-fix-more\">Sửa theo bước trên rồi bấm Kiểm tra. Nếu vẫn sai, em sẽ thấy bước tiếp theo (" + k + "/" + items.length + ").</li>" : "";
+          return msg.replace(m[0], "<ol class=\"lt-fix\">" + items.slice(0, k).join("") + more + "</ol>");
+        }
         qds.forEach(function (qd) {
           var jj = Number(qd.getAttribute("data-j")), r = res[jj];
           qd.classList.toggle("is-ok", r.ok);
@@ -355,10 +397,12 @@
           qd.classList.toggle("is-pending", !!r.pending);
           qd.querySelector(".lt-mark").textContent = r.ok ? "✔" : r.pending ? "?" : "✘";
           // Lời nhắn đặt chung bên dưới nhóm ô (lời nhắn do website soạn, có <sub>; số em nhập chỉ hiện qua fmtIn)
+          if (!r.ok && !r.pending && !r.empty) tries[jj] = (tries[jj] || 0) + 1;
+          if (r.ok) delete tries[jj];
           if (r.empty) blanks++;
           else if (r.msg && (!r.ok || r.msg !== "Đúng."))
             notes.push("<li class=\"" + (r.ok ? "is-ok" : r.pending ? "is-pending" : "is-wrong") + "\"><span class=\"lt-fb-mark\" aria-hidden=\"true\">" +
-              (r.ok ? "✔" : r.pending ? "?" : "✘") + "</span><span><strong>" + ex.questions[jj].label.replace(/\s*=\s*$/, "") + ":</strong> " + r.msg + "</span></li>");
+              (r.ok ? "✔" : r.pending ? "?" : "✘") + "</span><span><strong>" + ex.questions[jj].label.replace(/\s*=\s*$/, "") + ":</strong> " + stepwise(r.msg, jj) + "</span></li>");
           if (r.ok) good++;
         });
         // Ô bỏ trống: gộp thành một dòng thay cho nhiều dòng "Hãy nhập một số"

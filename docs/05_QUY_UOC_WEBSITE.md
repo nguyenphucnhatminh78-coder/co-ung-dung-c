@@ -391,6 +391,29 @@ Giảng viên quyết định ngày 15/12/2026 ("Uốn cũng theo giáo trình")
   bước nhảy ("mặt cắt ngay bên trái/phải B") và ghi "mọi mặt cắt trên đoạn BC" khi Q<sub>y</sub> = 0 trên cả đoạn và M<sub>x</sub> đạt cực trị ở đó
   (biểu đồ tô đỏ cả đoạn). Ví dụ: 6.18a phải B = 30; 6.18d trái C = −45; 6.18e đoạn BC = −30; 6.21 đoạn BC = 30; 6.26 trái B = 12; 6.27 đoạn CD = 20.
 
+### D.4. Chọn kích thước, cách chấm và cách ghi số (rà soát 23/12/2026, hiệu chỉnh D7)
+
+Giảng viên duyệt ngày 23/12/2026 (bản yêu cầu "Hoàn thiện website" việc 2, bản "Hiệu chỉnh D7" mục II; bước làm tròn 0,1 cm chọn lúc 13:33).
+Áp dụng cho Kéo – nén, Xoắn, Uốn. Công thức, hệ số, đáp số tính được và dung sai chấm giá trị tính được **không đổi**.
+
+- Lời giải phần chọn kích thước: dòng lớn nhất **"Theo giáo trình: …"** ghi số in trong giáo trình (bỏ dòng nếu giáo trình không in);
+  dòng thứ hai **"Chọn: …"** = giá trị tính được làm tròn **lên** theo bước **0,1 cm** (chữ nhật b = h/k: làm tròn h; vành khăn: d = η·D).
+  Sau đó: đổi |M|max kN·m → kN·cm, điều kiện bền, giá trị tính được, kiểm tra lại với kích thước chọn.
+  So sánh với công thức có π gấp trong "Mở rộng (không bắt buộc)", lời trung tính. Chỗ số giáo trình nhỏ hơn số tính được không bình luận trên web (ghi ở docs/06).
+- Ba loại câu số khi chấm:
+  - A. Giá trị tính được (d_min, D_min, h_min, σ, τ, ΔL, φ…): so với đáp số trong dung sai như cũ.
+  - B. Kích thước chọn (`q.pick`): thay số em chọn vào điều kiện bền của giáo trình; đúng khi thỏa và bớt 0,1 cm thì không thỏa.
+    Số lẻ hơn bước (ví dụ 9,09) mà đủ bền: nhắc làm tròn lên một chữ số thập phân, chưa chấm sai. Số chưa đủ bền: báo "ứng suất vẫn vượt giới hạn cho phép".
+    Số nhỏ nhất theo công thức có π (ví dụ Uốn Bài 3 chọn 13,0): nhận, kèm câu "Đúng nếu em dùng công thức chính xác có π".
+  - C. Tải hoặc mômen cho phép lớn nhất (`q.upper`, Xoắn Bài 8): không nhận số lớn hơn giới hạn; làm tròn xuống thì nhận.
+- Kết luận luôn dùng số chưa làm tròn; chỉ làm tròn khi ghi ra. Hai số trông bằng nhau mà kết luận khác thì ghi thêm chữ số và giải thích.
+- Quy tắc ghi số trên trang: |x| ≥ 0,1 ghi tối đa 3 chữ số thập phân; |x| < 0,1 ghi 3 chữ số có nghĩa (0,0173; 0,00223) hoặc a·10⁻ⁿ.
+  Ngoại lệ: số liệu đề đổi đơn vị đúng (Tĩnh học Ví dụ 1: 0,54936 kN/m, 0,7848 kN); số ghi thêm chữ số có câu giải thích (ví dụ trọn vẹn Uốn, phần "Mở rộng").
+- Bài khác dấu với đáp số giáo trình (10 bài Uốn): ngay dưới "Đáp số giáo trình" có đúng một câu "Giáo trình ghi độ lớn theo chiều vẽ trên hình;
+  website ghi dấu theo chiều giả định hướng lên. Hai kết quả là một." (mômen ngàm: "ngược chiều kim đồng hồ").
+- Ô điền sẵn ở công cụ (giống Kéo – nén điền sẵn F): Uốn tròn đặc D = 12 cm, [σ] = 20 kN/cm² theo Ví dụ 7 (Hình 6.17); Xoắn d = 7,5 cm,
+  [τ] = 12 kN/cm² theo Ví dụ 8 (Hình 8.18). Sửa được.
+
 ## E. Trình tự hướng dẫn Tĩnh học
 
 Lời giải được chia thành hai giai đoạn để sinh viên nhìn rõ:

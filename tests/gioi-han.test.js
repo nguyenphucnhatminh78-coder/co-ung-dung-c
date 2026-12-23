@@ -62,12 +62,13 @@ function recheck(rr, o) {
 }
 var r1 = beam("10,001");
 var oc = U.chooseSize(r1, 10, "circle");
-expect("Uốn · 10,001 kN · D tối thiểu in 6 chữ số", /10,000333/.test(U.chooseText(oc)), true);
-expect("Uốn · 10,001 kN · chọn D = 10,001", oc.pick.D, 10.001);
+/* Hiệu chỉnh D7 23/12: chọn theo bước 0,1 cm; D tối thiểu trông như số tròn thì ghi thêm chữ số và giải thích */
+expect("Uốn · 10,001 kN · D tối thiểu ghi thêm chữ số (10,0003) và giải thích", /10,0003 cm \(lớn hơn 10 cm một chút/.test(U.chooseText(oc)), true);
+expect("Uốn · 10,001 kN · chọn D = 10,1", oc.pick.D, 10.1);
 expect("Uốn · 10,001 kN · D chọn nhập lại thỏa", recheck(r1, oc), true);
 var r12 = beam("12");
 var orc = U.chooseSize(r12, 10, "rect", 2);
-expect("Uốn · 12 kN · h = 2b · chọn b = 5,647, h = 11,294", orc.pick.b + " / " + orc.pick.h, "5.647 / 11.294");
+expect("Uốn · 12 kN · h = 2b · chọn h = 11,3 (bước 0,1 cm), b = h/2 = 5,65", orc.pick.h + " / " + orc.pick.b, "11.3 / 5.65");
 expect("Uốn · 12 kN · b, h chọn nhập lại thỏa", recheck(r12, orc), true);
 [["10,001", 0.5], ["10,001", 0.75], ["12", 0.75], ["7,3", 0.6]].forEach(function (c) {
   var rr = beam(c[0]);
