@@ -1590,3 +1590,9 @@ html:has(main.khung) {
 .size-more > p {
   margin: 0 0 8px;
 }
+
+/* Cách sửa từng bước hiện dần (hiệu chỉnh D7 23/12): dòng báo còn bước tiếp theo */
+.lt-fix > li.lt-fix-more {
+  list-style: none;
+  color: var(--c-muted);
+}
