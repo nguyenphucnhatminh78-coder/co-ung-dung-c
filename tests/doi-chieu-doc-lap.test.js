@@ -717,7 +717,7 @@ if (mdArg > 0 && process.argv[mdArg + 1]) {
   md.push("Tạo bởi `node tests/doi-chieu-doc-lap.test.js --md …` ngày " + new Date().toISOString().slice(0, 10) + ". " +
     "Cột **Độc lập** do file kiểm thử tự giải bằng phương trình cơ học (không gọi hàm giải của website). " +
     "Cột **Website** là `answer` (hoặc `alt`) mà website đang chấm. Cột **Giáo trình** là đáp số in trong giáo trình (đã làm tròn). " +
-    "Dung sai website ↔ độc lập: 1e-6 tương đối.");
+    "Dung sai website ↔ độc lập: 1e-5 tương đối (Kéo – nén Bài 2b, 4b: website dùng F = 3,1416 cm²).");
   md.push("");
   md.push("| Chương | Bài | Câu hỏi | Độc lập | Website | Giáo trình | So với giáo trình | Trạng thái |");
   md.push("|---|---|---|---|---|---|---|---|");
