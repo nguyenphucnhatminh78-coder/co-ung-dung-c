@@ -373,7 +373,7 @@ Trình tự mỗi bước, giữ như các phiên trước:
 - Bảng đối chiếu hai công thức mới áp dụng cho kiểm tra bền; dòng "Tham khảo" của chọn kích thước vẫn là một dòng chữ.
 - Thẻ "Em trả lời bằng" ở trang chủ nói chương trả lời câu hỏi bằng gì; chưa có ô "Trả lời câu hỏi của chương" ở cuối mỗi chương (cần giảng viên duyệt nội dung).
 
-## 13. Khung trang mới (nhánh `khung-moi`, 20/12/2026, chưa lên main)
+## 13. Khung trang mới (nhánh `khung-moi`, 20/12/2026; đã lên main qua PR #54)
 
 - Vòng E đã lên `main` (c4299a6) ngày 20/12. Nhánh `khung-moi` tách từ đó; **không đẩy lên main** khi giảng viên chưa đồng ý.
 - 20/12: giảng viên duyệt trang Uốn; đã áp khung 3 tab cho Tĩnh học, Kéo – nén, Xoắn và làm lại trang chủ (docs/05 mục "Khung mới"). Có trang `bang-dau.html` dùng chung; sửa menu điện thoại và thanh mục lục.
@@ -388,7 +388,7 @@ Trình tự mỗi bước, giữ như các phiên trước:
   - Câu khởi động của Uốn và một số giải thích trong lời giải dài hơn 2 dòng trên điện thoại.
   - Tiến độ trên trang chủ chỉ đếm bài tự luyện đã kiểm tra; số thẻ đã học ở tab Học chưa được lưu.
 
-## 14. Hiệu chỉnh "thẩm mỹ bản cũ + sư phạm bản mới" (nhánh `khung-moi`, 20/12/2026, chưa lên main)
+## 14. Hiệu chỉnh "thẩm mỹ bản cũ + sư phạm bản mới" (nhánh `khung-moi`, 20/12/2026; đã lên main qua PR #54)
 
 - Sao lưu bản khung mới trước vòng này: nhánh `claude/web-tham-my-ygzx7y-sao-luu-khung-moi-1` (773217d). Bản xem thử cũ (công khai) giữ nguyên để đối chiếu; vòng này dùng bản xem thử mới, riêng tư.
 - Trang chủ: đầu trang navy có lưới bản vẽ nhẹ, hai cột; hình SVG máy nén kín đặt giữa dầm hai gối (gối cố định A, gối di động B) với 3 cách nhìn do người học bấm: Thực tế → Sơ đồ tính (P giữa nhịp, Y<sub>A</sub>, Y<sub>B</sub> = ?) → Biến dạng (đường đàn hồi, ghi "vẽ phóng đại"). Không có chuyển động tự chạy. Nút "Bắt đầu học" (có tiến độ thì "Học tiếp · Chương N") và "Khám phá 4 chương". Bốn chương lưới 2 × 2 (điện thoại một cột), mỗi thẻ hình nl-*.svg cùng bộ, câu hỏi, thanh tiến độ, "Vào học →".
@@ -415,7 +415,7 @@ Bắt đầu từ d3d94c8. Tám nhóm, mỗi nhóm một commit: 2b87929, 431bbc
 7. **Giao diện**: sơ đồ tính trang chủ sau khi giải phóng liên kết (không còn ký hiệu gối, X_A = 0 ghi trên hình); hình Uốn sát dầm khi chưa hiện phản lực (`tight`); tên chương bảng dấu 14 px; vùng bấm chân trang, tên trang 44 px; nút Hiện đáp án đổi trạng thái sau khi hiện.
 8. **Kiểm thử chuyên môn mục XII**: `tests/hieu-chinh-20-12.test.js` (Tĩnh học 7 m/14 kN; Kéo – nén +20/−30/+15; Xoắn +20/−30/+15 ngàm phải; Uốn A, B, C, kể cả b = 5,646 không thỏa và 5,647 thỏa).
 
-## 16. Hiệu chỉnh D6 theo rà soát lần 5 (nhánh `claude/web-tham-my-ygzx7y-d6`, 20/12/2026, chưa lên main)
+## 16. Hiệu chỉnh D6 theo rà soát lần 5 (nhánh `claude/web-tham-my-ygzx7y-d6`, 20/12/2026; đã lên main qua PR #55, main 0df5809)
 
 Nhánh tạo từ main `d6ec462`; chỉ commit cục bộ, chưa đẩy lên GitHub, chưa gộp vào main. Mỗi nhóm một commit.
 
@@ -444,7 +444,7 @@ Nhánh tạo từ main `d6ec462`; chỉ commit cục bộ, chưa đẩy lên Git
 - **Chờ giảng viên quyết.** Hướng nhìn của φ; có thêm thẻ cảnh báo hổ phách cho mọi bài chọn D tròn (xấp xỉ luôn nhỏ hơn π khoảng 0,6 %)
   hay chỉ khi kiểm tra lại; số liệu minh họa 10 × 20 cm, [σ] = 3 của ví dụ trọn vẹn.
 
-## 17. D7: trình bày bằng LaTeX toàn bộ đề, lời giải, kết quả (nhánh `claude/web-tham-my-ygzx7y-de-latex`, 20/12/2026, chưa lên main)
+## 17. D7: trình bày bằng LaTeX toàn bộ đề, lời giải, kết quả (nhánh `claude/web-tham-my-ygzx7y-de-latex`, 20/12/2026; đã lên main qua PR #56, main cc17894)
 
 Yêu cầu của giảng viên (20/12, 16:10): "bài tập, ra đề cũng phải trình bày bằng latex", "trình bày cho đẹp và cuốn hút hơn, thày bằng latex hết",
 kèm ảnh: lời giải phản lực, ô chọn dạng mặt cắt, khung công thức W_x ≥ |M_x|max/[σ], khung kết quả kiểm tra bền.
