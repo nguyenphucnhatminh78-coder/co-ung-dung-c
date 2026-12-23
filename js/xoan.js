@@ -1959,7 +1959,7 @@ function buildGuide(res, pts) {
       moments: [{ x: "0", M: "20", sign: "neg" }, { x: "0,6", M: "72", sign: "pos" }, { x: "1", M: "25", sign: "neg" }],
       s0: { kind: "dac", D: "10", d: "" }, changes: [{ x: "1", kind: "dac", D: "12", d: "" }], sec: "trục bậc: d₁ = 10 cm đoạn AC, d₂ = 12 cm đoạn CD",
       allow: "30", G: "8000", ask: "twist",
-      book: "b. Trục AD thỏa điều kiện bền. c. φ<sub>AD</sub> = 0024 rad (giáo trình in thiếu dấu phẩy; tính lại ≈ 0,024 rad)." }
+      book: "b. Trục AD thỏa điều kiện bền. c. φ<sub>AD</sub>: giáo trình in “0024 rad”; website tính được φ<sub>AD</sub> ≈ 0,024 rad." }
   ];
 
   function mSign(sign) { return sign === "pos" ? "(+)" : "(−)"; }
@@ -1984,7 +1984,7 @@ function buildGuide(res, pts) {
     var text = "<p>Trục " + pts[0] + pts[pts.length - 1] + ": đầu tự do <strong>" + pts[0] + "</strong> (bên trái), đầu phải <strong>" + pts[pts.length - 1] +
       "</strong> (ngàm). " + r.rows.map(function (q, i) { return q.name + " = " + ex.lens[i] + " cm"; }).join(", ") + ". Mômen ngoài: " + mText +
       ". Tiết diện: " + ex.sec + ". [τ] = " + ex.allow + " kN/cm², G = 8·10³ kN/cm²" + (ex.allowTh ? ", [θ] = " + ex.allowTh + " rad/m" : "") + ".</p>" +
-      (ex.mEnd ? "<p class=\"field-note\">Giáo trình cho thêm " + ex.mEnd + " ở đầu " + pts[pts.length - 1] + ". Trên website, đầu " + pts[pts.length - 1] +
+      (ex.mEnd ? "<p class=\"field-note\">Đề cho " + ex.mEnd + " ở đầu " + pts[pts.length - 1] + ". Trên website, đầu " + pts[pts.length - 1] +
         " là ngàm nên mômen này chính là mômen phản lực: website tự tính, em không cần nhập. Kiểm tra: tổng các mômen bằng 0.</p>" : "") +
       "<p class=\"field-note\">Đề không ghi mômen nào dương, mômen nào âm: em nhìn hình để chọn dấu. Mũi tên ở mặt trước trục hướng lên ↑ là (+), hướng xuống ↓ là (−). Chiều mômen lấy từ " +
       ex.title.replace(/^.*\(/, "").replace(")", "") + " của giáo trình.</p>";

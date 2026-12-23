@@ -297,6 +297,7 @@
 
     container.querySelectorAll(".lt-card").forEach(function (card) {
       var ex = list[Number(card.getAttribute("data-k"))];
+      card._ex = ex; // kiểm thử trình duyệt (tests/trinh-duyet/ra-soat.mjs) đọc câu hỏi và đáp án của bài
       var score = card.querySelector(".lt-score"), fb = card.querySelector(".lt-feedback");
       var toggle = card.querySelector(".lt-toggle");
       if (toggle) toggle.addEventListener("click", function () {

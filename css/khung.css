@@ -1547,3 +1547,16 @@ html:has(main.khung) {
   .step-controls { gap: 4px; }
   .step-controls .btn { padding: 8px 10px; }
 }
+
+/* Rà soát 23/12: nút Phóng to của hình bài tập nằm trên một hàng riêng phía trên hình, không đè lên nhãn tải (P₂ …) */
+.lt-figure {
+  display: flex;
+  flex-direction: column;
+}
+
+.lt-figure > .fig-zoom-btn {
+  position: static;
+  order: -1;
+  align-self: flex-end;
+  margin: 0 0 4px;
+}

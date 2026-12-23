@@ -1414,8 +1414,8 @@ function buildGuide(res, pts) {
     var down = Math.floor(dmin * 100 + 1e-9) / 100, up = Math.ceil(dmin * 100 - 1e-9) / 100;
     if (Math.abs(down - dmin) < 1e-9) return "";
     function sig(d) { return 4 * Nmax / (Math.PI * d * d); }
-    return "<p class=\"field-note\">d<sub>min</sub> = " + fmtD3(dmin) + " cm (sách làm tròn ghi " + fmt(down) + " cm). Khi <strong>chọn</strong> đường kính phải làm tròn lên: theo bước 0,01 cm là d = " + fmt(up) +
-      " cm (σ = " + fmtSig(sig(up)) + " ≤ [σ] = " + fmt(allow) + " kN/cm²), hoặc chọn số tròn như sách. Nếu lấy " + fmt(down) + " cm thì σ = " + fmtSig(sig(down)) + " > [σ].</p>";
+    return "<p class=\"field-note\">d<sub>min</sub> ≈ " + fmtD3(dmin) + " cm. Khi <strong>chọn</strong> đường kính phải làm tròn lên: theo bước 0,01 cm là d = " + fmt(up) +
+      " cm (σ = " + fmtSig(sig(up)) + " ≤ [σ] = " + fmt(allow) + " kN/cm²).</p>";
   }
   function buildExerciseKN(ex) {
     var v = validate({ L: ex.L, loads: ex.loads });

@@ -1389,13 +1389,13 @@ function buildGuide(r) {
       book: "X<sub>B</sub> = 0, Y<sub>B</sub> = 75 kN, Y<sub>C</sub> = 85 kN." },
     { title: "Bài 2 (Hình 6.19)", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" }, loads: [L_("m", "1", "20", "ccw"), L_("P", "1", "15", "down"), L_("P", "3", "25", "down")] },
       size: { kind: "rect", k: 1.5, text: "mặt cắt chữ nhật đặc, b = 2/3·h (h = 1,5·b)" }, allow: "16",
-      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 5 kN, Y<sub>C</sub> = 35 kN (giáo trình in N<sub>D</sub>; gối di động ở C), h ≥ 11,2 cm, b ≥ 7,5 cm." },
+      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 5 kN, Y<sub>C</sub> = 35 kN (giáo trình ký hiệu N<sub>D</sub>), h ≥ 11,2 cm, b ≥ 7,5 cm." },
     { title: "Bài 3 (Hình 6.20)", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" }, loads: [L_("m", "0", "20", "cw"), L_("P", "1", "12", "up"), L_("P", "3", "30", "down")] },
       size: { kind: "circle", text: "mặt cắt tròn đặc D" }, allow: "14",
-      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 31 kN, Y<sub>C</sub> = 49 kN (giáo trình in N<sub>D</sub>; gối di động ở C), D ≥ 12,9 cm." },
+      book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 31 kN, Y<sub>C</sub> = 49 kN (giáo trình ký hiệu N<sub>D</sub>), D ≥ 12,9 cm." },
     { title: "Bài 4 (Hình 6.21)", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" }, loads: [L_("m", "1", "20", "cw"), L_("P", "1", "10", "down"), L_("P", "3", "30", "up")] },
       check: { sec: { kind: "ring", D: "12", d: "7,2" }, text: "tròn rỗng D = 12 cm, d = 0,6D = 7,2 cm", altSec: { kind: "circle", D: "12" },
-        note: "Giáo trình ghi “tròn đặc D = 12 cm” nhưng lại cho d = 0,6D. Website hiểu là tròn rỗng (vành khăn). Nếu em tính theo tròn đặc thì σ<sub>max</sub> = 17,36 kN/cm², vẫn thỏa như đáp số sách." },
+        note: "Đề cho D = 12 cm và d = 0,6D; website tính theo mặt cắt tròn rỗng (vành khăn). Nếu tính theo tròn đặc D = 12 cm thì σ<sub>max</sub> = 17,36 kN/cm², kết luận vẫn là thỏa." },
       allow: "20", acceptBoth: true,
       book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 10 kN, Y<sub>C</sub> = 30 kN. Dầm AD thỏa điều kiện bền." },
     { title: "Bài 5 (Hình 6.22)", data: { L: "4", support: { type: "goi", pin: "0", roller: "3" }, loads: [L_("P", "1", "12", "down"), L_("m", "2", "19", "ccw"), L_("P", "4", "28", "down")] },
@@ -1490,6 +1490,11 @@ function buildGuide(r) {
       req += " c. Tính kích thước mặt cắt theo điều kiện bền.";
     }
     sol += "<p><strong>Đáp số giáo trình:</strong> " + ex.book + "</p>";
+    // Rà soát 23/12 (việc 3): website ghi phản lực có dấu, giáo trình ghi độ lớn theo chiều vẽ: thêm đúng một câu khi hai bên khác dấu
+    var negF = r.reactions.some(function (rc) { return rc.kind === "F" && rc.value < -1e-9; });
+    var negM = r.reactions.some(function (rc) { return rc.kind === "C" && rc.value < -1e-9; });
+    if (negF || negM) sol += "<p class=\"sign-same\">Giáo trình ghi độ lớn theo chiều vẽ trên hình; website ghi dấu theo chiều giả định " +
+      (negF ? "hướng lên" : "ngược chiều kim đồng hồ") + ". Hai kết quả là một.</p>";
     return { title: ex.title, tag: ex.check ? "Phản lực · " + MX + " · Kiểm tra bền" : ex.size ? "Phản lực · " + MX + " · Chọn kích thước" : "Phản lực · " + QY + ", " + MX,
       text: text + "<p><strong>Yêu cầu:</strong> " + req + "</p>", questions: qs, solution: sol, data: ex, result: { r: r, c: c, z: z } };
   }
@@ -1808,9 +1813,9 @@ function buildGuide(r) {
         hints: ["Em thử lấy mômen tại C. Phản lực nào sẽ biến mất?", "Từ C đến A dài 4 m. Từ C đến lực P dài 3 m.",
           "Em hãy hoàn thành phương trình 4 × Y<sub>A</sub> = 20 × 3."],
         // Sai thường gặp có nhận xét riêng (không đoán: chỉ khi số nhập trùng đúng giá trị của lỗi đó)
-        errs: [[10, "10 + 10 = 20 nên tổng lực đứng vẫn đúng, nhưng 15 + 5 cũng bằng 20. Tổng lực đứng chưa đủ để chia tải; hai gối chỉ đỡ bằng nhau khi lực ở giữa nhịp. Cần thêm một phương trình mômen."],
+        errs: [[10, "Tổng lực đứng đã cân bằng. Em hãy lấy mômen tại C. Từ C đến lực P và từ C đến gối A dài bao nhiêu mét?"],
           [20, "20 kN là cả tải trọng. Gối C cũng đỡ một phần, nên Y<sub>A</sub> nhỏ hơn 20 kN."],
-          [5, "5 kN là phản lực tại C (gối xa lực). Gối A ở gần lực hơn nên đỡ phần lớn hơn."]],
+          [5, "Gối A ở gần lực hơn nên đỡ phần lớn hơn của 20 kN. Em hãy lấy mômen tại C để tính Y<sub>A</sub>."]],
         why: "<p>Lấy mômen tại C: Y<sub>C</sub> đi qua C nên không có mặt trong phương trình. 4·Y<sub>A</sub> = 20·3, suy ra Y<sub>A</sub> = 15 kN. Kiểm tra: Y<sub>C</sub> = 20 − 15 = 5 kN; lấy mômen tại A: 4·Y<sub>C</sub> = 20·1 = 20, đúng.</p>" +
           "<p>Vì sao gối gần lực đỡ nhiều hơn: với gối A, cánh tay đòn của P đối với gối kia (C) là 3 m, gần bằng cả nhịp 4 m, nên Y<sub>A</sub> = 20·3/4. Với gối C, cánh tay đòn của P đối với A chỉ 1 m, nên Y<sub>C</sub> = 20·1/4.</p>" }
     ];
