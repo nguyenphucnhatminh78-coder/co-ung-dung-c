@@ -748,7 +748,7 @@
           }) },
       { title: "Cộng góc xoắn các đoạn",
         html: "<p>Góc xoắn tại mặt cắt " + t.freeName + " (đầu tự do) so với ngàm " + t.fixedName + " bằng tổng góc xoắn của các đoạn từ " + t.freeName + " đến " + t.fixedName + ":</p>" +
-          "<p class=\"formula\">φ<sub>" + t.freeName + "</sub> = " + sum + " = " + fmtSig(t.phiTotal) + " rad</p>" +
+          "<p class=\"formula\">φ<sub>" + t.freeName + "</sub> = " + sum + " ≈ " + fmtSig(t.phiTotal) + " rad</p>" +
           "<p class=\"approx\">Tham khảo – tính chính xác có π: φ<sub>" + t.freeName + "</sub> = " + fmtSig(t.phiTotalPi) + " rad.</p>" },
       { title: "Đọc chiều xoay và đổi sang độ",
         html: "<p>Cách ghi của giáo trình: φ <strong>dương</strong> → xoắn <strong>theo chiều kim đồng hồ</strong>; φ <strong>âm</strong> → xoắn <strong>ngược chiều kim đồng hồ</strong>.</p>" +
@@ -859,7 +859,7 @@
     var nm = kind === "ben" ? WO : JR, unit = kind === "ben" ? "cm³" : "cm⁴";
     var f = kind === "ben" ? WO + " = πD³/16" : JR + " = πD⁴/32";
     return "<details class=\"size-more\"><summary>Mở rộng (không bắt buộc)</summary>" +
-      "<p>Nếu dùng công thức có π (" + f + (hollow ? " · (1 − η⁴)" : "") + "): D ≥ " + fmt3(o.Dpi) + " cm. Với D = " + fmt(D) + " cm: " + nm + " ≈ " + fmt3(v) + " " + unit + " " +
+      "<p>Nếu dùng công thức có π (" + f + (hollow ? " · (1 − η⁴)" : "") + "): D ≥ " + fmtUp(o.Dpi) + " cm. Với D = " + fmt(D) + " cm: " + nm + " ≈ " + fmt3(v) + " " + unit + " " +
       (ok ? "≥" : "&lt;") + " " + fmt3(need) + " " + unit + " cần có.</p>" +
       "<p>Bài tập kết luận theo công thức của giáo trình (" + (kind === "ben" ? WO + " ≈ 0,2D³" : JR + " ≈ 0,1D⁴") + "). Khi thiết kế thật, đường kính sát giới hạn cần chọn lớn hơn rồi kiểm tra lại.</p></details>";
   }
@@ -875,9 +875,14 @@
       "<p>Giáo trình lấy " + WO + " ≈ 0,2D³, " + JR + " ≈ 0,1D⁴, lớn hơn công thức có π khoảng 1,9 %. Bài tập kết luận theo giáo trình; khi thiết kế thật, tải sát giới hạn cần kiểm tra lại.</p></details>";
   }
 
+  function zeroMz(o) {
+    return o.M > 1e-9 ? "" : "<p>|" + MZ + "|<sub>max</sub> = 0: các mômen ngoài tự triệt tiêu, trục không bị xoắn trong mô hình này.</p>" +
+      "<p class=\"field-note\">Điều kiện bền và điều kiện cứng đúng với mọi đường kính, nên không chọn được kích thước theo các điều kiện này.</p>";
+  }
   function designTextTau(o, allowTau) {
+    if (zeroMz(o)) return zeroMz(o);
     var hollow = o.eta > 0, D = pickD(o, "ben"), W = geoD(D, o.eta, "ben", false);
-    return "<p class=\"size-pick\">Chọn: <strong>D = " + fmt(D) + " cm" + (hollow ? ", d = " + fmt(o.eta) + "·D = " + fmt3(o.eta * D) + " cm" : "") + "</strong></p>" +
+    return "<p class=\"size-pick\">Chọn: <strong>D = " + fmt(D) + " cm" + (hollow ? ", d = " + fmt(o.eta) + "·D ≈ " + fmt3(o.eta * D) + " cm" : "") + "</strong></p>" +
       "<p>|" + MZ + "|<sub>max</sub> = " + fmt(o.M / 100) + " kN·m = " + fmt(o.M) + " kN·cm; [τ] = " + fmt(allowTau) + " kN/cm² ⇒ " + WO + " ≥ |" + MZ + "|<sub>max</sub>/[τ] ≈ " + fmt3(o.Wmin) + " cm³.</p>" +
       "<p>" + (hollow ? "Tròn rỗng η = " + fmt(o.eta) + ": 0,2D³(1 − η⁴) ≥ " + WO : "Tròn đặc: 0,2D³ ≥ " + WO) + " (giáo trình) ⇒ D ≥ ∛(|" + MZ + "|<sub>max</sub> / (0,2" + (hollow ? "(1 − η⁴)" : "") +
       "[τ])) ≈ " + fmt3(o.D) + " cm. Làm tròn lên theo bước 0,1 cm: D = " + fmt(D) + " cm.</p>" +
@@ -886,8 +891,9 @@
   }
 
   function designTextTheta(o, G, thVal, thUnit) {
+    if (zeroMz(o)) return zeroMz(o);
     var hollow = o.eta > 0, D = pickD(o, "cung");
-    return "<p class=\"size-pick\">Chọn: <strong>D = " + fmt(D) + " cm" + (hollow ? ", d = " + fmt(o.eta) + "·D = " + fmt3(o.eta * D) + " cm" : "") + "</strong></p>" +
+    return "<p class=\"size-pick\">Chọn: <strong>D = " + fmt(D) + " cm" + (hollow ? ", d = " + fmt(o.eta) + "·D ≈ " + fmt3(o.eta * D) + " cm" : "") + "</strong></p>" +
       "<p>[θ] = " + fmt(thVal) + " " + (thUnit === "degm" ? "độ/m" : "rad/m") + " = " + fmtSig(thetaPerCm(thVal, thUnit)) + " rad/cm; G = " + fmt(G) + " kN/cm² ⇒ " + JR + " ≥ |" + MZ +
       "|<sub>max</sub>/(G·[θ]) ≈ " + fmt3(o.Jmin) + " cm⁴.</p>" +
       "<p>" + (hollow ? "Tròn rỗng η = " + fmt(o.eta) + ": 0,1D⁴(1 − η⁴) ≥ " + JR : "Tròn đặc: 0,1D⁴ ≥ " + JR) + " (giáo trình) ⇒ D ≥ ⁴√(|" + MZ + "|<sub>max</sub> / (0,1·G" + (hollow ? "(1 − η⁴)" : "") +
@@ -2044,7 +2050,7 @@ function buildGuide(res, pts) {
           "Cộng các φ của từng đoạn, giữ nguyên dấu.", "Kết quả có đơn vị rad."] });
       solution += "<p>τ<sub>max</sub> = " + c.maxText + " kN/cm² " + c.sign + " [τ] = " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + " điều kiện bền" +
         (c.differs ? " (tham khảo – chính xác có π: " + c.piText + " " + c.piSign + " " + c.piAllowText + " → " + (c.okPi ? "thỏa" : "không thỏa") + "; hai cách khác kết luận vì τmax rất gần [τ])" : "") + ".</p>" +
-        "<p>φ<sub>" + t.freeName + "</sub> = " + t.rows.map(function (q) { return "(" + fmtSig(q.phi) + ")"; }).join(" + ") + " = <strong>" + fmtSig(t.phiTotal) + " rad</strong>, " +
+        "<p>φ<sub>" + t.freeName + "</sub> = " + t.rows.map(function (q) { return "(" + fmtSig(q.phi) + ")"; }).join(" + ") + " ≈ <strong>" + fmtSig(t.phiTotal) + " rad</strong>, " +
         dirWord(t.phiTotal) + " (tham khảo – chính xác có π: " + fmtSig(t.phiTotalPi) + " rad).</p>";
       text += "<p><strong>Yêu cầu:</strong> a. Nhìn hình, chọn dấu từng mômen, rồi tính " + MZ + " từng đoạn. b. Tính " + TMAX + " và kiểm tra bền. c. Tính góc xoắn φ<sub>" + t.freeName + "</sub>.</p>";
     }
@@ -2078,7 +2084,7 @@ function buildGuide(res, pts) {
           { label: "φ<sub>AB</sub>", unit: "rad", answer: phi8, tol: 0.03,
             hint: "Chưa đúng. φ = M<sub>z</sub>·L / (G·" + JR + ") với " + JR + " ≈ 0,1d⁴.",
             fix: ["Dùng M<sub>z,max</sub> theo kN·cm (chưa nhân 10), L = 20 cm, d = 0,8 cm.", JR + " ≈ 0,1·0,8⁴ (cm⁴), G = 8·10³ kN/cm².", "φ = M<sub>z</sub>·L / (G·" + JR + ") ra rad."] }],
-        solution: "<p><strong>Website:</strong> W<sub>o</sub> ≈ 0,2·0,8³ ≈ " + fmtSig(W08) + " cm³ → M<sub>z,max</sub> = 6 · 0,2·0,8³ ≈ " + fmtSig(Mmax) + " kN·cm = " +
+        solution: "<p><strong>Website:</strong> W<sub>o</sub> ≈ 0,2·0,8³ ≈ " + fmtSig(W08) + " cm³ → M<sub>z,max</sub> = [τ]·W<sub>o</sub> = 6 · 0,2·0,8³ kN·cm = " +
           fmtSig(Mmax * 10) + " kN·mm (tham khảo – chính xác có π: " + fmtSig(Mpi * 10) + " kN·mm). φ = M<sub>z</sub>·L/(G·" + JR + "), " + JR + " ≈ 0,1d⁴ → φ = " + fmtSig(phi8) + " rad.</p>" +
           "<p class=\"field-note\">M<sub>z,max</sub> là giá trị cho phép lớn nhất: nếu làm tròn thì làm tròn xuống (6,14 kN·mm), không làm tròn lên.</p>" +
           "<p><strong>Đáp số giáo trình:</strong> a. M<sub>zmax</sub><sup>AB</sup> ≤ 6,144 kN·mm. b. φ<sub>AB</sub> = 0,0375 rad.</p>" },
@@ -2111,7 +2117,8 @@ function buildGuide(res, pts) {
             pick: { min: d11, ok: function (v) { return v > 0 && leqLimit(1200 / (0.2 * v * v * v), 8); },
               okPi: function (v) { return v > 0 && leqLimit(16 * 1200 / (Math.PI * v * v * v), 8); },
               why: function (v) { var t = 1200 / (0.2 * v * v * v), pr = fmtSigPair(t, 8);
-                return "Với d = " + fmt(v) + " cm: τ<sub>max</sub> = |M<sub>z</sub>|<sub>max</sub> / W<sub>o</sub> = 1200 / (0,2·" + fmt(v) + "³) ≈ " + pr.a + " kN/cm² " + (leqLimit(t, 8) ? "≤" : "&gt;") + " [τ] = " + pr.b + " kN/cm²."; } },
+                var vt = String(v).replace(".", ",");
+                return "Với d = " + vt + " cm: τ<sub>max</sub> = |M<sub>z</sub>|<sub>max</sub> / W<sub>o</sub> = 1200 / (0,2·" + vt + "³) ≈ " + pr.a + " kN/cm² " + (leqLimit(t, 8) ? "≤" : "&gt;") + " [τ] = " + pr.b + " kN/cm²."; } },
             fix: ["Đổi |M<sub>z</sub>|<sub>max</sub> = 12 kN·m = 1200 kN·cm.", "Làm tròn LÊN d tính được (bước 0,1 cm), không làm tròn xuống.", "Kiểm tra τ<sub>max</sub> = 1200 / (0,2d³) ≤ [τ] = 8 kN/cm²."] }],
         solution: "<p><strong>Website:</strong> M<sub>z</sub>: AB = 8, BC = 8 − 20 = −12, CD = −12 + 5 = −7 kN·m → |M<sub>z</sub>|<sub>max</sub> = 12 kN·m = 1200 kN·cm. " +
           "</p><p class=\"size-book\">Theo giáo trình: <strong>d ≥ 9,09 cm</strong></p><p class=\"size-pick\">Chọn: <strong>d = " + fmt(d11pick) + " cm</strong></p>" +

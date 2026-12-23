@@ -763,7 +763,7 @@ function buildGuide(r) {
       ok: function (v) { return v > 0 && leqLimit(sig(v), allow); },
       okPi: o.kind === "rect" ? null : function (v) { return v > 0 && leqLimit(sigPi(v), allow); },
       why: function (v) { var sv = sig(v), pr = fmtPair(sv, allow);
-        return "Với " + nm + " = " + fmtD(v, 3) + " cm: σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub> = " + fmt(o.Mcm) + " / " + fmtD(wOf(o, v).W, 3) + " ≈ " + pr.a +
+        return "Với " + nm + " = " + String(v).replace(".", ",") + " cm: σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub> = " + fmt(o.Mcm) + " / " + fmtD(wOf(o, v).W, 3) + " ≈ " + pr.a +
           " kN/cm² " + (leqLimit(sv, allow) ? "≤" : "&gt;") + " [σ] = " + pr.b + " kN/cm²."; } };
   }
 
@@ -782,7 +782,7 @@ function buildGuide(r) {
     }
     var p = o.pick, allow = o.Mcm / o.Wmin, ring = o.kind === "ring", rect = o.kind === "rect";
     var pk = rect ? "h = " + fmt(p.h) + " cm, b = h/" + fmt(o.k) + " ≈ " + fmt(p.b) + " cm"
-      : "D = " + fmt(p.D) + " cm" + (ring ? ", d = " + fmt(o.eta) + "·D = " + fmt(p.d) + " cm" : "");
+      : "D = " + fmt(p.D) + " cm" + (ring ? ", d = " + fmt(o.eta) + "·D" + (Math.abs(Math.round(p.d * 1000) / 1000 - p.d) > 1e-9 ? " ≈ " : " = ") + fmt(p.d) + " cm" : "");
     var s = (book ? "<p class=\"size-book\">Theo giáo trình: <strong>" + book + "</strong></p>" : "") +
       "<p class=\"size-pick\">Chọn: <strong>" + pk + "</strong></p>" +
       "<p>Đổi |" + MX + "|<sub>max</sub> = " + fmt(o.Mcm / 100) + " kN·m = " + fmt(o.Mcm) + " kN·cm. Điều kiện bền: W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] = " +
@@ -791,7 +791,7 @@ function buildGuide(r) {
       s += "<p>Tròn đặc, W<sub>x</sub> ≈ 0,1D³ (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / 0,1) ≈ " + fmtMinD(o.D) + ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm.</p>";
     if (ring)
       s += "<p>Vành khăn d = " + fmt(o.eta) + "D, W<sub>x</sub> ≈ 0,1D³(1 − η⁴) (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / (0,1·(1 − " + fmt(o.eta) + "⁴))) ≈ " + fmtMinD(o.D) +
-        ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm, d = " + fmt(o.eta) + " · " + fmt(p.D) + " = " + fmt(p.d) + " cm.</p>";
+        ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm, d = " + fmt(o.eta) + " · " + fmt(p.D) + (Math.abs(Math.round(p.d * 1000) / 1000 - p.d) > 1e-9 ? " ≈ " : " = ") + fmt(p.d) + " cm.</p>";
     if (rect)
       s += "<p>Chữ nhật b = h/" + fmt(o.k) + ": W<sub>x</sub> = b·h²/6 = h³/(6·" + fmt(o.k) + ") ≥ " + fmtD(o.Wmin, 3) + " ⇒ h ≥ ∛(6·" + fmt(o.k) + "·" + fmtD(o.Wmin, 3) + ") ≈ " + fmtMinD(o.h) +
         ", b = h/" + fmt(o.k) + " ≈ " + fmtD(o.b, 3) + " cm. Làm tròn lên theo bước 0,1 cm: h = " + fmt(p.h) + " cm, b = " + fmt(p.h) + "/" + fmt(o.k) + " ≈ " + fmt(p.b) + " cm.</p>";
@@ -800,7 +800,7 @@ function buildGuide(r) {
     if (!rect) {
       var sPi = o.Mcm / p.Wpi, okPi = leqLimit(sPi, allow), pp = fmtPair(sPi, allow);
       s += "<details class=\"size-more\"><summary>Mở rộng (không bắt buộc)</summary>" +
-        "<p>Nếu dùng công thức có π (W<sub>x</sub> = πD³/32" + (ring ? " · (1 − η⁴)" : "") + "): D ≥ " + fmtD(o.Dpi, 3) + " cm. Với " + pk + ": σ<sub>max</sub> ≈ " + pp.a + " kN/cm² " +
+        "<p>Nếu dùng công thức có π (W<sub>x</sub> = πD³/32" + (ring ? " · (1 − η⁴)" : "") + "): D ≥ " + fmtD(Math.ceil(o.Dpi * 1000 - 1e-9) / 1000, 3) + " cm. Với " + pk + ": σ<sub>max</sub> ≈ " + pp.a + " kN/cm² " +
         (okPi ? "≤" : "&gt;") + " [σ] = " + pp.b + " kN/cm².</p>" +
         "<p>Bài tập kết luận theo công thức của giáo trình (W<sub>x</sub> ≈ 0,1D³). Khi thiết kế thật, kích thước sát giới hạn cần chọn lớn hơn rồi kiểm tra lại.</p></details>";
     }
@@ -2041,7 +2041,10 @@ function buildGuide(r) {
         var use = document.getElementById("uon-size-use");
         if (use) use.addEventListener("click", function () {
           var q = zz.pick;
-          ben.sec = zz.kind === "circle" ? { kind: "circle", D: fmt(q.D) } : zz.kind === "ring" ? { kind: "ring", D: fmt(q.D), d: fmt(q.d) } : { kind: "rect", b: fmt(q.b), h: fmt(q.h) };
+          // b làm tròn lên, d làm tròn xuống (3 chữ số): mặt cắt điền lại không yếu hơn mặt cắt vừa chọn
+          var up3 = function (x) { return String(Math.ceil(x * 1000 - 1e-9) / 1000).replace(".", ","); };
+          var dn3 = function (x) { return String(Math.floor(x * 1000 + 1e-9) / 1000).replace(".", ","); };
+          ben.sec = zz.kind === "circle" ? { kind: "circle", D: fmt(q.D) } : zz.kind === "ring" ? { kind: "ring", D: fmt(q.D), d: dn3(q.d) } : { kind: "rect", b: up3(q.b), h: fmt(q.h) };
           sk.value = ben.sec.kind;
           renderFields();
           clearRes();

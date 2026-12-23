@@ -456,3 +456,20 @@ kèm ảnh: lời giải phản lực, ô chọn dạng mặt cắt, khung công
 - `css/theme.css`: `.math-run`, `.tsel*`. `js/khung.js`, `js/main.js`: tên bài, tên hình lấy chữ gốc qua `window.chuDoc`.
 - Kiểm thử: `tests/trinh-duyet/goi-y-trang-thai.mjs` đọc gợi ý bằng chữ gốc (trước đọc innerText, nay KaTeX nhân đôi chữ).
 - Quy ước chi tiết: docs/05 mục ký hiệu (D7).
+
+## 18. Rà soát 23/12/2026 và hiệu chỉnh D7 trước phản biện (nhánh `khung-moi`, từ main cc17894; CHƯA lên main, chờ giảng viên duyệt)
+
+Hai bản yêu cầu của giảng viên ngày 23/12/2026: "Hoàn thiện website — tự kiểm tra, tự sửa đến khi đạt" (11:54) và
+"Nhiệm vụ D7 – hiệu chỉnh trước phản biện và phát hành" (12:12; không merge, không phát hành, không đổi quyền truy cập). Việc 6 (trang Giới thiệu, 404) giảng viên bỏ.
+
+- Giao diện: Lộ trình Tĩnh học thành nút; phần chưa tới của Lộ trình (Tĩnh học, Uốn) mờ đi, bấm thì báo "Em làm xong bước … trước";
+  hình Xoắn "Hướng dẫn vẽ M_z" không lòi khỏi thẻ; bỏ liên kết 18 px trong Tra cứu; nút Phóng to của hình bài tập lên hàng riêng (trước đè P₂ trên 14 hình Uốn).
+- Chấm và hiển thị chọn kích thước, quy tắc ghi số, câu "Hai kết quả là một", ô điền sẵn: xem docs/05 mục D.4.
+- Lời ghi về giáo trình trên trang đổi sang câu trung tính; danh sách khác biệt ở `docs/06_KHAC_BIET_VOI_GIAO_TRINH.md`.
+- Gợi ý câu khởi động Uốn không lộ "15 + 5"; "Cách sửa từng bước" ở Làm bài hiện thêm một bước mỗi lần kiểm tra còn sai.
+- Ví dụ trọn vẹn Uốn bước 5–7: W_x = 2000/3 ≈ 666,67 (giữ phân số đến hết), chọn D = 18,9 cm; so sánh 18,820721 / 18,936641 trong "Mở rộng".
+- Xoắn Bài 11: ghi rõ mô hình khi mở trong công cụ (chiều dài giả định, ngàm D thay mômen 7 kN·m, d = 9,5 cm minh họa).
+- Kiểm thử mới: `tests/doi-chieu-doc-lap.test.js` (giải độc lập 34 bài), `tests/hoi-quy-d7.test.js` (25 ca), `tests/trinh-duyet/ra-soat.mjs`
+  (tiêu chí a–i, VII, VIII), `tests/chay-tat-ca.mjs` (một lệnh chạy tất cả, tự bật máy chủ tĩnh). Báo cáo: `docs/BAO_CAO_RA_SOAT.md`.
+- Còn chờ giảng viên: hướng nhìn φ (Xoắn), dữ liệu ví dụ 10 × 20 cm, [σ] = 3 (Uốn), các "phát hiện mới" ở docs/06 mục 6.
+

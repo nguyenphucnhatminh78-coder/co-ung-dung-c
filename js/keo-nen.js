@@ -416,7 +416,7 @@
             return nm(q) + ": ΔL = " + fmtS(q.N) + " · " + fmt(q.Lcm) + " / (" + fmt(t.E) + " · " + fmtF(q.F) + ") = <strong>" + fmtSig(q.dL) + " cm</strong>";
           }) },
       { title: "Cộng biến dạng các đoạn",
-        html: "<p class=\"formula\">ΔL<sub>" + t.name + "</sub> = " + sum + " = " + fmtSig(t.dL) + " cm</p>" +
+        html: "<p class=\"formula\">ΔL<sub>" + t.name + "</sub> = " + sum + " ≈ " + fmtSig(t.dL) + " cm</p>" +
           "<p>ΔL &gt; 0: thanh <strong>giãn ra</strong>; ΔL &lt; 0: thanh <strong>co ngắn lại</strong>.</p>" },
       { title: "Biến dạng tương đối và định luật Hooke",
         html: elongResult(t) +
@@ -1422,8 +1422,13 @@ function buildGuide(res, pts) {
   function fmtD3(v) { return (Math.round(v * 1000) / 1000).toFixed(3).replace(".", ","); }
   function sigD(Nmax, d) { return 4 * Nmax / (Math.PI * d * d); }
   /* Rà soát 23/12 (việc 2): "Theo giáo trình" (số in trong sách) rồi "Chọn" = d tính được làm tròn LÊN theo bước 0,1 cm, kèm kiểm tra */
-  function dminNote(Nmax, allow, dmin, book) {
+  function pickD(Nmax, allow, dmin) {
     var up = Math.ceil(dmin * 10 - 1e-6) / 10;
+    while (sigD(Nmax, up) > allow * (1 + 1e-12)) up = Math.round((up + 0.1) * 10) / 10;
+    return up;
+  }
+  function dminNote(Nmax, allow, dmin, book) {
+    var up = pickD(Nmax, allow, dmin);
     return (book ? "<p class=\"size-book\">Theo giáo trình: <strong>" + book + "</strong></p>" : "") +
       "<p class=\"size-pick\">Chọn: <strong>d = " + fmt(up) + " cm</strong></p>" +
       "<p>d<sub>min</sub> ≈ " + fmtD3(dmin) + " cm. Làm tròn lên theo bước 0,1 cm: d = " + fmt(up) + " cm. Kiểm tra: σ = 4·" + fmt(Nmax) + " / (π·" + fmt(up) + "²) ≈ " + fmtSig(sigD(Nmax, up)) +
@@ -1472,10 +1477,11 @@ function buildGuide(res, pts) {
         hint: "Chưa đúng. Câu này hỏi d<sub>min</sub> tính ra (chưa làm tròn lên). Dùng |" + NZ + "|<sub>max</sub> theo trị tuyệt đối, ghi 3 chữ số thập phân.",
         fix: ["Lấy |" + NZ + "|<sub>max</sub> (trị tuyệt đối, kN).", "F<sub>min</sub> = |" + NZ + "|<sub>max</sub> / [σ] (cm²).", "d<sub>min</sub> = √(4·F<sub>min</sub> / π), ghi 3 chữ số thập phân."] });
       // Loại B (hiệu chỉnh D7 23/12): đường kính chọn, chấm bằng σ = 4|Nz|max/(πd²) ≤ [σ], phải nhỏ nhất theo bước em ghi
-      qs.push({ label: "Chọn d, làm tròn lên", unit: "cm", answer: Math.ceil(dmin * 10 - 1e-6) / 10,
+      qs.push({ label: "Chọn d, làm tròn lên", unit: "cm", answer: pickD(Nmax, allow, dmin),
         pick: { min: dmin, ok: function (v) { return v > 0 && sigD(Nmax, v) <= allow * (1 + 1e-12); },
           why: function (v) { var sv = sigD(Nmax, v);
-            return "Với d = " + fmt(v) + " cm: σ = 4·|" + NZ + "|<sub>max</sub> / (π·d²) = 4·" + fmt(Nmax) + " / (π·" + fmt(v) + "²) ≈ " + fmtSig(sv) + " kN/cm² " + (sv <= allow * (1 + 1e-12) ? "≤" : "&gt;") + " [σ] = " + fmt(allow) + " kN/cm²."; } },
+            var vt = String(v).replace(".", ","), pr = fmtPair(sv, allow);
+            return "Với d = " + vt + " cm: σ = 4·|" + NZ + "|<sub>max</sub> / (π·d²) = 4·" + fmt(Nmax) + " / (π·" + vt + "²) ≈ " + pr.a + " kN/cm² " + (sv <= allow * (1 + 1e-12) ? "≤" : "&gt;") + " [σ] = " + pr.b + " kN/cm²."; } },
         fix: ["Làm tròn LÊN d<sub>min</sub> tính được (bước 0,1 cm), không làm tròn xuống.", "Kiểm tra σ = 4·|" + NZ + "|<sub>max</sub> / (π·d²) ≤ [σ]."] });
       qs.push({ label: "ΔL<sub>" + t.name + "</sub> khi chọn d = " + ex.dChosen + " cm", unit: "cm", answer: t.dL, tol: 0.04, signCheck: true,
         hint: "Chưa đúng. Tính ΔL từng đoạn rồi cộng lại, giữ dấu " + NZ + ".", signWhy: "Thanh dãn ra thì ΔL dương, co lại thì âm.",
@@ -1501,7 +1507,7 @@ function buildGuide(res, pts) {
       "<p><strong>Website:</strong> " + r.rows.map(function (q) { return NZ + "(" + q.name + ") = " + fmtS(q.N) + " kN"; }).join("; ") + ".</p>" +
       "<p>|σ<sub>z</sub>|<sub>max</sub> = " + c.maxText + " kN/cm² " + c.sign + " [σ] = " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + " điều kiện bền.</p>" +
       (ex.ask === "dmin" ? "<p>d<sub>min</sub> = √(4 · " + fmt(Nmax) + " / (π · " + fmt(allow) + ")) ≈ " + fmtSig(dmin) + " cm.</p>" + dminNote(Nmax, allow, dmin, ex.bookSize) : "") +
-      "<p>ΔL<sub>" + t.name + "</sub> = " + t.rows.map(function (q) { return "(" + fmtSig(q.dL) + ")"; }).join(" + ") + " = <strong>" + fmtSig(t.dL) + " cm</strong> (" + elongWord(t.dL) + ").</p>" +
+      "<p>ΔL<sub>" + t.name + "</sub> = " + t.rows.map(function (q) { return "(" + fmtSig(q.dL) + ")"; }).join(" + ") + " ≈ <strong>" + fmtSig(t.dL) + " cm</strong> (" + elongWord(t.dL) + ").</p>" +
       "<p><strong>Đáp số giáo trình:</strong> " + ex.book + "</p>";
     return { title: ex.title, tag: ex.ask === "dmin" ? "Nội lực · Chọn kích thước · Biến dạng" : "Nội lực · Kiểm tra bền · Biến dạng",
       text: text, questions: qs, solution: solution, data: ex, result: { r: r, c: c, t: t, dmin: dmin } };
@@ -2238,8 +2244,8 @@ function buildGuide(res, pts) {
         }
         var F = fromD(d);
         dOut.classList.remove("is-error");
-        dOut.innerHTML = "F = π·d²/4 = π·" + fmt(d) + "²/4 = <strong>" + fmtF(F) + " cm²</strong>. Đã điền vào ô F ban đầu.";
-        F0in.value = fmtF(F);
+        dOut.innerHTML = "F = π·d²/4 = π·" + fmt(d) + "²/4 ≈ <strong>" + fmtF(F) + " cm²</strong>. Đã điền vào ô F ban đầu (" + String(Math.round(F * 1e4) / 1e4).replace(".", ",") + " cm², giữ 4 chữ số để tính).";
+        F0in.value = String(Math.round(F * 1e4) / 1e4).replace(".", ",");
         stress.F0 = F0in.value;
         invalidate();
       });

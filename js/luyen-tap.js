@@ -89,7 +89,7 @@
   function checkPick(q, p) {
     var x = p.x, pk = q.pick, u = unitText(q), st = 0.1;   // bước 0,1 cm (giảng viên chọn 23/12/2026)
     if (!(x > 0)) return { ok: false, x: x, method: -1, msg: "Kích thước phải là số dương." };
-    var onGrid = Math.abs(x * 10 - Math.round(x * 10)) < 1e-6;
+    var onGrid = Math.abs(x * 10 - Math.round(x * 10)) < 1e-9;
     if (!onGrid && pk.ok(x)) return { ok: false, pending: true, x: x, method: -1,
       msg: "Kích thước này đủ bền, nhưng ô này chọn theo bước 0,1" + u + ": làm tròn LÊN tới một chữ số thập phân rồi kiểm tra lại." };
     if (onGrid) x = Math.round(x * 10) / 10;
