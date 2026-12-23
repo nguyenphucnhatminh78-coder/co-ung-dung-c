@@ -69,7 +69,11 @@ var jd = k18.questions.findIndex(function (q) { return /d<sub>min<\/sub>/.test(q
 ["1,954", "1,9544", "1,95441"].forEach(function (v) { expect("7.18 · d_min " + v + " được nhận", LT.checkOne(k18.questions[jd], v).ok, true); });
 ["1,945", "1,92", "1,955", "1,96", "2"].forEach(function (v) { expect("7.18 · d_min " + v + " bị từ chối", LT.checkOne(k18.questions[jd], v).ok, false); });
 ["1,95"].forEach(function (v) { expect("7.18 · d_min " + v + " chờ ghi đủ 3 chữ số", !!LT.checkOne(k18.questions[jd], v).pending, true); });
-expect("7.18 · lời giải nói chọn 1,96 cm", /d = 1,96 cm/.test(k18.solution), true);
+/* Hiệu chỉnh D7 23/12: dòng "Theo giáo trình" + "Chọn" (bước 0,1 cm); câu chọn d chấm bằng điều kiện bền, nhỏ nhất theo bước em ghi */
+expect("7.18 · lời giải: Theo giáo trình d ≥ 1,95 cm; Chọn d = 2 cm", /Theo giáo trình: <strong>d ≥ 1,95 cm/.test(k18.solution) && /Chọn: <strong>d = 2 cm/.test(k18.solution), true);
+var jp = k18.questions.findIndex(function (q) { return !!q.pick; });
+["1,96", "2", "2,0"].forEach(function (v) { expect("7.18 · chọn d = " + v + " được nhận", LT.checkOne(k18.questions[jp], v).ok, true); });
+["1,95", "1,9", "2,1", "1,97"].forEach(function (v) { expect("7.18 · chọn d = " + v + " bị từ chối", LT.checkOne(k18.questions[jp], v).ok, false); });
 
 /* 5. Khi sai: gọi đúng tên nguyên nhân thường gặp, có "Cách sửa từng bước", và không đổi đáp án đúng */
 var u3 = U.buildExerciseUon(find(U.EXERCISES_UON, "Hình 6.20"));

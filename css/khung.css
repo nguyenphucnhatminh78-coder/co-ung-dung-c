@@ -1560,3 +1560,33 @@ html:has(main.khung) {
   align-self: flex-end;
   margin: 0 0 4px;
 }
+
+/* Rà soát 23/12 (việc 2): chọn kích thước. Dòng "Theo giáo trình" lớn nhất, dòng "Chọn" ngay dưới, so sánh có π gấp lại */
+.size-book {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.size-book + .size-pick {
+  margin-top: 0;
+}
+
+.size-more {
+  margin: 8px 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.size-more > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--c-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.size-more > p {
+  margin: 0 0 8px;
+}

@@ -34,7 +34,7 @@
 
   // Diện tích thanh tròn đặc từ đường kính: F = π·d²/4 (giữ 4 chữ số thập phân như giáo trình: d = 2 cm → 3,1416)
   function fromD(d) { return Math.PI * d * d / 4; }
-  function fmtF(F) { return String(Math.round(F * 1e4) / 1e4).replace(".", ","); }
+  function fmtF(F) { return String(Math.round(F * 1e3) / 1e3).replace(".", ","); }
 
   // Có dấu: "+15", "−10", "0"
   function fmtS(x) {
@@ -322,9 +322,19 @@
 
   // 4 chữ số có nghĩa; |x| < 0,001 viết dạng a·10⁻ⁿ
   var SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  /* Rà soát 23/12 (quy tắc hiển thị số): không truyền n thì |x| ≥ 0,1 ghi 4 chữ số có nghĩa nhưng tối đa 3 chữ số thập phân,
+   * |x| < 0,1 ghi 3 chữ số có nghĩa (0,0173; 0,00223), |x| < 0,001 ghi a·10⁻ⁿ. Truyền n khi cần thêm chữ số để phân biệt hai số. */
   function fmtSig(x, n) {
-    n = n || 4;
     if (x === 0 || Math.abs(x) < 1e-15) return "0";
+    if (!n) {
+      var ax = Math.abs(x);
+      if (ax < 0.1) n = 3;
+      else {
+        var r4 = Number(ax.toPrecision(4));
+        if ((String(r4).split(".")[1] || "").length > 3) r4 = Math.round(ax * 1000) / 1000;
+        return (x < 0 ? "−" : "") + String(r4).replace(".", ",");
+      }
+    }
     var sign = x < 0 ? "−" : "";
     var a = Math.abs(x);
     if (a < 1e-3) {
@@ -1364,7 +1374,7 @@ function buildGuide(res, pts) {
     { label: "Ví dụ 5", note: "Hình 7.6 · d = 5 cm (F = 19,635 cm²) · E = 2·10⁴", L: "1,5",
       loads: [{ x: "0", P: "30", sign: "keo" }, { x: "0,5", P: "50", sign: "nen" }, { x: "1,1", P: "60", sign: "keo" }],
       F0: "19,635", changes: [], E: "20000" },
-    { label: "Ví dụ 4", note: "Hình 7.8 · d = 20 mm (F = 3,1416 cm²) · E = 2·10⁴", L: "0,6",
+    { label: "Ví dụ 4", note: "Hình 7.8 · d = 20 mm (F ≈ 3,142 cm²) · E = 2·10⁴", L: "0,6",
       loads: [{ x: "0", P: "50", sign: "keo" }], F0: "3,1416", changes: [], E: "20000" }
   ];
 
@@ -1380,19 +1390,19 @@ function buildGuide(res, pts) {
       book: "b. Trục thép AD thỏa điều kiện bền. c. ΔL<sub>AD</sub> = 0,03 cm." },
     { title: "Bài 2 (Hình 7.16)", L: "1,6", lens: [50, 40, 70],
       loads: [{ x: "0", P: "12", sign: "nen" }, { x: "0,5", P: "16", sign: "nen" }, { x: "0,9", P: "60", sign: "keo" }],
-      F0: "3,1416", changes: [], sec: "tròn đặc đường kính d", allow: "16", ask: "dmin", dChosen: 2,
+      F0: "3,1416", changes: [], sec: "tròn đặc đường kính d", allow: "16", ask: "dmin", dChosen: 2, bookSize: "d ≥ 1,6 cm",
       book: "b. d ≥ 1,6 cm. c. Chọn d = 2 cm: ΔL<sub>AD</sub> = 0,0083 cm." },
     { title: "Bài 3 (Hình 7.17)", L: "2,3", lens: [100, 80, 50],
       loads: [{ x: "0", P: "20", sign: "keo" }, { x: "1", P: "32", sign: "nen" }, { x: "1,8", P: "40", sign: "keo" }],
-      F0: "7,0686", changes: [], sec: "tròn đặc d = 3 cm (F = 7,0686 cm²)", allow: "16", ask: "check",
+      F0: "7,0686", changes: [], sec: "tròn đặc d = 3 cm (F ≈ 7,069 cm²)", allow: "16", ask: "check",
       book: "b. Trục thép AD thỏa điều kiện bền. c. ΔL<sub>AD</sub> = 0,0173 cm." },
     { title: "Bài 4 (Hình 7.18)", L: "1,5", lens: [50, 60, 40],
       loads: [{ x: "0", P: "8", sign: "keo" }, { x: "0,5", P: "15", sign: "keo" }, { x: "1,1", P: "71", sign: "nen" }],
-      F0: "3,1416", changes: [], sec: "tròn đặc đường kính d", allow: "16", ask: "dmin", dChosen: 2,
+      F0: "3,1416", changes: [], sec: "tròn đặc đường kính d", allow: "16", ask: "dmin", dChosen: 2, bookSize: "d ≥ 1,95 cm",
       book: "b. d ≥ 1,95 cm. c. Chọn d = 2 cm: ΔL<sub>AD</sub> = −0,00223 cm." },
     { title: "Bài 5 (Hình 7.19)", L: "1,6", lens: [50, 50, 60],
       loads: [{ x: "0", P: "30", sign: "keo" }, { x: "0,5", P: "76", sign: "nen" }, { x: "1", P: "98", sign: "keo" }],
-      F0: "7,0686", changes: [{ x: "1", F: "19,635" }], sec: "trục bậc: d₁ = 3 cm đoạn AC (F₁ = 7,0686 cm²), d₂ = 5 cm đoạn CD (F₂ = 19,635 cm²)",
+      F0: "7,0686", changes: [{ x: "1", F: "19,635" }], sec: "trục bậc: d₁ = 3 cm đoạn AC (F₁ ≈ 7,069 cm²), d₂ = 5 cm đoạn CD (F₂ = 19,635 cm²)",
       allow: "16", ask: "check", book: "b. Trục thép AD thỏa điều kiện bền. c. ΔL<sub>AD</sub> = 0,0023 cm." },
     { title: "Bài 6 (Hình 7.20)", L: "1,6", lens: [50, 50, 60],
       loads: [{ x: "0", P: "28", sign: "keo" }, { x: "0,5", P: "60", sign: "nen" }, { x: "1", P: "72", sign: "keo" }],
@@ -1400,7 +1410,7 @@ function buildGuide(res, pts) {
       allow: "16", ask: "check", book: "b. Trục thép AD thỏa điều kiện bền. c. ΔL<sub>AD</sub> = 0,0175 cm." },
     { title: "Bài 6' (Hình 7.21)", L: "1,3", lens: [40, 40, 50],
       loads: [{ x: "0", P: "16", sign: "keo" }, { x: "0,4", P: "68", sign: "nen" }, { x: "0,8", P: "72", sign: "keo" }],
-      F0: "3,1416", changes: [{ x: "0,8", F: "7,0686" }], sec: "trục bậc: d₁ = 2 cm đoạn AC (F₁ = 3,1416 cm²), d₂ = 3 cm đoạn CD (F₂ = 7,0686 cm²)",
+      F0: "3,1416", changes: [{ x: "0,8", F: "7,0686" }], sec: "trục bậc: d₁ = 2 cm đoạn AC (F₁ ≈ 3,142 cm²), d₂ = 3 cm đoạn CD (F₂ ≈ 7,069 cm²)",
       allow: "16", ask: "check", book: "b. Trục thép AD không thỏa điều kiện bền. c. ΔL<sub>AD</sub> = −0,016 cm." }
   ];
 
@@ -1410,12 +1420,14 @@ function buildGuide(res, pts) {
 
   // d chọn phải ≥ d_min: số làm tròn xuống (ví dụ 1,95 khi d_min = 1,9544) làm σ vượt [σ].
   function fmtD3(v) { return (Math.round(v * 1000) / 1000).toFixed(3).replace(".", ","); }
-  function dminNote(Nmax, allow, dmin) {
-    var down = Math.floor(dmin * 100 + 1e-9) / 100, up = Math.ceil(dmin * 100 - 1e-9) / 100;
-    if (Math.abs(down - dmin) < 1e-9) return "";
-    function sig(d) { return 4 * Nmax / (Math.PI * d * d); }
-    return "<p class=\"field-note\">d<sub>min</sub> ≈ " + fmtD3(dmin) + " cm. Khi <strong>chọn</strong> đường kính phải làm tròn lên: theo bước 0,01 cm là d = " + fmt(up) +
-      " cm (σ = " + fmtSig(sig(up)) + " ≤ [σ] = " + fmt(allow) + " kN/cm²).</p>";
+  function sigD(Nmax, d) { return 4 * Nmax / (Math.PI * d * d); }
+  /* Rà soát 23/12 (việc 2): "Theo giáo trình" (số in trong sách) rồi "Chọn" = d tính được làm tròn LÊN theo bước 0,1 cm, kèm kiểm tra */
+  function dminNote(Nmax, allow, dmin, book) {
+    var up = Math.ceil(dmin * 10 - 1e-6) / 10;
+    return (book ? "<p class=\"size-book\">Theo giáo trình: <strong>" + book + "</strong></p>" : "") +
+      "<p class=\"size-pick\">Chọn: <strong>d = " + fmt(up) + " cm</strong></p>" +
+      "<p>d<sub>min</sub> ≈ " + fmtD3(dmin) + " cm. Làm tròn lên theo bước 0,1 cm: d = " + fmt(up) + " cm. Kiểm tra: σ = 4·" + fmt(Nmax) + " / (π·" + fmt(up) + "²) ≈ " + fmtSig(sigD(Nmax, up)) +
+      " kN/cm² ≤ [σ] = " + fmt(allow) + " kN/cm² → thỏa.</p>";
   }
   function buildExerciseKN(ex) {
     var v = validate({ L: ex.L, loads: ex.loads });
@@ -1457,13 +1469,19 @@ function buildGuide(res, pts) {
     var dmin = Math.sqrt(4 * Nmax / (Math.PI * allow));
     if (ex.ask === "dmin") {
       qs.push({ label: "Đường kính nhỏ nhất d<sub>min</sub> = √(4·|" + NZ + "|<sub>max</sub> / (π·[σ]))", unit: "cm", answer: dmin, dec: 3, tol: 0.02,
-        hint: "Chưa đúng. Câu này hỏi d<sub>min</sub> tính ra (không phải đường kính chọn theo bước 0,01 cm). Dùng |" + NZ + "|<sub>max</sub> theo trị tuyệt đối, ghi 3 chữ số thập phân.",
+        hint: "Chưa đúng. Câu này hỏi d<sub>min</sub> tính ra (chưa làm tròn lên). Dùng |" + NZ + "|<sub>max</sub> theo trị tuyệt đối, ghi 3 chữ số thập phân.",
         fix: ["Lấy |" + NZ + "|<sub>max</sub> (trị tuyệt đối, kN).", "F<sub>min</sub> = |" + NZ + "|<sub>max</sub> / [σ] (cm²).", "d<sub>min</sub> = √(4·F<sub>min</sub> / π), ghi 3 chữ số thập phân."] });
+      // Loại B (hiệu chỉnh D7 23/12): đường kính chọn, chấm bằng σ = 4|Nz|max/(πd²) ≤ [σ], phải nhỏ nhất theo bước em ghi
+      qs.push({ label: "Chọn d, làm tròn lên", unit: "cm", answer: Math.ceil(dmin * 10 - 1e-6) / 10,
+        pick: { min: dmin, ok: function (v) { return v > 0 && sigD(Nmax, v) <= allow * (1 + 1e-12); },
+          why: function (v) { var sv = sigD(Nmax, v);
+            return "Với d = " + fmt(v) + " cm: σ = 4·|" + NZ + "|<sub>max</sub> / (π·d²) = 4·" + fmt(Nmax) + " / (π·" + fmt(v) + "²) ≈ " + fmtSig(sv) + " kN/cm² " + (sv <= allow * (1 + 1e-12) ? "≤" : "&gt;") + " [σ] = " + fmt(allow) + " kN/cm²."; } },
+        fix: ["Làm tròn LÊN d<sub>min</sub> tính được (bước 0,1 cm), không làm tròn xuống.", "Kiểm tra σ = 4·|" + NZ + "|<sub>max</sub> / (π·d²) ≤ [σ]."] });
       qs.push({ label: "ΔL<sub>" + t.name + "</sub> khi chọn d = " + ex.dChosen + " cm", unit: "cm", answer: t.dL, tol: 0.04, signCheck: true,
         hint: "Chưa đúng. Tính ΔL từng đoạn rồi cộng lại, giữ dấu " + NZ + ".", signWhy: "Thanh dãn ra thì ΔL dương, co lại thì âm.",
         fix: ["Mỗi đoạn: ΔL<sub>i</sub> = " + NZ + "·L<sub>i</sub> / (E·F<sub>i</sub>), " + NZ + " theo kN (giữ dấu), L<sub>i</sub> theo cm, E theo kN/cm², F<sub>i</sub> theo cm².",
           "Cộng ΔL của các đoạn, giữ nguyên dấu."] });
-      text += "<p><strong>Yêu cầu:</strong> a. Nhìn hình, chọn dấu từng lực, rồi tính " + NZ + " từng đoạn. b. Tìm d nhỏ nhất theo điều kiện bền (ghi 3 chữ số thập phân). c. Chọn d = " + ex.dChosen + " cm, tính ΔL<sub>" + t.name + "</sub>.</p>";
+      text += "<p><strong>Yêu cầu:</strong> a. Nhìn hình, chọn dấu từng lực, rồi tính " + NZ + " từng đoạn. b. Tìm d nhỏ nhất theo điều kiện bền (ghi 3 chữ số thập phân) rồi chọn d (làm tròn lên). c. Chọn d = " + ex.dChosen + " cm, tính ΔL<sub>" + t.name + "</sub>.</p>";
     } else {
       var jSig = qs.length;
       qs.push({ label: "|σ<sub>z</sub>|<sub>max</sub> = |" + NZ + "/F| lớn nhất", unit: "kN/cm²", answer: c.maxAbs, limit: allow, limitName: "[σ]",
@@ -1482,7 +1500,7 @@ function buildGuide(res, pts) {
       }).join("; ") + ".</p>" +
       "<p><strong>Website:</strong> " + r.rows.map(function (q) { return NZ + "(" + q.name + ") = " + fmtS(q.N) + " kN"; }).join("; ") + ".</p>" +
       "<p>|σ<sub>z</sub>|<sub>max</sub> = " + c.maxText + " kN/cm² " + c.sign + " [σ] = " + c.allowText + " → " + (c.ok ? "thỏa" : "không thỏa") + " điều kiện bền.</p>" +
-      (ex.ask === "dmin" ? "<p>d<sub>min</sub> = √(4 · " + fmt(Nmax) + " / (π · " + fmt(allow) + ")) = " + fmtSig(dmin) + " cm.</p>" + dminNote(Nmax, allow, dmin) : "") +
+      (ex.ask === "dmin" ? "<p>d<sub>min</sub> = √(4 · " + fmt(Nmax) + " / (π · " + fmt(allow) + ")) ≈ " + fmtSig(dmin) + " cm.</p>" + dminNote(Nmax, allow, dmin, ex.bookSize) : "") +
       "<p>ΔL<sub>" + t.name + "</sub> = " + t.rows.map(function (q) { return "(" + fmtSig(q.dL) + ")"; }).join(" + ") + " = <strong>" + fmtSig(t.dL) + " cm</strong> (" + elongWord(t.dL) + ").</p>" +
       "<p><strong>Đáp số giáo trình:</strong> " + ex.book + "</p>";
     return { title: ex.title, tag: ex.ask === "dmin" ? "Nội lực · Chọn kích thước · Biến dạng" : "Nội lực · Kiểm tra bền · Biến dạng",
@@ -2092,7 +2110,7 @@ function buildGuide(res, pts) {
         "<div class=\"f-from-d-row\"><label for=\"nz-d\">d (cm)</label>" +
         "<input id=\"nz-d\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-d-out\">" +
         "<button type=\"button\" class=\"btn btn-outline btn-small\" id=\"nz-d-go\">Tính F và điền vào ô trên</button></div>" +
-        "<p class=\"field-note\" id=\"nz-d-out\" aria-live=\"polite\">Thanh tròn đặc: F = π·d²/4. Ví dụ d = 2 cm → F = 3,1416 cm².</p></div></div>" +
+        "<p class=\"field-note\" id=\"nz-d-out\" aria-live=\"polite\">Thanh tròn đặc: F = π·d²/4. Ví dụ d = 2 cm → F ≈ 3,142 cm².</p></div></div>" +
         "<h4>Điểm đổi tiết diện</h4>" +
         "<p class=\"field-note\">Mỗi điểm có vị trí x (0 &lt; x &lt; L) và F mới của đoạn phía sau điểm đó. Trên hình: thanh đổi bề dày và có " +
         "<span class=\"section-key\">vạch tím đứt nét</span>. Đây <strong>không phải ngoại lực</strong>: " + NZ + " không có bước nhảy tại đó.</p>" +

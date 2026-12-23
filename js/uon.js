@@ -734,75 +734,77 @@ function buildGuide(r) {
     return out;
   }
 
-  /* Kích thước chọn theo bước 0,001 cm (rà soát lần 4, trang 2–4): làm tròn LÊN rồi tính lại W bằng đúng công thức
-   * của bài để chắc chắn thỏa. Tròn đặc: D lên. Chữ nhật: b lên, h = k·b rồi lên. Vành khăn: D lên, d = η·D làm tròn
-   * XUỐNG (ống dày hơn nên bền hơn), η thực tế ghi lại. Trả về cả W kiểm lại. */
+  /* Rà soát 23/12 (việc 2, đã duyệt): kích thước chọn = giá trị tính được làm tròn LÊN theo bước 0,1 cm.
+   * Tròn đặc, vành khăn: D lên; vành khăn d = η·D (giữ tỉ số của đề). Chữ nhật h = k·b: h lên, b = h/k.
+   * Chỉ đổi cách hiển thị: công thức, hệ số, đáp số và cách chấm D/h tính được không đổi. */
+  var STEP = 0.1;
+  function upStep(x) { return Math.ceil(x / STEP - 1e-6) * STEP; }
+  function r3(x) { return Math.round(x * 1000) / 1000; }
+  // W của kích thước chọn theo giáo trình (và theo π để tham khảo)
+  function wOf(o, v) {
+    if (o.kind === "circle") return { W: 0.1 * v * v * v, Wpi: Math.PI * v * v * v / 32 };
+    if (o.kind === "ring") { var k = 1 - Math.pow(o.eta, 4); return { W: 0.1 * v * v * v * k, Wpi: Math.PI * v * v * v * k / 32 }; }
+    var b = v / o.k; return { W: b * v * v / 6 };
+  }
   function pickSize(o) {
-    var up = function (x) { return Math.ceil(x * 1000 - 1e-6) / 1000; };
-    var down = function (x) { return Math.floor(x * 1000 + 1e-6) / 1000; };
-    var p = {};
-    if (o.kind === "circle") { p.D = up(o.D); p.W = 0.1 * Math.pow(p.D, 3); p.Wpi = Math.PI * Math.pow(p.D, 3) / 32; }
-    else if (o.kind === "ring") {
-      p.D = up(o.D); p.d = down(o.eta * p.D);
-      p.W = 0.1 * (Math.pow(p.D, 4) - Math.pow(p.d, 4)) / p.D;
-      while (p.W < o.Wmin) { p.D = Math.round((p.D + 0.001) * 1000) / 1000; p.d = down(o.eta * p.D); p.W = 0.1 * (Math.pow(p.D, 4) - Math.pow(p.d, 4)) / p.D; }
-      p.Wpi = Math.PI / 32 * (Math.pow(p.D, 4) - Math.pow(p.d, 4)) / p.D;
-    } else if (o.kind === "rect") {
-      p.b = up(o.b); p.h = up(o.k * p.b); p.W = p.b * p.h * p.h / 6;
-      while (p.W < o.Wmin) { p.b = Math.round((p.b + 0.001) * 1000) / 1000; p.h = up(o.k * p.b); p.W = p.b * p.h * p.h / 6; }
-    }
+    var p = {}, v = r3(upStep(o.kind === "rect" ? o.h : o.D));
+    var w = wOf(o, v);
+    while (!leqLimit(o.Wmin, w.W)) { v = r3(v + STEP); w = wOf(o, v); }
+    if (o.kind === "rect") { p.h = v; p.b = v / o.k; } else { p.D = v; if (o.kind === "ring") p.d = o.eta * v; }
+    p.W = w.W; p.Wpi = w.Wpi;
     return p;
   }
-
-  // Số tối thiểu in 6 chữ số thập phân (đủ thấy 10,000333), dấu ≈ vì đã làm tròn
-  function fmtMin(x) { return fmtD(x, 6); }
-
-  /* D6: kích thước chọn theo giáo trình (W ≈ 0,1D³) chưa đủ nếu kiểm lại bằng công thức có π: cảnh báo hổ phách ở đầu */
-  function sizeWarn(o) {
-    var p = o.pick;
-    if (!p || !p.Wpi || leqLimit(o.Wmin, p.Wpi)) return "";
-    var ring = o.kind === "ring";
-    var allow = o.Mcm / o.Wmin, sP = o.Mcm / p.Wpi;
-    var pk = ring ? "D = " + fmt(p.D) + " cm, d = " + fmt(p.d) + " cm" : "D = " + fmt(p.D) + " cm";
-    return "<div class=\"strength-result warn-card warn-size\" role=\"status\">" +
-      "<div class=\"tau-check-head\"><span class=\"tau-check-icon warn-icon\" aria-hidden=\"true\">!</span>" +
-      "<p class=\"strength-verdict\">Kích thước theo giáo trình chưa đủ nếu tính bằng công thức có π</p></div>" +
-      "<div class=\"warn-two\"><div class=\"warn-side is-ok\"><p class=\"warn-side-lab\">Giáo trình (xấp xỉ)</p><p class=\"warn-side-f\">W<sub>x</sub> ≈ 0,1D³" + (ring ? "(1 − η⁴)" : "") + "</p>" +
-      "<p class=\"warn-side-v\">D<sub>min</sub> ≈ " + fmtMin(o.D) + " cm → chọn " + pk + "</p></div>" +
-      "<div class=\"warn-side is-fail\"><p class=\"warn-side-lab\">Công thức có π</p><p class=\"warn-side-f\">W<sub>x</sub> = πD³/32" + (ring ? " · (1 − η⁴)" : "") + "</p>" +
-      "<p class=\"warn-side-v\">D<sub>min</sub> ≈ " + fmtMin(o.Dpi) + " cm. Với " + pk + ": σ<sub>max</sub> = " + fmtD(sP, 4) + " &gt; [σ] = " + fmtD(allow, 4) + " kN/cm²</p></div></div>" +
-      "<p class=\"warn-concl\"><strong>Kết luận của bài tập (theo giáo trình):</strong> chọn " + pk + ".</p>" +
-      "<p class=\"warn-design\"><strong>Khi thiết kế thật:</strong> kích thước sát giới hạn như thế này chưa đủ để kết luận an toàn. Cần chọn kích thước lớn hơn rồi kiểm tra lại. Website chỉ minh họa cách làm bài theo giáo trình.</p></div>";
+  // Câu "chọn kích thước" (loại B): kiểm tra bền bằng công thức của giáo trình với số em chọn
+  function pickRule(o, allow) {
+    var nm = o.kind === "rect" ? "h" : "D";
+    function sig(v) { return o.Mcm / wOf(o, v).W; }
+    function sigPi(v) { return o.Mcm / wOf(o, v).Wpi; }
+    return { min: o.kind === "rect" ? o.h : o.D,
+      ok: function (v) { return v > 0 && leqLimit(sig(v), allow); },
+      okPi: o.kind === "rect" ? null : function (v) { return v > 0 && leqLimit(sigPi(v), allow); },
+      why: function (v) { var sv = sig(v), pr = fmtPair(sv, allow);
+        return "Với " + nm + " = " + fmtD(v, 3) + " cm: σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub> = " + fmt(o.Mcm) + " / " + fmtD(wOf(o, v).W, 3) + " ≈ " + pr.a +
+          " kN/cm² " + (leqLimit(sv, allow) ? "≤" : "&gt;") + " [σ] = " + pr.b + " kN/cm²."; } };
   }
 
-  function chooseText(o) {
+  /* Giá trị tính được ghi 3 chữ số thập phân; nếu 3 chữ số làm nó trông bằng số tròn của bước 0,1 (ví dụ 10,000333 → "10")
+   * thì ghi thêm chữ số và giải thích vì sao vẫn phải làm tròn lên (hiệu chỉnh D7, mục II). */
+  function fmtMinD(x) {
+    var g = Math.floor(x * 10 + 1e-9) / 10, d = 3;
+    if (!(x > g + 1e-12)) return fmtD(x, 3) + " cm";
+    while (d < 9 && Number(x.toFixed(d)) <= g) d++;
+    return fmtD(x, d) + " cm" + (d > 3 ? " (lớn hơn " + fmt(g) + " cm một chút, nên phải làm tròn lên)" : "");
+  }
+  function chooseText(o, book) {
     if (o.zero) {
       return "<p>|" + MX + "|<sub>max</sub> = 0: tải truyền trực tiếp vào gối, dầm không bị uốn trong mô hình này.</p>" +
         "<p class=\"field-note\">Điều kiện bền uốn trong mô hình này chưa đủ để chọn kích thước mặt cắt (W<sub>x</sub> ≥ 0 đúng với mọi mặt cắt).</p>";
     }
-    var warn = sizeWarn(o);
-    var s = warn + "<p>W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] = " + fmtMin(o.Wmin) + " cm³.</p>";
-    var p = o.pick;
-    if (o.kind === "circle") {
-      s += "<p>Tròn đặc, giáo trình W<sub>x</sub> ≈ 0,1D³: 0,1D³ ≥ W<sub>x</sub> ⇒ D<sub>min</sub> = ∛(W<sub>x</sub>/0,1) ≈ " + fmtMin(o.D) + " cm.</p>" +
-        "<p class=\"size-pick\">Chọn theo bước 0,001 cm (làm tròn lên): <strong>D = " + fmt(p.D) + " cm</strong>. Kiểm lại: W<sub>x</sub> = 0,1 · " + fmt(p.D) + "³ = " + fmtMin(p.W) + " cm³ ≥ " + fmtMin(o.Wmin) + " cm³.</p>" +
-        "<p class=\"approx\">Tham khảo – tính chính xác có π (W<sub>x</sub> = πD³/32): D<sub>min</sub> ≈ " + fmtMin(o.Dpi) + " cm.</p>";
+    var p = o.pick, allow = o.Mcm / o.Wmin, ring = o.kind === "ring", rect = o.kind === "rect";
+    var pk = rect ? "h = " + fmt(p.h) + " cm, b = h/" + fmt(o.k) + " ≈ " + fmt(p.b) + " cm"
+      : "D = " + fmt(p.D) + " cm" + (ring ? ", d = " + fmt(o.eta) + "·D = " + fmt(p.d) + " cm" : "");
+    var s = (book ? "<p class=\"size-book\">Theo giáo trình: <strong>" + book + "</strong></p>" : "") +
+      "<p class=\"size-pick\">Chọn: <strong>" + pk + "</strong></p>" +
+      "<p>Đổi |" + MX + "|<sub>max</sub> = " + fmt(o.Mcm / 100) + " kN·m = " + fmt(o.Mcm) + " kN·cm. Điều kiện bền: W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] = " +
+      fmt(o.Mcm) + " / " + fmt(allow) + " ≈ " + fmtD(o.Wmin, 3) + " cm³.</p>";
+    if (o.kind === "circle")
+      s += "<p>Tròn đặc, W<sub>x</sub> ≈ 0,1D³ (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / 0,1) ≈ " + fmtMinD(o.D) + ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm.</p>";
+    if (ring)
+      s += "<p>Vành khăn d = " + fmt(o.eta) + "D, W<sub>x</sub> ≈ 0,1D³(1 − η⁴) (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / (0,1·(1 − " + fmt(o.eta) + "⁴))) ≈ " + fmtMinD(o.D) +
+        ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm, d = " + fmt(o.eta) + " · " + fmt(p.D) + " = " + fmt(p.d) + " cm.</p>";
+    if (rect)
+      s += "<p>Chữ nhật b = h/" + fmt(o.k) + ": W<sub>x</sub> = b·h²/6 = h³/(6·" + fmt(o.k) + ") ≥ " + fmtD(o.Wmin, 3) + " ⇒ h ≥ ∛(6·" + fmt(o.k) + "·" + fmtD(o.Wmin, 3) + ") ≈ " + fmtMinD(o.h) +
+        ", b = h/" + fmt(o.k) + " ≈ " + fmtD(o.b, 3) + " cm. Làm tròn lên theo bước 0,1 cm: h = " + fmt(p.h) + " cm, b = " + fmt(p.h) + "/" + fmt(o.k) + " ≈ " + fmt(p.b) + " cm.</p>";
+    var sP = o.Mcm / p.W, pr = fmtPair(sP, allow);
+    s += "<p>Kiểm tra với kích thước chọn: W<sub>x</sub> ≈ " + fmtD(p.W, 3) + " cm³ → σ<sub>max</sub> = " + fmt(o.Mcm) + " / " + fmtD(p.W, 3) + " ≈ " + pr.a + " kN/cm² ≤ [σ] = " + pr.b + " kN/cm² → thỏa.</p>";
+    if (!rect) {
+      var sPi = o.Mcm / p.Wpi, okPi = leqLimit(sPi, allow), pp = fmtPair(sPi, allow);
+      s += "<details class=\"size-more\"><summary>Mở rộng (không bắt buộc)</summary>" +
+        "<p>Nếu dùng công thức có π (W<sub>x</sub> = πD³/32" + (ring ? " · (1 − η⁴)" : "") + "): D ≥ " + fmtD(o.Dpi, 3) + " cm. Với " + pk + ": σ<sub>max</sub> ≈ " + pp.a + " kN/cm² " +
+        (okPi ? "≤" : "&gt;") + " [σ] = " + pp.b + " kN/cm².</p>" +
+        "<p>Bài tập kết luận theo công thức của giáo trình (W<sub>x</sub> ≈ 0,1D³). Khi thiết kế thật, kích thước sát giới hạn cần chọn lớn hơn rồi kiểm tra lại.</p></details>";
     }
-    if (o.kind === "ring") {
-      s += "<p>Vành khăn η = " + fmt(o.eta) + ", giáo trình W<sub>x</sub> ≈ 0,1D³(1 − η⁴): 0,1D³(1 − η⁴) ≥ W<sub>x</sub> ⇒ D<sub>min</sub> = ∛(W<sub>x</sub> / (0,1(1 − η⁴))) ≈ " + fmtMin(o.D) + " cm, d = ηD ≈ " + fmtMin(o.d) + " cm.</p>" +
-        "<p class=\"size-pick\">Chọn theo bước 0,001 cm: <strong>D = " + fmt(p.D) + " cm</strong> (làm tròn lên), <strong>d = " + fmt(p.d) + " cm</strong> (làm tròn xuống: lỗ nhỏ hơn, ống dày hơn nên bền hơn; d/D = " + fmtD(p.d / p.D, 5) + "). " +
-        "Kiểm lại: W<sub>x</sub> = 0,1(D⁴ − d⁴)/D = " + fmtMin(p.W) + " cm³ ≥ " + fmtMin(o.Wmin) + " cm³.</p>" +
-        "<p class=\"field-note\">Giữ D cố định mà tăng d thì thành ống mỏng đi, khả năng chịu uốn giảm. Không tăng riêng d để đạt bền.</p>" +
-        "<p class=\"approx\">Tham khảo – tính chính xác có π (W<sub>x</sub> = πD³/32 · (1 − η⁴)): D<sub>min</sub> ≈ " + fmtMin(o.Dpi) + " cm.</p>";
-    }
-    if (o.kind === "rect") {
-      s += "<p>Chữ nhật h = " + fmt(o.k) + "·b: W<sub>x</sub> = b·h²/6 = " + fmt(o.k * o.k) + "·b³/6 ≥ W<sub>x</sub> ⇒ b<sub>min</sub> ≈ " + fmtMin(o.b) + " cm, h = " + fmt(o.k) + "·b ≈ " + fmtMin(o.h) + " cm.</p>" +
-        "<p class=\"size-pick\">Chọn theo bước 0,001 cm: <strong>b = " + fmt(p.b) + " cm</strong> (làm tròn lên), <strong>h = " + fmt(o.k) + " · b = " + fmt(p.h) + " cm</strong> (tính từ b đã chọn, làm tròn lên). " +
-        "Kiểm lại: W<sub>x</sub> = b·h²/6 = " + fmtMin(p.W) + " cm³ ≥ " + fmtMin(o.Wmin) + " cm³.</p>";
-    }
-    // Đã có thẻ cảnh báo so sánh hai công thức ở đầu thì bỏ dòng "Tham khảo" trùng lặp
-    if (warn) s = s.replace(/<p class="approx">Tham khảo[^]*?<\/p>/, "");
-    return s + "<p class=\"field-note\">Bước 0,001 cm chỉ là ví dụ học tập; thực tế chọn kích thước tròn số lớn hơn rồi kiểm tra lại.</p>";
+    return s;
   }
 
   /* ===================== Vẽ hình ===================== */
@@ -1388,10 +1390,10 @@ function buildGuide(r) {
     { title: "Bài 1f (Hình 6.18f)", data: { L: "3", support: { type: "goi", pin: "1", roller: "2" }, loads: [L_("P", "0", "15", "up"), L_("m", "1", "20", "cw"), L_("P", "3", "25", "down")] },
       book: "X<sub>B</sub> = 0, Y<sub>B</sub> = 75 kN, Y<sub>C</sub> = 85 kN." },
     { title: "Bài 2 (Hình 6.19)", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" }, loads: [L_("m", "1", "20", "ccw"), L_("P", "1", "15", "down"), L_("P", "3", "25", "down")] },
-      size: { kind: "rect", k: 1.5, text: "mặt cắt chữ nhật đặc, b = 2/3·h (h = 1,5·b)" }, allow: "16",
+      size: { kind: "rect", k: 1.5, text: "mặt cắt chữ nhật đặc, b = 2/3·h (h = 1,5·b)", book: "h ≥ 11,2 cm, b ≥ 7,5 cm" }, allow: "16",
       book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 5 kN, Y<sub>C</sub> = 35 kN (giáo trình ký hiệu N<sub>D</sub>), h ≥ 11,2 cm, b ≥ 7,5 cm." },
     { title: "Bài 3 (Hình 6.20)", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" }, loads: [L_("m", "0", "20", "cw"), L_("P", "1", "12", "up"), L_("P", "3", "30", "down")] },
-      size: { kind: "circle", text: "mặt cắt tròn đặc D" }, allow: "14",
+      size: { kind: "circle", text: "mặt cắt tròn đặc D", book: "D ≥ 12,9 cm" }, allow: "14",
       book: "X<sub>A</sub> = 0, Y<sub>A</sub> = 31 kN, Y<sub>C</sub> = 49 kN (giáo trình ký hiệu N<sub>D</sub>), D ≥ 12,9 cm." },
     { title: "Bài 4 (Hình 6.21)", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" }, loads: [L_("m", "1", "20", "cw"), L_("P", "1", "10", "down"), L_("P", "3", "30", "up")] },
       check: { sec: { kind: "ring", D: "12", d: "7,2" }, text: "tròn rỗng D = 12 cm, d = 0,6D = 7,2 cm", altSec: { kind: "circle", D: "12" },
@@ -1473,20 +1475,24 @@ function buildGuide(r) {
       if (ex.check.note) text += "<p class=\"field-note\">" + ex.check.note + "</p>";
     } else if (ex.size) {
       z = chooseSize(r, allow, ex.size.kind, ex.size.kind === "rect" ? ex.size.k : ex.size.eta);
+      var conv = "Đổi |" + MX + "|<sub>max</sub> sang kN·cm (nhân 100): " + fmt(r.Mmax) + " kN·m = " + fmt(z.Mcm) + " kN·cm.";
       if (ex.size.kind === "rect") {
-        qs.push({ label: "h<sub>min</sub>", unit: "cm", answer: z.h, tol: 0.02, cubeRoot: true,
-          hint: "Chưa đúng. Thay b = k·h vào W<sub>x</sub> = b·h²/6 rồi giải bất phương trình theo h.",
-          fix: ["Đổi |" + MX + "|<sub>max</sub> sang kN·cm (nhân 100).", "W<sub>x</sub> = b·h²/6 với b = k·h, nên W<sub>x</sub> = k·h³/6.",
-            "Từ k·h³/6 ≥ |" + MX + "|<sub>max</sub> / [σ] suy ra h ≥ ∛(6·|" + MX + "|<sub>max</sub> / (k·[σ]))."] });
-        qs.push({ label: "b<sub>min</sub>", unit: "cm", answer: z.b, tol: 0.02, hint: "Chưa đúng. b<sub>min</sub> = k·h<sub>min</sub> (dùng h<sub>min</sub> tính ra, chưa làm tròn)." });
+        qs.push({ label: "h<sub>min</sub> (tính được)", unit: "cm", answer: z.h, tol: 0.02, cubeRoot: true,
+          hint: "Chưa đúng. Thay b = h/" + fmt(z.k) + " vào W<sub>x</sub> = b·h²/6 rồi giải bất phương trình theo h.",
+          fix: [conv, "W<sub>x</sub> = b·h²/6 với b = h/" + fmt(z.k) + ", nên W<sub>x</sub> = h³/(6·" + fmt(z.k) + ").",
+            "Từ h³/(6·" + fmt(z.k) + ") ≥ |" + MX + "|<sub>max</sub> / [σ] suy ra h ≥ ∛(6·" + fmt(z.k) + "·|" + MX + "|<sub>max</sub> / [σ])."] });
+        qs.push({ label: "b<sub>min</sub> (tính được)", unit: "cm", answer: z.b, tol: 0.02, hint: "Chưa đúng. b<sub>min</sub> = h<sub>min</sub>/" + fmt(z.k) + " (dùng h<sub>min</sub> tính ra, chưa làm tròn)." });
       } else {
-        qs.push({ label: "D<sub>min</sub>", unit: "cm", answer: z.D, tol: 0.02, alt: [z.Dpi], cubeRoot: true,
+        qs.push({ label: "D<sub>min</sub> (tính được)", unit: "cm", answer: z.D, tol: 0.02, alt: [z.Dpi], cubeRoot: true,
           wrongCoef: { ratio: Math.cbrt(0.5), msg: "Số của em nhỏ hơn khoảng 1,26 lần (= ∛2). Nguyên nhân thường gặp: dùng 0,2D³ (W<sub>o</sub> của xoắn) thay cho W<sub>x</sub> ≈ 0,1D³ của uốn." },
           hint: "Chưa đúng. Từ W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] với W<sub>x</sub> ≈ 0,1D³" + (ex.size.kind === "ring" ? "(1 − η⁴)" : "") + ", giải theo D.",
-          fix: ["Đổi |" + MX + "|<sub>max</sub> sang kN·cm (nhân 100).",
-            "D ≥ ∛(|" + MX + "|<sub>max</sub> / (0,1" + (ex.size.kind === "ring" ? "·(1 − η⁴)" : "") + "·[σ]))."] });
+          fix: [conv, "D ≥ ∛(|" + MX + "|<sub>max</sub> / (0,1" + (ex.size.kind === "ring" ? "·(1 − η⁴)" : "") + "·[σ]))."] });
       }
-      sol += chooseText(z);
+      // Loại B: kích thước chọn, chấm bằng điều kiện bền của giáo trình (σmax = |Mx|max/Wx ≤ [σ], Wx ≈ 0,1D³ hoặc b·h²/6)
+      qs.push({ label: "Chọn " + (ex.size.kind === "rect" ? "h (b = h/" + fmt(z.k) + ")" : "D") + ", làm tròn lên", unit: "cm", answer: ex.size.kind === "rect" ? z.pick.h : z.pick.D,
+        pick: pickRule(z, allow),
+        fix: [conv, "Làm tròn LÊN giá trị tính được (bước 0,1 cm), không làm tròn xuống.", "Thay kích thước chọn vào W<sub>x</sub> rồi kiểm tra σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub> ≤ [σ]."] });
+      sol += chooseText(z, ex.size.book);
       req += " c. Tính kích thước mặt cắt theo điều kiện bền.";
     }
     sol += "<p><strong>Đáp số giáo trình:</strong> " + ex.book + "</p>";

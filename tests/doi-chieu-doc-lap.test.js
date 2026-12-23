@@ -363,6 +363,7 @@ function indepKN(ex) {
   r.segs.forEach(function (s) { out.push({ key: "Nz:" + s.name, label: "Nz " + s.name, v: s.N, kind: "num" }); });
   if (ex.ask === "dmin") {
     out.push({ key: "dmin", label: "dmin", v: r.dmin, kind: "num", bk: bk, bookKey: "dmin" });
+    out.push({ key: "chon", label: "chọn d (bước 0,1 cm)", v: minStep(function (d) { return leq(4 * r.Nmax / (Math.PI * d * d), r.allow); }, r.dmin), kind: "num", step: 0.1 });
     out.push({ key: "dL", label: "ΔL" + r.name + " (d = " + ex.dChosen + ", F = πd²/4)", v: r.dL, kind: "num", bk: bk, bookKey: "dL" });
   } else {
     out.push({ key: "sig", label: "|σz|max", v: r.sigMax, kind: "num" });
@@ -427,7 +428,8 @@ function indepXOHand(h) {
     // Kiểm: mômen còn lại ở D phải bằng 7 kN·m như đề (hệ tự cân bằng)
     if (Math.abs(Math.abs(Mz11) - 7) > 1e-9) throw new Error("Bài 11: mômen khép kín ở D không bằng 7 kN·m");
     return [{ key: "Mmax", label: "|Mz|max (kN·m)", v: Mmax, kind: "num" },
-      { key: "dmin", label: "dmin", v: dmin, alt: [dpi], kind: "num", bk: bk, bookKey: "dmin" }];
+      { key: "dmin", label: "dmin", v: dmin, alt: [dpi], kind: "num", bk: bk, bookKey: "dmin" },
+      { key: "chon", label: "chọn d (bước 0,1 cm)", v: minStep(function (d) { return leq(Mmax * 100 / (0.2 * d * d * d), allow); }, dmin), kind: "num", step: 0.1 }];
   }
   throw new Error("bài tính tay lạ " + h.title);
 }
@@ -463,12 +465,23 @@ function indepUon(ex) {
       var bmin = Math.cbrt(6 * Wmin / (k * k));
       out.push({ key: "hmin", label: "hmin (h = " + k + "·b)", v: k * bmin, kind: "num", bk: bk, bookKey: "hmin" });
       out.push({ key: "bmin", label: "bmin", v: bmin, kind: "num", bk: bk, bookKey: "bmin" });
+      out.push({ key: "chon", label: "chọn h, b = h/" + k + " (bước 0,1 cm)", v: minStep(function (h) { return leq(Wmin, (h / k) * h * h / 6); }, k * bmin), kind: "num", step: 0.1 });
     } else {
       var kk = ex.size.kind === "ring" ? 1 - Math.pow(ex.size.eta, 4) : 1;
       out.push({ key: "Dmin", label: "Dmin", v: Math.cbrt(Wmin / (0.1 * kk)), alt: [Math.cbrt(32 * Wmin / (Math.PI * kk))], kind: "num", bk: bk, bookKey: "Dmin" });
+      out.push({ key: "chon", label: "chọn D (bước 0,1 cm)", v: minStep(function (D) { return leq(Wmin, 0.1 * kk * D * D * D); }, Math.cbrt(Wmin / (0.1 * kk))), kind: "num", step: 0.1 });
     }
   }
   return { list: out, dg: dg, sol: sol };
+}
+
+/* Kích thước chọn (hiệu chỉnh D7 23/12): số nhỏ nhất trên lưới 0,1 cm thỏa điều kiện bền (tính độc lập) */
+function minStep(okF, start) {
+  var r1 = function (x) { return Math.round(x * 10) / 10; };
+  var v = r1(Math.ceil(start * 10 - 1e-9) / 10);
+  while (!okF(v)) v = r1(v + 0.1);
+  while (okF(r1(v - 0.1))) v = r1(v - 0.1);
+  return v;
 }
 
 /* ===================== Ánh xạ câu hỏi website → khóa độc lập ===================== */
@@ -495,6 +508,7 @@ function keyOfLabel(chap, label) {
   if (/^hmin/.test(label)) return "hmin";
   if (/^bmin/.test(label)) return "bmin";
   if (/^Dmin/.test(label)) return "Dmin";
+  if (/^Chọn [dDh]\b/.test(label)) return "chon";
   if (/^[XYm][A-Z]$/.test(label)) return label;
   return null;
 }
@@ -534,6 +548,12 @@ function compare(chap, title, indep, built) {
       row.st = ok ? "KHỚP" : (/^ket_luan/.test(key) ? "KẾT LUẬN KHÁC" : "LỆCH");
     } else {
       ok = sameNum(me.v, q.answer);
+      // Câu chọn kích thước: hàm chấm của website phải nhận số độc lập và loại số nhỏ hơn một bước
+      if (ok && q.pick && me.step) {
+        var below = Math.round((me.v - me.step) * 10) / 10;
+        if (!q.pick.ok(me.v) || q.pick.ok(below)) { ok = false; row.st = "LỆCH (hàm chấm chọn kích thước)"; }
+        else row.note = (row.note ? row.note + "; " : "") + "chấm nhận " + fmtN(me.v) + ", loại " + fmtN(below);
+      }
       if (ok) row.st = "KHỚP";
       else if (Math.sign(me.v) !== Math.sign(q.answer) && Math.abs(Math.abs(me.v) - Math.abs(q.answer)) <= 1e-6 * Math.abs(me.v)) row.st = "SAI DẤU";
       else row.st = "LỆCH (" + ((q.answer - me.v) / Math.abs(me.v || 1)).toExponential(2) + " tương đối)";

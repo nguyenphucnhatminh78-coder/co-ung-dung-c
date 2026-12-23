@@ -77,7 +77,8 @@ var hb = U.bendResult(cD);
 expect("Uốn D = 18,821: thẻ cảnh báo hổ phách đứng đầu, có hai kết quả và hai kết luận tách nhau",
   hb.indexOf("warn-card") >= 0 && hb.indexOf("warn-side is-ok") >= 0 && hb.indexOf("warn-side is-fail") >= 0 && /Kết luận của bài tập/.test(hb) && /Khi thiết kế thật/.test(hb));
 var os = U.chooseSize(u7, 3, "circle");
-expect("Uốn chọn D theo giáo trình 18,821; π cần 18,936641…: thẻ cảnh báo ở đầu", os.pick.D === 18.821 && Math.abs(os.Dpi - 18.936641) < 1e-6 && U.chooseText(os).indexOf("<div class=\"strength-result warn-card") === 0);
+/* Rà soát 23/12: dòng "Chọn" đứng đầu (bước 0,1 cm); so sánh công thức có π gấp trong "Mở rộng", không có thẻ cảnh báo */
+expect("Uốn chọn D = 18,9 (bước 0,1 cm); π cần 18,936641…: dòng Chọn ở đầu, π trong Mở rộng", os.pick.D === 18.9 && Math.abs(os.Dpi - 18.936641) < 1e-6 && U.chooseText(os).indexOf("<p class=\"size-pick\">") === 0 && /<details class="size-more"><summary>Mở rộng/.test(U.chooseText(os)) && !/warn-card|chưa đủ/.test(U.chooseText(os)));
 
 /* Ví dụ Uốn trọn vẹn ở tab Học (uon.html #vi-du-tron-ven): mọi số in trên trang khớp với phép tính */
 var html = require("fs").readFileSync(require("path").join(__dirname, "..", "uon.html"), "utf8");
