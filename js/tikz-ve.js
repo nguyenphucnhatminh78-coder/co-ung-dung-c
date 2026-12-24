@@ -522,6 +522,40 @@
       }
       placed.push(box(best[0], best[1]));
     });
+    /* Sửa 24/12 chiều (việc 2): đường gióng (dim-ext, uon-ext) đi qua chữ thì ngắt đoạn sau chữ (như bản vẽ kỹ thuật:
+     * nét mảnh nhường chỗ cho chữ), cách chữ 2 px. Chỉ ngắt đường gióng; mũi tên, đường biểu đồ không ngắt. */
+    var boxesUser = placed.map(function (b) { var hh = b.y2 - b.y1; return { x1: b.x1 - 2, x2: b.x2 + 2, y1: b.y1 + 0.12 * hh - 2, y2: b.y2 - 0.12 * hh + 2 }; });
+    Array.prototype.forEach.call(svg.querySelectorAll("line.dim-ext, line.uon-ext"), function (e) {
+      if (e.hasAttribute("data-ngat")) return;
+      var m0 = e.getCTM && svg.getCTM ? svg.getCTM().inverse().multiply(e.getCTM()) : null;
+      if (!m0 || Math.abs(m0.b) > 1e-9 || Math.abs(m0.c) > 1e-9) return;   // chỉ xử lý khi không xoay
+      var x1 = e.x1.baseVal.value, y1 = e.y1.baseVal.value, x2 = e.x2.baseVal.value, y2 = e.y2.baseVal.value;
+      var U = function (x, y) { return [m0.a * x + m0.e, m0.d * y + m0.f]; };
+      var A = U(x1, y1), B = U(x2, y2), cuts = [];
+      boxesUser.forEach(function (b) {
+        // đoạn tham số t ∈ [0,1] của đường nằm trong hộp b (Liang–Barsky)
+        var dx = B[0] - A[0], dy = B[1] - A[1], t0 = 0, t1 = 1, pp = [-dx, dx, -dy, dy], qq = [A[0] - b.x1, b.x2 - A[0], A[1] - b.y1, b.y2 - A[1]];
+        for (var i = 0; i < 4; i++) {
+          if (pp[i] === 0) { if (qq[i] < 0) return; continue; }
+          var r = qq[i] / pp[i];
+          if (pp[i] < 0) { if (r > t1) return; if (r > t0) t0 = r; } else { if (r < t0) return; if (r < t1) t1 = r; }
+        }
+        if (t1 - t0 > 1e-6) cuts.push([t0, t1]);
+      });
+      if (!cuts.length) return;
+      cuts.sort(function (p, q) { return p[0] - q[0]; });
+      var keep = [], t = 0;
+      cuts.forEach(function (c) { if (c[0] > t + 1e-6) keep.push([t, c[0]]); t = Math.max(t, c[1]); });
+      if (t < 1 - 1e-6) keep.push([t, 1]);
+      e.setAttribute("data-ngat", "1");
+      keep.forEach(function (k, i) {
+        var f = i === 0 ? e : e.cloneNode(false);
+        f.setAttribute("x1", x1 + (x2 - x1) * k[0]); f.setAttribute("y1", y1 + (y2 - y1) * k[0]);
+        f.setAttribute("x2", x1 + (x2 - x1) * k[1]); f.setAttribute("y2", y1 + (y2 - y1) * k[1]);
+        if (i > 0) e.parentNode.insertBefore(f, e.nextSibling);
+      });
+      if (!keep.length) e.setAttribute("visibility", "hidden");
+    });
     // nới khung theo chiều cao để không nhãn nào bị cắt
     var top = vb[1], bot = vb[1] + vb[3];
     placed.forEach(function (b) { top = Math.min(top, b.y1 - 3); bot = Math.max(bot, b.y2 + 3); });
