@@ -57,6 +57,8 @@ function ghi(e) {
   const k = `${e.chuong} · ${e.loai}`;
   if (lietKe) { tong.lietKe56++; appendFileSync(path.join(ra, "de-5-6-tai.jsonl"), JSON.stringify({ ten, ...e }) + "\n"); return; }
   tong.loi[k] = (tong.loi[k] || 0) + 1; tong.soLoi++;
+  // in ra nhật ký (GitHub Actions): tối đa 300 dòng, đủ để biết seed và chi tiết mà không cần tải Artifacts
+  if (tong.soLoi <= 300) console.error(`LỖI ${e.chuong} · seed ${e.seed} · ${e.man}: ${e.loai}: ${String(e.chi_tiet).slice(0, 200)}`);
 }
 
 let coLoi = false;

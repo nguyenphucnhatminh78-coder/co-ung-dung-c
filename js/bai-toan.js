@@ -132,14 +132,29 @@
       combos.forEach(function (c) { DA_IN[k].forEach(function (v) { if (next.length < 64) { var o = {}; for (var q in c) o[q] = c[q]; o[k] = v; next.push(o); } }); });
       combos = next;
     });
-    for (var d = 4; d <= 9; d++) {
+    // Tối đa 4 chữ số thập phân (yêu cầu 24/12: không in số quá 4 chữ số thập phân). Không khớp được thì KHOP.lech = true và
+    // KHOP.giaTri = giá trị bấm máy của biểu thức đã in (4 chữ số): dòng trung gian in kết quả theo giá trị đó.
+    var t4 = expr;
+    // dòng trung gian (trungGian): tối đa 4 chữ số; dòng đáp số: in thêm tới 6 chữ số khi 4 chữ số chưa đủ (hiếm, khoảng 1 %)
+    for (var d = 4; d <= (KHOP.trungGian ? 4 : 6); d++) {
       for (var i = 0; i < combos.length; i++) {
         var c = combos[i];
         var t = expr.replace(/\d+(?:,\d+)?/g, function (m) { return c[m] === undefined ? m : String(rAbs(c[m], Math.pow(10, d))).replace(".", ","); });
+        if (i === 0 && d === 4) t4 = t;
         if (dung(t)) return t;
       }
     }
-    return expr;
+    KHOP.lech = true; KHOP.giaTri = tinhChu(t4);
+    return t4;
+  }
+  var KHOP = { lech: false, giaTri: NaN, trungGian: false };
+  // Dòng trung gian "biểu thức = c": c lấy theo đúng các số đã in (bấm máy ra đúng c); đáp số in đậm không đi qua hàm này
+  function trungGian(expr, x) {
+    KHOP.lech = false; KHOP.trungGian = true;
+    var t = khopIn(expr, x);
+    KHOP.trungGian = false;
+    var v = KHOP.lech && !isNaN(KHOP.giaTri) ? KHOP.giaTri : x;
+    return { t: t, v: v };
   }
   // "biểu thức = c" (hoặc ≈ c): biểu thức đã khớp với c
   function bang(expr, x) { return khopIn(expr, x) + eq(x); }
@@ -1165,14 +1180,15 @@
         ": <strong>" + (r.d > 0 ? "+ " : "− ") + YB + "·" + dAbsT + "</strong>.</li>"].concat(ma.items);
       var rhs = r.Y2 * Math.abs(r.d);   // = Y_B·|d|
       var moved = r.d > 0 ? flip(rest) : rest;
+      var rhsTG = moved.length > 1 ? trungGian(joinTerms(moved), rhs) : { t: "", v: rhs };
       steps.push({
         title: "Viết Σm<sub>" + A + "</sub> = 0 để tìm " + YB,
         body: "<p>Lấy mômen tại " + A + " vì " + XA + " và " + YA + " đi qua " + A + ", nên phương trình chỉ còn một ẩn là " + YB + ".</p>" +
           "<ul>" + mItems.join("") + "</ul>" +
           "<p class=\"eq-line\">Σm<sub>" + A + "</sub> = 0: " + joinTerms(maNum) + " = 0</p>" +
           "<p class=\"eq-line\">Chuyển vế: " + YB + "·" + dAbsT + " = " +
-          (moved.length > 1 ? bang(joinTerms(moved), rhs) + fmt(rhs) : joinTerms(moved)) + "</p>" +
-          "<p class=\"eq-line\">→ " + YB + " = " + bang(paren(rhs) + " / " + dAbsT, r.Y2) + "<strong>" + fmt(r.Y2) + " kN</strong></p>"
+          (moved.length > 1 ? rhsTG.t + eq(rhsTG.v) + fmt(rhsTG.v) : joinTerms(moved)) + "</p>" +
+          "<p class=\"eq-line\">→ " + YB + " = " + bang(paren(rhsTG.v) + " / " + dAbsT, r.Y2) + "<strong>" + fmt(r.Y2) + " kN</strong></p>"
       });
 
       steps.push({

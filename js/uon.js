@@ -89,14 +89,29 @@
       combos.forEach(function (c) { DA_IN[k].forEach(function (v) { if (next.length < 64) { var o = {}; for (var q in c) o[q] = c[q]; o[k] = v; next.push(o); } }); });
       combos = next;
     });
-    for (var d = 4; d <= 9; d++) {
+    // Tối đa 4 chữ số thập phân (yêu cầu 24/12: không in số quá 4 chữ số thập phân). Không khớp được thì KHOP.lech = true và
+    // KHOP.giaTri = giá trị bấm máy của biểu thức đã in (4 chữ số): dòng trung gian in kết quả theo giá trị đó.
+    var t4 = expr;
+    // dòng trung gian (trungGian): tối đa 4 chữ số; dòng đáp số: in thêm tới 6 chữ số khi 4 chữ số chưa đủ (hiếm, khoảng 1 %)
+    for (var d = 4; d <= (KHOP.trungGian ? 4 : 6); d++) {
       for (var i = 0; i < combos.length; i++) {
         var c = combos[i];
         var t = expr.replace(/\d+(?:,\d+)?/g, function (m) { return c[m] === undefined ? m : String(rAbs(c[m], Math.pow(10, d))).replace(".", ","); });
+        if (i === 0 && d === 4) t4 = t;
         if (dung(t)) return t;
       }
     }
-    return expr;
+    KHOP.lech = true; KHOP.giaTri = tinhChu(t4);
+    return t4;
+  }
+  var KHOP = { lech: false, giaTri: NaN, trungGian: false };
+  // Dòng trung gian "biểu thức = c": c lấy theo đúng các số đã in (bấm máy ra đúng c); đáp số in đậm không đi qua hàm này
+  function trungGian(expr, x) {
+    KHOP.lech = false; KHOP.trungGian = true;
+    var t = khopIn(expr, x);
+    KHOP.trungGian = false;
+    var v = KHOP.lech && !isNaN(KHOP.giaTri) ? KHOP.giaTri : x;
+    return { t: t, v: v };
   }
   // " = " khi số in ra đúng bằng giá trị, " ≈ " khi đã làm tròn
   function eqU(x) { var c = clean(x); return Math.abs(rAbs(c, 1000) - c) > 1e-9 * Math.max(1, Math.abs(c)) ? " ≈ " : " = "; }
@@ -584,7 +599,7 @@ function buildGuide(r) {
       }
       var sg = segs[i];
       if (sg) {
-        qList.push("<li>Đoạn " + sg.name + ": " + shapeQ(sg) + (sg.q !== 0 ? "; biến thiên = diện tích q = " + khopIn(fmtS(sg.q) + " · " + fmt(sg.len), sg.q * sg.len) + eqU(sg.q * sg.len) + fmtS(sg.q * sg.len) + " kN" : "") +
+        qList.push("<li>Đoạn " + sg.name + ": " + shapeQ(sg) + (sg.q !== 0 ? "; biến thiên = diện tích q = " + (function (k) { return k.t + eqU(k.v) + fmtS(k.v); })(trungGian(fmtS(sg.q) + " · " + fmt(sg.len), sg.q * sg.len)) + " kN" : "") +
           ": " + fmt(sg.Q0) + " → " + fmt(sg.Q1) + " kN.</li>");
       }
     });
@@ -606,7 +621,7 @@ function buildGuide(r) {
         // C2 (rà soát độc lập 24/12): đoạn có Q_y = 0 thì không viết số hạng nhân 0
         var zeroQ = sg.q === 0 && Math.abs(sg.Q0) < 1e-9;
         mList.push("<li>Đoạn " + sg.name + ": " + shapeM(sg) + "; diện tích " + QY + (zeroQ ? " bằng 0 (" + QY + " = 0 trên đoạn này)" : " = " +
-          khopIn(sg.q === 0 ? fmtS(sg.Q0) + " · " + fmt(sg.len) : "(" + cong(sg.Q0, sg.Q1) + ")/2 · " + fmt(sg.len), area) + eqU(area) + fmtS(area)) +
+          (function (k) { return k.t + eqU(k.v) + fmtS(k.v); })(trungGian(sg.q === 0 ? fmtS(sg.Q0) + " · " + fmt(sg.len) : "(" + cong(sg.Q0, sg.Q1) + ")/2 · " + fmt(sg.len), area))) +
           " ⇒ " + MX + " " + fmt(sg.M0) + " → <strong>" + fmt(sg.M1) + "</strong> kN·m.</li>");
       }
     });
