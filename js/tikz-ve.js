@@ -113,17 +113,18 @@
 
   /* ----- Đo bề rộng ----- */
   var ctx = null;
-  function fontOf(k, px) {
+  function fontOf(k, px, kv) {
     if (k === "m") return "italic 400 " + px + "px " + MATH;
-    if (k === "v") return "400 " + (px * SANS_K) + "px " + SANS;
+    if (k === "v") return "400 " + (px * (kv || SANS_K)) + "px " + SANS;
     if (k === "d") return "400 " + px + "px " + SANS;
     return "400 " + px + "px " + MAIN;
   }
-  function measure(str, px) {
+  // kv: tỉ lệ cỡ chữ tiếng Việt so với chữ toán (mặc định SANS_K); hình hẹp trên điện thoại (.is-narrow) dùng 1 vì CSS đặt tz-v = 1em
+  function measure(str, px, kv) {
     if (typeof document === "undefined") return String(str).length * px * 0.5;
     if (!ctx) ctx = document.createElement("canvas").getContext("2d");
     return runs(str).reduce(function (w, r) {
-      ctx.font = fontOf(r.k, r.sub ? px * SUB_K : px);
+      ctx.font = fontOf(r.k, r.sub ? px * SUB_K : px, kv);
       return w + ctx.measureText(r.t).width;
     }, 0);
   }

@@ -505,8 +505,9 @@
   var measureCtx = null;
 
   // Đo đúng như khi hiển thị (mỗi đoạn chữ một font) để thuật toán xếp nhãn không bị lệch
+  var V_FULL = false;   // hình hẹp: chữ tiếng Việt (tz-v) hiện bằng cỡ chữ toán (CSS #nz-svg.is-narrow tspan.tz-v), đo cũng theo cỡ đó
   function textWidth(text, font) {
-    if (typeof window !== "undefined" && window.TikzVe) return window.TikzVe.measure(text, window.TikzVe.pxOf(font));
+    if (typeof window !== "undefined" && window.TikzVe) return window.TikzVe.measure(text, window.TikzVe.pxOf(font), V_FULL ? 1 : undefined);
     if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
     measureCtx.font = font;
     return measureCtx.measureText(text).width;
@@ -649,6 +650,7 @@
     var narrow = !compact && W < 480;
     F_SMALL = narrow ? F_SMALL_NARROW : F_SMALL_WIDE;
     svg.classList.toggle("is-narrow", narrow);
+    V_FULL = narrow;
     var M = 6;
     var pts = view.points || specialPoints(res, []);
     var TZ = typeof window !== "undefined" && window.TikzVe;

@@ -1642,8 +1642,11 @@ html:has(main.khung) {
   #tab-tra li, #tab-tra p, #tab-tra .tra-item, #tab-tra details { min-width: 0; }
 }
 
-/* Sửa 24/12 chiều: hình Xoắn trên điện thoại hẹp: chữ tiếng Việt trong hình (tz-v, mặc định nhỏ hơn chữ toán) bằng cỡ chữ của nhãn,
- * để khi hình thu vào màn hình 320 px chữ vẫn không nhỏ hơn 9,5 px. */
-@media (max-width: 400px) {
-  #mz-svg tspan.tz-v { font-size: 1em; }
-}
+/* Sửa 24/12 chiều: hình Xoắn thu nhỏ trên điện thoại hẹp (xoan.js đặt .is-narrow, đo chữ theo cùng cỡ): chữ tiếng Việt trong hình
+ * (tz-v, mặc định nhỏ hơn chữ toán) bằng cỡ chữ của nhãn, để khi hình thu vào màn hình 320 px chữ vẫn không nhỏ hơn 9,5 px. */
+#mz-svg.is-narrow tspan.tz-v { font-size: 1em; }
+
+/* Sửa 24/12 chiều: hình Kéo – nén hẹp (.is-narrow) trên điện thoại thấp (320×568): giới hạn chiều cao theo màn hình
+ * làm hình thu nhỏ thêm (0,69 thay vì 0,79), chữ còn 9,3 px. Hình hẹp đã có bề rộng tối thiểu và cuộn ngang trong khung,
+ * nên bỏ giới hạn chiều cao để chữ giữ ≥ 11 px như việc B7. */
+.khung #nz-tool .builder-figure #nz-svg.is-narrow { max-height: none; }

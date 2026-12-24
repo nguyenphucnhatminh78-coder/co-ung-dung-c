@@ -989,8 +989,9 @@
   var measureCtx = null;
 
   // Đo đúng như khi hiển thị (mỗi đoạn chữ một font) để thuật toán xếp nhãn không bị lệch
+  var V_FULL = false;   // hình thu nhỏ trên điện thoại hẹp (.is-narrow): chữ tiếng Việt (tz-v) hiện và đo bằng cỡ chữ toán
   function textWidth(str, font) {
-    if (typeof window !== "undefined" && window.TikzVe) return window.TikzVe.measure(str, window.TikzVe.pxOf(font));
+    if (typeof window !== "undefined" && window.TikzVe) return window.TikzVe.measure(str, window.TikzVe.pxOf(font), V_FULL ? 1 : undefined);
     if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
     measureCtx.font = font;
     return measureCtx.measureText(str).width;
@@ -1087,6 +1088,10 @@
   function drawFigure(svg, res, view) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var W = view.W;
+    // Sửa 24/12 chiều: hình bị thu dưới 80 % (màn ≈ 320 px) thì chữ tiếng Việt bằng cỡ chữ toán, để trên màn không nhỏ hơn 9,5 px
+    var shown = svg.getBoundingClientRect ? svg.getBoundingClientRect().width : 0;
+    V_FULL = !view.compact && shown > 0 && shown < W * 0.8;
+    if (svg.classList) svg.classList.toggle("is-narrow", V_FULL);
     var X0 = 64;
     var X1 = W - 54;
     var L = res.L;
