@@ -265,7 +265,7 @@
           if (strokeSet.has(e) && svg.contains(e) && !vongCuaNhan(e, b)) {
             // điểm trúng phần nét (không phải phần tô) mới tính
             if (e.isPointInStroke) {
-              var m = e.getScreenCTM && e.getScreenCTM(); if (m) { var P = new DOMPoint(x, y).matrixTransform(m.inverse()); if (!e.isPointInStroke(P)) return; }
+              var m = e.getScreenCTM && e.getScreenCTM(); if (m) { var Q = new DOMPoint(x, y).matrixTransform(m.inverse()); var P = svg.createSVGPoint(); P.x = Q.x; P.y = Q.y; if (!e.isPointInStroke(P)) return; }   // Chromium cũ chỉ nhận SVGPoint
             }
             found[nameOf(e)] = 1;
           }
