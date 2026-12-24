@@ -1,5 +1,8 @@
 # Báo cáo rà soát và hiệu chỉnh D7 — 23/12/2026
 
+> **Đợt 24/12 chiều (5 việc + bộ đề ngẫu nhiên): xem mục M ở cuối.** Việc 1 đã gộp main (PR #60, main `cc1ce22`);
+> việc 2–5, bộ đề ngẫu nhiên và GitHub Actions nằm trên nhánh `claude/web-tham-my-ygzx7y`, **chưa gộp main**.
+
 **Trạng thái (cập nhật 24/12/2026):** đợt 23/12 **đã gộp main** ngày 23/12/2026 lúc 15:19 UTC qua PR #57 (main `9622c5f`), GitHub dựng trang thành công,
 theo lệnh "Đưa lên" của giảng viên lúc 15:17 UTC. Bản trước đó (main `cc17894`) sao lưu ở nhánh `claude/web-tham-my-ygzx7y-sao-luu-d7`.
 Đợt sửa 24/12 sáng (mục K) và đợt sửa theo rà soát độc lập 24/12 (mục L) **đã gộp main** ngày 24/12/2026 lúc 09:53 UTC qua PR #58
@@ -227,3 +230,94 @@ cũng ra 400–520 ms, nên đây là phép đo sát ngưỡng, không phải ch
 
 Chưa kiểm được: điện thoại thật, trình duyệt cũ thật (đã giả lập), trình đọc màn hình thật (đã kiểm chữ ẩn).
 
+
+## M. Đợt 24/12/2026 chiều: 5 việc sửa và bộ đề ngẫu nhiên vô hạn (gốc main `3e90aac`)
+
+**Trạng thái:** việc 1 (Kéo – nén vỡ khung) **đã gộp main** lúc 13:56 UTC qua PR #60 (main `cc1ce22`), GitHub dựng trang thành công,
+theo lệnh "Đưa lên" lúc 13:27 UTC; bản trước (main `3e90aac`) sao lưu ở nhánh `claude/web-tham-my-ygzx7y-sao-luu-2412`.
+Việc 2–5, bộ đề ngẫu nhiên (`tests/ngau-nhien/`) và hai tệp GitHub Actions ở nhánh `claude/web-tham-my-ygzx7y`, **chưa gộp main**.
+Không đổi công thức, đáp số, ký hiệu, quy ước dấu: 2.000 đề mỗi chương (Tĩnh học, Uốn) có số in đậm giống hệt trước khi sửa;
+tầng tính toán của bộ đề so validate + solve của website với lời giải đối chứng độc lập.
+
+### M1. Năm việc: số đo trước – sau
+
+| Việc | Bản `3e90aac` | Bản mới | Kiểm thử |
+|---|---|---|---|
+| 1. Kéo – nén tràn ngang trên điện thoại | 320 px, trình duyệt chưa có `:has()`: trang rộng 375–413 px; với bộ đề: 40/40 đề tràn (362–459 px) | 0 đề | `tests/trinh-duyet/tran-keo-nen.mjs` (100 đề × 5 bước × 320/360/390 px, có và không có `:has()`); `ra-soat.mjs` phần T |
+| 1b. Phép đo tràn ngang 4 chương × 3 tab | sai 3 chỗ (Kéo – nén) | 24/24 đạt | `ra-soat.mjs` phần T |
+| 2. Nét gạch qua nhãn (đề 1–4 tải, 100 đề, số đề có nét gạch ở 320 / 390 / 1280 px) | Uốn 58 / 57 / 44; Tĩnh học 74 / 78 / 46 | Uốn 3 / 2 / 1; Tĩnh học 4 / 4 / 0 | phép đo nhanh; xem M3 cho 200 đề trên GitHub |
+| 3. Công thức Tra cứu ở 320 px | trang rộng tới 335 px (Kéo – nén), 430 px (Xoắn), 363 px (Uốn): 14 chỗ | 0 | `ra-soat.mjs` phần T bấm "Xem lý thuyết" |
+| 4. Phép tính in trong lời giải đúng khi bấm máy (500 đề mỗi chương) | Tĩnh học 110, Uốn 116 chỗ sai (gồm "−10,392 + 10,607 = 0,214") | 0 | `tests/lam-tron-trung-gian.test.mjs` |
+| 5. "Số quá lớn" (> 10⁹ hoặc quá 15 ký tự) | 46/56 ca sai | 60/60 ca đạt | `tests/so-qua-lon.test.js` |
+
+Việc 4: dòng trung gian (Chuyển vế, biến thiên = diện tích) in tối đa 4 chữ số thập phân; khi 4 chữ số chưa đủ thì kết quả dòng đó
+lấy đúng theo các số đã in. Dòng có đáp số in đậm: khi 4 chữ số chưa đủ mới in thêm tới 6 chữ số (3.000 đề: Tĩnh học 23 đề, Uốn 60 đề).
+
+Việc 5 gây một lỗi mới, bộ đề ngẫu nhiên bắt được trước khi lên link: Xoắn nhập D = 87 mm (đổi ra 8.700000000000001 cm) bị báo
+"Số quá lớn" nhầm. Đã sửa (`35370dc`), thêm 4 ca kiểm thử.
+
+### M2. Lỗi mới do bộ đề ngẫu nhiên tìm ra và đã sửa
+
+| Lỗi | Bản `3e90aac` | Bản mới |
+|---|---|---|
+| Lời giải "Xem tất cả" làm trang rộng hơn màn hình, trình duyệt chưa có `:has()` (Firefox trước 121, WebView cũ) | Uốn 728 px, Xoắn 401 px, Kéo – nén 362 px ở màn 320 px; 100 % đề | 0 (`9ad3c30`) |
+| Chữ trong hình nhỏ hơn 9,5 px ở màn 320 px | Kéo – nén 37/40 đề (9,3 px), Xoắn 40/40 đề (8,4 px) | 0 (`bf42ce0`, `0e9e487`) |
+| Chú thích "dương bên phải trục · âm bên trái trục" lòi ra mép hình | 3/40 đề ở 390 px | 0 |
+| Xoắn: đường gióng hai đầu cắt chữ kích thước đoạn ngắn; nét gạch chân cắt chỉ số m₃ | 2/40 đề | 0 |
+
+### M3. Bộ đề ngẫu nhiên: số đề đã chạy và kết quả
+
+**Tiêu chí 1, bộ đo phải ĐỎ trên `3e90aac`** (máy làm việc, 41 đề mỗi chương gồm đề mẫu × 5 cỡ màn 320-cu, 320, 390, 768, 1280):
+
+- Kéo – nén tràn ngang trên điện thoại: **đỏ**, 40/40 đề ở cỡ "320-cu" (trình duyệt chưa có `:has()`); Chromium thường không tràn.
+  Thầy ghi "khoảng một phần ba số đề"; bộ đo thấy ở mọi đề khi trình duyệt không hiểu `:has()`, và không đề nào khi hiểu.
+- Nét gạch qua nhãn: **đỏ**, Tĩnh học 15 đề (212 lỗi), Uốn 27 đề (239 lỗi).
+- Bước làm tròn: **đỏ**, đề mẫu `tinh-hoc mau-1` (L = 6 m, gối cố định tại 0, gối di động tại 5, P₁ = 12 kN xiên 30° tại 2 m,
+  P₂ = 15 kN xiên 45° tại 4 m) in "−10,392 + 10,607 = 0,214" (bấm máy 0,215). Chạy lại: `node tests/ngau-nhien/chay.mjs --chuong tinh-hoc --seed mau-1`.
+
+**Bản mới, máy làm việc** (cùng 41 đề × 5 cỡ màn): không tràn ngang, không chữ dưới 9,5 px, không nhãn đè, không nhãn ra ngoài khung,
+không lỗi số in, số học, NaN, KaTeX, JavaScript ở cả 4 chương. Còn: Uốn đề 20 (4 tải, đoạn 0,09 m) nét gạch qua nhãn ở 768/1280 px;
+số quá 4 chữ số thập phân (xem M4).
+
+**Bản mới, GitHub Actions** (lượt chạy 51637316855, nhánh `claude/web-tham-my-ygzx7y`, seed 0–199 + đề mẫu, mỗi chương × 320 + 320-cu,
+390 + 390-cu, 768, 1280):
+
+| Phép đo | Tĩnh học | Uốn | Kéo – nén | Xoắn |
+|---|---|---|---|---|
+| Tầng tính toán (200 đề) | 0 lỗi | 0 lỗi | 0 lỗi | 0 lỗi |
+| Kiểm thử hiện có (33 bộ, gồm tốc độ) | đạt | | | |
+| Số in so với đối chứng, số học, NaN, KaTeX, JavaScript | 0 | 0 | 0 | 0 |
+| Tràn ngang, nhãn đè, nhãn ra ngoài khung, chữ < 9,5 px | 0 | 0 | 0 | 0 (768, 1280; 320 và 390 đang chạy lúc viết) |
+| Nét gạch qua nhãn, đề 1–4 tải | 4 đề: 60, 84, 144, 169 | 14 đề: 20, 55, 61, 79, 110, 117, 131, 143, 160, 165, 167, 178, 182, 193 | 0 | 0 |
+| Số quá 4 chữ số thập phân | 3 đề (dòng đáp số, M1 việc 4) | 2 đề (6: "≈ 7,60003 cm" cố ý; 139) | 152 đề (bảng ΔL) | 79 đề (bảng φ, θ) |
+
+Thời gian trên GitHub: 2–5 giây mỗi đề mỗi cỡ màn; một việc 200 đề × 2 cỡ màn mất 15–21 phút.
+
+**Tiêu chí 2 chưa đạt trọn:** nhóm 2.3 bằng 0 ở 200 đề mỗi chương; nhóm 2.4 với đề 1–4 tải còn nét gạch qua nhãn ở Tĩnh học 4 đề (2 %)
+và Uốn 14 đề (7 %), liệt kê ở bảng trên; 2.500 đề mỗi chương chưa chạy (chỉ chạy được khi lịch hằng đêm nằm trên main).
+
+### M4. Việc cần giảng viên quyết
+
+1. **Số nhỏ trong bảng ΔL (Kéo – nén), φ, θ (Xoắn):** quy tắc in cũ "|x| < 0,1 → 3 chữ số có nghĩa" cho −0,00125; −0,00715
+   (5 chữ số thập phân), trái với phép đo "không số quá 4 chữ số thập phân trong chữ thường". Ba cách: (a) giữ 3 chữ số có nghĩa và bỏ
+   phép đo này cho bảng; (b) in tối đa 4 chữ số thập phân (−0,0013; −0,0072), mất chữ số có nghĩa; (c) dùng lũy thừa (−1,25·10⁻³).
+   Hiện bộ đo báo đỏ, nên kiểm tra "Tất cả kiểm thử" còn đỏ cho tới khi chọn.
+2. **Dòng đáp số cần 5–6 chữ số thập phân** để phép tính đúng khi bấm máy (khoảng 1 % đề Tĩnh học, 2 % đề Uốn): giữ như hiện nay, hay đổi đáp số in đậm theo số đã in.
+3. **Uốn "≈ 7,60003 cm (lớn hơn 7,6 cm một chút…)"** in cố ý để giải thích vì sao chọn 7,7 cm: giữ hay đổi cách viết.
+
+### M5. GitHub Actions
+
+- `.github/workflows/kiem-thu.yml`: mỗi lần đẩy mã hoặc mở PR. Đã chạy thật trên nhánh (3 lượt). Kiểm tra gộp **"Tất cả kiểm thử"** để đặt bắt buộc.
+- `.github/workflows/ngau-nhien-dem.yml`: hằng đêm 02:00 giờ Việt Nam; 250.000 đề tính toán mỗi chương (4 việc), 2.500 đề trình duyệt mỗi chương
+  (4 chương × 4 cỡ màn × 5 phần = 80 việc, tối đa 20 việc cùng lúc, mỗi việc 500 đề ước 20–55 phút). **Chưa chạy trên GitHub:** lịch chỉ chạy
+  từ nhánh main; đã thử `tong-hop-dem.mjs` trên kết quả máy làm việc (cập nhật NGAU-NHIEN.md, seed hồi quy, nội dung Issue đúng dạng).
+- Quyền tối thiểu: cả tệp chỉ đọc; riêng việc tổng hợp được đẩy `docs/NGAU-NHIEN.md`, `tests/ngau-nhien/seed-hoi-quy.json` và mở Issue.
+  Issue chỉ ghi chương, loại lỗi, số đề, seed, cỡ màn, lệnh chạy lại; ảnh chụp nằm ở mục Artifacts của lượt chạy.
+- "Đỏ thì không được gộp" cần thầy bật bảo vệ nhánh main: các bước ở `tests/ngau-nhien/README.md`.
+
+### M6. Chưa làm được và vì sao
+
+- Nét gạch qua nhãn còn ở 4 đề Tĩnh học và 14 đề Uốn (1–4 tải), chủ yếu nhãn mômen sát mũi tên lực, đường dẫn ở đoạn ngắn, chấm đỏ Mmax sát số.
+- 2.500 đề trình duyệt mỗi chương và 250.000 đề tính toán qua lịch đêm: chưa chạy trên GitHub (cần gộp main). Trên máy làm việc đã chạy
+  250.000 đề tầng tính toán mỗi chương, 0 lỗi.
+- Kiểm thử tốc độ "Làm bài lần đầu < 500 ms khi CPU chậm 4 lần" sai trên máy làm việc ở cả bản `3e90aac` (655/537 ms) lẫn bản mới (629/524 ms); đạt trên GitHub.
