@@ -71,9 +71,11 @@
   }
 
   // Định dạng số: tối đa 3 chữ số thập phân, dùng dấu phẩy
+  // Làm tròn đối xứng: làm tròn trị tuyệt đối rồi gắn dấu, để x và −x in ra cùng chữ số (rà soát độc lập 24/12, B2)
+  function rAbs(x, k) { var a = Math.round(Math.abs(x) * k) / k; return x < 0 ? -a : a; }
   function fmt(x) {
     if (Math.abs(x) < EPS) x = 0;
-    var r = Math.round(x * 1000) / 1000;
+    var r = rAbs(x, 1000);
     if (r === 0) r = 0; // bỏ "-0"
     return String(r).replace(".", ",").replace("-", "−");
   }
@@ -81,18 +83,18 @@
   // Dấu "=" khi số in ra đúng bằng giá trị tính, "≈" khi đã làm tròn (rà soát lần 3, trang 4)
   function eq(x) {
     if (Math.abs(x) < EPS) return " = ";
-    return Math.abs(Math.round(x * 1000) / 1000 - x) > 1e-9 * Math.max(1, Math.abs(x)) ? " ≈ " : " = ";
+    return Math.abs(rAbs(x, 1000) - x) > 1e-9 * Math.max(1, Math.abs(x)) ? " ≈ " : " = ";
   }
 
   // Số liệu đề (nhập vào): giữ tới 5 chữ số thập phân để không làm tròn số của đề
   function fmtV(x) {
-    var r = Math.round(x * 1e5) / 1e5;
+    var r = rAbs(x, 1e5);
     if (r === 0) r = 0;
     return String(r).replace(".", ",").replace("-", "−");
   }
 
   // Làm tròn 3 chữ số như fmt (để kiểm tra bằng đúng số đã in)
-  function rnd3(x) { return Math.round(x * 1000) / 1000; }
+  function rnd3(x) { return rAbs(x, 1000); }
 
   // Phân số gọn p/q (q ≤ 60) nếu x đúng bằng phân số đó, ví dụ 23/3; không có thì trả null
   function toFrac(x) {
@@ -1652,6 +1654,7 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { parseNum: parseNum, fmt: fmt, validate: validate, solve: solve, buildSolution: buildSolution,
       buildExercise: buildExercise, reactHints: reactHints, pointNames: pointNames, EXERCISES: EXERCISES, EXAMPLE: EXAMPLE, GUIDED: GUIDED };
+    module.exports.fmtAll = { fmt: fmt, fmtV: fmtV, rnd3: rnd3 };   // kiểm thử làm tròn đối xứng (B2)
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

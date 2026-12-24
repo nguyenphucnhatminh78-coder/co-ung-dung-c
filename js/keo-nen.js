@@ -26,15 +26,17 @@
     return Math.abs(r) < EPS ? 0 : r;
   }
 
+  // Làm tròn đối xứng: làm tròn trị tuyệt đối rồi gắn dấu, để x và −x in ra cùng chữ số (rà soát độc lập 24/12, B2)
+  function rAbs(x, k) { var a = Math.round(Math.abs(x) * k) / k; return x < 0 ? -a : a; }
   function fmt(x) {
-    var r = Math.round(clean(x) * 1000) / 1000;
+    var r = rAbs(clean(x), 1000);
     if (r === 0) r = 0;
     return String(r).replace(".", ",").replace("-", "−");
   }
 
   // Diện tích thanh tròn đặc từ đường kính: F = π·d²/4 (giữ 4 chữ số thập phân như giáo trình: d = 2 cm → 3,1416)
   function fromD(d) { return Math.PI * d * d / 4; }
-  function fmtF(F) { return String(Math.round(F * 1e3) / 1e3).replace(".", ","); }
+  function fmtF(F) { return String(rAbs(F, 1e3)).replace(".", ","); }
 
   // Có dấu: "+15", "−10", "0"
   function fmtS(x) {
@@ -1419,7 +1421,7 @@ function buildGuide(res, pts) {
   // Dựng câu hỏi, đáp án và lời giải cho một bài (hàm thuần, kiểm thử được bằng Node)
 
   // d chọn phải ≥ d_min: số làm tròn xuống (ví dụ 1,95 khi d_min = 1,9544) làm σ vượt [σ].
-  function fmtD3(v) { return (Math.round(v * 1000) / 1000).toFixed(3).replace(".", ","); }
+  function fmtD3(v) { return rAbs(v, 1000).toFixed(3).replace(".", ",").replace("-", "−"); }
   function sigD(Nmax, d) { return 4 * Nmax / (Math.PI * d * d); }
   /* Rà soát 23/12 (việc 2): "Theo giáo trình" (số in trong sách) rồi "Chọn" = d tính được làm tròn LÊN theo bước 0,1 cm, kèm kiểm tra */
   function pickD(Nmax, allow, dmin) {
@@ -2525,6 +2527,7 @@ function buildGuide(res, pts) {
       validateAllow: validateAllow, checkStrength: checkStrength, fmtPair: fmtPair,
       validateE: validateE, computeElong: computeElong, elongSteps: elongSteps, elongResult: elongResult, fmtSig: fmtSig,
       EXERCISES_KN: EXERCISES_KN, buildExerciseKN: buildExerciseKN };
+    module.exports.fmtAll = { fmt: fmt, fmtS: fmtS, fmtD: fmtD, fmtSig: fmtSig, fmtSigS: fmtSigS, fmtF: fmtF, fmtD3: fmtD3 };   // kiểm thử làm tròn đối xứng (B2)
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

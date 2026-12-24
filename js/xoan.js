@@ -29,8 +29,10 @@
     return Math.abs(r) < EPS ? 0 : r;
   }
 
+  // Làm tròn đối xứng: làm tròn trị tuyệt đối rồi gắn dấu, để x và −x in ra cùng chữ số (rà soát độc lập 24/12, B2)
+  function rAbs(x, k) { var a = Math.round(Math.abs(x) * k) / k; return x < 0 ? -a : a; }
   function fmt(x) {
-    var r = Math.round(clean(x) * 1000) / 1000;
+    var r = rAbs(clean(x), 1000);
     if (r === 0) r = 0;
     return String(r).replace(".", ",").replace("-", "−");
   }
@@ -298,8 +300,8 @@
 
   // Hiển thị 3 chữ số thập phân (Jρ, Wo, τ)
   function fmt3(x) {
-    var s = (Math.abs(x) < 5e-4 ? 0 : x).toFixed(3);
-    return s.replace(".", ",").replace("-", "−");
+    var s = (Math.abs(x) < 5e-4 ? 0 : Math.abs(x)).toFixed(3);
+    return (x <= -5e-4 ? "−" : "") + s.replace(".", ",");
   }
 
   function secText(q) {
@@ -3276,6 +3278,7 @@ function buildGuide(res, pts) {
       EXERCISES_XO: EXERCISES_XO, buildExerciseXO: buildExerciseXO, handExercisesXO: handExercisesXO,
       chooseDTau: chooseDTau, chooseDTheta: chooseDTheta, allowLoads: allowLoads, designTextTau: designTextTau, designTextTheta: designTextTheta, loadWarn: loadWarn, thetaPerCm: thetaPerCm, mzMax: mzMax, toBase: toBase,
       UNIT_M: UNIT_M, UNIT_D: UNIT_D, UNIT_S: UNIT_S, powerToMoment: powerToMoment, validatePower: validatePower };
+    module.exports.fmtAll = { fmt: fmt, fmtS: fmtS, fmtD: fmtD, fmtSig: fmtSig, fmt3: fmt3 };   // kiểm thử làm tròn đối xứng (B2)
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

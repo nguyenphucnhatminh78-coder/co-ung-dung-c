@@ -30,8 +30,10 @@
     return Math.abs(r) <= 1e-6 ? 0 : r;
   }
 
+  // Làm tròn đối xứng: làm tròn trị tuyệt đối rồi gắn dấu, để x và −x in ra cùng chữ số (rà soát độc lập 24/12, B2)
+  function rAbs(x, k) { var a = Math.round(Math.abs(x) * k) / k; return x < 0 ? -a : a; }
   function fmt(x) {
-    var r = Math.round(clean(x) * 1000) / 1000;
+    var r = rAbs(clean(x), 1000);
     if (r === 0) r = 0;
     return String(r).replace(".", ",").replace("-", "−");
   }
@@ -364,7 +366,7 @@
     var tail = !ok ? " = " + fmt(exact) + " ✘" : Math.abs(shown) < 1e-9 ? " = 0 ✔" : " ≈ 0 ✔ (khác 0 một chút do làm tròn các phản lực)";
     return "<p class=\"" + (ok ? "check-ok" : "check-bad") + "\">Kiểm tra " + title + ": " + sym + " = " + num + tail + "</p>";
   }
-  function rnd(v) { return Math.round(clean(v) * 1000) / 1000; }
+  function rnd(v) { return rAbs(clean(v), 1000); }
 
   function checkStep(r) {
     var model = r.model, s = model.support, rc = r.reactions, items = [];
@@ -739,7 +741,7 @@ function buildGuide(r) {
    * Chỉ đổi cách hiển thị: công thức, hệ số, đáp số và cách chấm D/h tính được không đổi. */
   var STEP = 0.1;
   function upStep(x) { return Math.ceil(x / STEP - 1e-6) * STEP; }
-  function r3(x) { return Math.round(x * 1000) / 1000; }
+  function r3(x) { return rAbs(x, 1000); }
   // W của kích thước chọn theo giáo trình (và theo π để tham khảo)
   function wOf(o, v) {
     if (o.kind === "circle") return { W: 0.1 * v * v * v, Wpi: Math.PI * v * v * v / 32 };
@@ -782,7 +784,7 @@ function buildGuide(r) {
     }
     var p = o.pick, allow = o.Mcm / o.Wmin, ring = o.kind === "ring", rect = o.kind === "rect";
     var pk = rect ? "h = " + fmt(p.h) + " cm, b = h/" + fmt(o.k) + " ≈ " + fmt(p.b) + " cm"
-      : "D = " + fmt(p.D) + " cm" + (ring ? ", d = " + fmt(o.eta) + "·D" + (Math.abs(Math.round(p.d * 1000) / 1000 - p.d) > 1e-9 ? " ≈ " : " = ") + fmt(p.d) + " cm" : "");
+      : "D = " + fmt(p.D) + " cm" + (ring ? ", d = " + fmt(o.eta) + "·D" + (Math.abs(rAbs(p.d, 1000) - p.d) > 1e-9 ? " ≈ " : " = ") + fmt(p.d) + " cm" : "");
     var s = (book ? "<p class=\"size-book\">Theo giáo trình: <strong>" + book + "</strong></p>" : "") +
       "<p class=\"size-pick\">Chọn: <strong>" + pk + "</strong></p>" +
       "<p>Đổi |" + MX + "|<sub>max</sub> = " + fmt(o.Mcm / 100) + " kN·m = " + fmt(o.Mcm) + " kN·cm. Điều kiện bền: W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] = " +
@@ -791,7 +793,7 @@ function buildGuide(r) {
       s += "<p>Tròn đặc, W<sub>x</sub> ≈ 0,1D³ (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / 0,1) ≈ " + fmtMinD(o.D) + ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm.</p>";
     if (ring)
       s += "<p>Vành khăn d = " + fmt(o.eta) + "D, W<sub>x</sub> ≈ 0,1D³(1 − η⁴) (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / (0,1·(1 − " + fmt(o.eta) + "⁴))) ≈ " + fmtMinD(o.D) +
-        ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm, d = " + fmt(o.eta) + " · " + fmt(p.D) + (Math.abs(Math.round(p.d * 1000) / 1000 - p.d) > 1e-9 ? " ≈ " : " = ") + fmt(p.d) + " cm.</p>";
+        ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm, d = " + fmt(o.eta) + " · " + fmt(p.D) + (Math.abs(rAbs(p.d, 1000) - p.d) > 1e-9 ? " ≈ " : " = ") + fmt(p.d) + " cm.</p>";
     if (rect)
       s += "<p>Chữ nhật b = h/" + fmt(o.k) + ": W<sub>x</sub> = b·h²/6 = h³/(6·" + fmt(o.k) + ") ≥ " + fmtD(o.Wmin, 3) + " ⇒ h ≥ ∛(6·" + fmt(o.k) + "·" + fmtD(o.Wmin, 3) + ") ≈ " + fmtMinD(o.h) +
         ", b = h/" + fmt(o.k) + " ≈ " + fmtD(o.b, 3) + " cm. Làm tròn lên theo bước 0,1 cm: h = " + fmt(p.h) + " cm, b = " + fmt(p.h) + "/" + fmt(o.k) + " ≈ " + fmt(p.b) + " cm.</p>";
@@ -2181,6 +2183,7 @@ function buildGuide(r) {
       validateSection: validateSection, sectionWx: sectionWx, checkBend: checkBend, bendSteps: bendSteps, bendResult: bendResult,
       chooseSize: chooseSize, chooseText: chooseText, EXERCISES_UON: EXERCISES_UON, buildExerciseUon: buildExerciseUon,
       reactionSteps: reactionSteps, checkStep: checkStep, signNotes: signNotes, TEXTBOOK: TEXTBOOK, EXAMPLE: EXAMPLE };
+    module.exports.fmtAll = { fmt: fmt, fmtS: fmtS, fmtD: fmtD, rnd: rnd, r3: r3 };   // kiểm thử làm tròn đối xứng (B2)
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

@@ -225,7 +225,8 @@
   }
 
   function fmtIn(v) {
-    var s = String(Math.round(v * 1e6) / 1e6).replace(".", ",");
+    var a = Math.round(Math.abs(v) * 1e6) / 1e6;   // làm tròn đối xứng (B2)
+    var s = String(v < 0 && a ? -a : a).replace(".", ",");
     return s.charAt(0) === "-" ? "−" + s.slice(1) : s;
   }
 
