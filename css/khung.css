@@ -1641,3 +1641,9 @@ html:has(main.khung) {
   #tab-tra span.math-run { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: bottom; }
   #tab-tra li, #tab-tra p, #tab-tra .tra-item, #tab-tra details { min-width: 0; }
 }
+
+/* Sửa 24/12 chiều: hình Xoắn trên điện thoại hẹp: chữ tiếng Việt trong hình (tz-v, mặc định nhỏ hơn chữ toán) bằng cỡ chữ của nhãn,
+ * để khi hình thu vào màn hình 320 px chữ vẫn không nhỏ hơn 9,5 px. */
+@media (max-width: 400px) {
+  #mz-svg tspan.tz-v { font-size: 1em; }
+}
