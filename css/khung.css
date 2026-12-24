@@ -1633,3 +1633,11 @@ html:has(main.khung) {
 #nz-tool .builder-figure,
 #nz-form { min-width: 0; max-width: 100%; }
 #nz-svg.is-narrow tspan.tz-v { font-size: 1em; }
+
+/* Sửa 24/12 chiều (việc 3): tab Tra cứu trên điện thoại hẹp: công thức (span.math-run) không rộng hơn màn hình.
+ * Công thức dài được xuống dòng sau dấu =, ≈, ×, … (KaTeX tách sẵn từng khúc); khúc nào vẫn dài hơn khung thì cuộn ngang trong khung. */
+@media (max-width: 600px) {
+  #tab-tra .katex, #tab-tra .katex-html { white-space: normal; }
+  #tab-tra span.math-run { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: bottom; }
+  #tab-tra li, #tab-tra p, #tab-tra .tra-item, #tab-tra details { min-width: 0; }
+}

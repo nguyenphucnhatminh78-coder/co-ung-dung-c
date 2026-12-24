@@ -474,7 +474,19 @@ for (const noHas of [false, true]) for (const W of [320, 360, 390]) for (const p
         bt.click(); await wait(); look("Làm bài, nút " + bt.id + " (đề " + (k + 1) + ")");
       }
     }
-    await tab("tab-tra-btn"); document.querySelectorAll("#tab-tra details").forEach((d) => { d.open = true; }); await wait(); look("Tra cứu, mở mọi mục");
+    await tab("tab-tra-btn");
+    // Việc 3 (24/12 chiều): mở từng mục "Xem lý thuyết" rồi mọi mục gập; công thức (span.math-run) không vượt màn hình (trừ khi cuộn trong khung)
+    for (const o of [...document.querySelectorAll("#tab-tra summary, #tab-tra button")].filter((e) => /lý thuyết/i.test(e.textContent))) {
+      if (o.tagName === "SUMMARY") o.parentElement.open = true; else o.click(); await wait();
+    }
+    document.querySelectorAll("#tab-tra details").forEach((d) => { d.open = true; }); await wait(); look("Tra cứu, mở mọi mục");
+    if (window.KyHieu) window.KyHieu.paintAll(); await wait();
+    const ra = [...document.querySelectorAll("#tab-tra span.math-run")].filter((e) => e.getClientRects().length).filter((e) => {
+      if (e.getBoundingClientRect().right <= W + 0.5) return false;
+      for (let a = e; a && a.id !== "tab-tra"; a = a.parentElement) { const ox = getComputedStyle(a).overflowX; if ((ox === "auto" || ox === "scroll") && a.getBoundingClientRect().right <= W + 0.5) return false; }
+      return true;
+    });
+    if (ra.length && worst.sw <= W) worst = { sw: Math.round(Math.max(...ra.map((e) => e.getBoundingClientRect().right))), at: "Tra cứu, công thức rộng hơn màn hình: " + (ra[0].getAttribute("data-sym") || "").slice(0, 40) };
     return worst;
   }, W).catch((e) => ({ sw: -1, at: "lỗi: " + e.message.slice(0, 80) }));
   rec("T", worst.sw >= 0 && worst.sw <= W && errs.length === 0, `${pg} @${W}${noHas ? " (chưa có :has)" : ""}: trang rộng nhất ${worst.sw}px ở "${worst.at}" ${errs.slice(0, 1).join("")}`);
