@@ -2149,7 +2149,9 @@ function buildGuide(res, pts) {
     return {
       L: String(L),
       moments: xs.map(function (x) {
-        return { x: String(x), M: String(5 * (1 + Math.floor(Math.random() * 6))), sign: Math.random() < 0.5 ? "pos" : "neg" };
+        // 3..8 kN·m (rà soát độc lập 24/12, B6): với tiết diện điền sẵn D = 7,5 cm, [τ] = 12 kN/cm², khoảng 85% đề có τ_max trong 3–15 kN/cm²,
+        // khoảng 3/4 đề đạt bền, 1/4 không đạt (trước đây 5..30 kN·m: chỉ 16% đề đạt bền)
+        return { x: String(x), M: String(3 + Math.floor(Math.random() * 6)), sign: Math.random() < 0.5 ? "pos" : "neg" };
       })
     };
   }
