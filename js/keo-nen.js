@@ -26,15 +26,17 @@
     return Math.abs(r) < EPS ? 0 : r;
   }
 
+  // Làm tròn đối xứng: làm tròn trị tuyệt đối rồi gắn dấu, để x và −x in ra cùng chữ số (rà soát độc lập 24/12, B2)
+  function rAbs(x, k) { var a = Math.round(Math.abs(x) * k) / k; return x < 0 ? -a : a; }
   function fmt(x) {
-    var r = Math.round(clean(x) * 1000) / 1000;
+    var r = rAbs(clean(x), 1000);
     if (r === 0) r = 0;
     return String(r).replace(".", ",").replace("-", "−");
   }
 
   // Diện tích thanh tròn đặc từ đường kính: F = π·d²/4 (giữ 4 chữ số thập phân như giáo trình: d = 2 cm → 3,1416)
   function fromD(d) { return Math.PI * d * d / 4; }
-  function fmtF(F) { return String(Math.round(F * 1e3) / 1e3).replace(".", ","); }
+  function fmtF(F) { return String(rAbs(F, 1e3)).replace(".", ","); }
 
   // Có dấu: "+15", "−10", "0"
   function fmtS(x) {
@@ -348,6 +350,15 @@
     return sign + s.replace(".", ",");
   }
 
+  // Dấu "=" khi số in ra đúng bằng giá trị tính, "≈" khi đã làm tròn (rà soát độc lập 24/12, C1)
+  function sigVal(t) {
+    var m = String(t).replace("−", "-").replace(",", ".").split("·10");
+    var v = Number(m[0]);
+    if (m[1]) v *= Math.pow(10, Number(m[1].split("").map(function (ch) { for (var k in SUP) if (SUP[k] === ch) return k; return ch; }).join("")));
+    return v;
+  }
+  function relSig(x, n) { var v = sigVal(fmtSig(x, n)); return Math.abs(v - x) > 1e-12 * Math.max(1e-300, Math.abs(x)) ? " ≈ " : " = "; }
+
   function fmtSigS(x) {
     return x > 1e-15 ? "+" + fmtSig(x) : fmtSig(x);
   }
@@ -395,7 +406,7 @@
       "<p class=\"twist-value\">ΔL<sub>" + t.name + "</sub> = " + fmtSig(t.dL) + " cm</p>" +
       "<p class=\"twist-dir\">" + (a < 1e-15 ? "Chiều dài thanh không đổi."
         : "Thanh " + t.name + " bị <strong class=\"" + (t.dL > 0 ? "dir-keo" : "dir-nen") + "\">" + elongWord(t.dL) + "</strong> một đoạn " + fmtSig(a) + " cm.") + "</p>" +
-      "<p class=\"twist-dir\">Biến dạng dọc tương đối trung bình của cả thanh: ε = ΔL / L = " + fmtSig(t.dL) + " / " + fmt(t.Lcm) + " = " + fmtSig(t.eps) + "</p>" +
+      "<p class=\"twist-dir\">Biến dạng dọc tương đối trung bình của cả thanh: ε = ΔL / L = " + fmtSig(t.dL) + " / " + fmt(t.Lcm) + relSig(t.eps) + fmtSig(t.eps) + "</p>" +
       (Math.abs(t.eps) > 0.01 ? "<p class=\"field-note\">Biến dạng lớn bất thường (hơn 1 % chiều dài). Định luật Hooke chỉ đúng khi vật liệu còn đàn hồi; hãy kiểm tra lại số liệu và đơn vị (F theo cm², E theo kN/cm²).</p>" : "") +
       "</div></div>";
   }
@@ -408,7 +419,7 @@
     return [
       { title: "Đổi đơn vị cho thống nhất",
         html: "<p>Chiều dài đoạn đổi sang <strong>cm</strong> (1 m = 100 cm) vì F tính bằng cm² và E bằng kN/cm²; " + NZ + " giữ đơn vị kN.</p>" +
-          list(function (q) { return nm(q) + ": " + NZ + " = " + fmtS(q.N) + " kN · L = " + fmt(q.Lcm) + " cm · F = " + fmtF(q.F) + " cm²"; }) +
+          list(function (q) { return nm(q) + ": " + NZ + " = " + fmtS(q.N) + " kN; L = " + fmt(q.Lcm) + " cm; F = " + fmtF(q.F) + " cm²"; }) +
           "<p>E = " + fmt(t.E) + " kN/cm².</p>" },
       { title: "Tính ΔL<sub>i</sub> từng đoạn = " + NZ + "·L<sub>i</sub> / (E·F<sub>i</sub>)",
         html: "<p>Trên mỗi đoạn " + NZ + ", E và F đều không đổi (biểu đồ " + NZ + " là hình chữ nhật), nên dùng được công thức này. <strong>Giữ nguyên dấu " + NZ + "</strong>: kéo (+) làm đoạn giãn, nén (−) làm đoạn co.</p>" +
@@ -422,7 +433,7 @@
         html: elongResult(t) +
           "<p>Định luật Hooke: σ<sub>z</sub> = E·ε<sub>z</sub>. Kiểm tra trên từng đoạn (ε = ΔL/L):</p>" +
           list(function (q) {
-            return nm(q) + ": ε = " + fmtSig(q.dL) + " / " + fmt(q.Lcm) + " = " + fmtSig(q.eps) + " → E·ε = " + fmt(t.E) + " · " + fmtSig(q.eps) + " = <strong>" + fmtSig(t.E * q.eps) + " kN/cm²</strong> = σ<sub>z</sub>";
+            return nm(q) + ": ε = " + fmtSig(q.dL) + " / " + fmt(q.Lcm) + relSig(q.eps) + fmtSig(q.eps) + " → E·ε = " + fmt(t.E) + " · " + fmtSig(q.eps) + relSig(t.E * q.eps) + "<strong>" + fmtSig(t.E * q.eps) + " kN/cm²</strong> = σ<sub>z</sub>";
           }) }
     ];
   }
@@ -778,6 +789,8 @@
     if (view.diagram) bottom = Math.max(bottom, titleY + 4 + titleLines.length * 17);
     var H = Math.ceil(bottom + M);
     svg.setAttribute("viewBox", "0 0 " + Math.ceil(W) + " " + H);
+    // B7 (rà soát độc lập 24/12): hình hẹp không thu nhỏ quá mức chữ 14 đơn vị còn 11 px trên màn hình; khung hẹp hơn thì cuộn ngang
+    svg.style.minWidth = narrow ? Math.ceil(Math.ceil(W) * 11 / 14 + 1) + "px" : "";
 
     /* ======== Vẽ thanh ======== */
     var gBar = el("g", { "class": "nz-bar" }, svg);
@@ -1235,7 +1248,7 @@ function buildGuide(res, pts) {
       if (p.force) what += (what ? ", " : "") + "có lực";
       if (p.change) what += (what ? ", " : "") + "đổi tiết diện";
       return p.name + " (x = " + fmt(p.x) + " m" + (what ? ", " + what : "") + ")";
-    }).join(" · ");
+    }).join("; ");
     var hasSection = pts.some(function (p) { return p.change && !p.force; });
     steps.push({
       no: 2, title: "Xác định vị trí các ngoại lực",
@@ -1371,10 +1384,10 @@ function buildGuide(res, pts) {
    * Ví dụ 4 (Hình 7.8): d = 20 mm → F = 3,1416 cm²; dài 600 mm; P = 50 kN kéo.
    */
   var TEXTBOOK = [
-    { label: "Ví dụ 5", note: "Hình 7.6 · d = 5 cm (F = 19,635 cm²) · E = 2·10⁴", L: "1,5",
+    { label: "Ví dụ 5", note: "Hình 7.6: d = 5 cm (F = 19,635 cm²); E = 2·10⁴", L: "1,5",
       loads: [{ x: "0", P: "30", sign: "keo" }, { x: "0,5", P: "50", sign: "nen" }, { x: "1,1", P: "60", sign: "keo" }],
       F0: "19,635", changes: [], E: "20000" },
-    { label: "Ví dụ 4", note: "Hình 7.8 · d = 20 mm (F ≈ 3,142 cm²) · E = 2·10⁴", L: "0,6",
+    { label: "Ví dụ 4", note: "Hình 7.8: d = 20 mm (F ≈ 3,142 cm²); E = 2·10⁴", L: "0,6",
       loads: [{ x: "0", P: "50", sign: "keo" }], F0: "3,1416", changes: [], E: "20000" }
   ];
 
@@ -1419,7 +1432,7 @@ function buildGuide(res, pts) {
   // Dựng câu hỏi, đáp án và lời giải cho một bài (hàm thuần, kiểm thử được bằng Node)
 
   // d chọn phải ≥ d_min: số làm tròn xuống (ví dụ 1,95 khi d_min = 1,9544) làm σ vượt [σ].
-  function fmtD3(v) { return (Math.round(v * 1000) / 1000).toFixed(3).replace(".", ","); }
+  function fmtD3(v) { return rAbs(v, 1000).toFixed(3).replace(".", ",").replace("-", "−"); }
   function sigD(Nmax, d) { return 4 * Nmax / (Math.PI * d * d); }
   /* Rà soát 23/12 (việc 2): "Theo giáo trình" (số in trong sách) rồi "Chọn" = d tính được làm tròn LÊN theo bước 0,1 cm, kèm kiểm tra */
   function pickD(Nmax, allow, dmin) {
@@ -2106,7 +2119,7 @@ function buildGuide(res, pts) {
       panel.innerHTML =
         "<div class=\"solution-block\"><h3>Tính ứng suất từng đoạn</h3>" +
         tbPicker() +
-        "<p class=\"unit-line\">Đơn vị: " + NZ + " (kN) · F (cm²) → " + SIG + " (kN/cm²) · Công thức: " + SIG + " = " + NZ + " / F</p>" +
+        "<p class=\"unit-line\">Đơn vị: " + NZ + " (kN), F (cm²) → " + SIG + " (kN/cm²). Công thức: " + SIG + " = " + NZ + " / F</p>" +
         "<div class=\"field f0-field\"><label for=\"nz-F0\">F ban đầu của thanh (cm²)</label>" +
         "<input id=\"nz-F0\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-F0-err\">" +
         "<p class=\"field-error\" id=\"nz-F0-err\"></p>" +
@@ -2127,7 +2140,7 @@ function buildGuide(res, pts) {
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"nz-stress-go\">Tính ứng suất</button></div>" +
         "<div id=\"nz-stress-out\"></div>" +
         "<div class=\"strength-block\" id=\"nz-strength\" hidden><h3>Kiểm tra bền</h3>" +
-        "<p class=\"unit-line\">Điều kiện bền: |" + SIG + "|<sub>max</sub> ≤ [σ] · Đơn vị: kN/cm² · Áp dụng cho vật liệu dẻo ([σ]<sub>k</sub> = [σ]<sub>n</sub> = [σ])</p>" +
+        "<p class=\"unit-line\">Điều kiện bền: |" + SIG + "|<sub>max</sub> ≤ [σ]. Đơn vị: kN/cm². Áp dụng cho vật liệu dẻo ([σ]<sub>k</sub> = [σ]<sub>n</sub> = [σ])</p>" +
         "<div class=\"field f0-field\"><label for=\"nz-allow\">Ứng suất cho phép [σ] (kN/cm²)</label>" +
         "<input id=\"nz-allow\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-allow-err\">" +
         "<p class=\"field-error\" id=\"nz-allow-err\"></p>" +
@@ -2137,7 +2150,7 @@ function buildGuide(res, pts) {
         "<button type=\"button\" class=\"btn btn-outline\" id=\"nz-check-guide\">Hướng dẫn tôi kiểm tra bền</button></div>" +
         "<div id=\"nz-check-out\"></div></div>" +
         "<div class=\"strength-block tau-strength twist-block\" id=\"nz-elong\" hidden><h3>Biến dạng dọc</h3>" +
-        "<p class=\"unit-line\">ΔL = Σ " + NZ + "·L<sub>i</sub> / (E·F<sub>i</sub>) · ε = ΔL / L (trung bình cả thanh) · Đơn vị: " + NZ + " kN, L<sub>i</sub> cm, E kN/cm², F cm² → ΔL cm</p>" +
+        "<p class=\"unit-line\">ΔL = Σ " + NZ + "·L<sub>i</sub> / (E·F<sub>i</sub>); ε = ΔL / L (trung bình cả thanh). Đơn vị: " + NZ + " (kN), L<sub>i</sub> (cm), E (kN/cm²), F (cm²) → ΔL (cm)</p>" +
         "<div class=\"field f0-field\"><label for=\"nz-E\">Môđun đàn hồi E (kN/cm²)</label>" +
         "<input id=\"nz-E\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-E-err nz-E-note\">" +
         "<p class=\"field-error\" id=\"nz-E-err\"></p>" +
@@ -2185,6 +2198,15 @@ function buildGuide(res, pts) {
         checkOut.innerHTML = "";
       }
 
+      // Sửa 24/12 (việc 1): chưa có kết quả ứng suất thì nhắn đúng một câu và đưa con trỏ tới ô F sai (hoặc nút Tính ứng suất)
+      var NO_SIG = "Hãy bấm Tính ứng suất trước (xem lại các ô báo đỏ).";
+      function focusBadSec() {
+        var pnl = document.getElementById("nz-panel");
+        var bad = pnl.querySelector("#nz-F0[aria-invalid=true], #nz-sections input[aria-invalid=true]") ||
+          Array.prototype.filter.call(pnl.querySelectorAll("#nz-F0, #nz-sections input"), function (x) { return x.offsetParent && !x.value.trim(); })[0] ||
+          document.getElementById("nz-stress-go");
+        if (bad && bad.focus) { bad.focus({ preventScroll: true }); if (bad.scrollIntoView) bad.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      }
       function invalidate() {
         if (!stress.result) return;
         stress.result = null;
@@ -2276,6 +2298,8 @@ function buildGuide(res, pts) {
         stress.step = 0;
         clearCheck();
         clearElong();
+        // lời báo "Hãy bấm Tính ứng suất… trước" không còn đúng nữa
+        [checkMsg, elongMsg].forEach(function (m) { if (/trước/.test(m.textContent)) { m.textContent = ""; m.className = "form-message"; } });
         strengthBox.hidden = false;
         elongBox.hidden = false;
         renderStressOut();
@@ -2292,6 +2316,13 @@ function buildGuide(res, pts) {
       });
 
       function runElong(emode) {
+        if (!stress.result) {
+          clearElong();
+          elongMsg.textContent = NO_SIG;
+          elongMsg.className = "form-message is-error";
+          focusBadSec();
+          return;
+        }
         var v = validateE(stress.E);
         eErr.textContent = v.error;
         if (v.error) eIn.setAttribute("aria-invalid", "true"); else eIn.removeAttribute("aria-invalid");
@@ -2352,6 +2383,14 @@ function buildGuide(res, pts) {
       });
 
       function runCheck(cmode) {
+        // Sửa 24/12: chưa có kết quả ứng suất (F = 0, ô trống, hoặc vừa sửa F) thì báo, không im lặng
+        if (!stress.result) {
+          clearCheck();
+          checkMsg.textContent = NO_SIG;
+          checkMsg.className = "form-message is-error";
+          focusBadSec();
+          return;
+        }
         var v = validateAllow(stress.allow);
         allowErr.textContent = v.error;
         if (v.error) allowIn.setAttribute("aria-invalid", "true"); else allowIn.removeAttribute("aria-invalid");
@@ -2499,6 +2538,7 @@ function buildGuide(res, pts) {
       validateAllow: validateAllow, checkStrength: checkStrength, fmtPair: fmtPair,
       validateE: validateE, computeElong: computeElong, elongSteps: elongSteps, elongResult: elongResult, fmtSig: fmtSig,
       EXERCISES_KN: EXERCISES_KN, buildExerciseKN: buildExerciseKN };
+    module.exports.fmtAll = { fmt: fmt, fmtS: fmtS, fmtD: fmtD, fmtSig: fmtSig, fmtSigS: fmtSigS, fmtF: fmtF, fmtD3: fmtD3 };   // kiểm thử làm tròn đối xứng (B2)
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

@@ -37,15 +37,69 @@
 
   /* D6 (rà soát lần 5, trang 6): trong nút, nhãn hoặc ô chọn, trình đọc màn hình đọc KaTeX thành chuỗi rỗng ("P, , ,").
    * Ẩn phần KaTeX khỏi cây trợ năng và thêm chữ đọc được (chỉ số dưới tách bằng dấu cách: "X A", "tau max"). */
+  /* Sửa 24/12 (việc 4): vẽ công thức khi nó hiện ra.
+   * Cách chọn cụm công thức giữ nguyên như trước (chạy ngay lúc tải trang hay khi nội dung đổi). Chỉ phần vẽ KaTeX (nhiều phần tử
+   * nhất trang) để chờ: công thức nằm trong phần đang ẩn (tab chưa mở, bài chưa chọn, bước chưa tới, lời giải chưa bấm xem,
+   * <details> đang đóng) giữ chữ thường trong một ô chờ, tới khi phần đó hiện ra mới vẽ. Kết quả cuối cùng y như vẽ ngay. */
+  var KOPT = { throwOnError: true, strict: "ignore", output: "htmlAndMathml" };
+  var waiting = [];
+  // ?ve-ngay: vẽ hết ngay như bản cũ (dùng cho kiểm thử so sánh tests/trinh-duyet/ve-khi-hien.mjs)
+  var EAGER = typeof location !== "undefined" && /[?&]ve-ngay\b/.test(location.search);
+  function holdTex(span, tex, plain) {
+    try {
+      if (window.katex.__parse && !EAGER) window.katex.__parse(tex, KOPT);
+      else { window.katex.render(tex, span, KOPT); return true; }
+    } catch (e) {
+      return false;
+    }
+    var w = document.createElement("span");
+    w.className = "kh-wait";
+    w.setAttribute("data-kh-tex", tex);
+    w.setAttribute("aria-hidden", "true");
+    w.textContent = plain;
+    span.appendChild(w);
+    waiting.push(w);
+    return true;
+  }
+  function paintOne(w) {
+    if (!w.parentNode) return;
+    var tmp = document.createElement("span");
+    try { window.katex.render(w.getAttribute("data-kh-tex"), tmp, KOPT); } catch (e) { return; }
+    var k = tmp.firstChild;
+    if (k && k.setAttribute) k.setAttribute("aria-hidden", "true");
+    w.parentNode.replaceChild(k || tmp, w);
+  }
+  // Phần đang ẩn: thuộc tính hidden (tab chưa mở, bài chưa chọn, bước chưa tới, lời giải chưa xem) hoặc <details> đang đóng.
+  // Kiểm bằng bộ chọn, không đo bố cục, nên không bắt trình duyệt tính lại trang.
+  var HIDE = "[hidden], details:not([open]) > :not(summary)";
+  // Vẽ các ô chờ không nằm trong phần ẩn: trong root, hoặc các ô vừa tạo (không có root)
+  function paintVisible(root) {
+    var list = root ? Array.prototype.slice.call(root.querySelectorAll ? root.querySelectorAll(".kh-wait") : []) : waiting;
+    if (!root) waiting = [];
+    list.forEach(function (w) {
+      if (!w.isConnected || !w.parentNode) return;
+      if (!w.closest(HIDE)) paintOne(w);
+      else if (io && !w.__khIo) { w.__khIo = 1; io.observe(w); }
+    });
+  }
+  // Dự phòng: ô chờ hiện ra bằng đường khác (đổi lớp CSS, cuộn tới) thì vẽ ngay khi thấy
+  var io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); e.target.__khIo = 0; paintOne(e.target); } });
+  }, { rootMargin: "800px 0px" }) : null;
+
+  // TeX của một ký hiệu đã dựng: lấy ở ô chờ (chưa vẽ) hoặc ở phần chú thích MathML của KaTeX (đã vẽ)
+  function texIn(el) {
+    var w = el.querySelector(".kh-wait");
+    if (w) return w.getAttribute("data-kh-tex");
+    var ann = el.querySelector("annotation");
+    return ann ? ann.textContent : null;
+  }
+
   function makeSym(tex, plain, read) {
     var span = document.createElement("span");
     span.className = "sym";
     span.setAttribute("data-sym", plain);
-    try {
-      window.katex.render(tex, span, { throwOnError: true, strict: "ignore", output: "htmlAndMathml" });
-    } catch (e) {
-      return null;
-    }
+    if (!holdTex(span, tex, plain)) return null;
     var k = span.firstChild;
     if (k && k.setAttribute) k.setAttribute("aria-hidden", "true");
     var sr = document.createElement("span");
@@ -90,9 +144,9 @@
     if (!inner || inner.nodeType !== 1 || !inner.classList.contains("sym")) return false;
     var before = inner.previousSibling;
     if (!before || before.nodeType !== 3 || before.data.slice(-1) !== pair[0]) return false;
-    var ann = inner.querySelector("annotation");
-    if (!ann) return false;
-    var tex = pair[1] + ann.textContent + pair[2] + "_{" + texSub(subText) + "}";
+    var innerTex = texIn(inner);
+    if (innerTex === null) return false;
+    var tex = pair[1] + innerTex + pair[2] + "_{" + texSub(subText) + "}";
     var plain = pair[0] + inner.getAttribute("data-sym") + close + subText;
     var span = makeSym(tex, plain, pair[0] + (inner.querySelector(".visually-hidden") || {}).textContent + close + " " + subText);
     if (!span) return false;
@@ -116,8 +170,9 @@
     var a = text.slice(0, i).replace(/\s+$/, "");
     var b = text.slice(i + 1).replace(/^\s+/, "");
     var prev = a.slice(-1), next = b.charAt(0);
-    if (/[0-9]/.test(prev)) return false;                       // "20 N·m": đơn vị
+    if (/[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(prev)) return false;             // "20 N·m", "10⁷ N/m²": đơn vị
     if (next === "·" && /^·\s*m(?![\p{L}])/u.test(b)) return false; // "N·m"
+    if (ch === "N" && /^\/\s*(m|mm|cm)[²³]?(?![\p{L}\p{N}])/u.test(b)) return false; // "N/m²", "N/mm²": đơn vị (B5)
     if (ch === ch.toLowerCase()) return "=≥≤<>".indexOf(next) >= 0 && next !== "" && prev !== "·" && prev !== "/"; // q = 0; không phải "kN·m"
     if (prev === "-" && !/(^|\s)-$/.test(a)) prev = "";         // "A-B": tên đoạn
     if (prev === "-" && !/^\s/.test(text.slice(a.length))) prev = "";
@@ -186,7 +241,7 @@
     colon: /:/y,
     root: /[√∛](?=\()/y,
     fn: /(?:sin|cos|tan|cotg|cot|tg)(?![\p{L}0-9])/yu,
-    unitw: new RegExp("(?:kN|MN|MPa|kPa|kW|cm|mm|rad)[²³⁴]?(?:[·/]" + UBASE + ")*(?![\\p{L}\\p{N}])", "yu")
+    unitw: new RegExp("(?:(?:kN|MN|MPa|kPa|kW|cm|mm|rad)[²³⁴]?(?:[·/]" + UBASE + ")*|N(?:[·/]" + UBASE + ")+)(?![\\p{L}\\p{N}])", "yu")   // "N·m", "N/m²" đứng riêng cũng là đơn vị (B5)
   };
   var FN_TEX = { sin: "\\sin ", cos: "\\cos ", tan: "\\tan ", tg: "\\operatorname{tg} ", cot: "\\cot ", cotg: "\\operatorname{cotg} " };
   var REL_TEX = { "=": "=", "≈": "\\approx ", "≠": "\\neq ", "≤": "\\le ", "≥": "\\ge ", "<": "<", ">": ">", "⇒": "\\Rightarrow ", "→": "\\rightarrow ", "⇔": "\\Leftrightarrow " };
@@ -215,10 +270,17 @@
   }
   function atomTex(el) {
     if (el.hasAttribute("data-tex") && !el.classList.contains("sym")) return el.getAttribute("data-tex");
-    var ann = el.querySelector("annotation");
-    return ann ? ann.textContent : null;
+    return texIn(el);
   }
-  function atomPlain(el) { return el.getAttribute("data-sym") || el.getAttribute("data-tex") || ""; }
+  // Chữ đọc được của một ký hiệu đã vẽ: chữ gốc (data-sym, data-doc do cong-thuc.js giữ), không dùng mã LaTeX (C4)
+  function atomPlain(el) { return el.getAttribute("data-sym") || el.getAttribute("data-doc") || texRead(el.getAttribute("data-tex") || ""); }
+  // Phòng khi không có chữ gốc: đọc mã LaTeX thành chữ thường (bỏ lệnh, giữ ký hiệu)
+  function texRead(t) {
+    var G = { alpha: "α", beta: "β", gamma: "γ", delta: "δ", Delta: "Δ", varepsilon: "ε", epsilon: "ε", eta: "η", theta: "θ", varphi: "φ", phi: "φ", tau: "τ", sigma: "σ", Sigma: "Σ", rho: "ρ", pi: "π", mu: "μ" };
+    return t.replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)").replace(/\\([A-Za-z]+)/g, function (m, w) {
+      return G[w] || { cdot: "·", times: "×", approx: "≈", le: "≤", leq: "≤", ge: "≥", geq: "≥", pm: "±", max: "max", min: "min", sum: "Σ" }[w] || "";
+    }).replace(/[{}]/g, "").replace(/_/g, "").replace(/\^/g, "^").replace(/\s+/g, " ").trim();
+  }
   var BOLD = { STRONG: 1, B: 1 };
   function plainAttrs(el) {
     for (var i = 0; i < el.attributes.length; i++) if (el.attributes[i].name !== "class") return false;
@@ -426,11 +488,7 @@
     var span = document.createElement("span");
     span.className = "math-run";
     span.setAttribute("data-sym", plain);
-    try {
-      window.katex.render(tex, span, { throwOnError: true, strict: "ignore", output: "htmlAndMathml" });
-    } catch (e) {
-      return null;
-    }
+    if (!holdTex(span, tex, plain)) return null;
     var k = span.firstChild;
     if (k && k.setAttribute) k.setAttribute("aria-hidden", "true");
     var sr = document.createElement("span");
@@ -440,7 +498,8 @@
     return span;
   }
 
-  function findRuns(s) {
+  // numOk: ô số của bảng (td chỉ chứa một số) cũng viết bằng KaTeX, để cả bảng dùng một kiểu chữ số (rà soát độc lập 24/12, B4)
+  function findRuns(s, numOk) {
     var runs = [];
     var i = 0;
     while (i < s.length) {
@@ -454,7 +513,9 @@
       }
       var parts = [];
       refine(toks, parts, s);
-      parts.forEach(function (p) { if (qualifies(p, s)) runs.push(p); });
+      parts.forEach(function (p) {
+        if (qualifies(p, s) || (numOk && p.filter(function (k) { return k.t !== "ws"; }).every(function (k) { return k.t === "num" || k.t === "op"; }))) runs.push(p);
+      });
       i = toks[toks.length - 1].e;
     }
     return runs;
@@ -466,7 +527,7 @@
     if (!hasText) return;
     var f = flatten(box);
     var s = f.str, map = f.map;
-    var runs = findRuns(s);
+    var runs = findRuns(s, box.tagName === "TD" && /^\s*[−+\-]?\s*\d[\d.,\s]*$/.test(s));
     // Phần in đậm: cụm phải chứa trọn khối in đậm
     runs = runs.map(function (p) {
       var a = p[0].s, b = p[p.length - 1].e;
@@ -490,7 +551,8 @@
       var span = makeRun(tex, plain.replace(/\s+/g, " "));
       if (!span) continue;
       // Dòng kết luận in đậm cả dòng (σmax = … > [σ] = …): công thức cũng đậm
-      if (runs.length === 1 && !/\S/.test(s.slice(0, a) + s.slice(b)) && parseInt(window.getComputedStyle(box).fontWeight, 10) >= 600 && !/^(H[1-6]|LABEL|LEGEND|TH|DT)$/.test(box.tagName)) span.classList.add("is-bold");
+      // Sửa 24/12 (việc 4): đọc độ đậm sau khi sửa xong cả khối (boldLater), không đọc xen giữa các lần sửa DOM
+      if (runs.length === 1 && !/\S/.test(s.slice(0, a) + s.slice(b)) && !/^(H[1-6]|LABEL|LEGEND|TH|DT)$/.test(box.tagName)) boldLater.push([span, box]);
       var range = document.createRange();
       var A = map[a], B = map[b - 1];
       if (A.group) range.setStartBefore(A.group); else if (A.atom || A.whole) range.setStartBefore(A.node); else range.setStart(A.node, A.off);
@@ -513,13 +575,17 @@
     });
     var n;
     while ((n = w.nextNode())) list.push(n);
-    list.forEach(function (b) { if (b.isConnected) mergeIn(b); });
+    list.forEach(function (b) { if (b.isConnected) mergeIn(b); b.__kh = 1; });
   }
 
   window.KyHieu = {
     // Chuỗi có cụm công thức không (dùng cho ô chọn)
     hasMath: function (str) { return findRuns(String(str).replace(new RegExp("[" + GREEK_CHARS + "]", "g"), ATOM)).length > 0; },
-    convert: function (el) { convert(el); }
+    convert: function (el) { convert(el); paintVisible(el); },
+    // phần vừa hiện ra (tab, bài vừa chọn): vẽ công thức bên trong ngay
+    wake: function (el) { paintVisible(el); },
+    // vẽ hết các ô chờ (kiểm thử, in trang)
+    paintAll: function () { Array.prototype.forEach.call(document.querySelectorAll(".kh-wait"), paintOne); }
   };
 
   // Chữ đọc được của một phần tử (thay KaTeX bằng chữ gốc) — dùng khi cần lấy tên, tiêu đề
@@ -530,41 +596,60 @@
     return c.textContent;
   };
 
+  var boldLater = [];
   function convert(root) {
     if (!root || skipped(root)) return;
     convertText(root);
     convertSubs(root);
     mergeRuns(root);
+    if (boldLater.length) {
+      var list = boldLater; boldLater = [];
+      var w = list.map(function (x) { return x[1].isConnected ? parseInt(window.getComputedStyle(x[1]).fontWeight, 10) : 0; });
+      list.forEach(function (x, i) { if (w[i] >= 600) x[0].classList.add("is-bold"); });
+    }
   }
 
   convert(document.body);
+  paintVisible();
+  // in trang: vẽ hết công thức còn chờ (phần nằm dưới chưa cuộn tới)
+  window.addEventListener("beforeprint", function () { window.KyHieu.paintAll(); });
 
   if (typeof MutationObserver !== "undefined") {
-    var pending = [];
+    var pending = [], reveal = [];
     var scheduled = false;
     var flush = function () {
       scheduled = false;
       var list = pending;
       pending = [];
       list.forEach(function (node) { if (node.isConnected) convert(node.nodeType === 3 ? node.parentNode : node); });
+      reveal.forEach(function (el) { if (el.isConnected) paintVisible(el); });
+      reveal = [];
+      paintVisible();
       // Bỏ các thay đổi do chính bước đổi ký hiệu vừa làm (tách chữ, chèn khối KaTeX), không xử lý lại
       if (obs) obs.takeRecords();
     };
     var obs = new MutationObserver(function (records) {
       records.forEach(function (r) {
+        // phần ẩn vừa hiện ra (bỏ hidden, mở details): vẽ công thức bên trong trước khi trình duyệt vẽ trang
+        if (r.type === "attributes") {
+          if ((r.attributeName === "hidden" && !r.target.hidden) || (r.attributeName === "open" && r.target.open)) reveal.push(r.target);
+          return;
+        }
         Array.prototype.forEach.call(r.addedNodes, function (node) {
           if (node.nodeType === 1 && node.classList && node.classList.contains("sym")) return;
+          // khối đã dựng công thức rồi chỉ được dời chỗ (công cụ chuyển giữa tab Học và Làm bài): không quét lại
+          if (node.nodeType === 1 && node.__kh) return;
           if (node.nodeType !== 1 && node.nodeType !== 3) return;
           if (skipped(node)) return;
           pending.push(node);
         });
         if (r.type === "characterData" && !skipped(r.target)) pending.push(r.target);
       });
-      if (pending.length && !scheduled) {
+      if ((pending.length || reveal.length) && !scheduled) {
         scheduled = true;
         (window.queueMicrotask || function (f) { Promise.resolve().then(f); })(flush);
       }
     });
-    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden", "open"] });
   }
 })();

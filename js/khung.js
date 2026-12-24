@@ -111,6 +111,8 @@
       if (panel) panel.hidden = !on;
       if (on && focus) t.focus();
     });
+    // Sửa 24/12 (việc 4): công thức trong tab vẽ ngay khi tab hiện ra (xem ky-hieu.js, phần "vẽ khi hiện ra")
+    if (window.KyHieu && window.KyHieu.wake) window.KyHieu.wake($("tab-" + name));
     var slot = $("slot-" + name), tl = tool();
     if (slot && tl && tl.parentNode !== slot) slot.appendChild(tl);
     if (name === "hoc") startHoc();
@@ -533,6 +535,7 @@
       }
       pathMsg(nav, g && g[0] > reachedG ? "Em bắt đầu từ bước 1 (phần " + steps[0][0] + "), làm xong từng bước rồi mới tới phần " + steps[i][0] + "." : "");
       picked = i;
+      var badMsg = null;
       ensureDrawn();
       steps[i][1].forEach(function (id) {
         if (id === "@ex") {
@@ -550,11 +553,22 @@
         // Ô dữ kiện còn trống (Uốn: tiết diện, [σ]): đưa em tới ô đó để nhập theo đề, không bấm tính khi chưa có số
         if (/-(go|guide)$/.test(id)) {
           var empty = Array.prototype.filter.call(tool().querySelectorAll("#" + P + "-panel input"), function (x) { return x.offsetParent && !x.value.trim(); })[0];
-          if (empty && /ben|size/.test(id)) { stop = true; empty.focus({ preventScroll: true }); return; }
+          if (empty && /ben|size/.test(id)) {
+            stop = true; badMsg = empty; empty.focus({ preventScroll: true });
+            // Sửa 24/12: nói rõ vì sao dừng, ngay dưới ô còn trống
+            var fe = $(empty.id + "-err") || (empty.closest(".field") || empty.parentNode).querySelector(".field-error");
+            if (fe && !fe.textContent.trim()) fe.textContent = "Ô này còn trống: em nhập số theo đề rồi bấm lại.";
+            return;
+          }
         }
         // nút chế độ đang bật thì không bấm lại (bấm lại sẽ dựng lại từ đầu)
         if (b.hasAttribute("aria-pressed") && b.getAttribute("aria-pressed") === "true") return;
         b.click();
+        // Sửa 24/12: bước tính vừa báo lỗi (D = 0, ô trống…) thì dừng ở đó và đưa em tới lời báo, không bấm tiếp trong im lặng
+        if (/-go$/.test(id)) {
+          var bm = $(id.replace(/-go$/, "-msg"));
+          if (bm && bm.offsetParent && /is-error/.test(bm.className) && bm.textContent.trim()) { stop = true; badMsg = bm; }
+        }
       });
       Array.prototype.forEach.call(nav.querySelectorAll(".hoc-path-btn"), function (b, j) {
         if (j === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
@@ -562,7 +576,14 @@
       var pn = $(P + "-panel");
       var g = pn ? pn.querySelectorAll(".guide-block") : [];
       var tgt = g.length ? g[g.length - 1] : pn;
-      if (i > 0 && tgt && tgt.scrollIntoView) tgt.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (badMsg && /-msg$/.test(badMsg.id || "")) {
+        // Sửa 24/12 (việc 1): nút tính trước đó không ra kết quả → dừng chuỗi, nhắn, đưa con trỏ tới ô báo đỏ
+        pathMsg(nav, "Hãy bấm Tính ứng suất trước (xem lại các ô báo đỏ).");
+        var badIn = tool().querySelector("#" + P + "-panel input[aria-invalid=true]");
+        if (badIn) { badIn.focus({ preventScroll: true }); badIn.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        else if (badMsg.scrollIntoView) badMsg.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (badMsg && badMsg.scrollIntoView) badMsg.scrollIntoView({ behavior: "smooth", block: "center" });
+      else if (i > 0 && tgt && tgt.scrollIntoView) tgt.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     nav.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest(".hoc-path-btn") : null;
@@ -687,7 +708,10 @@
         }).join("") + "</select>";
       list.insertBefore(wrap, cards[0]);
       var sel = wrap.querySelector("select");
-      function pick(k) { cards.forEach(function (c, i) { c.hidden = i !== k; }); }
+      function pick(k) {
+        cards.forEach(function (c, i) { c.hidden = i !== k; });
+        if (window.KyHieu && window.KyHieu.wake) window.KyHieu.wake(cards[k]);   // công thức của bài vẽ khi em chọn tới
+      }
       sel.addEventListener("change", function () { pick(Number(sel.value)); });
       pick(0);
     });

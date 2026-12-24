@@ -18,6 +18,8 @@
     var exp = 0;
     var m = s.match(/^([+-]?[\d.,]+)\s*(?:[eE]|[·*×x.]\s*10\s*\^?)\s*([+-]?\d{1,3})$/);
     if (m && /\d/.test(m[1])) { s = m[1]; exp = Number(m[2]); }
+    // Sửa 24/12: em ghi kèm đơn vị (12 kN, 3,5cm) thì nói đúng lỗi, không báo "khoảng trắng"
+    if (/^[+-]?[\d.,]*\d[\d.,]*\s*[a-zA-Zµ°%\u00b2\u00b3/·]/.test(s)) return { err: "Chỉ nhập số, không ghi đơn vị (đơn vị đã ghi sẵn ở đề và bên cạnh ô)." };
     if (/\s/.test(s)) return { err: "Số không được có khoảng trắng ở giữa (ví dụ: 10, không viết 1 0)." };
     if ((s.match(/,/g) || []).length + (s.match(/\./g) || []).length > 1) return { err: "Chỉ dùng một dấu phẩy thập phân (ví dụ: −0,0048)." };
     s = s.replace(",", ".");
@@ -223,7 +225,8 @@
   }
 
   function fmtIn(v) {
-    var s = String(Math.round(v * 1e6) / 1e6).replace(".", ",");
+    var a = Math.round(Math.abs(v) * 1e6) / 1e6;   // làm tròn đối xứng (B2)
+    var s = String(v < 0 && a ? -a : a).replace(".", ",");
     return s.charAt(0) === "-" ? "−" + s.slice(1) : s;
   }
 

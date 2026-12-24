@@ -20,6 +20,8 @@
     } catch (e) {
       return;
     }
+    // Rà soát độc lập 24/12 (C4): giữ chữ gốc đọc được (tiếng Việt, ký hiệu thường) để chữ cho trình đọc màn hình không thành mã LaTeX
+    if (!el.hasAttribute("data-doc")) el.setAttribute("data-doc", el.textContent.replace(/\s+/g, " ").trim());
     el.textContent = "";
     el.appendChild(holder.firstChild || holder);
     el.classList.add("tex-ready");

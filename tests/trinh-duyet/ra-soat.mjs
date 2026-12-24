@@ -43,7 +43,9 @@ const VERBOSE = args.includes("--tien-do");
 const say = (m) => { if (VERBOSE) console.error("· " + m); };
 
 async function open(url, W, H) {
-  const ctx = await b.newContext({ viewport: { width: W, height: H || 844 } });
+  // Rà soát độc lập 24/12 (A1): màn ≤ 430 px giả lập điện thoại thật (isMobile: trình duyệt tự nới innerWidth khi trang tràn)
+  const ctx = await b.newContext(W <= 430 ? { viewport: { width: W, height: H || 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: W, height: H || 844 } });
+  ctx._W = W;
   const p = await ctx.newPage();
   p.setDefaultTimeout(8000);
   const errs = [];
@@ -55,8 +57,8 @@ async function open(url, W, H) {
 }
 
 /* ---------- Kiểm tra trong trang (chạy trong trình duyệt) ---------- */
-const AUDIT = () => {
-  const iw = document.documentElement.clientWidth;
+// iw: bề rộng màn đã đặt (không đọc innerWidth/clientWidth của trang: trên điện thoại hai số này nới theo trang tràn)
+const AUDIT = (iw) => {
   const shown = (e) => { const r = e.getBoundingClientRect(); if (!r.width || !r.height) return false; const s = getComputedStyle(e); return s.visibility !== "hidden" && s.opacity !== "0"; };
   // Chữ nhìn thấy: bỏ phần MathML ẩn của KaTeX, chữ chỉ cho trình đọc màn hình, phần bị ẩn
   const texts = [];
@@ -192,7 +194,7 @@ const TABLIM = { "": 2.5, "#lam-bai": 3, "#tra-cuu": 4 };
 for (const W of [320, 390, 1280]) {
   for (const [pg, t] of VIEWS) {
     const { p, ctx, errs } = await open(`${BASE}/${pg}.html${t}`, W);
-    const a = await p.evaluate(AUDIT);
+    const a = await p.evaluate(AUDIT, W);
     const lab = `${pg}${t} @${W}`;
     rec("a", errs.length === 0, `${lab}: lỗi JS ${errs.slice(0, 2).join("; ")}`);
     rec("a", a.ovf <= 0, `${lab}: tràn ngang ${a.ovf}px`);
@@ -363,7 +365,7 @@ for (const pg of CHAP) {
       rec("f", need ? has === 1 : has === 0, `${title}: khác dấu ${need ? "có" : "không"}, câu "Hai kết quả là một" xuất hiện ${has} lần`);
     }
   }
-  const a = await p.evaluate(AUDIT);
+  const a = await p.evaluate(AUDIT, p.context()._W);
   rec("e", a.num.length === 0, `${pg} Làm bài (đã mở lời giải): số sai quy tắc ${a.num.slice(0, 4).join(" | ")}`);
   rec("a", a.bad.length === 0, `${pg} Làm bài (đã mở lời giải): chữ lạ ${a.bad.slice(0, 3).join(" | ")}`);
   rec("c", errs.length === 0, `${pg} Làm bài: lỗi JS ${errs.slice(0, 2).join("; ")}`);
@@ -410,7 +412,7 @@ const SIZES = [[320, 568], [360, 800], [390, 844], [430, 932], [599, 900], [600,
 for (const [W, H] of SIZES) {
   for (const pg of ["index", ...CHAP]) for (const t of pg === "index" ? [""] : ["", "#lam-bai"]) {
     const { p, ctx, errs } = await open(`${BASE}/${pg}.html${t}`, W, H);
-    const ovf = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const ovf = await p.evaluate((W) => document.documentElement.scrollWidth - W, W);
     rec("VII", ovf <= 0 && errs.length === 0, `${pg}${t} @${W}×${H}: tràn ${ovf}px, lỗi ${errs.slice(0, 1).join("")}`);
     await ctx.close();
   }
@@ -431,7 +433,7 @@ for (const pg of CHAP) {
   if (await pres.count()) {
     await pres.click(); await sleep(p, 300);
     const c2 = await cnt();
-    const ovf = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const ovf = await p.evaluate(() => document.documentElement.scrollWidth - 1366);
     rec("VII", c1 === c2 && ovf <= 0, `${pg}: trình chiếu 1366×768 đổi bước ${c1} → ${c2} hoặc tràn ${ovf}px`);
     await pres.click(); await sleep(p, 200);
   } else rec("VII", false, `${pg}: không tìm thấy nút Trình chiếu`);

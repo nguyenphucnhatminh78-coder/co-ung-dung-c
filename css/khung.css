@@ -64,9 +64,9 @@
 
 .chap-head h1 {
   margin: 0;
-  color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
+  color: #163b70; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
   font-weight: 700;
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .chap-head h1 { color: #163b70; } } /* dự phòng */
 
 .chap-q {
   margin: 4px 0 0;
@@ -149,10 +149,10 @@
   margin: 0 0 12px;
   padding: 8px 12px;
   border-left: 3px solid var(--c-primary);
-  background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
+  background: #f4f6fd; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
   font-weight: 600;
   line-height: 1.5;
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .step-rule { background: #f4f6fd; } } /* dự phòng */
 
 .step-detail {
   margin-top: 12px;
@@ -684,10 +684,10 @@
 }
 
 .home-card-name {
-  color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
+  color: #163b70; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
   font-size: var(--fs-lg);
   font-weight: 700;
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .home-card-name { color: #163b70; } } /* dự phòng */
 
 .home-card-q {
   font-size: var(--fs-md);
@@ -1162,10 +1162,10 @@ table.is-cards tfoot th {
   padding: 12px 16px;
   border-left: 4px solid var(--c-primary);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface));
+  background: #f1f4fd; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface));
   font-size: var(--fs-md);
   line-height: 1.6;
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .khung .sol-main { background: #f1f4fd; } } /* dự phòng */
 .khung .sol-steps { display: grid; gap: 8px; margin-top: 8px; }
 .khung .sol-step {
   border: 1px solid var(--border);
@@ -1227,9 +1227,9 @@ table.is-cards tfoot th {
   padding: 8px 12px;
   border-left: 3px solid var(--c-primary);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface));
+  background: #f1f4fd; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface));
   font-size: var(--fs-sm);
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .khung .lt-hints li { background: #f1f4fd; } } /* dự phòng */
 .khung .lt-hint-lv { font-weight: 700; color: var(--c-primary); }
 .khung .lt-hint-btn { min-height: 44px; }
 
@@ -1267,17 +1267,17 @@ table.is-cards tfoot th {
   font-weight: 600;
   cursor: pointer;
 }
-.hoc-path-btn[aria-current="step"] { border-color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface)); color: var(--c-primary); }
+.hoc-path-btn[aria-current="step"] { border-color: var(--c-primary); background: #edf1fc; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface)); color: var(--c-primary); } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hoc-path-btn[aria-current="step"] { background: #edf1fc; } } /* dự phòng */
 .hoc-path-no {
   display: inline-grid;
   place-items: center;
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--c-primary) 12%, var(--c-surface));
+  background: #e4eafa; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 12%, var(--c-surface));
   color: var(--c-primary);
   font-size: var(--fs-sm);
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .hoc-path-no { background: #e4eafa; } } /* dự phòng */
 .hoc-path-btn[aria-current="step"] .hoc-path-no { background: var(--c-primary); color: var(--c-surface); }
 .hoc-path-note { margin: 8px 0 0; font-size: var(--fs-sm); color: var(--muted); }
 
@@ -1294,7 +1294,7 @@ table.is-cards tfoot th {
 .on-cb-fig { width: 120px; height: 64px; color: var(--ink); }
 .on-cb-fig .cb-f { stroke: var(--c-load); stroke-width: 2; color: var(--c-load); }
 .on-cb-fig .cb-r { stroke: var(--c-react); stroke-width: 2; color: var(--c-react); }
-.on-cb-fig .cb-beam, .on-cb-fig .cb-box { fill: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface)); stroke: var(--ink); stroke-width: 1.2; }
+.on-cb-fig .cb-beam, .on-cb-fig .cb-box { fill: #edf1fc; /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface)); stroke: var(--ink); stroke-width: 1.2; } @supports not (color: color-mix(in srgb, red 50%, blue)) { .on-cb-fig .cb-beam, .on-cb-fig .cb-box { fill: #edf1fc; } } /* dự phòng */
 .on-cb-fig .cb-sup { fill: none; stroke: var(--ink); stroke-width: 1.2; }
 .on-cb-fig .cb-ground, .on-cb-fig .cb-wrench { stroke: var(--ink); stroke-width: 2; }
 .on-cb-fig .cb-axis, .on-cb-fig .cb-dim { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
@@ -1304,7 +1304,7 @@ table.is-cards tfoot th {
 .on-cb-fig .cb-t { font: italic 14px "KaTeX_Math", serif; fill: var(--ink); }
 .on-cb-fig .cb-small { font: 14px var(--font-sans, sans-serif); }
 .on-cb-fig .cb-tr { fill: var(--c-react); }
-.on-cb-q { padding: 8px 12px; border-left: 3px solid var(--c-primary); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface)); }
+.on-cb-q { padding: 8px 12px; border-left: 3px solid var(--c-primary); border-radius: var(--radius-sm); background: #f4f6fd; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface)); } @supports not (color: color-mix(in srgb, red 50%, blue)) { .on-cb-q { background: #f4f6fd; } } /* dự phòng */
 .on-cb-ans > summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--c-primary); font-weight: 600; cursor: pointer; }
 @media (max-width: 480px) {
   .on-cb-body { grid-template-columns: 1fr; }
@@ -1325,11 +1325,11 @@ table.is-cards tfoot th {
 .reveal-ask {
   margin: 8px 0 16px;
   padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--c-warn) 45%, var(--c-surface));
+  border: 1px solid #edb78c; /* màu thường trước color-mix */ border: 1px solid color-mix(in srgb, var(--c-warn) 45%, var(--c-surface));
   border-left: 4px solid var(--c-warn);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--c-warn) 7%, var(--c-surface));
-}
+  background: #fcf4ed; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-warn) 7%, var(--c-surface));
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .reveal-ask { border: 1px solid #edb78c; background: #fcf4ed; } } /* dự phòng */
 
 .reveal-ask-t {
   margin: 0 0 4px;
@@ -1356,8 +1356,8 @@ table.is-cards tfoot th {
 /* D6 (rà soát lần 5, ưu tiên 2): hai công thức khác kết luận. Nền hổ phách, không có dấu tích xanh chung */
 .strength-result.warn-card {
   border-color: var(--c-warn);
-  background: color-mix(in srgb, var(--c-warn) 8%, var(--c-surface));
-}
+  background: #fcf2eb; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-warn) 8%, var(--c-surface));
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .strength-result.warn-card { background: #fcf2eb; } } /* dự phòng */
 
 .warn-card .tau-check-head {
   display: flex;
@@ -1368,10 +1368,10 @@ table.is-cards tfoot th {
 
 .warn-card .strength-verdict {
   margin: 0;
-  color: color-mix(in srgb, var(--c-warn) 55%, var(--c-ink));
+  color: #824416; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-warn) 55%, var(--c-ink));
   font-size: var(--fs-lg);
   font-weight: 700;
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .warn-card .strength-verdict { color: #824416; } } /* dự phòng */
 
 .warn-card .warn-icon {
   background: var(--c-warn);
@@ -1432,9 +1432,9 @@ table.is-cards tfoot th {
 
 .warn-design {
   padding-top: 8px;
-  border-top: 1px solid color-mix(in srgb, var(--c-warn) 30%, var(--c-surface));
+  border-top: 1px solid #f3cfb3; /* màu thường trước color-mix */ border-top: 1px solid color-mix(in srgb, var(--c-warn) 30%, var(--c-surface));
   color: var(--muted);
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .warn-design { border-top: 1px solid #f3cfb3; } } /* dự phòng */
 
 /* D6: hình hướng nhìn khi xét dấu Mz (Tra cứu Xoắn, Bảng dấu) */
 .eye-wrap {
@@ -1501,9 +1501,9 @@ html:has(main.khung) {
 /* D6 (rà soát lần 5, trang 6): câu chuyển từ tải giữa nhịp ở trang chủ sang bài Tĩnh học đặt lực lệch tâm */
 .hero2-next {
   margin: 0;
-  color: color-mix(in srgb, var(--c-surface) 88%, transparent);
+  color: rgba(255, 255, 255, 0.88); /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-surface) 88%, transparent);
   font-size: var(--fs-md);
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .hero2-next { color: rgba(255, 255, 255, 0.88); } } /* dự phòng */
 
 .hero2-next a {
   color: var(--c-surface);
@@ -1530,7 +1530,7 @@ html:has(main.khung) {
 
 /* Rà soát 23/12 (việc 1): phần lộ trình chưa tới mờ đi; bấm thì có dòng báo bên dưới */
 .hoc-path-btn.is-locked { opacity: 0.55; }
-.hoc-path-msg { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid var(--c-primary); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface)); font-size: var(--fs-sm); color: var(--ink); }
+.hoc-path-msg { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid var(--c-primary); border-radius: var(--radius-sm); background: #f1f4fd; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface)); font-size: var(--fs-sm); color: var(--ink); } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hoc-path-msg { background: #f1f4fd; } } /* dự phòng */
 .hoc-path-msg[hidden] { display: none; }
 
 /* Rà soát 23/12 (việc 1): Xoắn, hình "Hướng dẫn vẽ biểu đồ M_z" nằm gọn trong thẻ trên điện thoại (không tràn ra hai mép thẻ) */
@@ -1596,3 +1596,33 @@ html:has(main.khung) {
   list-style: none;
   color: var(--c-muted);
 }
+
+/* Rà soát độc lập 24/12 (A1): phương trình dài trong lời giải Tĩnh học tự xuống dòng tại dấu +, −, =, ⇔ (KaTeX ngắt giữa các khối sau
+   phép toán và quan hệ); không ngắt được thì cuộn ngang riêng trong dòng phương trình. Trang không bao giờ rộng hơn màn hình. */
+.solution > *,
+.solution-block,
+.solve-steps > * { min-width: 0; }
+.solution .eq-num { white-space: normal; }
+.solution .math-run .katex,
+.solution .katex { white-space: normal; }
+.solution .equations li { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+
+/* Rà soát độc lập 24/12 (A3): trị số trên biểu đồ và nhãn được dời có nền trắng mờ sau chữ, đường dẫn, đường gạch không đi qua chữ */
+.uon-svg text.uon-val,
+.uon-svg text.tz-moved,
+.beam-svg text.tz-moved,
+.beam-svg text.tz-halo {
+  paint-order: stroke;
+  stroke: var(--c-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  stroke-opacity: 0.85;
+}
+
+/* Rà soát độc lập 24/12 (B7): hình Kéo – nén #nz-svg trên điện thoại hẹp: chữ không nhỏ hơn 11 px.
+ * Không thu hình nhỏ hơn mức chữ còn 11 px (js/keo-nen.js đặt min-width theo bề rộng viewBox); khung hẹp hơn thì cuộn ngang trong khung hình.
+ * Chữ Việt trong nhãn (tspan.tz-v) giữ đủ cỡ chữ của nhãn như lúc đo chỗ (không thu 0,86). */
+@media (max-width: 600px) {
+  .khung .builder-figure:has(> #nz-svg) { overflow-x: auto; }
+}
+#nz-svg.is-narrow tspan.tz-v { font-size: 1em; }

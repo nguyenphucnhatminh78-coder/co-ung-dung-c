@@ -30,8 +30,10 @@
     return Math.abs(r) <= 1e-6 ? 0 : r;
   }
 
+  // Làm tròn đối xứng: làm tròn trị tuyệt đối rồi gắn dấu, để x và −x in ra cùng chữ số (rà soát độc lập 24/12, B2)
+  function rAbs(x, k) { var a = Math.round(Math.abs(x) * k) / k; return x < 0 ? -a : a; }
   function fmt(x) {
-    var r = Math.round(clean(x) * 1000) / 1000;
+    var r = rAbs(clean(x), 1000);
     if (r === 0) r = 0;
     return String(r).replace(".", ",").replace("-", "−");
   }
@@ -357,14 +359,20 @@
   function numTerm(v) { return v < 0 ? "(" + fmt(v) + ")" : fmt(v); }
   function checkEq(title, items) {
     var sym = items.map(function (t, k) { return (k === 0 ? (t.sg > 0 ? "" : "− ") : (t.sg > 0 ? " + " : " − ")) + t.sym; }).join("");
-    var num = items.map(function (t, k) { return (k === 0 ? (t.sg > 0 ? "" : "− ") : (t.sg > 0 ? " + " : " − ")) + t.num; }).join("");
+    // C2 (rà soát độc lập 24/12): phản lực bằng 0 thì bỏ số hạng đó ở dòng thay số và ghi rõ lý do
+    var zero = items.filter(function (t) { return t.zn && Math.abs(t.val) < 1e-12; });
+    var live = items.filter(function (t) { return zero.indexOf(t) < 0; });
+    var num = live.map(function (t, k) { return (k === 0 ? (t.sg > 0 ? "" : "− ") : (t.sg > 0 ? " + " : " − ")) + t.num; }).join("") || "0";
+    var zNote = zero.length ? " (" + zero.map(function (t) { return t.zn; }).join(", ") + " = 0 nên " + (zero.length > 1 ? "các số hạng này bằng 0" : "số hạng này bằng 0") + ")" : "";
     var exact = items.reduce(function (a, t) { return a + t.sg * t.val; }, 0);
     var shown = items.reduce(function (a, t) { return a + t.sg * t.shownVal; }, 0);
     var ok = Math.abs(exact) < 1e-6;
-    var tail = !ok ? " = " + fmt(exact) + " ✘" : Math.abs(shown) < 1e-9 ? " = 0 ✔" : " ≈ 0 ✔ (khác 0 một chút do làm tròn các phản lực)";
-    return "<p class=\"" + (ok ? "check-ok" : "check-bad") + "\">Kiểm tra " + title + ": " + sym + " = " + num + tail + "</p>";
+    // C1 (rà soát độc lập 24/12): số thay vào đã làm tròn thì ghi "≈ 0 ✔" (dù tổng các số đã làm tròn ra đúng 0)
+    var roundedIn = items.some(function (t) { return Math.abs(t.shownVal - t.val) > 1e-9; });
+    var tail = !ok ? " = " + fmt(exact) + " ✘" : Math.abs(shown) < 1e-9 ? (roundedIn ? " ≈ 0 ✔" : " = 0 ✔") : " ≈ 0 ✔ (khác 0 một chút do làm tròn các phản lực)";
+    return "<p class=\"" + (ok ? "check-ok" : "check-bad") + "\">Kiểm tra " + title + ": " + sym + " = " + num + tail + zNote + "</p>";
   }
-  function rnd(v) { return Math.round(clean(v) * 1000) / 1000; }
+  function rnd(v) { return rAbs(clean(v), 1000); }
 
   function checkStep(r) {
     var model = r.model, s = model.support, rc = r.reactions, items = [];
@@ -378,16 +386,16 @@
         if (ld.kind === "P") items.push({ sym: nm, num: fmt(ld.val), sg: up, val: ld.val, shownVal: rnd(ld.val) });
         if (ld.kind === "q") { var len = ld.x2 - ld.x; items.push({ sym: nm + "·" + fmt(len), num: fmt(ld.val) + "·" + fmt(len), sg: up, val: ld.val * len, shownVal: rnd(ld.val) * rnd(len) }); }
       });
-      [rc[1], rc[2]].forEach(function (c) { items.push({ sym: c.name, num: numTerm(c.value), sg: 1, val: c.value, shownVal: rnd(c.value) }); });
+      [rc[1], rc[2]].forEach(function (c) { items.push({ sym: c.name, num: numTerm(c.value), sg: 1, val: c.value, shownVal: rnd(c.value), zn: c.name }); });
       return checkEq("ΣY = 0", items);
     }
     // Ngàm: Σm tại đầu kia của dầm = 0 (chưa dùng khi giải)
     var xf = s.type === "ngam-trai" ? 0 : r.L, po = s.type === "ngam-trai" ? r.L : 0, pn = nameAt(r.points, po);
-    function forceAt(sym, symF, valF, up, x) {
+    function forceAt(sym, symF, valF, up, x, zn) {
       var arm = x - po;
       if (near(arm, 0)) return;
       var sg = up * arm > 0 ? 1 : -1, a = Math.abs(arm);
-      items.push({ sym: sym + "·" + fmt(a), num: symF + "·" + fmt(a), sg: sg, val: valF * a, shownVal: rnd(valF) * rnd(a) });
+      items.push({ sym: sym + "·" + fmt(a), num: symF + "·" + fmt(a), sg: sg, val: valF * a, shownVal: rnd(valF) * rnd(a), zn: zn });
     }
     load(function (ld, nm) {
       var up = ld.dir === "up" ? 1 : -1;
@@ -395,8 +403,8 @@
       else if (ld.kind === "m") items.push({ sym: nm, num: fmt(ld.val), sg: ld.dir === "ccw" ? 1 : -1, val: ld.val, shownVal: rnd(ld.val) });
       else { var len = ld.x2 - ld.x; forceAt(nm + "·" + fmt(len), fmt(ld.val) + "·" + fmt(len), ld.val * len, up, (ld.x + ld.x2) / 2); }
     });
-    forceAt(rc[1].name, numTerm(rc[1].value), rc[1].value, 1, xf);
-    items.push({ sym: rc[2].name, num: numTerm(rc[2].value), sg: 1, val: rc[2].value, shownVal: rnd(rc[2].value) });
+    forceAt(rc[1].name, numTerm(rc[1].value), rc[1].value, 1, xf, rc[1].name);
+    items.push({ sym: rc[2].name, num: numTerm(rc[2].value), sg: 1, val: rc[2].value, shownVal: rnd(rc[2].value), zn: rc[2].name });
     return checkEq("Σm<sub>" + pn + "</sub> = 0 (mômen lấy tại đầu " + pn + ")", items);
   }
 
@@ -529,8 +537,10 @@ function buildGuide(r) {
       var sg = segs[i];
       if (sg) {
         var area = sg.M1 - sg.M0;
-        mList.push("<li>Đoạn " + sg.name + ": " + shapeM(sg) + "; diện tích " + QY + " = " +
-          (sg.q === 0 ? fmtS(sg.Q0) + " · " + fmt(sg.len) : "(" + fmt(sg.Q0) + " + " + fmt(sg.Q1) + ")/2 · " + fmt(sg.len)) + " = " + fmtS(area) +
+        // C2 (rà soát độc lập 24/12): đoạn có Q_y = 0 thì không viết số hạng nhân 0
+        var zeroQ = sg.q === 0 && Math.abs(sg.Q0) < 1e-9;
+        mList.push("<li>Đoạn " + sg.name + ": " + shapeM(sg) + "; diện tích " + QY + (zeroQ ? " bằng 0 (" + QY + " = 0 trên đoạn này)" : " = " +
+          (sg.q === 0 ? fmtS(sg.Q0) + " · " + fmt(sg.len) : "(" + fmt(sg.Q0) + " + " + fmt(sg.Q1) + ")/2 · " + fmt(sg.len)) + " = " + fmtS(area)) +
           " ⇒ " + MX + " " + fmt(sg.M0) + " → <strong>" + fmt(sg.M1) + "</strong> kN·m.</li>");
       }
     });
@@ -694,7 +704,7 @@ function buildGuide(r) {
       "<div class=\"tau-check-head\"><span class=\"tau-check-icon\" aria-hidden=\"true\">" + (c.ok ? "✔" : "✘") + "</span>" +
       "<p class=\"strength-verdict tau-verdict\">" + bendVerdict(c) + "</p></div>" +
       "<p class=\"strength-line\">Mặt cắt nguy hiểm: <strong>" + (c.where || "—") + "</strong>, |" + MX + "|<sub>max</sub> = " + fmt(c.M) + " kN·m = " + fmt(c.Mcm) + " kN·cm</p>" +
-      "<p class=\"strength-line\">" + (c.sPi !== undefined ? wName(c, false) : "W<sub>x</sub>") + " = " + fmt(c.geo.W) + " cm³ → σ<sub>max</sub> = <strong>" + c.sText + "</strong> kN/cm² · [σ] = <strong>" + c.aText + "</strong> kN/cm²</p>" +
+      "<p class=\"strength-line\">" + (c.sPi !== undefined ? wName(c, false) : "W<sub>x</sub>") + " = " + fmt(c.geo.W) + " cm³ → σ<sub>max</sub> = <strong>" + c.sText + "</strong> kN/cm²; [σ] = <strong>" + c.aText + "</strong> kN/cm²</p>" +
       "<p class=\"strength-compare\">σ<sub>max</sub> = " + c.sText + " " + c.sign + " [σ] = " + c.aText + "</p>" + zeroNote +
       (c.sPi !== undefined && !c.differs ? "<p class=\"field-note\">Đối chiếu công thức chính xác " + wName(c, true) + ": σ<sub>max</sub> = " + fmtD(c.sPi, 3) + " kN/cm², cùng kết luận.</p>" : "") +
       "<div class=\"tau-meter\" aria-hidden=\"true\"><div class=\"tau-meter-row\"><span class=\"tau-meter-name\">σ<sub>max</sub></span><span class=\"tau-meter-track\">" +
@@ -739,7 +749,7 @@ function buildGuide(r) {
    * Chỉ đổi cách hiển thị: công thức, hệ số, đáp số và cách chấm D/h tính được không đổi. */
   var STEP = 0.1;
   function upStep(x) { return Math.ceil(x / STEP - 1e-6) * STEP; }
-  function r3(x) { return Math.round(x * 1000) / 1000; }
+  function r3(x) { return rAbs(x, 1000); }
   // W của kích thước chọn theo giáo trình (và theo π để tham khảo)
   function wOf(o, v) {
     if (o.kind === "circle") return { W: 0.1 * v * v * v, Wpi: Math.PI * v * v * v / 32 };
@@ -782,7 +792,7 @@ function buildGuide(r) {
     }
     var p = o.pick, allow = o.Mcm / o.Wmin, ring = o.kind === "ring", rect = o.kind === "rect";
     var pk = rect ? "h = " + fmt(p.h) + " cm, b = h/" + fmt(o.k) + " ≈ " + fmt(p.b) + " cm"
-      : "D = " + fmt(p.D) + " cm" + (ring ? ", d = " + fmt(o.eta) + "·D" + (Math.abs(Math.round(p.d * 1000) / 1000 - p.d) > 1e-9 ? " ≈ " : " = ") + fmt(p.d) + " cm" : "");
+      : "D = " + fmt(p.D) + " cm" + (ring ? ", d = " + fmt(o.eta) + "·D" + (Math.abs(rAbs(p.d, 1000) - p.d) > 1e-9 ? " ≈ " : " = ") + fmt(p.d) + " cm" : "");
     var s = (book ? "<p class=\"size-book\">Theo giáo trình: <strong>" + book + "</strong></p>" : "") +
       "<p class=\"size-pick\">Chọn: <strong>" + pk + "</strong></p>" +
       "<p>Đổi |" + MX + "|<sub>max</sub> = " + fmt(o.Mcm / 100) + " kN·m = " + fmt(o.Mcm) + " kN·cm. Điều kiện bền: W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] = " +
@@ -791,7 +801,7 @@ function buildGuide(r) {
       s += "<p>Tròn đặc, W<sub>x</sub> ≈ 0,1D³ (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / 0,1) ≈ " + fmtMinD(o.D) + ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm.</p>";
     if (ring)
       s += "<p>Vành khăn d = " + fmt(o.eta) + "D, W<sub>x</sub> ≈ 0,1D³(1 − η⁴) (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / (0,1·(1 − " + fmt(o.eta) + "⁴))) ≈ " + fmtMinD(o.D) +
-        ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm, d = " + fmt(o.eta) + " · " + fmt(p.D) + (Math.abs(Math.round(p.d * 1000) / 1000 - p.d) > 1e-9 ? " ≈ " : " = ") + fmt(p.d) + " cm.</p>";
+        ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm, d = " + fmt(o.eta) + " · " + fmt(p.D) + (Math.abs(rAbs(p.d, 1000) - p.d) > 1e-9 ? " ≈ " : " = ") + fmt(p.d) + " cm.</p>";
     if (rect)
       s += "<p>Chữ nhật b = h/" + fmt(o.k) + ": W<sub>x</sub> = b·h²/6 = h³/(6·" + fmt(o.k) + ") ≥ " + fmtD(o.Wmin, 3) + " ⇒ h ≥ ∛(6·" + fmt(o.k) + "·" + fmtD(o.Wmin, 3) + ") ≈ " + fmtMinD(o.h) +
         ", b = h/" + fmt(o.k) + " ≈ " + fmtD(o.b, 3) + " cm. Làm tròn lên theo bước 0,1 cm: h = " + fmt(p.h) + " cm, b = " + fmt(p.h) + "/" + fmt(o.k) + " ≈ " + fmt(p.b) + " cm.</p>";
@@ -1357,18 +1367,18 @@ function buildGuide(r) {
 
   var TEXTBOOK = [
     { label: "Bài mở đầu", note: "Dầm đơn giản · 1 lực giữa nhịp", data: EXAMPLE, intro: true },
-    { label: "Ví dụ 1", note: "Hình 6.3 · m, P₁ lên, P₂ xuống", data: TEXTBOOK_VD1 },
-    { label: "Ví dụ 2", note: "Hình 6.4 · m tại gối C", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" },
+    { label: "Ví dụ 1", note: "Hình 6.3: m, P₁ lên, P₂ xuống", data: TEXTBOOK_VD1 },
+    { label: "Ví dụ 2", note: "Hình 6.4: m tại gối C", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" },
       loads: [{ kind: "P", x: "1", x2: "", val: "10", dir: "down" }, { kind: "m", x: "2", x2: "", val: "20", dir: "cw" }, { kind: "P", x: "3", x2: "", val: "30", dir: "up" }] } },
-    { label: "Ví dụ 3", note: "Hình 6.13 · P, m", data: { L: "3", support: { type: "goi", pin: "0", roller: "3" },
+    { label: "Ví dụ 3", note: "Hình 6.13: P, m", data: { L: "3", support: { type: "goi", pin: "0", roller: "3" },
       loads: [{ kind: "P", x: "1", x2: "", val: "40", dir: "down" }, { kind: "m", x: "2", x2: "", val: "25", dir: "ccw" }] } },
-    { label: "Ví dụ 4", note: "Hình 6.14 · q trên AB", data: { L: "3", support: { type: "goi", pin: "0", roller: "3" },
+    { label: "Ví dụ 4", note: "Hình 6.14: q trên AB", data: { L: "3", support: { type: "goi", pin: "0", roller: "3" },
       loads: [{ kind: "q", x: "0", x2: "1", val: "20", dir: "down" }, { kind: "P", x: "2", x2: "", val: "10", dir: "down" }] } },
-    { label: "Ví dụ 5", note: "Hình 6.15 · ngàm phải, q, M cực trị", data: { L: "6", support: { type: "ngam-phai" },
+    { label: "Ví dụ 5", note: "Hình 6.15: ngàm phải, q, M cực trị", data: { L: "6", support: { type: "ngam-phai" },
       loads: [{ kind: "P", x: "0", x2: "", val: "6", dir: "up" }, { kind: "m", x: "2", x2: "", val: "20", dir: "cw" }, { kind: "q", x: "2", x2: "4", val: "8", dir: "down" }] } },
-    { label: "Ví dụ 6", note: "Hình 6.16 · m tại A", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" },
+    { label: "Ví dụ 6", note: "Hình 6.16: m tại A", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" },
       loads: [{ kind: "m", x: "0", x2: "", val: "16", dir: "cw" }, { kind: "P", x: "1", x2: "", val: "20", dir: "down" }, { kind: "P", x: "3", x2: "", val: "8", dir: "up" }] } },
-    { label: "Ví dụ 7", note: "Hình 6.17 · Y<sub>A</sub> hướng xuống", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" },
+    { label: "Ví dụ 7", note: "Hình 6.17: Y<sub>A</sub> hướng xuống", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" },
       loads: [{ kind: "m", x: "1", x2: "", val: "30", dir: "cw" }, { kind: "P", x: "1", x2: "", val: "10", dir: "up" }, { kind: "P", x: "3", x2: "", val: "20", dir: "down" }] } }
   ];
 
@@ -1944,7 +1954,7 @@ function buildGuide(r) {
     function showBen() {
       var kindOpts = SECTION_KINDS.map(function (k) { return "<option value=\"" + k.v + "\">" + k.t + "</option>"; }).join("");
       panel.innerHTML = "<div class=\"solution-block\"><h3>Ứng suất uốn và điều kiện bền</h3>" +
-        "<p class=\"unit-line\">σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub> ≤ [σ] · " + MX + " (kN·m → kN·cm) · W<sub>x</sub> (cm³) · σ (kN/cm²) · chỉ kiểm tra ứng suất pháp, bỏ qua ảnh hưởng của lực cắt · áp dụng cho dầm một tiết diện, vật liệu dẻo ([σ]<sub>k</sub> = [σ]<sub>n</sub> = [σ])</p>" +
+        "<p class=\"unit-line\">σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub> ≤ [σ]. Đơn vị: " + MX + " (kN·m → kN·cm), W<sub>x</sub> (cm³), σ (kN/cm²). Chỉ kiểm tra ứng suất pháp, bỏ qua ảnh hưởng của lực cắt; áp dụng cho dầm một tiết diện, vật liệu dẻo ([σ]<sub>k</sub> = [σ]<sub>n</sub> = [σ])</p>" +
         "<p class=\"danger-note\">|" + MX + "|<sub>max</sub> = " + fmt(current.Mmax) + " kN·m" + (current.MmaxAt.length ? " tại " + current.MmaxAt.map(function (w) { return w.at; }).join(", ") : "") + " (mặt cắt nguy hiểm).</p>" +
         "<div class=\"strength-block tau-strength\"><h3>Kiểm tra bền</h3>" +
         "<div class=\"field\"><label for=\"uon-sk\">Dạng mặt cắt</label><select id=\"uon-sk\">" + kindOpts + "</select></div>" +
@@ -2181,6 +2191,7 @@ function buildGuide(r) {
       validateSection: validateSection, sectionWx: sectionWx, checkBend: checkBend, bendSteps: bendSteps, bendResult: bendResult,
       chooseSize: chooseSize, chooseText: chooseText, EXERCISES_UON: EXERCISES_UON, buildExerciseUon: buildExerciseUon,
       reactionSteps: reactionSteps, checkStep: checkStep, signNotes: signNotes, TEXTBOOK: TEXTBOOK, EXAMPLE: EXAMPLE };
+    module.exports.fmtAll = { fmt: fmt, fmtS: fmtS, fmtD: fmtD, rnd: rnd, r3: r3 };   // kiểm thử làm tròn đối xứng (B2)
   }
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
 })();

@@ -159,12 +159,13 @@
     })(textEl);
     return out;
   }
-  function typesetText(t) {
+  function typesetText(t, fsKnown) {
     if (t.getAttribute("data-tz")) return;
+    // Sửa 24/12 (việc 4): cỡ chữ đọc trước khi sửa nhãn (typeset đọc hết một lượt), tránh bắt trình duyệt tính lại kiểu chữ sau mỗi nhãn
+    var fs = fsKnown || parseFloat(window.getComputedStyle(t).fontSize) || 14;
     t.setAttribute("data-tz", "1");
     var cls = t.getAttribute("class") || "";
     t.setAttribute("class", (cls ? cls + " " : "") + "tz");
-    var fs = parseFloat(window.getComputedStyle(t).fontSize) || 14;
     var drop = Math.round(fs * SUB_DY * 10) / 10;
     var pending = 0;   // độ nâng lại sau chỉ số dưới, áp cho kí tự kế tiếp
     leaves(t).forEach(function (leaf) {
@@ -194,7 +195,10 @@
   }
   function typeset(svg) {
     if (!svg || typeof document === "undefined") return;
-    Array.prototype.forEach.call(svg.querySelectorAll("text"), typesetText);
+    var texts = Array.prototype.filter.call(svg.querySelectorAll("text"), function (t) { return !t.getAttribute("data-tz"); });
+    var sizes = texts.map(function (t) { return parseFloat(window.getComputedStyle(t).fontSize) || 14; });
+    texts.forEach(function (t, i) { typesetText(t, sizes[i]); });
+    declutter(svg);
   }
 
   /* ----- Liên kết và mômen theo tập bài giảng (đơn vị: s = số px cho 1 cm của hình TikZ) ----- */
@@ -380,7 +384,114 @@
     };
   }
 
-  var api = { typeset: typeset, dimLayout: dimLayout, placer: placer, measure: measure, pxOf: pxOf, runs: runs, pin: pin, roller: roller, wall: wall, floor: floor, ceiling: ceiling,
+  /* ----- Rà soát độc lập 24/12 (A3): dàn nhãn sau khi vẽ (Uốn, Tĩnh học) -----
+   * Đo hộp bao thật của từng nhãn chữ (sau khi đã đổi sang chữ kiểu toán), nhãn nào chồng lên nhãn đã đặt hoặc lòi khỏi bề ngang hình
+   * thì dời nhẹ (xếp so le theo chiều cao trước, rồi sang ngang), chỉ dời bằng transform nên vị trí tính toán không đổi.
+   * Thứ tự giữ chỗ: tên biểu đồ, tên điểm → phản lực → tải trọng → kích thước → trị số trên biểu đồ, dấu.
+   * Sau cùng nới khung hình (viewBox) theo chiều cao để không nhãn nào bị cắt ở mép trên, mép dưới. */
+  var RANK = [
+    [/\buon-dtitle\b/, 0],
+    [/\buon-pt\b|^lbl( tz)?$/, 0.5],     // tên điểm: giữ chỗ trước, chỉ dời khi hai điểm quá gần nhau
+    [/uon-lab-r|lbl-red/, 1],
+    [/uon-lab-f|uon-lab-q|uon-lab-m|lbl-blue|lbl-green|uon-lab(?!-dim)/, 2],
+    [/uon-lab-dim|dim-text/, 3],
+    [/uon-val/, 4]
+  ];
+  function rankOf(t) {
+    var c = t.getAttribute("class") || "";
+    for (var i = 0; i < RANK.length; i++) if (RANK[i][0].test(c)) return RANK[i][1];
+    return 5;
+  }
+  function declutter(svg) {
+    if (!svg || typeof document === "undefined" || !svg.getScreenCTM) return;
+    var cls = svg.getAttribute("class") || "";
+    if (!/\b(uon-svg|beam-svg)\b/.test(cls)) return;
+    var rect = svg.getBoundingClientRect();
+    if (!rect.width) { laterDeclutter(svg); return; }
+    var vb = (svg.getAttribute("viewBox") || "").split(/[\s,]+/).map(Number);
+    if (vb.length !== 4 || vb.some(isNaN)) return;
+    // Tĩnh học: nhãn góc và nhãn tải trọng đưa lên lớp trên cùng (mũi tên vẽ sau không đè lên chữ), có nền trắng mờ sau chữ.
+    // Chỉ đưa nhãn không nằm trong nhóm có transform hay nhóm ẩn/hiện theo bước (phản lực, gối).
+    if (/\bbeam-svg\b/.test(cls)) {
+      Array.prototype.forEach.call(svg.querySelectorAll("text.tt-angle-text, text.lbl-blue, text.lbl-green"), function (t) {
+        for (var a = t.parentNode; a && a !== svg; a = a.parentNode) {
+          if (a.hasAttribute && (a.hasAttribute("transform") || /part-(reaction|support)/.test(a.getAttribute("class") || ""))) return;
+        }
+        svg.appendChild(t);
+        if (t.classList.contains("tt-angle-text")) t.classList.add("tz-halo");
+      });
+    }
+    var inv = svg.getScreenCTM().inverse();
+    var toUser = function (x, y) { var pt = svg.createSVGPoint(); pt.x = x; pt.y = y; return pt.matrixTransform(inv); };
+    var items = Array.prototype.filter.call(svg.querySelectorAll("text"), function (t) { return t.textContent.trim() && !t.hasAttribute("transform"); }).map(function (t, i) {
+      var r = t.getBoundingClientRect();
+      if (!r.width) return null;
+      var a = toUser(r.left, r.top), b = toUser(r.right, r.bottom);
+      var m = t.getCTM ? t.getCTM() : null;
+      return { t: t, i: i, rank: rankOf(t), x1: a.x, y1: a.y, x2: b.x, y2: b.y, sx: m && m.a ? m.a : 1, sy: m && m.d ? m.d : 1 };
+    }).filter(Boolean);
+    items.sort(function (p, q) { return p.rank - q.rank || p.i - q.i; });
+    // Hộp bao của chữ kiểu toán cao hơn nét chữ (chừa chỗ dấu, chỉ số): hai nhãn chạm mép hộp chưa tính là đè.
+    // Chỉ coi là đè khi phần chồng lớn hơn 8% diện tích nhãn nhỏ hơn (kiểm thử chặn ở 18%), để không dời nhãn khi không cần.
+    var placed = [];
+    var hit = function (b) {
+      var worst = 0, ab = (b.x2 - b.x1) * (b.y2 - b.y1);
+      placed.forEach(function (o) {
+        var w = Math.min(b.x2, o.x2) - Math.max(b.x1, o.x1), h = Math.min(b.y2, o.y2) - Math.max(b.y1, o.y1);
+        if (w > 0 && h > 0 && w * h > 0.08 * Math.min(ab, (o.x2 - o.x1) * (o.y2 - o.y1))) worst += w * h;
+      });
+      return worst;
+    };
+    var left = vb[0] + 1, right = vb[0] + vb[2] - 1;
+    items.forEach(function (it) {
+      var w = it.x2 - it.x1, h = it.y2 - it.y1;
+      var box = function (dx, dy) { return { x1: it.x1 + dx, x2: it.x2 + dx, y1: it.y1 + dy, y2: it.y2 + dy }; };
+      var inX = function (b) { return b.x1 >= left && b.x2 <= right; };
+      // dời vào trong bề ngang hình trước (nhãn sát mép)
+      var sx0 = it.x1 < left ? left - it.x1 : it.x2 > right ? right - it.x2 : 0;
+      var best = [sx0, 0], bestC = Infinity;
+      if (it.rank > 0 && hit(box(sx0, 0)) > 0) {
+        // thử các chỗ quanh vị trí cũ, chọn chỗ không đè mà gần nhất (dời ngang được tính nặng hơn dời dọc một chút)
+        var half = h / 2 + 1, side = w / 2 + 3, cands = [];
+        for (var k = 1; k <= 12; k++) { cands.push([sx0, -k * half], [sx0, k * half]); }
+        for (var j = 1; j <= 3; j++) for (var k2 = -4; k2 <= 4; k2++) { cands.push([sx0 - j * side, k2 * half], [sx0 + j * side, k2 * half]); }
+        cands.forEach(function (cd) {
+          var b1 = box(cd[0], cd[1]);
+          if (!inX(b1)) return;
+          var cost = hit(b1) * 1000 + Math.abs(cd[1]) + Math.abs(cd[0]) * 1.2;
+          if (cost < bestC) { bestC = cost; best = cd; }
+        });
+      }
+      if (best[0] || best[1]) {
+        it.t.setAttribute("transform", "translate(" + (Math.round(best[0] / it.sx * 10) / 10) + " " + (Math.round(best[1] / it.sy * 10) / 10) + ")");
+        it.t.classList.add("tz-moved");
+      }
+      placed.push(box(best[0], best[1]));
+    });
+    // nới khung theo chiều cao để không nhãn nào bị cắt
+    var top = vb[1], bot = vb[1] + vb[3];
+    placed.forEach(function (b) { top = Math.min(top, b.y1 - 3); bot = Math.max(bot, b.y2 + 3); });
+    if (top < vb[1] - 0.5 || bot > vb[1] + vb[3] + 0.5) {
+      svg.setAttribute("viewBox", vb[0] + " " + Math.floor(top) + " " + vb[2] + " " + Math.ceil(bot - Math.floor(top)));
+    }
+  }
+  // Hình đang ẩn (bài chưa chọn, tab chưa mở): dàn nhãn khi hình hiện ra
+  var dcIo = null;
+  function laterDeclutter(svg) {
+    if (typeof IntersectionObserver === "undefined") return;
+    if (!dcIo) dcIo = new IntersectionObserver(function (es) {
+      // Dàn nhãn lúc trình duyệt rảnh (ngay sau khi vẽ khung hình đầu), để bấm tab, chọn bài không phải chờ việc đo nhãn
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        dcIo.unobserve(e.target);
+        var t = e.target, run = function () { declutter(t); };
+        if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 250 }); else setTimeout(run, 60);
+      });
+    });
+    dcIo.observe(svg);
+  }
+
+  var api = { declutter: declutter, typeset: typeset, dimLayout: dimLayout, placer: placer, measure: measure, pxOf: pxOf, runs: runs, pin: pin, roller: roller, wall: wall, floor: floor, ceiling: ceiling,
     momArcD: momArcD, momSemiD: momSemiD, torqueD: torqueD };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof window !== "undefined") window.TikzVe = api;

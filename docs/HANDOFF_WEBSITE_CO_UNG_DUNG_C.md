@@ -457,7 +457,7 @@ kèm ảnh: lời giải phản lực, ô chọn dạng mặt cắt, khung công
 - Kiểm thử: `tests/trinh-duyet/goi-y-trang-thai.mjs` đọc gợi ý bằng chữ gốc (trước đọc innerText, nay KaTeX nhân đôi chữ).
 - Quy ước chi tiết: docs/05 mục ký hiệu (D7).
 
-## 18. Rà soát 23/12/2026 và hiệu chỉnh D7 trước phản biện (nhánh `khung-moi`, từ main cc17894; CHƯA lên main, chờ giảng viên duyệt)
+## 18. Rà soát 23/12/2026 và hiệu chỉnh D7 trước phản biện (lên main 23/12 qua PR #57, main 9622c5f; bản cũ cc17894 ở nhánh `claude/web-tham-my-ygzx7y-sao-luu-d7`)
 
 Hai bản yêu cầu của giảng viên ngày 23/12/2026: "Hoàn thiện website — tự kiểm tra, tự sửa đến khi đạt" (11:54) và
 "Nhiệm vụ D7 – hiệu chỉnh trước phản biện và phát hành" (12:12; không merge, không phát hành, không đổi quyền truy cập). Việc 6 (trang Giới thiệu, 404) giảng viên bỏ.
@@ -473,3 +473,40 @@ Hai bản yêu cầu của giảng viên ngày 23/12/2026: "Hoàn thiện websit
   (tiêu chí a–i, VII, VIII), `tests/chay-tat-ca.mjs` (một lệnh chạy tất cả, tự bật máy chủ tĩnh). Báo cáo: `docs/BAO_CAO_RA_SOAT.md`.
 - Còn chờ giảng viên: hướng nhìn φ (Xoắn), dữ liệu ví dụ 10 × 20 cm, [σ] = 3 (Uốn), các "phát hiện mới" ở docs/06 mục 6.
 
+
+## 19. Sửa 24/12/2026 (nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`, từ main 9622c5f; CHƯA lên main)
+
+Chi tiết, số đo và kiểm thử: `docs/BAO_CAO_RA_SOAT.md` mục K. Tóm tắt cho người làm tiếp:
+- Nút khi chưa có kết quả ứng suất (`js/xoan.js` runCheck, runTwist, #mz-dz-load; `js/keo-nen.js` runCheck, runElong): nhắn
+  "Hãy bấm Tính ứng suất trước (xem lại các ô báo đỏ)." và đưa con trỏ tới ô báo đỏ (focusBadSec). Sửa tiết diện thì ẩn cả khu
+  Chọn kích thước · Tải cho phép (#mz-design). `js/khung.js` Lộ trình: nút "-go" báo lỗi (ô "-msg" cùng tên có lớp is-error) thì dừng chuỗi,
+  nhắn cùng câu ở Lộ trình, đưa con trỏ tới ô aria-invalid; Uốn ô dữ kiện trống thì ghi lời nhắc dưới ô.
+- Ô trả lời (`js/luyen-tap.js` parseInput): số kèm chữ đơn vị báo "Chỉ nhập số, không ghi đơn vị…".
+- Màu dự phòng: sửa CSS xong thì chạy `node tools/mau-du-phong.mjs` (cần máy chủ tĩnh và Playwright). Công cụ gỡ dòng dự phòng cũ, tính lại màu
+  và đặt sau mỗi quy tắc có color-mix một dòng `@supports not (color: color-mix(…)) { … }` kèm chú thích "dự phòng". Không sửa tay các dòng này.
+  `tests/mau-du-phong.test.js` báo sai nếu quên chạy.
+- Vẽ công thức khi hiện ra (`js/ky-hieu.js`): makeSym/makeRun kiểm cú pháp bằng katex.__parse rồi để ô chờ `.kh-wait` (data-kh-tex);
+  paintVisible vẽ ô chờ không nằm trong `[hidden]` hay `<details>` đang đóng; bộ theo dõi thuộc tính hidden/open vẽ khi phần đó hiện ra;
+  IntersectionObserver vẽ phần hiện ra bằng lớp CSS; beforeprint vẽ hết. TeX của ký hiệu đã dựng lấy qua texIn() (ô chờ hoặc annotation).
+  Thêm `?ve-ngay` vào địa chỉ để vẽ hết ngay như bản cũ (dùng so sánh). Khối đã dựng (`__kh`) chỉ dời chỗ thì không quét lại.
+  `js/khung.js` gọi KyHieu.wake khi mở tab, chọn bài. `js/tikz-ve.js` typeset đọc cỡ chữ mọi nhãn trước rồi mới sửa.
+- Kiểm thử mới: `tests/sua-24-12.test.js`, `tests/mau-du-phong.test.js`, `tests/trinh-duyet/nut-bao-loi.mjs`, `tests/trinh-duyet/mau-du-phong.mjs`,
+  `tests/trinh-duyet/ve-khi-hien.mjs` (có đo tốc độ, CPU chậm 4 lần).
+
+## 20. Sửa theo rà soát độc lập 24/12/2026 (cùng nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`; CHƯA lên main)
+
+Chi tiết từng việc, số trước → sau: `docs/BAO_CAO_RA_SOAT.md` mục L. Ghi chú kỹ thuật cho người sửa tiếp:
+- `js/tikz-ve.js` `declutter(svg)`: chỉ chạy cho `svg.uon-svg`, `svg.beam-svg`; đo hộp bao thật của nhãn, nhãn đè (> 8 % nhãn nhỏ) hoặc lòi ngang thì dời
+  bằng transform (lớp `tz-moved`, có nền trắng mờ ở `css/khung.css`); thứ tự giữ chỗ: tên biểu đồ, tên điểm, phản lực, tải, kích thước, trị số;
+  nới viewBox theo chiều cao. Hình ẩn thì dời khi hiện ra (IntersectionObserver). Tĩnh học: nhãn góc, nhãn tải đưa lên lớp trên cùng.
+- `css/khung.css` (A1): con của `.solution` có `min-width: 0`, `.eq-num`/KaTeX trong lời giải được xuống dòng, mỗi `li` phương trình cuộn ngang riêng.
+- Làm tròn: mọi hàm in số dùng `rAbs(x, k)` (làm tròn trị tuyệt đối rồi gắn dấu). `fmt3` (Xoắn) không ghi số 0 thừa.
+- `js/ky-hieu.js`: ô `td` chỉ chứa một số cũng viết KaTeX (mỗi bảng một kiểu chữ số); "N/m²", "N·m", "10⁷ N/m²" là đơn vị; chữ đọc được của công thức
+  trong phần lý thuyết lấy từ `data-doc` (do `js/cong-thuc.js` giữ chữ gốc), không dùng mã LaTeX.
+- Thành phần lực xiên ghi "P₁ cos 45°" (có khoảng trắng) để cả phương trình là một công thức.
+- `js/keo-nen.js` `drawFigure`: hình hẹp đặt `min-width` = viewBox × 11/14 để chữ ≥ 11 px, khung hình cuộn ngang.
+- `tools/mau-du-phong.mjs`: sinh cả dòng màu thường ngay trước mỗi dòng color-mix (chú thích "màu thường trước color-mix") và khối `@supports`
+  ngay sau quy tắc (chú thích "dự phòng"). Chạy lại sau mỗi lần sửa CSS; chạy hai lần cho cùng kết quả.
+- Kiểm thử mới: `tests/lam-tron-doi-xung.test.js`, `tests/de-xoan.test.js`, `tests/kiem-tra-c.test.js`, `tests/trinh-duyet/` `tinh-tran.mjs`, `nhan-hinh.mjs`,
+  `dau-ngan.mjs`, `luc-xien.mjs`, `cach-ghi-so.mjs`, `don-vi.mjs`, `chu-hinh-nz.mjs`, `chu-doc.mjs`. Muốn thấy bản cũ sai: chạy kiểm thử trình duyệt với địa chỉ
+  của một máy chủ đặt ở bản main 9622c5f (vd. `git worktree add /tmp/rsmain 9622c5f`), kiểm thử Node thì chép tệp kiểm thử sang thư mục đó.
