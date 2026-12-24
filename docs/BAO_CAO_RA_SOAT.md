@@ -2,7 +2,8 @@
 
 **Trạng thái (cập nhật 24/12/2026):** đợt 23/12 **đã gộp main** ngày 23/12/2026 lúc 15:19 UTC qua PR #57 (main `9622c5f`), GitHub dựng trang thành công,
 theo lệnh "Đưa lên" của giảng viên lúc 15:17 UTC. Bản trước đó (main `cc17894`) sao lưu ở nhánh `claude/web-tham-my-ygzx7y-sao-luu-d7`.
-Đợt sửa 24/12 (mục K) **chưa gộp main**: nằm ở nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`, chờ giảng viên duyệt.
+Đợt sửa 24/12 sáng (mục K) và đợt sửa theo rà soát độc lập 24/12 (mục L) **chưa gộp main**: nằm ở nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`,
+chờ giảng viên duyệt ("Đưa lên" mới gộp).
 
 Đợt 23/12 làm trên nhánh `khung-moi`, tính từ main `cc17894`.
 Theo hai bản yêu cầu của giảng viên ngày 23/12/2026: "Hoàn thiện website — tự kiểm tra, tự sửa đến khi đạt" (11:54, việc 6 đã bỏ lúc 12:03)
@@ -165,7 +166,7 @@ Theo tin giảng viên lúc 00:13 UTC ngày 24/12 (4 việc, không đổi nội
    `@supports not (color: color-mix(…))` cùng bộ chọn: giữ đúng thứ tự ưu tiên CSS, trình duyệt mới bỏ qua. Màu tính bằng trình duyệt từ biến ở :root
    (`tools/mau-du-phong.mjs`, chạy lại sau mỗi lần sửa CSS). Kiểm thử: `tests/mau-du-phong.test.js` (mọi dòng có dự phòng) và
    `tests/trinh-duyet/mau-du-phong.mjs` (giả lập trình duyệt chưa có color-mix: nền thanh tiêu đề, chữ thương hiệu, nút menu và mọi phần tử của 6 trang
-   cùng màu với trình duyệt mới; bỏ khối dự phòng thì sai hàng nghìn chỗ).
+   cùng màu với trình duyệt mới; bỏ khối dự phòng thì sai hàng nghìn chỗ). Đợt rà soát độc lập (mục L, B8) thêm cả dòng màu thường ngay trước.
 3. **Lời nhắn đơn vị.** "2,492 kN", "12 kN", "3,5cm"… báo "Chỉ nhập số, không ghi đơn vị (đơn vị đã ghi sẵn ở đề và bên cạnh ô)."; "1 0" vẫn báo khoảng trắng.
    `tests/sua-24-12.test.js` (19 ca).
 4. **Độ nặng.** Cách chọn và gộp cụm công thức giữ nguyên; chỉ phần vẽ KaTeX được để tới khi phần đó hiện ra (tab chưa mở, bài chưa chọn, bước chưa tới,
@@ -186,3 +187,39 @@ Theo tin giảng viên lúc 00:13 UTC ngày 24/12 (4 việc, không đổi nội
 Kết quả chạy `node tests/chay-tat-ca.mjs` sau đợt 24/12: **19/19 bộ kiểm thử đạt** (12 bộ Node, 7 bộ trình duyệt).
 
 Chưa kiểm được: trình duyệt cũ thật (đã giả lập), điện thoại thật; tốc độ đo trên máy chạy thử, máy của sinh viên có thể khác.
+
+## L. Sửa theo kết quả rà soát độc lập 24/12/2026 (cùng nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`, gốc main `9622c5f`; CHƯA gộp main)
+
+Theo tin giảng viên lúc 07:52 UTC ngày 24/12. Không đổi nội dung chuyên môn, công thức, đáp số, ký hiệu, quy ước dấu.
+Mỗi việc có ít nhất một kiểm thử mới: chạy trên main `9622c5f` thì SAI, trên nhánh thì ĐẠT (số "trước → sau" dưới đây là kết quả của chính kiểm thử đó).
+Đáp số 34 bài không đổi; đối chiếu độc lập vẫn 217/217 khớp (`tests/doi-chieu-doc-lap.test.js`). Hai câu hỏi còn mở (ô "Chọn" nhận
+kích thước tính theo π; số liệu ví dụ trọn vẹn Uốn) giữ nguyên như cũ.
+
+| Việc | Trạng thái | Trước (main `9622c5f`) → sau | Kiểm thử mới |
+|---|---|---|---|
+| A1 Tĩnh học tràn ngang trên điện thoại | đã sửa | 60 đề ngẫu nhiên 3–6 tải, mở "Giải phóng liên kết" và "Xem tất cả", đo `documentElement.scrollWidth` so với bề rộng khung: 390 px tràn 52/60 đề (rộng nhất 578 px), 320 px tràn 59/60 → 0/60 ở cả hai. Phương trình dài xuống dòng tại dấu +, −, =, ⇔; dòng không xuống được thì cuộn ngang trong ô phương trình. Tiêu chí tràn của `ra-soat.mjs` đổi sang đo theo bề rộng khung (cả 4 chương). | `tests/trinh-duyet/tinh-tran.mjs` |
+| A2 Nút im lặng (tình huống a, b, c) | đã sửa | Bấm Kiểm tra bền, Biến dạng, Tải trọng cho phép, Lộ trình khi chưa có ứng suất (D = 0, trống, "abc"; F = 0; đổi D sau khi tính): 48 kiểm tra sai → 0. Lộ trình dừng, hiện "Hãy bấm Tính ứng suất trước (xem lại các ô báo đỏ).", con trỏ tới ô báo đỏ. | `tests/trinh-duyet/nut-bao-loi.mjs` |
+| A3 Nhãn trên hình đè nhau, bị cắt | đã sửa | 100 đề mỗi chương (1–6 tải, có tải trùng điểm và đoạn 0,1 m), nhãn đè > 18 % diện tích nhãn nhỏ hoặc ra ngoài khung. 390 px: Uốn 30/68 đề 1–4 tải và 24/32 đề 5–6 tải, Tĩnh học 5/68 và 17/32 → 0 ở mọi nhóm; 1280 px cũng 0. Đề 5–6 tải: không còn trường hợp sót. Cách sửa: đo hộp bao thật, dời nhãn tới chỗ trống gần nhất (so le theo chiều cao hoặc sang ngang), trị số biểu đồ và nhãn được dời có nền trắng mờ, nới khung hình theo chiều cao (Mx dưới không bị cắt); Tĩnh học: nhãn góc (45°) và nhãn tải lên lớp trên cùng nên mũi tên không đè. Hình bài tập giáo trình không dời nhãn nào. | `tests/trinh-duyet/nhan-hinh.mjs` |
+| B1 "·" làm dấu ngăn trong công thức | đã sửa | 11 chỗ ở Kéo – nén, 10 ở Xoắn, 1 ở Uốn → 0. Ngăn bằng ";" hoặc dấu chấm, nằm ngoài công thức. | `tests/trinh-duyet/dau-ngan.mjs` |
+| B2 Làm tròn số âm | đã sửa | fmt(0,0015) = 0,002 nhưng fmt(−0,0015) = −0,001 (4 chương) → làm tròn trị tuyệt đối rồi gắn dấu: fmt, fmtS, fmtD, fmtSig, fmt3, fmtIn. 312 số, kể cả số ở đúng ranh giới. | `tests/lam-tron-doi-xung.test.js` |
+| B3 Phương trình lực xiên | đã sửa | ΣX, ΣY có lực xiên bị cắt 2–3 mảnh, chữ "·cos45°" nằm ngoài công thức → một công thức KaTeX: X_A + P_1 cos 45° − P_2 cos 30° = 0, dấu trừ của KaTeX. | `tests/trinh-duyet/luc-xien.mjs` |
+| B4 Cách ghi số ở Xoắn | đã sửa | Số 0 thừa: 38,400; 8,110 → 38,4; 8,11. Bảng trộn chữ số KaTeX và chữ số font thường: 6/6 bảng Xoắn, 4/4 bảng Kéo – nén → 0 (ô số viết bằng KaTeX như ô có dấu). "0,022 rad/m ≈ 1,26051 độ/m" → "≈ 1,3 độ/m" (2 chữ số có nghĩa như số gốc). | `tests/trinh-duyet/cach-ghi-so.mjs` |
+| B5 Đơn vị | đã sửa | "14·10⁷ N/m²", "N·m" in nghiêng N, m: 5 công thức → 0 (\mathrm{N}). Dòng "Đơn vị: N_z kN, L_i cm…" (Kéo – nén 2 dòng, Xoắn 1 dòng) → "N_z (kN), L_i (cm), …". | `tests/trinh-duyet/don-vi.mjs` |
+| B6 Đề Xoắn tự tạo | đã sửa | Chỉ đổi khoảng mômen ngẫu nhiên 5–30 → 3–8 kN·m. Với tiết diện điền sẵn D = 7,5 cm, [τ] = 12 kN/cm² (4000 đề): τ_max trong 3–15 kN/cm² 16,4 % → 84,9 %; đạt bền 16,4 % → 76,3 %, không đạt 23,7 %. | `tests/de-xoan.test.js` |
+| B7 Chữ hình Kéo – nén ở 320 px | đã sửa | Chữ nhỏ nhất trên #nz-svg 6,7 px (320 px), 8,4 px (390 px) → 11,0 px ở cả hai. Chọn cách cuộn ngang trong khung hình (hình không thu nhỏ dưới mức chữ 11 px; 390 px cuộn khoảng 40 px, 320 px khoảng 110 px), vì tăng cỡ chữ lên 16 thì nhãn đè nhau và ra ngoài hình. Chỉ số dưới (N_z, P_1) nhỏ hơn 11 px như chỉ số dưới của KaTeX. | `tests/trinh-duyet/chu-hinh-nz.mjs` |
+| B8 Màu dự phòng color-mix() | đã sửa (cách làm khác chữ yêu cầu ở một điểm, xem dưới) | Dòng màu thường ngay trước dòng color-mix: 0/294 → 294/294. | `tests/mau-du-phong.test.js`, `tests/trinh-duyet/mau-du-phong.mjs` |
+| C1 "= 0 ✔" với số đã làm tròn | đã sửa | Tĩnh học: 221/400 đề ghi "= 0 ✔" khi phản lực hoặc thành phần lực xiên đã làm tròn; Uốn: 55/300 → 0 (ghi "≈ 0 ✔"). Kéo – nén: "ε = ΔL / L = 0,258 / 500 = 5,17·10⁻⁴" → "≈ 5,17·10⁻⁴". | `tests/kiem-tra-c.test.js` |
+| C2 Số hạng nhân 0 | đã sửa | Tĩnh học Ví dụ 4: "Y_A = 16 − 12 − 0 = 4 kN" → "Y_A = 16 − 12 = 4 kN (Y_C = 0 nên số hạng này bằng 0)"; Uốn: kiểm tra có phản lực bằng 0, đoạn có Q_y = 0 ("diện tích Q_y = 0 · 2") → bỏ số hạng, ghi lý do. | `tests/kiem-tra-c.test.js` |
+| C3 "2,492 kN" | đã sửa (từ sáng 24/12) | Báo "khoảng trắng" → "Chỉ nhập số, không ghi đơn vị (đơn vị đã ghi sẵn ở đề và bên cạnh ô)."; 10/19 ca sai → 0. | `tests/sua-24-12.test.js` |
+| C4 Chữ cho trình đọc màn hình | đã sửa | Chữ ẩn ở phần lý thuyết là mã LaTeX ("\boldsymbol{J_\rho = \dfrac{…}}"): 23 chỗ (Tĩnh học 1, Kéo – nén 4, Xoắn 12, Uốn 6) → 0, đọc bằng chữ gốc ("Jρ = πD⁴/32"). | `tests/trinh-duyet/chu-doc.mjs` |
+
+**B8 — điểm khác chữ yêu cầu, xin thầy quyết.** Yêu cầu ghi "mỗi chỗ color-mix() có một dòng màu thường đặt ngay trước". Đã thêm đúng dòng đó
+cho cả 294 chỗ. Nhưng dòng đặt trước một mình không đủ: mọi dòng color-mix của website đều có var(), nên trình duyệt chưa hiểu color-mix vẫn nhận
+dòng đó lúc đọc rồi bỏ trống lúc tính, xóa luôn dòng màu thường phía trước. Giả lập trình duyệt cũ (`tests/trinh-duyet/mau-du-phong.mjs`): chỉ có
+dòng đặt trước thì sai màu ở 5.762 phần tử của 6 trang (Trang chủ 63, Tĩnh học 592, Kéo – nén 1.604, Xoắn 2.113, Uốn 1.139, Bảng dấu 251); giữ thêm
+khối `@supports not (color: color-mix(…))` ngay sau quy tắc (đã có từ sáng) thì 0 phần tử sai. Vì vậy giữ cả hai. Trình duyệt mới không đổi gì.
+
+Kết quả chạy `node tests/chay-tat-ca.mjs` sau đợt này: KET_QUA_CHAY.
+
+Chưa kiểm được: điện thoại thật, trình duyệt cũ thật (đã giả lập), trình đọc màn hình thật (đã kiểm chữ ẩn).
+

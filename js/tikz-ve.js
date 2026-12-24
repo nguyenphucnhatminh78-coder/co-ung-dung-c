@@ -480,7 +480,13 @@
   function laterDeclutter(svg) {
     if (typeof IntersectionObserver === "undefined") return;
     if (!dcIo) dcIo = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { dcIo.unobserve(e.target); declutter(e.target); } });
+      // Dàn nhãn lúc trình duyệt rảnh (ngay sau khi vẽ khung hình đầu), để bấm tab, chọn bài không phải chờ việc đo nhãn
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        dcIo.unobserve(e.target);
+        var t = e.target, run = function () { declutter(t); };
+        if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 250 }); else setTimeout(run, 60);
+      });
     });
     dcIo.observe(svg);
   }

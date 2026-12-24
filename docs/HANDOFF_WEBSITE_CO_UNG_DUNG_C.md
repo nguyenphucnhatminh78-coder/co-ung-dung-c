@@ -492,3 +492,21 @@ Chi tiết, số đo và kiểm thử: `docs/BAO_CAO_RA_SOAT.md` mục K. Tóm t
   `js/khung.js` gọi KyHieu.wake khi mở tab, chọn bài. `js/tikz-ve.js` typeset đọc cỡ chữ mọi nhãn trước rồi mới sửa.
 - Kiểm thử mới: `tests/sua-24-12.test.js`, `tests/mau-du-phong.test.js`, `tests/trinh-duyet/nut-bao-loi.mjs`, `tests/trinh-duyet/mau-du-phong.mjs`,
   `tests/trinh-duyet/ve-khi-hien.mjs` (có đo tốc độ, CPU chậm 4 lần).
+
+## 20. Sửa theo rà soát độc lập 24/12/2026 (cùng nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`; CHƯA lên main)
+
+Chi tiết từng việc, số trước → sau: `docs/BAO_CAO_RA_SOAT.md` mục L. Ghi chú kỹ thuật cho người sửa tiếp:
+- `js/tikz-ve.js` `declutter(svg)`: chỉ chạy cho `svg.uon-svg`, `svg.beam-svg`; đo hộp bao thật của nhãn, nhãn đè (> 8 % nhãn nhỏ) hoặc lòi ngang thì dời
+  bằng transform (lớp `tz-moved`, có nền trắng mờ ở `css/khung.css`); thứ tự giữ chỗ: tên biểu đồ, tên điểm, phản lực, tải, kích thước, trị số;
+  nới viewBox theo chiều cao. Hình ẩn thì dời khi hiện ra (IntersectionObserver). Tĩnh học: nhãn góc, nhãn tải đưa lên lớp trên cùng.
+- `css/khung.css` (A1): con của `.solution` có `min-width: 0`, `.eq-num`/KaTeX trong lời giải được xuống dòng, mỗi `li` phương trình cuộn ngang riêng.
+- Làm tròn: mọi hàm in số dùng `rAbs(x, k)` (làm tròn trị tuyệt đối rồi gắn dấu). `fmt3` (Xoắn) không ghi số 0 thừa.
+- `js/ky-hieu.js`: ô `td` chỉ chứa một số cũng viết KaTeX (mỗi bảng một kiểu chữ số); "N/m²", "N·m", "10⁷ N/m²" là đơn vị; chữ đọc được của công thức
+  trong phần lý thuyết lấy từ `data-doc` (do `js/cong-thuc.js` giữ chữ gốc), không dùng mã LaTeX.
+- Thành phần lực xiên ghi "P₁ cos 45°" (có khoảng trắng) để cả phương trình là một công thức.
+- `js/keo-nen.js` `drawFigure`: hình hẹp đặt `min-width` = viewBox × 11/14 để chữ ≥ 11 px, khung hình cuộn ngang.
+- `tools/mau-du-phong.mjs`: sinh cả dòng màu thường ngay trước mỗi dòng color-mix (chú thích "màu thường trước color-mix") và khối `@supports`
+  ngay sau quy tắc (chú thích "dự phòng"). Chạy lại sau mỗi lần sửa CSS; chạy hai lần cho cùng kết quả.
+- Kiểm thử mới: `tests/lam-tron-doi-xung.test.js`, `tests/de-xoan.test.js`, `tests/kiem-tra-c.test.js`, `tests/trinh-duyet/` `tinh-tran.mjs`, `nhan-hinh.mjs`,
+  `dau-ngan.mjs`, `luc-xien.mjs`, `cach-ghi-so.mjs`, `don-vi.mjs`, `chu-hinh-nz.mjs`, `chu-doc.mjs`. Muốn thấy bản cũ sai: chạy kiểm thử trình duyệt với địa chỉ
+  của một máy chủ đặt ở bản main 9622c5f (vd. `git worktree add /tmp/rsmain 9622c5f`), kiểm thử Node thì chép tệp kiểm thử sang thư mục đó.
