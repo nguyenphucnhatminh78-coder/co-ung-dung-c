@@ -427,7 +427,9 @@
       var r = t.getBoundingClientRect();
       if (!r.width) return null;
       var a = toUser(r.left, r.top), b = toUser(r.right, r.bottom);
-      var m = t.getCTM ? t.getCTM() : null;
+      // Hệ số đổi từ tọa độ của hình (viewBox) sang tọa độ riêng của chữ (để dời đúng bằng transform).
+      // Sửa 24/12 chiều: trước đây lấy getCTM() của chữ (gồm cả hệ số thu phóng của khung hình), dời lệch theo hệ số đó.
+      var m = t.getCTM && svg.getCTM ? svg.getCTM().inverse().multiply(t.getCTM()) : null;
       return { t: t, i: i, rank: rankOf(t), x1: a.x, y1: a.y, x2: b.x, y2: b.y, sx: m && m.a ? m.a : 1, sy: m && m.d ? m.d : 1 };
     }).filter(Boolean);
     items.sort(function (p, q) { return p.rank - q.rank || p.i - q.i; });
@@ -442,6 +444,51 @@
       });
       return worst;
     };
+    /* Sửa 24/12 chiều (việc 2): nét vẽ (mũi tên, đường kích thước, đường gióng, đường biểu đồ, đường dẫn) không được đi qua chữ.
+     * Dựng các nét thành đoạn thẳng (tọa độ của hình); nhãn tải trọng, phản lực, kích thước, góc đang bị nét đi qua thì dời như
+     * khi chồng nhãn, và chỗ mới phải tránh cả nhãn lẫn nét. Hộp chữ bỏ phần đệm trên dưới của dòng (18% mỗi bên). */
+    var segs = [];
+    Array.prototype.forEach.call(svg.querySelectorAll("line, polyline, polygon, path, rect"), function (e) {
+      if (e.closest("text, defs, marker, clipPath, mask, pattern, symbol")) return;
+      var cs = window.getComputedStyle(e);
+      if (cs.display === "none" || cs.visibility === "hidden" || !cs.stroke || cs.stroke === "none" || !(parseFloat(cs.strokeWidth) > 0) || parseFloat(cs.strokeOpacity) === 0) return;
+      var m = e.getCTM ? e.getCTM() : null, mi = svg.getCTM ? svg.getCTM() : null;
+      if (!m || !mi) return;
+      var M = mi.inverse().multiply(m);
+      var T = function (x, y) { var q = svg.createSVGPoint(); q.x = x; q.y = y; q = q.matrixTransform(M); return [q.x, q.y]; };
+      var pts = [], tag = e.tagName.toLowerCase(), closed = false;
+      try {
+        if (tag === "line") pts = [T(e.x1.baseVal.value, e.y1.baseVal.value), T(e.x2.baseVal.value, e.y2.baseVal.value)];
+        else if (tag === "polyline" || tag === "polygon") { for (var i = 0; i < e.points.numberOfItems; i++) { var q = e.points.getItem(i); pts.push(T(q.x, q.y)); } closed = tag === "polygon"; }
+        else if (tag === "rect") { var x = e.x.baseVal.value, y = e.y.baseVal.value, ww = e.width.baseVal.value, hh = e.height.baseVal.value; pts = [T(x, y), T(x + ww, y), T(x + ww, y + hh), T(x, y + hh)]; closed = true; }
+        else { var len = e.getTotalLength(); if (!(len > 0)) return; var n = Math.min(200, Math.max(2, Math.ceil(len / 3))); for (var k = 0; k <= n; k++) { var p2 = e.getPointAtLength(len * k / n); pts.push(T(p2.x, p2.y)); } }
+      } catch (er) { return; }
+      if (closed && pts.length) pts.push(pts[0]);
+      var leader = /leader/.test(e.getAttribute("class") || "");
+      for (var j = 0; j + 1 < pts.length; j++) {
+        var A = pts[j], B = pts[j + 1];
+        if (leader) {
+          var dx = B[0] - A[0], dy = B[1] - A[1], L = Math.sqrt(dx * dx + dy * dy); if (L < 5.5) continue;
+          if (j === 0) A = [A[0] + dx * 2.5 / L, A[1] + dy * 2.5 / L];
+          if (j + 2 === pts.length) B = [B[0] - dx * 2.5 / L, B[1] - dy * 2.5 / L];
+        }
+        segs.push([A[0], A[1], B[0], B[1]]);
+      }
+    });
+    var cat = function (sg, b) {
+      var x0 = sg[0], y0 = sg[1], dx = sg[2] - x0, dy = sg[3] - y0, t0 = 0, t1 = 1;
+      var pp = [-dx, dx, -dy, dy], qq = [x0 - b.x1, b.x2 - x0, y0 - b.y1, b.y2 - y0];
+      for (var i = 0; i < 4; i++) {
+        if (pp[i] === 0) { if (qq[i] <= 0) return false; continue; }
+        var r = qq[i] / pp[i];
+        if (pp[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; }
+      }
+      return t1 - t0 > 1e-6;
+    };
+    var netHit = function (b) {
+      var hh = b.y2 - b.y1, sb = { x1: b.x1 + 1, x2: b.x2 - 1, y1: b.y1 + 0.18 * hh, y2: b.y2 - 0.18 * hh };
+      var n = 0; segs.forEach(function (sg) { if (cat(sg, sb)) n++; }); return n;
+    };
     var left = vb[0] + 1, right = vb[0] + vb[2] - 1;
     items.forEach(function (it) {
       var w = it.x2 - it.x1, h = it.y2 - it.y1;
@@ -450,15 +497,22 @@
       // dời vào trong bề ngang hình trước (nhãn sát mép)
       var sx0 = it.x1 < left ? left - it.x1 : it.x2 > right ? right - it.x2 : 0;
       var best = [sx0, 0], bestC = Infinity;
-      if (it.rank > 0 && hit(box(sx0, 0)) > 0) {
+      // nhãn tải trọng, phản lực, kích thước, góc (hạng 1–3, và nhãn Tĩnh học hạng 5) bị nét vẽ đi qua cũng dời
+      var netCo = it.rank > 0 && it.rank !== 4 && netHit(box(sx0, 0)) > 0;
+      if (it.rank > 0 && (hit(box(sx0, 0)) > 0 || netCo)) {
         // thử các chỗ quanh vị trí cũ, chọn chỗ không đè mà gần nhất (dời ngang được tính nặng hơn dời dọc một chút)
         var half = h / 2 + 1, side = w / 2 + 3, cands = [];
         for (var k = 1; k <= 12; k++) { cands.push([sx0, -k * half], [sx0, k * half]); }
         for (var j = 1; j <= 3; j++) for (var k2 = -4; k2 <= 4; k2++) { cands.push([sx0 - j * side, k2 * half], [sx0 + j * side, k2 * half]); }
+        // Chỉ bị nét đi qua (không chồng nhãn): chỉ dời gần (trong khung hình hiện có), và chỉ khi chỗ mới sạch cả nhãn lẫn nét;
+        // không có chỗ như vậy thì giữ nguyên (dời xa làm nhãn rời khỏi vật của nó, có khi ra ngoài khung)
+        var chiNet = netCo && hit(box(sx0, 0)) === 0;
+        var inY = function (b) { return b.y1 >= vb[1] + 1 && b.y2 <= vb[1] + vb[3] - 1; };
         cands.forEach(function (cd) {
           var b1 = box(cd[0], cd[1]);
           if (!inX(b1)) return;
-          var cost = hit(b1) * 1000 + Math.abs(cd[1]) + Math.abs(cd[0]) * 1.2;
+          if (chiNet && (!inY(b1) || Math.abs(cd[1]) > 4 * half + 1e-6 || Math.abs(cd[0] - sx0) > 2 * side + 1e-6 || hit(b1) > 0 || netHit(b1) > 0)) return;
+          var cost = hit(b1) * 1000 + (it.rank !== 4 ? netHit(b1) * 60 : 0) + Math.abs(cd[1]) + Math.abs(cd[0]) * 1.2;
           if (cost < bestC) { bestC = cost; best = cd; }
         });
       }
