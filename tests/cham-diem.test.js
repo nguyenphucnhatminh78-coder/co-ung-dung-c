@@ -2,6 +2,8 @@
  * Không cần cài gói. Mỗi dòng in ra "ok" hoặc "SAI"; có dòng SAI thì thoát với mã 1.
  */
 "use strict";
+// Việc 5 (24/12 chiều): ô trả lời nhận tối đa 15 ký tự; đáp án đưa vào ô ghi 10 chữ số có nghĩa (sinh viên không gõ 17 chữ số)
+function so10(x) { return String(+Number(x).toPrecision(10)); }
 var LT = require("../js/luyen-tap.js");
 var U = require("../js/uon.js");
 var X = require("../js/xoan.js");
@@ -48,13 +50,13 @@ var nS = signs.length, okS = signs.map(function () { return "1"; }).join("");
 var mz = signs.concat(["15", "-7", "-26"]);
 var phi01 = x5.result.t.phiTotal, phiPi = x5.result.t.phiTotalPi;
 var tau01 = x5.result.c.maxTau, tauPi = x5.result.c.piMax;
-expect("8.24 · τ (0,2D³) + Thỏa", score(x5, mz.concat([String(tau01), "ok", String(phi01)])), okS + "111111");
-expect("8.24 · τ (π) + Không thỏa", score(x5, mz.concat([String(tauPi), "fail", String(phiPi)])), okS + "111111");
-expect("8.24 · τ (0,2D³) + Không thỏa", score(x5, mz.concat([String(tau01), "fail", String(phi01)])), okS + "111101");
-expect("8.24 · φ tính có π không làm sai kết luận Thỏa", score(x5, mz.concat([String(tau01), "ok", String(phiPi)])), okS + "111111");
-expect("8.24 · τ bỏ trống + Thỏa (giáo trình)", score(x5, mz.concat(["", "ok", String(phi01)])), okS + "111011");
+expect("8.24 · τ (0,2D³) + Thỏa", score(x5, mz.concat([so10(tau01), "ok", so10(phi01)])), okS + "111111");
+expect("8.24 · τ (π) + Không thỏa", score(x5, mz.concat([so10(tauPi), "fail", so10(phiPi)])), okS + "111111");
+expect("8.24 · τ (0,2D³) + Không thỏa", score(x5, mz.concat([so10(tau01), "fail", so10(phi01)])), okS + "111101");
+expect("8.24 · φ tính có π không làm sai kết luận Thỏa", score(x5, mz.concat([so10(tau01), "ok", so10(phiPi)])), okS + "111111");
+expect("8.24 · τ bỏ trống + Thỏa (giáo trình)", score(x5, mz.concat(["", "ok", so10(phi01)])), okS + "111011");
 var flip = signs.map(function (v) { return v === "pos" ? "neg" : "pos"; });
-expect("8.24 · chọn sai dấu mômen bị chấm sai", score(x5, flip.concat(["15", "-7", "-26", "ok", String(phi01)])).slice(0, nS), okS.replace(/1/g, "0"));
+expect("8.24 · chọn sai dấu mômen bị chấm sai", score(x5, flip.concat(["15", "-7", "-26", "ok", so10(phi01)])).slice(0, nS), okS.replace(/1/g, "0"));
 X.EXERCISES_XO.forEach(function (e) {
   var b = X.buildExerciseXO(e);
   var hasSign = /\(\+\)|\(−\)/.test(b.text.replace(/<[^>]*>/g, "").replace(/Đề không ghi[^.]*\.|hướng lên ↑ là \(\+\)|hướng xuống ↓ là \(−\)/g, ""));

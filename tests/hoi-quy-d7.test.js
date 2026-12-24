@@ -31,7 +31,7 @@ expect("σ đúng bằng [σ] (2000/(2000/3) = 3) thì thỏa", U.checkBend(u20,
 expect("σ lớn hơn [σ] một chút (h = 19,999) thì không thỏa", !U.checkBend(u20, rect("19,999"), 3).ok);
 /* 9. Quên đổi kN·m → kN·cm: lời nhắn nêu đúng nguyên nhân */
 var qSig = U.buildExerciseUon(find(U.EXERCISES_UON, "Hình 6.22")).questions.filter(function (q) { return q.limit; })[0];
-expect("Quên đổi kN·m → kN·cm (σ nhỏ 100 lần): nhắc đổi đơn vị", /kN·m sang kN·cm/.test(LT.checkOne(qSig, String(qSig.answer / 100).replace(".", ",")).msg));
+expect("Quên đổi kN·m → kN·cm (σ nhỏ 100 lần): nhắc đổi đơn vị", /kN·m sang kN·cm/.test(LT.checkOne(qSig, String(+(qSig.answer / 100).toPrecision(10)).replace(".", ",")   /* việc 5: ô nhận tối đa 15 ký tự */).msg));
 /* 10. MPa → kN/cm²: 160 MPa = 16 kN/cm² (1 kN/cm² = 10 MPa), công cụ Xoắn đổi đơn vị trước khi so */
 var a10 = X.validateAllowTau(X.toBase("160", 0.1));
 expect("[τ] = 160 MPa đổi thành 16 kN/cm² trước khi so", a10.ok && Math.abs(a10.value - 16) < 1e-9, a10);

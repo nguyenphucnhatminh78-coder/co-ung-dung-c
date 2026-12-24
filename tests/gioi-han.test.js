@@ -2,6 +2,8 @@
  * Chạy: node tests/gioi-han.test.js. Mỗi ô của bảng ba mức: không thỏa / thỏa tại dấu bằng / thỏa còn dư.
  */
 "use strict";
+// Việc 5 (24/12 chiều): ô nhập nhận tối đa 15 ký tự; kích thước đưa vào ô ghi 10 chữ số có nghĩa
+function so10(x) { return String(+Number(x).toPrecision(10)); }
 global.document = { addEventListener: function () {}, querySelector: function () { return null; }, querySelectorAll: function () { return []; }, getElementById: function () { return null; } };
 global.window = { addEventListener: function () {} };
 var U = require("../js/uon.js");
@@ -54,9 +56,9 @@ function beam(P, x) {
   return U.solve(vv.model);
 }
 function recheck(rr, o) {
-  var sc = o.kind === "circle" ? { kind: "circle", D: String(o.pick.D).replace(".", ",") }
-    : o.kind === "ring" ? { kind: "ring", D: String(o.pick.D).replace(".", ","), d: String(o.pick.d).replace(".", ",") }
-    : { kind: "rect", b: String(o.pick.b).replace(".", ","), h: String(o.pick.h).replace(".", ",") };
+  var sc = o.kind === "circle" ? { kind: "circle", D: so10(o.pick.D).replace(".", ",") }
+    : o.kind === "ring" ? { kind: "ring", D: so10(o.pick.D).replace(".", ","), d: so10(o.pick.d).replace(".", ",") }
+    : { kind: "rect", b: so10(o.pick.b).replace(".", ","), h: so10(o.pick.h).replace(".", ",") };
   var vs = U.validateSection(sc);
   return vs.sec ? U.checkBend(rr, vs.sec, 10).ok : "lỗi mặt cắt";
 }
