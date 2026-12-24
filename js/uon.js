@@ -20,10 +20,31 @@
 
   /* ===================== Tiện ích số ===================== */
   function parseNum(text) {
+    if (tooBig(text)) return NaN;
     var s = String(text).trim().replace(",", ".");
     if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return NaN;
     return Number(s);
   }
+  /* Sửa 24/12 chiều (việc 5): số có trị tuyệt đối trên 10⁹ hoặc dài quá 15 ký tự: không nhận, báo "Số quá lớn".
+   * parseNum trả NaN cho số như vậy; markBig thay lời báo của đúng ô đó (lời báo có cùng cấu trúc với dữ liệu nhập). */
+  var TOO_BIG = "Số quá lớn: chỉ nhập số có trị tuyệt đối không quá 10⁹ và dài không quá 15 ký tự.";
+  function tooBig(text) {
+    var s = String(text === undefined || text === null ? "" : text).trim();
+    if (!s) return false;
+    if (s.length > 15) return true;
+    var v = Number(s.replace(",", ".").replace(/\u2212/g, "-"));
+    return isFinite(v) && Math.abs(v) > 1e9;
+  }
+  function markBig(raw, err) {
+    if (!raw || !err || typeof err !== "object") return;
+    Object.keys(err).forEach(function (k) {
+      var r = raw[k] !== undefined ? raw[k] : (raw.support && raw.support[k] !== undefined ? raw.support[k] : undefined);
+      if (typeof err[k] === "string") { if (err[k] && (typeof r === "string" || typeof r === "number") && tooBig(r)) err[k] = TOO_BIG; }
+      else if (err[k] && typeof err[k] === "object") markBig(r, err[k]);
+    });
+  }
+  function wrapOne(f) { return function (raw) { var r = f.apply(null, arguments); if (r && !r.ok && tooBig(raw)) r.error = TOO_BIG; return r; }; }
+
 
   function clean(x) {
     var r = Math.round(x * 1e9) / 1e9;
@@ -1516,6 +1537,10 @@ function buildGuide(r) {
   }
 
   /* ===================== Giao diện ===================== */
+  // Việc 5 (24/12 chiều): báo "Số quá lớn" ở đúng ô
+  validate = (function (f) { return function (raw) { var r = f(raw); markBig(raw, r.errors); return r; }; })(validate);
+  validateSection = (function (f) { return function (raw) { var r = f(raw); markBig(raw, r.errors); return r; }; })(validateSection);
+
   function init() {
     var form = document.getElementById("uon-form");
     if (!form) return;
