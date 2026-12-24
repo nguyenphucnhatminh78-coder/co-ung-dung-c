@@ -574,7 +574,13 @@
       var pn = $(P + "-panel");
       var g = pn ? pn.querySelectorAll(".guide-block") : [];
       var tgt = g.length ? g[g.length - 1] : pn;
-      if (badMsg && badMsg.scrollIntoView) badMsg.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (badMsg && /-msg$/.test(badMsg.id || "")) {
+        // Sửa 24/12 (việc 1): nút tính trước đó không ra kết quả → dừng chuỗi, nhắn, đưa con trỏ tới ô báo đỏ
+        pathMsg(nav, "Hãy bấm Tính ứng suất trước (kiểm tra lại các ô báo đỏ).");
+        var badIn = tool().querySelector("#" + P + "-panel input[aria-invalid=true]");
+        if (badIn) { badIn.focus({ preventScroll: true }); badIn.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        else if (badMsg.scrollIntoView) badMsg.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (badMsg && badMsg.scrollIntoView) badMsg.scrollIntoView({ behavior: "smooth", block: "center" });
       else if (i > 0 && tgt && tgt.scrollIntoView) tgt.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     nav.addEventListener("click", function (e) {

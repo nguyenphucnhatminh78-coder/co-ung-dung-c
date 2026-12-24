@@ -2185,6 +2185,15 @@ function buildGuide(res, pts) {
         checkOut.innerHTML = "";
       }
 
+      // Sửa 24/12 (việc 1): chưa có kết quả ứng suất thì nhắn đúng một câu và đưa con trỏ tới ô F sai (hoặc nút Tính ứng suất)
+      var NO_SIG = "Hãy bấm Tính ứng suất trước (kiểm tra lại các ô báo đỏ).";
+      function focusBadSec() {
+        var pnl = document.getElementById("nz-panel");
+        var bad = pnl.querySelector("#nz-F0[aria-invalid=true], #nz-sections input[aria-invalid=true]") ||
+          Array.prototype.filter.call(pnl.querySelectorAll("#nz-F0, #nz-sections input"), function (x) { return x.offsetParent && !x.value.trim(); })[0] ||
+          document.getElementById("nz-stress-go");
+        if (bad && bad.focus) { bad.focus({ preventScroll: true }); if (bad.scrollIntoView) bad.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      }
       function invalidate() {
         if (!stress.result) return;
         stress.result = null;
@@ -2296,8 +2305,9 @@ function buildGuide(res, pts) {
       function runElong(emode) {
         if (!stress.result) {
           clearElong();
-          elongMsg.textContent = "Hãy bấm Tính ứng suất ở trên trước, rồi mới tính biến dạng.";
+          elongMsg.textContent = NO_SIG;
           elongMsg.className = "form-message is-error";
+          focusBadSec();
           return;
         }
         var v = validateE(stress.E);
@@ -2363,8 +2373,9 @@ function buildGuide(res, pts) {
         // Sửa 24/12: chưa có kết quả ứng suất (F = 0, ô trống, hoặc vừa sửa F) thì báo, không im lặng
         if (!stress.result) {
           clearCheck();
-          checkMsg.textContent = "Hãy bấm Tính ứng suất ở trên trước, rồi mới kiểm tra bền.";
+          checkMsg.textContent = NO_SIG;
           checkMsg.className = "form-message is-error";
+          focusBadSec();
           return;
         }
         var v = validateAllow(stress.allow);

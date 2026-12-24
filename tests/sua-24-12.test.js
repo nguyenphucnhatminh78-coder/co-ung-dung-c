@@ -6,7 +6,7 @@ var LT = require("../js/luyen-tap.js");
 var fails = 0, n = 0;
 function expect(name, ok, extra) { n++; if (!ok) fails++; console.log((ok ? "ok   " : "SAI  ") + n + ". " + name + (ok ? "" : "  " + JSON.stringify(extra))); }
 var UNIT = /không ghi đơn vị/;
-["12 kN", "12kN", "3,5 cm", "3,5cm", "−4,2 kN·m", "16 kN/cm²", "0,024 rad", "20 MPa", "7,5 cm2"].forEach(function (s) {
+["2,492 kN", "12 kN", "12kN", "3,5 cm", "3,5cm", "−4,2 kN·m", "16 kN/cm²", "0,024 rad", "20 MPa", "7,5 cm2"].forEach(function (s) {
   var r = LT.parseInput(s);
   expect("\"" + s + "\" báo không ghi đơn vị", r.err && UNIT.test(r.err) && !/khoảng trắng/.test(r.err), r);
 });

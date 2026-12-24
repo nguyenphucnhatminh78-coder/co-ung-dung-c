@@ -66,7 +66,7 @@
   margin: 0;
   color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
   font-weight: 700;
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .chap-head h1 { color: #163b70; } } /* dự phòng */
 
 .chap-q {
   margin: 4px 0 0;
@@ -152,7 +152,7 @@
   background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
   font-weight: 600;
   line-height: 1.5;
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .step-rule { background: #f4f6fd; } } /* dự phòng */
 
 .step-detail {
   margin-top: 12px;
@@ -687,7 +687,7 @@
   color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
   font-size: var(--fs-lg);
   font-weight: 700;
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .home-card-name { color: #163b70; } } /* dự phòng */
 
 .home-card-q {
   font-size: var(--fs-md);
@@ -1165,7 +1165,7 @@ table.is-cards tfoot th {
   background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface));
   font-size: var(--fs-md);
   line-height: 1.6;
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .khung .sol-main { background: #f1f4fd; } } /* dự phòng */
 .khung .sol-steps { display: grid; gap: 8px; margin-top: 8px; }
 .khung .sol-step {
   border: 1px solid var(--border);
@@ -1229,7 +1229,7 @@ table.is-cards tfoot th {
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface));
   font-size: var(--fs-sm);
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .khung .lt-hints li { background: #f1f4fd; } } /* dự phòng */
 .khung .lt-hint-lv { font-weight: 700; color: var(--c-primary); }
 .khung .lt-hint-btn { min-height: 44px; }
 
@@ -1267,7 +1267,7 @@ table.is-cards tfoot th {
   font-weight: 600;
   cursor: pointer;
 }
-.hoc-path-btn[aria-current="step"] { border-color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface)); color: var(--c-primary); }
+.hoc-path-btn[aria-current="step"] { border-color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface)); color: var(--c-primary); } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hoc-path-btn[aria-current="step"] { background: #edf1fc; } } /* dự phòng */
 .hoc-path-no {
   display: inline-grid;
   place-items: center;
@@ -1277,7 +1277,7 @@ table.is-cards tfoot th {
   background: color-mix(in srgb, var(--c-primary) 12%, var(--c-surface));
   color: var(--c-primary);
   font-size: var(--fs-sm);
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .hoc-path-no { background: #e4eafa; } } /* dự phòng */
 .hoc-path-btn[aria-current="step"] .hoc-path-no { background: var(--c-primary); color: var(--c-surface); }
 .hoc-path-note { margin: 8px 0 0; font-size: var(--fs-sm); color: var(--muted); }
 
@@ -1294,7 +1294,7 @@ table.is-cards tfoot th {
 .on-cb-fig { width: 120px; height: 64px; color: var(--ink); }
 .on-cb-fig .cb-f { stroke: var(--c-load); stroke-width: 2; color: var(--c-load); }
 .on-cb-fig .cb-r { stroke: var(--c-react); stroke-width: 2; color: var(--c-react); }
-.on-cb-fig .cb-beam, .on-cb-fig .cb-box { fill: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface)); stroke: var(--ink); stroke-width: 1.2; }
+.on-cb-fig .cb-beam, .on-cb-fig .cb-box { fill: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface)); stroke: var(--ink); stroke-width: 1.2; } @supports not (color: color-mix(in srgb, red 50%, blue)) { .on-cb-fig .cb-beam, .on-cb-fig .cb-box { fill: #edf1fc; } } /* dự phòng */
 .on-cb-fig .cb-sup { fill: none; stroke: var(--ink); stroke-width: 1.2; }
 .on-cb-fig .cb-ground, .on-cb-fig .cb-wrench { stroke: var(--ink); stroke-width: 2; }
 .on-cb-fig .cb-axis, .on-cb-fig .cb-dim { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
@@ -1304,7 +1304,7 @@ table.is-cards tfoot th {
 .on-cb-fig .cb-t { font: italic 14px "KaTeX_Math", serif; fill: var(--ink); }
 .on-cb-fig .cb-small { font: 14px var(--font-sans, sans-serif); }
 .on-cb-fig .cb-tr { fill: var(--c-react); }
-.on-cb-q { padding: 8px 12px; border-left: 3px solid var(--c-primary); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface)); }
+.on-cb-q { padding: 8px 12px; border-left: 3px solid var(--c-primary); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface)); } @supports not (color: color-mix(in srgb, red 50%, blue)) { .on-cb-q { background: #f4f6fd; } } /* dự phòng */
 .on-cb-ans > summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--c-primary); font-weight: 600; cursor: pointer; }
 @media (max-width: 480px) {
   .on-cb-body { grid-template-columns: 1fr; }
@@ -1329,7 +1329,7 @@ table.is-cards tfoot th {
   border-left: 4px solid var(--c-warn);
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--c-warn) 7%, var(--c-surface));
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .reveal-ask { border: 1px solid #edb78c; background: #fcf4ed; } } /* dự phòng */
 
 .reveal-ask-t {
   margin: 0 0 4px;
@@ -1357,7 +1357,7 @@ table.is-cards tfoot th {
 .strength-result.warn-card {
   border-color: var(--c-warn);
   background: color-mix(in srgb, var(--c-warn) 8%, var(--c-surface));
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .strength-result.warn-card { background: #fcf2eb; } } /* dự phòng */
 
 .warn-card .tau-check-head {
   display: flex;
@@ -1371,7 +1371,7 @@ table.is-cards tfoot th {
   color: color-mix(in srgb, var(--c-warn) 55%, var(--c-ink));
   font-size: var(--fs-lg);
   font-weight: 700;
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .warn-card .strength-verdict { color: #824416; } } /* dự phòng */
 
 .warn-card .warn-icon {
   background: var(--c-warn);
@@ -1434,7 +1434,7 @@ table.is-cards tfoot th {
   padding-top: 8px;
   border-top: 1px solid color-mix(in srgb, var(--c-warn) 30%, var(--c-surface));
   color: var(--muted);
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .warn-design { border-top: 1px solid #f3cfb3; } } /* dự phòng */
 
 /* D6: hình hướng nhìn khi xét dấu Mz (Tra cứu Xoắn, Bảng dấu) */
 .eye-wrap {
@@ -1503,7 +1503,7 @@ html:has(main.khung) {
   margin: 0;
   color: color-mix(in srgb, var(--c-surface) 88%, transparent);
   font-size: var(--fs-md);
-}
+} @supports not (color: color-mix(in srgb, red 50%, blue)) { .hero2-next { color: rgba(255, 255, 255, 0.88); } } /* dự phòng */
 
 .hero2-next a {
   color: var(--c-surface);
@@ -1530,7 +1530,7 @@ html:has(main.khung) {
 
 /* Rà soát 23/12 (việc 1): phần lộ trình chưa tới mờ đi; bấm thì có dòng báo bên dưới */
 .hoc-path-btn.is-locked { opacity: 0.55; }
-.hoc-path-msg { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid var(--c-primary); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface)); font-size: var(--fs-sm); color: var(--ink); }
+.hoc-path-msg { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid var(--c-primary); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface)); font-size: var(--fs-sm); color: var(--ink); } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hoc-path-msg { background: #f1f4fd; } } /* dự phòng */
 .hoc-path-msg[hidden] { display: none; }
 
 /* Rà soát 23/12 (việc 1): Xoắn, hình "Hướng dẫn vẽ biểu đồ M_z" nằm gọn trong thẻ trên điện thoại (không tràn ra hai mép thẻ) */

@@ -2780,7 +2780,7 @@ function buildGuide(res, pts) {
       });
       document.getElementById("mz-dz-load").addEventListener("click", function () {
         var a = readTau(), G = readG(), th = readTh();
-        if (!tau.result) return dzError("Hãy bấm Tính ứng suất tiếp ở trên trước (em vừa sửa tiết diện), rồi mới tính tải trọng cho phép.");
+        if (!tau.result) { dzError(NO_TAU); focusBadSec(); return; }
         if (a === null && (G === null || th === null)) return dzError("Hãy nhập [τ] (hoặc G và [θ]) ở các khu phía trên.");
         dzMsg.textContent = ""; dzMsg.className = "form-message";
         var rowsL = allowLoads(tau.result, a, G, th);
@@ -2814,6 +2814,14 @@ function buildGuide(res, pts) {
         checkOut.innerHTML = "";
       }
 
+      // Sửa 24/12 (việc 1): chưa có kết quả ứng suất thì nhắn đúng một câu và đưa con trỏ tới ô tiết diện sai (hoặc nút Tính ứng suất tiếp)
+      var NO_TAU = "Hãy bấm Tính ứng suất trước (kiểm tra lại các ô báo đỏ).";
+      function focusBadSec() {
+        var bad = panel.querySelector("#mz-s0 input[aria-invalid=true], #mz-sections input[aria-invalid=true]") ||
+          Array.prototype.filter.call(panel.querySelectorAll("#mz-s0 input, #mz-sections input"), function (x) { return x.offsetParent && !x.value.trim(); })[0] ||
+          document.getElementById("mz-tau-go");
+        if (bad && bad.focus) { bad.focus({ preventScroll: true }); if (bad.scrollIntoView) bad.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      }
       function invalidate() {
         if (!tau.result) return;
         tau.result = null;
@@ -2923,8 +2931,9 @@ function buildGuide(res, pts) {
       function runTwist(tmode) {
         // Hiệu chỉnh 20/12: chưa có kết quả ứng suất (ô trống, dữ liệu sai) thì chưa tính góc xoắn, không báo lỗi JavaScript
         if (!tau.result) {
-          twistMsg.textContent = "Hãy tính ứng suất tiếp ở trên trước, rồi mới tính góc xoắn.";
+          twistMsg.textContent = NO_TAU;
           twistMsg.className = "form-message is-error";
+          focusBadSec();
           return;
         }
         var v = validateG(tau.G);
@@ -3055,8 +3064,9 @@ function buildGuide(res, pts) {
         // Sửa 24/12: chưa có kết quả ứng suất (ô D trống, D = 0, hoặc vừa sửa D) thì báo, không im lặng
         if (!tau.result) {
           clearCheck();
-          checkMsg.textContent = "Hãy bấm Tính ứng suất tiếp ở trên trước, rồi mới kiểm tra bền.";
+          checkMsg.textContent = NO_TAU;
           checkMsg.className = "form-message is-error";
+          focusBadSec();
           return;
         }
         var v = validateAllowTau(tau.allow);

@@ -10,6 +10,8 @@ import { chromium } from "playwright";
 const BASE = process.argv[2] || "http://127.0.0.1:8080";
 const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 let fails = 0;
+const NOSIG = /Hãy bấm Tính ứng suất trước \(kiểm tra lại các ô báo đỏ\)/;   // câu thầy giao 24/12
+const focusId = (p) => p.evaluate(() => (document.activeElement || {}).id || "");
 function expect(name, ok, extra) { if (!ok) fails++; console.log((ok ? "ok   " : "SAI  ") + name + (ok ? "" : "  " + (extra || ""))); }
 async function open(pg) {
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
@@ -32,7 +34,10 @@ for (const [val, label] of [["0", "D = 0"], ["", "D để trống"], ["abc", "D 
     await path(p, k);
     const m = await shownErr(p, "#mz-panel .form-message.is-error");
     expect(`Xoắn · Học · ${label} → phần ${k + 1}: có lời báo`, m.length > 0, JSON.stringify(m));
-    expect(`Xoắn · Học · ${label} → phần ${k + 1}: lời báo nằm trong màn hình`, await inView(p, "#mz-panel .form-message.is-error"));
+    expect(`Xoắn · Học · ${label} → phần ${k + 1}: lời báo nằm trong màn hình`, await inView(p, "#mz-panel .field-error, #mz-panel .form-message.is-error"));
+    expect(`(a) Xoắn · Học · ${label} → phần ${k + 1}: Lộ trình dừng, nhắn đúng câu`, NOSIG.test(await p.evaluate(() => (document.querySelector(".hoc-path-msg:not([hidden])") || {}).textContent || "")));
+    expect(`(a) Xoắn · Học · ${label} → phần ${k + 1}: con trỏ ở ô D báo đỏ`, (await focusId(p)) === d, await focusId(p));
+    expect(`(a) Xoắn · Học · ${label} → phần ${k + 1}: khu Kiểm tra bền không mở khi chưa có ứng suất`, await p.evaluate(() => document.getElementById("mz-strength").hidden));
   }
   expect(`Xoắn · Học · ${label}: không lỗi JavaScript`, p._errs.length === 0, p._errs.join(" | "));
   await p.close();
@@ -46,14 +51,16 @@ for (const [val, label] of [["0", "D = 0"], ["", "D để trống"], ["abc", "D 
     await path(p, k);
     const m = await shownErr(p, "#nz-panel .form-message.is-error");
     expect(`Kéo – nén · Học · F = 0 → phần ${k + 1}: có lời báo`, m.length > 0, JSON.stringify(m));
-    expect(`Kéo – nén · Học · F = 0 → phần ${k + 1}: lời báo nằm trong màn hình`, await inView(p, "#nz-panel .form-message.is-error"));
+    expect(`Kéo – nén · Học · F = 0 → phần ${k + 1}: lời báo nằm trong màn hình`, await inView(p, "#nz-panel .field-error, #nz-panel .form-message.is-error"));
+    expect(`(b) Kéo – nén · Học · F = 0 → phần ${k + 1}: Lộ trình dừng, nhắn đúng câu`, NOSIG.test(await p.evaluate(() => (document.querySelector(".hoc-path-msg:not([hidden])") || {}).textContent || "")));
+    expect(`(b) Kéo – nén · Học · F = 0 → phần ${k + 1}: con trỏ ở ô F báo đỏ`, (await focusId(p)) === "nz-F0", await focusId(p));
   }
   // bấm thẳng các nút (kể cả khi khu đang ẩn) sau khi kết quả ứng suất bị xóa
   for (const id of ["nz-check-go", "nz-check-guide", "nz-elong-go", "nz-elong-guide"]) {
     const msg = await p.evaluate((id) => { const b = document.getElementById(id); b.click();
       const box = b.closest(".strength-block, .stiff-sub, [id$=-elong], [id$=-strength]") || document;
       const m = [...box.querySelectorAll(".form-message")].map((e) => e.textContent.trim()).filter(Boolean); return m.join(" "); }, id);
-    expect(`Kéo – nén · chưa có ứng suất · bấm ${id}: có lời báo`, /Tính ứng suất ở trên trước/.test(msg), msg);
+    expect(`Kéo – nén · chưa có ứng suất · bấm ${id}: có lời báo`, /Hãy bấm Tính ứng suất trước \(kiểm tra lại các ô báo đỏ\)/.test(msg), msg);
   }
   expect("Kéo – nén · Học: không lỗi JavaScript", p._errs.length === 0, p._errs.join(" | "));
   // tính lại được sau khi sửa
@@ -63,18 +70,21 @@ for (const [val, label] of [["0", "D = 0"], ["", "D để trống"], ["abc", "D 
 }
 
 for (const val of ["9", "0"]) {
+  // (c) Xoắn · Làm bài: Tính ứng suất tiếp → đổi D → Tải trọng cho phép từng đoạn
   const p = await open("xoan");
-  await path(p, 1);
+  await p.goto(`${BASE}/xoan.html#lam-bai`, { waitUntil: "networkidle" }); await p.waitForTimeout(500);
+  await p.click("#tab-lam [data-click=mz-btn-tau]"); await p.waitForTimeout(500);
+  await p.click("#mz-tau-go"); await p.waitForTimeout(400);
   const d = await p.$eval("#mz-s0 input", (i) => i.id);
   const before = await p.evaluate(() => !document.getElementById("mz-design").hidden);
   await p.fill("#" + d, val); await p.waitForTimeout(300);
   const after = await p.evaluate(() => document.getElementById("mz-design").hidden);
-  expect(`Xoắn · sửa D = ${val} sau khi tính: khu Chọn kích thước · Tải cho phép ẩn theo (như Kiểm tra bền)`, before && after);
-  for (const [id, re] of [["mz-dz-load", /Tính ứng suất tiếp ở trên trước/], ["mz-check-go", /Tính ứng suất tiếp ở trên trước/], ["mz-check-guide", /Tính ứng suất tiếp ở trên trước/],
-    ["mz-twist-go", /tính ứng suất tiếp ở trên trước/i], ["mz-stiff-go", /tính góc xoắn ở trên trước/i]]) {
+  expect(`(c) Xoắn · Làm bài · sửa D = ${val} sau khi tính: khu Chọn kích thước · Tải cho phép ẩn theo (như Kiểm tra bền)`, before && after);
+  for (const [id, re] of [["mz-dz-load", NOSIG], ["mz-check-go", NOSIG], ["mz-check-guide", NOSIG],
+    ["mz-twist-go", NOSIG], ["mz-stiff-go", /tính góc xoắn ở trên trước/i]]) {
     const msg = await p.evaluate((id) => { const b = document.getElementById(id); b.click();
       return [...document.querySelectorAll("#mz-panel .form-message")].map((e) => e.textContent.trim()).filter(Boolean).join(" "); }, id);
-    expect(`Xoắn · D = ${val}, chưa tính lại · bấm ${id}: có lời báo`, re.test(msg), msg.slice(0, 160));
+    expect(`(c) Xoắn · Làm bài · D = ${val}, chưa tính lại · bấm ${id}: có lời báo`, re.test(msg), msg.slice(0, 160));
   }
   expect(`Xoắn · D = ${val}: không lỗi JavaScript`, p._errs.length === 0, p._errs.join(" | "));
   if (val === "9") {
