@@ -523,10 +523,10 @@
       }
       placed.push(box(best[0], best[1]));
     });
-    /* Sửa 24/12 chiều (việc 2): đường gióng (dim-ext, uon-ext) đi qua chữ thì ngắt đoạn sau chữ (như bản vẽ kỹ thuật:
+    /* Sửa 24/12 chiều (việc 2): đường gióng (dim-ext, uon-ext, ext-line) đi qua chữ thì ngắt đoạn sau chữ (như bản vẽ kỹ thuật:
      * nét mảnh nhường chỗ cho chữ), cách chữ 2 px. Chỉ ngắt đường gióng; mũi tên, đường biểu đồ không ngắt. */
     var boxesUser = placed.map(function (b) { var hh = b.y2 - b.y1; return { x1: b.x1 - 2, x2: b.x2 + 2, y1: b.y1 + 0.12 * hh - 2, y2: b.y2 - 0.12 * hh + 2 }; });
-    Array.prototype.forEach.call(svg.querySelectorAll("line.dim-ext, line.uon-ext"), function (e) {
+    Array.prototype.forEach.call(svg.querySelectorAll("line.dim-ext, line.uon-ext, line.ext-line"), function (e) {
       if (e.hasAttribute("data-ngat")) return;
       var m0 = e.getCTM && svg.getCTM ? svg.getCTM().inverse().multiply(e.getCTM()) : null;
       if (!m0 || Math.abs(m0.b) > 1e-9 || Math.abs(m0.c) > 1e-9) return;   // chỉ xử lý khi không xoay

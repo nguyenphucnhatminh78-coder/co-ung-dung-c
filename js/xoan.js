@@ -1453,8 +1453,9 @@
       var base = tierBase(lb.t);
       if (lb.shelf) {
         // Nhãn trên hoặc bên trái đường gióng: nét gạch chân nối nhãn vào đỉnh đường gióng
-        el("line", { x1: lb.left, y1: base + 4, x2: Math.max(lb.px, lb.right), y2: base + 4, "class": "mz-vline" }, g);
-        el("line", { x1: lb.px, y1: base + 4, x2: lb.px, y2: BY, "class": "mz-vline" }, g);
+        // (sửa 24/12 chiều: base + 7 thay cho base + 4, để nét gạch chân không cắt chỉ số dưới của m₃)
+        el("line", { x1: lb.left, y1: base + 7, x2: Math.max(lb.px, lb.right), y2: base + 7, "class": "mz-vline" }, g);
+        el("line", { x1: lb.px, y1: base + 7, x2: lb.px, y2: BY, "class": "mz-vline" }, g);
       } else {
         el("line", { x1: lb.px, y1: base - 12, x2: lb.px, y2: BY, "class": "mz-vline" }, g);
       }
@@ -1480,9 +1481,23 @@
 
     // Kích thước
     var gDim = el("g", { "class": "nz-dims" + (hl.moments ? " is-hl" : "") }, gBar);
+    // Sửa 24/12 chiều (bộ đề ngẫu nhiên): đường gióng ở hai đầu thanh đi xuống tới kích thước L, có thể đi qua chữ kích thước
+    // đoạn ngắn đã dời xuống hàng dưới: ngắt đường gióng quanh chữ (cách 2 px), như bản vẽ kỹ thuật.
+    var dimBoxes = dims.filter(function (dm) { return dm.row > 0; }).map(function (dm) {
+      var yb = dimRowBase(dm.row);
+      return { x1: dm.left - 2, x2: dm.right + 2, y1: yb - 12, y2: yb + 4 };
+    });
     bounds.forEach(function (bx, bi) {
       var end = bi === 0 || bi === bounds.length - 1;
-      el("line", { x1: X(bx), y1: lettersBottom + 2, x2: X(bx), y2: (end ? totalY : chainY) + 4, "class": "ext-line" }, gDim);
+      var xx = X(bx), y0 = lettersBottom + 2, y1 = (end ? totalY : chainY) + 4;
+      var cuts = dimBoxes.filter(function (bb) { return xx >= bb.x1 && xx <= bb.x2 && bb.y2 > y0 && bb.y1 < y1; })
+        .sort(function (p, q) { return p.y1 - q.y1; });
+      var ya = y0;
+      cuts.forEach(function (bb) {
+        if (bb.y1 > ya) el("line", { x1: xx, y1: ya, x2: xx, y2: bb.y1, "class": "ext-line" }, gDim);
+        ya = Math.max(ya, bb.y2);
+      });
+      if (y1 > ya) el("line", { x1: xx, y1: ya, x2: xx, y2: y1, "class": "ext-line" }, gDim);
     });
     dims.forEach(function (dm) {
       dimLine(gDim, dm.a, dm.b, chainY);
