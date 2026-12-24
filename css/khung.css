@@ -1166,7 +1166,7 @@ table.is-cards tfoot th {
   font-size: var(--fs-md);
   line-height: 1.6;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .khung .sol-main { background: #f1f4fd; } } /* dự phòng */
-.khung .sol-steps { display: grid; gap: 8px; margin-top: 8px; }
+.khung .sol-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }   /* minmax: cột lưới không giãn theo công thức dài (sửa 24/12 chiều) */
 .khung .sol-step {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
