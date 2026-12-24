@@ -2,8 +2,9 @@
 
 **Trạng thái (cập nhật 24/12/2026):** đợt 23/12 **đã gộp main** ngày 23/12/2026 lúc 15:19 UTC qua PR #57 (main `9622c5f`), GitHub dựng trang thành công,
 theo lệnh "Đưa lên" của giảng viên lúc 15:17 UTC. Bản trước đó (main `cc17894`) sao lưu ở nhánh `claude/web-tham-my-ygzx7y-sao-luu-d7`.
-Đợt sửa 24/12 sáng (mục K) và đợt sửa theo rà soát độc lập 24/12 (mục L) **chưa gộp main**: nằm ở nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`,
-chờ giảng viên duyệt ("Đưa lên" mới gộp).
+Đợt sửa 24/12 sáng (mục K) và đợt sửa theo rà soát độc lập 24/12 (mục L) **đã gộp main** ngày 24/12/2026 lúc 09:53 UTC qua PR #58
+(main `5414039`), GitHub dựng trang thành công, theo lệnh "Đưa lên" của giảng viên lúc 09:52 UTC. Bản trước đó (main `9622c5f`) sao lưu ở nhánh
+`claude/web-tham-my-ygzx7y-sao-luu-2312`.
 
 Đợt 23/12 làm trên nhánh `khung-moi`, tính từ main `cc17894`.
 Theo hai bản yêu cầu của giảng viên ngày 23/12/2026: "Hoàn thiện website — tự kiểm tra, tự sửa đến khi đạt" (11:54, việc 6 đã bỏ lúc 12:03)
@@ -148,9 +149,9 @@ Kiểm thử: `tests/doi-chieu-doc-lap.test.js`, `tests/hoi-quy-d7.test.js`, `te
 ## J. Mức sẵn sàng
 
 Đợt 23/12: đã gộp main và đang chạy cho sinh viên (PR #57). Các mục H vẫn chờ giảng viên quyết; website giữ nguyên hiện trạng ở các mục đó.
-Đợt 24/12 (mục K): xong trên nhánh riêng, mọi kiểm thử đạt, chưa gộp main, chờ giảng viên duyệt.
+Đợt 24/12 (mục K, L): đã gộp main qua PR #58 (main `5414039`) theo lệnh "Đưa lên" của giảng viên.
 
-## K. Đợt sửa 24/12/2026 (nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`, từ main `9622c5f`; CHƯA gộp main)
+## K. Đợt sửa 24/12/2026 (từ main `9622c5f`; đã gộp main qua PR #58, main `5414039`)
 
 Theo tin giảng viên lúc 00:13 UTC ngày 24/12 (4 việc, không đổi nội dung chuyên môn, không đổi ký hiệu). Lỗi việc 1 và 3 đã dựng lại được trên main `9622c5f` trước khi sửa.
 
@@ -188,7 +189,7 @@ Kết quả chạy `node tests/chay-tat-ca.mjs` sau đợt 24/12: **19/19 bộ k
 
 Chưa kiểm được: trình duyệt cũ thật (đã giả lập), điện thoại thật; tốc độ đo trên máy chạy thử, máy của sinh viên có thể khác.
 
-## L. Sửa theo kết quả rà soát độc lập 24/12/2026 (cùng nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`, gốc main `9622c5f`; CHƯA gộp main)
+## L. Sửa theo kết quả rà soát độc lập 24/12/2026 (gốc main `9622c5f`; đã gộp main qua PR #58, main `5414039`)
 
 Theo tin giảng viên lúc 07:52 UTC ngày 24/12. Không đổi nội dung chuyên môn, công thức, đáp số, ký hiệu, quy ước dấu.
 Mỗi việc có ít nhất một kiểm thử mới: chạy trên main `9622c5f` thì SAI, trên nhánh thì ĐẠT (số "trước → sau" dưới đây là kết quả của chính kiểm thử đó).
