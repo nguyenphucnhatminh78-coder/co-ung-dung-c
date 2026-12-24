@@ -1606,3 +1606,15 @@ html:has(main.khung) {
 .solution .math-run .katex,
 .solution .katex { white-space: normal; }
 .solution .equations li { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+
+/* Rà soát độc lập 24/12 (A3): trị số trên biểu đồ và nhãn được dời có nền trắng mờ sau chữ, đường dẫn, đường gạch không đi qua chữ */
+.uon-svg text.uon-val,
+.uon-svg text.tz-moved,
+.beam-svg text.tz-moved,
+.beam-svg text.tz-halo {
+  paint-order: stroke;
+  stroke: var(--c-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  stroke-opacity: 0.85;
+}
