@@ -155,7 +155,7 @@ Theo tin giảng viên lúc 00:13 UTC ngày 24/12 (4 việc, không đổi nội
 
 1. **Nút báo lỗi khi chưa có kết quả ứng suất.** Trước: Xoắn Kiểm tra bền, Tải trọng cho phép từng đoạn; Kéo – nén Kiểm tra bền, Biến dạng dài ΔL
    ném lỗi "Cannot read properties of null" (maxTau, maxAbs, rows) và không báo gì; Lộ trình bấm tiếp dù nút "-go" trước đó không ra kết quả.
-   Sau: dừng, hiện "Hãy bấm Tính ứng suất trước (kiểm tra lại các ô báo đỏ).", đưa con trỏ tới ô báo đỏ (hoặc nút Tính ứng suất).
+   Sau: dừng, hiện "Hãy bấm Tính ứng suất trước (xem lại các ô báo đỏ).", đưa con trỏ tới ô báo đỏ (hoặc nút Tính ứng suất).
    Sửa tiết diện thì khu Chọn kích thước · Tải trọng cho phép ẩn theo như Kiểm tra bền. Uốn: ô dữ kiện trống ở Lộ trình phần 5–7 có lời nhắc dưới ô.
    Kiểm thử `tests/trinh-duyet/nut-bao-loi.mjs`: (a) Xoắn/Học: Lộ trình 2 → D = 0 (và để trống, "abc") → Lộ trình 3, 4, 5;
    (b) Kéo – nén/Học: Lộ trình 2 → F = 0 → Lộ trình 3 và 4; (c) Xoắn/Làm bài: Tính ứng suất tiếp → đổi D = 9 (và D = 0) → Tải trọng cho phép từng đoạn.

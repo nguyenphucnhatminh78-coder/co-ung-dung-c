@@ -489,7 +489,8 @@
     return span;
   }
 
-  function findRuns(s) {
+  // numOk: ô số của bảng (td chỉ chứa một số) cũng viết bằng KaTeX, để cả bảng dùng một kiểu chữ số (rà soát độc lập 24/12, B4)
+  function findRuns(s, numOk) {
     var runs = [];
     var i = 0;
     while (i < s.length) {
@@ -503,7 +504,9 @@
       }
       var parts = [];
       refine(toks, parts, s);
-      parts.forEach(function (p) { if (qualifies(p, s)) runs.push(p); });
+      parts.forEach(function (p) {
+        if (qualifies(p, s) || (numOk && p.filter(function (k) { return k.t !== "ws"; }).every(function (k) { return k.t === "num" || k.t === "op"; }))) runs.push(p);
+      });
       i = toks[toks.length - 1].e;
     }
     return runs;
@@ -515,7 +518,7 @@
     if (!hasText) return;
     var f = flatten(box);
     var s = f.str, map = f.map;
-    var runs = findRuns(s);
+    var runs = findRuns(s, box.tagName === "TD" && /^\s*[−+\-]?\s*\d[\d.,\s]*$/.test(s));
     // Phần in đậm: cụm phải chứa trọn khối in đậm
     runs = runs.map(function (p) {
       var a = p[0].s, b = p[p.length - 1].e;

@@ -478,7 +478,7 @@ Hai bản yêu cầu của giảng viên ngày 23/12/2026: "Hoàn thiện websit
 
 Chi tiết, số đo và kiểm thử: `docs/BAO_CAO_RA_SOAT.md` mục K. Tóm tắt cho người làm tiếp:
 - Nút khi chưa có kết quả ứng suất (`js/xoan.js` runCheck, runTwist, #mz-dz-load; `js/keo-nen.js` runCheck, runElong): nhắn
-  "Hãy bấm Tính ứng suất trước (kiểm tra lại các ô báo đỏ)." và đưa con trỏ tới ô báo đỏ (focusBadSec). Sửa tiết diện thì ẩn cả khu
+  "Hãy bấm Tính ứng suất trước (xem lại các ô báo đỏ)." và đưa con trỏ tới ô báo đỏ (focusBadSec). Sửa tiết diện thì ẩn cả khu
   Chọn kích thước · Tải cho phép (#mz-design). `js/khung.js` Lộ trình: nút "-go" báo lỗi (ô "-msg" cùng tên có lớp is-error) thì dừng chuỗi,
   nhắn cùng câu ở Lộ trình, đưa con trỏ tới ô aria-invalid; Uốn ô dữ kiện trống thì ghi lời nhắc dưới ô.
 - Ô trả lời (`js/luyen-tap.js` parseInput): số kèm chữ đơn vị báo "Chỉ nhập số, không ghi đơn vị…".

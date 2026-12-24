@@ -51,16 +51,17 @@ for (const pg of PAGES) {
   for (const id of await p.$$eval("#tab-hoc button[id$='-go'], #tab-hoc button[id$='-btn']", (b) => b.map((x) => x.id))) { await p.evaluate((id) => { const b = document.getElementById(id); if (b && b.offsetParent) b.click(); }, id); await sleep(p, 150); }
   await grab();
   // Làm bài: mở lời giải từng bài
-  await p.evaluate(() => { const t = document.querySelector('[data-tab="lam-bai"], a[href="#lam-bai"]'); if (t) t.click(); }); await sleep(p, 300);
+  await p.evaluate(() => { const t = document.getElementById("tab-lam-btn"); if (t) t.click(); }); await sleep(p, 300);
   const cards = await p.$$eval(".lt-card", (x) => x.length);
   for (let k = 0; k < cards; k++) {
     await p.evaluate((k) => { const s = document.querySelector(".lt-pick select"); if (s) { s.value = String(k); s.dispatchEvent(new Event("change", { bubbles: true })); }
       const c = document.querySelectorAll(".lt-card")[k]; const tg = c.querySelector(".lt-toggle"); if (tg && tg.getAttribute("aria-expanded") !== "true") tg.click();
-      const sh = c.querySelector(".lt-show"); if (sh && c.querySelector(".lt-solution").hidden) sh.click(); }, k);
+      const sh = c.querySelector(".lt-show"); if (sh && c.querySelector(".lt-solution").hidden) sh.click();
+      c.querySelectorAll("details").forEach((d) => { d.open = true; }); }, k);
     await sleep(p, 120); await grab();
   }
   // Tra cứu
-  await p.evaluate(() => { const t = document.querySelector('[data-tab="tra-cuu"], a[href="#tra-cuu"]'); if (t) t.click(); }); await sleep(p, 300); await grab();
+  await p.evaluate(() => { const t = document.getElementById("tab-tra-btn"); if (t) t.click(); }); await sleep(p, 300); await grab();
   const bad = [...all].flatMap(badSep);
   say(bad.length === 0, `${pg}: ${all.size} công thức, "·" làm dấu ngăn: ${bad.length}${bad.length ? "  " + [...new Set(bad)].slice(0, 6).join("  ‖  ") : ""}`);
   say(errs.length === 0, `${pg}: không lỗi JavaScript ${errs.slice(0, 2).join("; ")}`);

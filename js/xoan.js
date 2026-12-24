@@ -298,10 +298,11 @@
     return { points: pts, changes: ch, sec0: sec0, rows: rows, maxTau: maxTau, danger: danger };
   }
 
-  // Hiển thị 3 chữ số thập phân (Jρ, Wo, τ)
+  // Hiển thị tối đa 3 chữ số thập phân (Jρ, Wo, τ), không ghi số 0 thừa ở cuối
   function fmt3(x) {
     var s = (Math.abs(x) < 5e-4 ? 0 : Math.abs(x)).toFixed(3);
-    return (x <= -5e-4 ? "−" : "") + s.replace(".", ",");
+    s = s.replace(/\.?0+$/, "");          // bỏ số 0 thừa ở cuối: 62,500 → 62,5; 1000,000 → 1000 (rà soát độc lập 24/12, B4)
+    return (x <= -5e-4 && s !== "0" ? "−" : "") + s.replace(".", ",");
   }
 
   function secText(q) {
@@ -2692,7 +2693,7 @@ function buildGuide(res, pts) {
         "<p class=\"field-error\" id=\"mz-allowth-err\"></p></div>" +
         "<div class=\"field\"><label for=\"mz-thunit\">Đơn vị của số em nhập ở ô [θ]</label>" +
         "<select id=\"mz-thunit\"><option value=\"radm\">rad/m</option><option value=\"degm\">độ/m</option></select></div></div>" +
-        "<p class=\"field-note\">Giáo trình: thường [θ] = 0,15 độ/m (ô này điền sẵn); Ví dụ 8 cho [θ] = 0,1 rad/m. Chọn đúng đơn vị theo đề. Đổi đơn vị ở đây <strong>không</strong> đổi số đã nhập (ví dụ 0,022 rad/m ≈ 1,26051 độ/m).</p>" +
+        "<p class=\"field-note\">Giáo trình: thường [θ] = 0,15 độ/m (ô này điền sẵn); Ví dụ 8 cho [θ] = 0,1 rad/m. Chọn đúng đơn vị theo đề. Đổi đơn vị ở đây <strong>không</strong> đổi số đã nhập (ví dụ 0,022 rad/m ≈ 1,3 độ/m).</p>" +
         "<p class=\"form-message\" id=\"mz-stiff-msg\" role=\"alert\"></p>" +
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-stiff-go\">Kiểm tra cứng</button>" +
         "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-stiff-guide\">Hướng dẫn tôi kiểm tra cứng</button></div>" +
