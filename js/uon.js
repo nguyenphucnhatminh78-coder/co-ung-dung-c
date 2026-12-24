@@ -359,12 +359,18 @@
   function numTerm(v) { return v < 0 ? "(" + fmt(v) + ")" : fmt(v); }
   function checkEq(title, items) {
     var sym = items.map(function (t, k) { return (k === 0 ? (t.sg > 0 ? "" : "− ") : (t.sg > 0 ? " + " : " − ")) + t.sym; }).join("");
-    var num = items.map(function (t, k) { return (k === 0 ? (t.sg > 0 ? "" : "− ") : (t.sg > 0 ? " + " : " − ")) + t.num; }).join("");
+    // C2 (rà soát độc lập 24/12): phản lực bằng 0 thì bỏ số hạng đó ở dòng thay số và ghi rõ lý do
+    var zero = items.filter(function (t) { return t.zn && Math.abs(t.val) < 1e-12; });
+    var live = items.filter(function (t) { return zero.indexOf(t) < 0; });
+    var num = live.map(function (t, k) { return (k === 0 ? (t.sg > 0 ? "" : "− ") : (t.sg > 0 ? " + " : " − ")) + t.num; }).join("") || "0";
+    var zNote = zero.length ? " (" + zero.map(function (t) { return t.zn; }).join(", ") + " = 0 nên " + (zero.length > 1 ? "các số hạng này bằng 0" : "số hạng này bằng 0") + ")" : "";
     var exact = items.reduce(function (a, t) { return a + t.sg * t.val; }, 0);
     var shown = items.reduce(function (a, t) { return a + t.sg * t.shownVal; }, 0);
     var ok = Math.abs(exact) < 1e-6;
-    var tail = !ok ? " = " + fmt(exact) + " ✘" : Math.abs(shown) < 1e-9 ? " = 0 ✔" : " ≈ 0 ✔ (khác 0 một chút do làm tròn các phản lực)";
-    return "<p class=\"" + (ok ? "check-ok" : "check-bad") + "\">Kiểm tra " + title + ": " + sym + " = " + num + tail + "</p>";
+    // C1 (rà soát độc lập 24/12): số thay vào đã làm tròn thì ghi "≈ 0 ✔" (dù tổng các số đã làm tròn ra đúng 0)
+    var roundedIn = items.some(function (t) { return Math.abs(t.shownVal - t.val) > 1e-9; });
+    var tail = !ok ? " = " + fmt(exact) + " ✘" : Math.abs(shown) < 1e-9 ? (roundedIn ? " ≈ 0 ✔" : " = 0 ✔") : " ≈ 0 ✔ (khác 0 một chút do làm tròn các phản lực)";
+    return "<p class=\"" + (ok ? "check-ok" : "check-bad") + "\">Kiểm tra " + title + ": " + sym + " = " + num + tail + zNote + "</p>";
   }
   function rnd(v) { return rAbs(clean(v), 1000); }
 
@@ -380,16 +386,16 @@
         if (ld.kind === "P") items.push({ sym: nm, num: fmt(ld.val), sg: up, val: ld.val, shownVal: rnd(ld.val) });
         if (ld.kind === "q") { var len = ld.x2 - ld.x; items.push({ sym: nm + "·" + fmt(len), num: fmt(ld.val) + "·" + fmt(len), sg: up, val: ld.val * len, shownVal: rnd(ld.val) * rnd(len) }); }
       });
-      [rc[1], rc[2]].forEach(function (c) { items.push({ sym: c.name, num: numTerm(c.value), sg: 1, val: c.value, shownVal: rnd(c.value) }); });
+      [rc[1], rc[2]].forEach(function (c) { items.push({ sym: c.name, num: numTerm(c.value), sg: 1, val: c.value, shownVal: rnd(c.value), zn: c.name }); });
       return checkEq("ΣY = 0", items);
     }
     // Ngàm: Σm tại đầu kia của dầm = 0 (chưa dùng khi giải)
     var xf = s.type === "ngam-trai" ? 0 : r.L, po = s.type === "ngam-trai" ? r.L : 0, pn = nameAt(r.points, po);
-    function forceAt(sym, symF, valF, up, x) {
+    function forceAt(sym, symF, valF, up, x, zn) {
       var arm = x - po;
       if (near(arm, 0)) return;
       var sg = up * arm > 0 ? 1 : -1, a = Math.abs(arm);
-      items.push({ sym: sym + "·" + fmt(a), num: symF + "·" + fmt(a), sg: sg, val: valF * a, shownVal: rnd(valF) * rnd(a) });
+      items.push({ sym: sym + "·" + fmt(a), num: symF + "·" + fmt(a), sg: sg, val: valF * a, shownVal: rnd(valF) * rnd(a), zn: zn });
     }
     load(function (ld, nm) {
       var up = ld.dir === "up" ? 1 : -1;
@@ -397,8 +403,8 @@
       else if (ld.kind === "m") items.push({ sym: nm, num: fmt(ld.val), sg: ld.dir === "ccw" ? 1 : -1, val: ld.val, shownVal: rnd(ld.val) });
       else { var len = ld.x2 - ld.x; forceAt(nm + "·" + fmt(len), fmt(ld.val) + "·" + fmt(len), ld.val * len, up, (ld.x + ld.x2) / 2); }
     });
-    forceAt(rc[1].name, numTerm(rc[1].value), rc[1].value, 1, xf);
-    items.push({ sym: rc[2].name, num: numTerm(rc[2].value), sg: 1, val: rc[2].value, shownVal: rnd(rc[2].value) });
+    forceAt(rc[1].name, numTerm(rc[1].value), rc[1].value, 1, xf, rc[1].name);
+    items.push({ sym: rc[2].name, num: numTerm(rc[2].value), sg: 1, val: rc[2].value, shownVal: rnd(rc[2].value), zn: rc[2].name });
     return checkEq("Σm<sub>" + pn + "</sub> = 0 (mômen lấy tại đầu " + pn + ")", items);
   }
 
@@ -531,8 +537,10 @@ function buildGuide(r) {
       var sg = segs[i];
       if (sg) {
         var area = sg.M1 - sg.M0;
-        mList.push("<li>Đoạn " + sg.name + ": " + shapeM(sg) + "; diện tích " + QY + " = " +
-          (sg.q === 0 ? fmtS(sg.Q0) + " · " + fmt(sg.len) : "(" + fmt(sg.Q0) + " + " + fmt(sg.Q1) + ")/2 · " + fmt(sg.len)) + " = " + fmtS(area) +
+        // C2 (rà soát độc lập 24/12): đoạn có Q_y = 0 thì không viết số hạng nhân 0
+        var zeroQ = sg.q === 0 && Math.abs(sg.Q0) < 1e-9;
+        mList.push("<li>Đoạn " + sg.name + ": " + shapeM(sg) + "; diện tích " + QY + (zeroQ ? " bằng 0 (" + QY + " = 0 trên đoạn này)" : " = " +
+          (sg.q === 0 ? fmtS(sg.Q0) + " · " + fmt(sg.len) : "(" + fmt(sg.Q0) + " + " + fmt(sg.Q1) + ")/2 · " + fmt(sg.len)) + " = " + fmtS(area)) +
           " ⇒ " + MX + " " + fmt(sg.M0) + " → <strong>" + fmt(sg.M1) + "</strong> kN·m.</li>");
       }
     });

@@ -1113,8 +1113,9 @@
       steps.push({
         title: "Thay " + YB + " vào ΣY = 0 để tìm " + YA,
         body: "<p class=\"eq-line\">Từ " + joinTerms(fySym) + " = 0 → " + YA + " = " + joinTerms(flip(fyLoadsSym).concat([{ sign: -1, text: YB }])) + "</p>" +
-          "<p class=\"eq-line\">" + YA + " = " + joinTerms(flip(fyLoadsNum).concat([{ sign: -1, text: paren(r.Y2) }])) +
-          eq(r.Y) + "<strong>" + fmt(r.Y) + " kN</strong></p>"
+          // C2 (rà soát độc lập 24/12): Y_B = 0 thì không viết "− 0", ghi rõ lý do
+          "<p class=\"eq-line\">" + YA + " = " + joinTerms(flip(fyLoadsNum).concat(Math.abs(r.Y2) < EPS ? [] : [{ sign: -1, text: paren(r.Y2) }])) +
+          eq(r.Y) + "<strong>" + fmt(r.Y) + " kN</strong>" + (Math.abs(r.Y2) < EPS ? " (" + YB + " = 0 nên số hạng này bằng 0)" : "") + "</p>"
       });
     } else {
       mItems = ["<li>" + XA + " và " + YA + " đi qua " + A + " → cánh tay đòn bằng 0 → mômen bằng 0.</li>",
@@ -1141,10 +1142,15 @@
     };
     var armA = Math.abs(nm.xFix - xB);
     var sgA = (nm.xFix - xB) > 0 ? 1 : -1;   // Y hướng lên nằm bên phải B → (+)
-    if (!goi) { chk.push({ sign: 1, text: paren(r.mA) }); chkF.push({ sign: 1, text: fracOf(r.mA) }); shown += rnd3(r.mA); }
-    chk.push({ sign: sgA, text: paren(r.Y) + "·" + fmtV(armA) });
-    chkF.push({ sign: sgA, text: fracOf(r.Y) + "·" + fmtV(armA) });
-    shown += sgA * rnd3(r.Y) * armA;
+    // C2 (rà soát độc lập 24/12): phản lực bằng 0 thì bỏ số hạng nhân 0 ở dòng thay số và ghi rõ lý do
+    var zeroR = [];
+    if (!goi) { if (Math.abs(r.mA) < EPS) zeroR.push(MA); else { chk.push({ sign: 1, text: paren(r.mA) }); chkF.push({ sign: 1, text: fracOf(r.mA) }); shown += rnd3(r.mA); } }
+    if (Math.abs(r.Y) < EPS) zeroR.push(YA);
+    else {
+      chk.push({ sign: sgA, text: paren(r.Y) + "·" + fmtV(armA) });
+      chkF.push({ sign: sgA, text: fracOf(r.Y) + "·" + fmtV(armA) });
+      shown += sgA * rnd3(r.Y) * armA;
+    }
     r.forces.forEach(function (f) {
       var arm = Math.abs(f.x - xB);
       if (arm < EPS) return;
@@ -1158,8 +1164,12 @@
       r.moms.reduce(function (s, m) { return s + Math.abs(m.M); }, 0));
     var ok = Math.abs(r.check) < 1e-6 * scale;
     var exact = Math.abs(shown) < 1e-9 * scale || fmt(shown) === "0" || fmt(shown) === "−0";
-    var checkLine = "<p class=\"eq-line\">Σm<sub>" + B + "</sub> = " + joinTerms(chk) + " = " +
-      (!ok ? fmt(r.check) + " ✘" : exact ? "0 ✔" : fmt(shown) + " ≈ 0 ✔") + "</p>";
+    // C1 (rà soát độc lập 24/12): số thay vào đã làm tròn (phản lực, thành phần lực xiên) thì ghi "≈ 0 ✔", không ghi "= 0 ✔"
+    var roundedIn = Math.abs(rnd3(r.Y) - r.Y) > 1e-9 || (!goi && Math.abs(rnd3(r.mA) - r.mA) > 1e-9) ||
+      r.forces.some(function (f) { return Math.abs(f.x - xB) >= EPS && Math.abs(parseNum(f.vNum.replace("−", "-")) - Math.abs(f.Fy)) > 1e-9; });
+    var checkLine = "<p class=\"eq-line\">Σm<sub>" + B + "</sub> = " + (chk.length ? joinTerms(chk) + " " +
+      (!ok ? "= " + fmt(r.check) + " ✘" : exact ? (roundedIn ? "≈ 0 ✔" : "= 0 ✔") : "= " + fmt(shown) + " ≈ 0 ✔") : (ok ? "0 ✔" : fmt(r.check) + " ✘")) +
+      (zeroR.length ? " (" + zeroR.join(", ") + " = 0 nên " + (zeroR.length > 1 ? "các số hạng này bằng 0" : "số hạng này bằng 0") + ")" : "") + "</p>";
     var fracNote = "";
     if (ok && !exact) {
       var fr = [[YA, r.Y]].concat(goi ? [] : [[MA, r.mA]])
