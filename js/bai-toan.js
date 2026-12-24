@@ -294,7 +294,7 @@
           var ca = Math.cos(a);
           var angT = fmtV(ld.ang) + "°";
           forces.push({ i: i, kind: "P", html: name, plain: plain, x: ld.x, Fx: d.sx * ld.val * ca, Fy: d.sy * ld.val * sa, incl: true,
-            angT: angT, vSym: name + "·sin" + angT, vNum: fmt(ld.val * sa), hSym: name + "·cos" + angT, hNum: fmt(ld.val * ca) });
+            angT: angT, vSym: name + " sin " + angT, vNum: fmt(ld.val * sa), hSym: name + " cos " + angT, hNum: fmt(ld.val * ca) });
         }
       } else if (ld.kind === "q") {
         var Q = ld.val * (ld.x2 - ld.x);
