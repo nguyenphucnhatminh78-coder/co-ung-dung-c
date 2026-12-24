@@ -780,6 +780,8 @@
     if (view.diagram) bottom = Math.max(bottom, titleY + 4 + titleLines.length * 17);
     var H = Math.ceil(bottom + M);
     svg.setAttribute("viewBox", "0 0 " + Math.ceil(W) + " " + H);
+    // B7 (rà soát độc lập 24/12): hình hẹp không thu nhỏ quá mức chữ 14 đơn vị còn 11 px trên màn hình; khung hẹp hơn thì cuộn ngang
+    svg.style.minWidth = narrow ? Math.ceil(Math.ceil(W) * 11 / 14 + 1) + "px" : "";
 
     /* ======== Vẽ thanh ======== */
     var gBar = el("g", { "class": "nz-bar" }, svg);

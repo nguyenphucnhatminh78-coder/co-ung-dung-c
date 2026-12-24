@@ -1618,3 +1618,11 @@ html:has(main.khung) {
   stroke-linejoin: round;
   stroke-opacity: 0.85;
 }
+
+/* Rà soát độc lập 24/12 (B7): hình Kéo – nén #nz-svg trên điện thoại hẹp: chữ không nhỏ hơn 11 px.
+ * Không thu hình nhỏ hơn mức chữ còn 11 px (js/keo-nen.js đặt min-width theo bề rộng viewBox); khung hẹp hơn thì cuộn ngang trong khung hình.
+ * Chữ Việt trong nhãn (tspan.tz-v) giữ đủ cỡ chữ của nhãn như lúc đo chỗ (không thu 0,86). */
+@media (max-width: 600px) {
+  .khung .builder-figure:has(> #nz-svg) { overflow-x: auto; }
+}
+#nz-svg.is-narrow tspan.tz-v { font-size: 1em; }
