@@ -474,23 +474,21 @@ Hai bản yêu cầu của giảng viên ngày 23/12/2026: "Hoàn thiện websit
 - Còn chờ giảng viên: hướng nhìn φ (Xoắn), dữ liệu ví dụ 10 × 20 cm, [σ] = 3 (Uốn), các "phát hiện mới" ở docs/06 mục 6.
 
 
-## 19. Sửa 24/12/2026: nút không im lặng khi chưa có kết quả ứng suất (nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`, từ main 9622c5f; CHƯA lên main)
+## 19. Sửa 24/12/2026 (nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`, từ main 9622c5f; CHƯA lên main)
 
-Lỗi trên bản đang chạy (đã dựng lại được, trình duyệt báo lỗi JavaScript "Cannot read properties of null"):
-- Xoắn · Học: Lộ trình phần 2, sửa D = 0 hoặc để trống, rồi phần 3–5: nút Kiểm tra bền, Hướng dẫn kiểm tra bền không làm gì.
-- Kéo – nén · Học: Lộ trình phần 2, sửa F = 0, rồi phần 3 hoặc 4: Kiểm tra bền, Tính biến dạng không làm gì.
-- Xoắn: tính ứng suất tiếp, sửa D (kể cả D = 9), rồi Tải trọng cho phép: không làm gì (khu Chọn kích thước · Tải cho phép không ẩn theo khi sửa D).
-- Ô trả lời: "12 kN" báo "Số không được có khoảng trắng ở giữa", sai nguyên nhân.
-
-Đã sửa:
-- `js/xoan.js`: Kiểm tra bền, Tải trọng cho phép khi chưa có kết quả ứng suất báo "Hãy bấm Tính ứng suất tiếp ở trên trước…"; sửa tiết diện thì khu
-  Chọn kích thước · Tải trọng cho phép ẩn theo như Kiểm tra bền, Góc xoắn; tính lại thành công thì xóa các lời báo "… trước".
-- `js/keo-nen.js`: Kiểm tra bền, Tính biến dạng khi chưa có kết quả ứng suất báo "Hãy bấm Tính ứng suất ở trên trước…".
-- `js/khung.js`: Lộ trình bấm nút tính mà nút đó báo lỗi thì dừng, cuộn tới lời báo; Uốn phần 5–7 gặp ô dữ kiện trống thì ghi
-  "Ô này còn trống: em nhập số theo đề rồi bấm lại." ngay dưới ô (trước đây chỉ đặt con trỏ vào ô, không nói gì).
-- `js/luyen-tap.js`: ô trả lời có ghi đơn vị báo "Chỉ nhập số, không ghi đơn vị (đơn vị đã ghi sẵn ở đề và bên cạnh ô)."
-- Không đổi công thức, đáp số, cách chấm.
-- Kiểm thử mới: `tests/sua-24-12.test.js` (18 ca đọc ô nhập), `tests/trinh-duyet/nut-bao-loi.mjs` (bản cũ sai 29 kiểm tra, bản mới đạt hết).
-
-Chưa làm: `color-mix()` không có màu dự phòng (298 chỗ trong CSS) chỉ ảnh hưởng trình duyệt cũ (Chrome < 111, Safari < 16.2, Firefox < 113);
-thêm màu dự phòng cho từng chỗ là việc lớn, để sau cùng với việc vẽ chậm (lazy render).
+Chi tiết, số đo và kiểm thử: `docs/BAO_CAO_RA_SOAT.md` mục K. Tóm tắt cho người làm tiếp:
+- Nút khi chưa có kết quả ứng suất (`js/xoan.js` runCheck, runTwist, #mz-dz-load; `js/keo-nen.js` runCheck, runElong): nhắn
+  "Hãy bấm Tính ứng suất trước (kiểm tra lại các ô báo đỏ)." và đưa con trỏ tới ô báo đỏ (focusBadSec). Sửa tiết diện thì ẩn cả khu
+  Chọn kích thước · Tải cho phép (#mz-design). `js/khung.js` Lộ trình: nút "-go" báo lỗi (ô "-msg" cùng tên có lớp is-error) thì dừng chuỗi,
+  nhắn cùng câu ở Lộ trình, đưa con trỏ tới ô aria-invalid; Uốn ô dữ kiện trống thì ghi lời nhắc dưới ô.
+- Ô trả lời (`js/luyen-tap.js` parseInput): số kèm chữ đơn vị báo "Chỉ nhập số, không ghi đơn vị…".
+- Màu dự phòng: sửa CSS xong thì chạy `node tools/mau-du-phong.mjs` (cần máy chủ tĩnh và Playwright). Công cụ gỡ dòng dự phòng cũ, tính lại màu
+  và đặt sau mỗi quy tắc có color-mix một dòng `@supports not (color: color-mix(…)) { … }` kèm chú thích "dự phòng". Không sửa tay các dòng này.
+  `tests/mau-du-phong.test.js` báo sai nếu quên chạy.
+- Vẽ công thức khi hiện ra (`js/ky-hieu.js`): makeSym/makeRun kiểm cú pháp bằng katex.__parse rồi để ô chờ `.kh-wait` (data-kh-tex);
+  paintVisible vẽ ô chờ không nằm trong `[hidden]` hay `<details>` đang đóng; bộ theo dõi thuộc tính hidden/open vẽ khi phần đó hiện ra;
+  IntersectionObserver vẽ phần hiện ra bằng lớp CSS; beforeprint vẽ hết. TeX của ký hiệu đã dựng lấy qua texIn() (ô chờ hoặc annotation).
+  Thêm `?ve-ngay` vào địa chỉ để vẽ hết ngay như bản cũ (dùng so sánh). Khối đã dựng (`__kh`) chỉ dời chỗ thì không quét lại.
+  `js/khung.js` gọi KyHieu.wake khi mở tab, chọn bài. `js/tikz-ve.js` typeset đọc cỡ chữ mọi nhãn trước rồi mới sửa.
+- Kiểm thử mới: `tests/sua-24-12.test.js`, `tests/mau-du-phong.test.js`, `tests/trinh-duyet/nut-bao-loi.mjs`, `tests/trinh-duyet/mau-du-phong.mjs`,
+  `tests/trinh-duyet/ve-khi-hien.mjs` (có đo tốc độ, CPU chậm 4 lần).

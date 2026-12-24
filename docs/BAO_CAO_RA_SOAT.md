@@ -1,6 +1,10 @@
 # Báo cáo rà soát và hiệu chỉnh D7 — 23/12/2026
 
-Nhánh `khung-moi`, tính từ bản đang chạy cho sinh viên (main `cc17894`). **Chưa gộp main, chưa phát hành, không đổi quyền truy cập.**
+**Trạng thái (cập nhật 24/12/2026):** đợt 23/12 **đã gộp main** ngày 23/12/2026 lúc 15:19 UTC qua PR #57 (main `9622c5f`), GitHub dựng trang thành công,
+theo lệnh "Đưa lên" của giảng viên lúc 15:17 UTC. Bản trước đó (main `cc17894`) sao lưu ở nhánh `claude/web-tham-my-ygzx7y-sao-luu-d7`.
+Đợt sửa 24/12 (mục K) **chưa gộp main**: nằm ở nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`, chờ giảng viên duyệt.
+
+Đợt 23/12 làm trên nhánh `khung-moi`, tính từ main `cc17894`.
 Theo hai bản yêu cầu của giảng viên ngày 23/12/2026: "Hoàn thiện website — tự kiểm tra, tự sửa đến khi đạt" (11:54, việc 6 đã bỏ lúc 12:03)
 và "Nhiệm vụ D7 – hiệu chỉnh trước phản biện và phát hành" (12:12). Bước làm tròn ô "Chọn kích thước": 0,1 cm (giảng viên chọn 13:33).
 
@@ -132,7 +136,7 @@ lượt phản biện tìm thêm 9 chỗ, sửa xong; sau đó lệnh chạy t�
 
 ## I. Commit và tệp
 
-Commit (trên `khung-moi`, chưa đẩy lên main): `fa0d084`, `ebba4c2`, `8a7f840`, `1b0e362`, `cf23682`, `adaf0ae`, `baa5169`, `306f024` và commit báo cáo này.
+Commit trên `khung-moi`: `fa0d084`, `ebba4c2`, `8a7f840`, `1b0e362`, `cf23682`, `adaf0ae`, `baa5169`, `306f024`, `d714c56`; gộp main thành một commit `9622c5f` (PR #57, 23/12).
 
 Tệp đổi: `css/khung.css`, `js/bai-toan.js`, `js/keo-nen.js`, `js/khung.js`, `js/luyen-tap.js`, `js/uon.js`, `js/xoan.js`, `keo-nen.html`, `tinh-hoc.html`, `uon.html`.
 Tài liệu: `docs/05_QUY_UOC_WEBSITE.md` (mục D.4), `docs/06_KHAC_BIET_VOI_GIAO_TRINH.md` (mới), `docs/HANDOFF_WEBSITE_CO_UNG_DUNG_C.md` (mục 13–18),
@@ -142,5 +146,43 @@ Kiểm thử: `tests/doi-chieu-doc-lap.test.js`, `tests/hoi-quy-d7.test.js`, `te
 
 ## J. Mức sẵn sàng
 
-Sẵn sàng để giảng viên xem bản xem thử riêng và duyệt. Mọi tiêu chí tự kiểm đạt hai lần liên tiếp; không còn lỗi đã biết trong phạm vi hai bản yêu cầu.
-Chưa gộp main, chưa phát hành: chờ giảng viên duyệt và quyết các mục H.
+Đợt 23/12: đã gộp main và đang chạy cho sinh viên (PR #57). Các mục H vẫn chờ giảng viên quyết; website giữ nguyên hiện trạng ở các mục đó.
+Đợt 24/12 (mục K): xong trên nhánh riêng, mọi kiểm thử đạt, chưa gộp main, chờ giảng viên duyệt.
+
+## K. Đợt sửa 24/12/2026 (nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`, từ main `9622c5f`; CHƯA gộp main)
+
+Theo tin giảng viên lúc 00:13 UTC ngày 24/12 (4 việc, không đổi nội dung chuyên môn, không đổi ký hiệu). Lỗi việc 1 và 3 đã dựng lại được trên main `9622c5f` trước khi sửa.
+
+1. **Nút báo lỗi khi chưa có kết quả ứng suất.** Trước: Xoắn Kiểm tra bền, Tải trọng cho phép từng đoạn; Kéo – nén Kiểm tra bền, Biến dạng dài ΔL
+   ném lỗi "Cannot read properties of null" (maxTau, maxAbs, rows) và không báo gì; Lộ trình bấm tiếp dù nút "-go" trước đó không ra kết quả.
+   Sau: dừng, hiện "Hãy bấm Tính ứng suất trước (kiểm tra lại các ô báo đỏ).", đưa con trỏ tới ô báo đỏ (hoặc nút Tính ứng suất).
+   Sửa tiết diện thì khu Chọn kích thước · Tải trọng cho phép ẩn theo như Kiểm tra bền. Uốn: ô dữ kiện trống ở Lộ trình phần 5–7 có lời nhắc dưới ô.
+   Kiểm thử `tests/trinh-duyet/nut-bao-loi.mjs`: (a) Xoắn/Học: Lộ trình 2 → D = 0 (và để trống, "abc") → Lộ trình 3, 4, 5;
+   (b) Kéo – nén/Học: Lộ trình 2 → F = 0 → Lộ trình 3 và 4; (c) Xoắn/Làm bài: Tính ứng suất tiếp → đổi D = 9 (và D = 0) → Tải trọng cho phép từng đoạn.
+   Bản cũ sai 29 kiểm tra, bản mới đạt hết.
+2. **Màu dự phòng.** 294 dòng có color-mix() đều có màu thường. Vì các dòng này đều có var(), trình duyệt cũ coi dòng là hợp lệ lúc đọc rồi bỏ trống
+   lúc tính, nên một dòng màu đặt ngay trước trong cùng quy tắc sẽ bị xóa mất. Vì vậy màu thường được đặt ngay sau mỗi quy tắc, trong khối
+   `@supports not (color: color-mix(…))` cùng bộ chọn: giữ đúng thứ tự ưu tiên CSS, trình duyệt mới bỏ qua. Màu tính bằng trình duyệt từ biến ở :root
+   (`tools/mau-du-phong.mjs`, chạy lại sau mỗi lần sửa CSS). Kiểm thử: `tests/mau-du-phong.test.js` (mọi dòng có dự phòng) và
+   `tests/trinh-duyet/mau-du-phong.mjs` (giả lập trình duyệt chưa có color-mix: nền thanh tiêu đề, chữ thương hiệu, nút menu và mọi phần tử của 6 trang
+   cùng màu với trình duyệt mới; bỏ khối dự phòng thì sai hàng nghìn chỗ).
+3. **Lời nhắn đơn vị.** "2,492 kN", "12 kN", "3,5cm"… báo "Chỉ nhập số, không ghi đơn vị (đơn vị đã ghi sẵn ở đề và bên cạnh ô)."; "1 0" vẫn báo khoảng trắng.
+   `tests/sua-24-12.test.js` (19 ca).
+4. **Độ nặng.** Cách chọn và gộp cụm công thức giữ nguyên; chỉ phần vẽ KaTeX được để tới khi phần đó hiện ra (tab chưa mở, bài chưa chọn, bước chưa tới,
+   lời giải chưa xem, mục gập đang đóng), vẽ ngay trước khi trình duyệt vẽ trang; khi in trang thì vẽ hết. Công cụ chuyển giữa tab Học và Làm bài
+   không bị quét lại. Nhãn hình và độ đậm công thức đọc một lượt rồi mới sửa, để trình duyệt không phải tính lại kiểu chữ nhiều lần.
+
+   | Trang (CPU chậm 4 lần, 390 px) | Phần tử DOM trước → sau | Bấm Làm bài lần đầu trước → sau | Tải trang trước → sau |
+   |---|---|---|---|
+   | Uốn | 36.188 → 7.907 | 1.088 ms → khoảng 400 ms | 6,4 s → 1,9–2,1 s |
+   | Xoắn | 29.238 → 8.415 | 885 ms → khoảng 330 ms | 4,2 s → 1,7 s |
+   | Kéo – nén | 23.405 → 6.060 | 886 ms → khoảng 290 ms | 3,6 s → 1,4 s |
+   | Tĩnh học | 12.407 → 6.709 | 623 ms → khoảng 420 ms | 1,9 s → 1,3–1,4 s |
+
+   Kiểm thử `tests/trinh-duyet/ve-khi-hien.mjs`: cùng số công thức và cùng chữ của từng công thức như vẽ ngay (`?ve-ngay`) ở 6 trang;
+   đi qua 3 tab, cuộn hết trang, chọn từng bài, mở đáp số, mở mọi mục gập: không chỗ nào hiện chữ thường thay cho công thức;
+   bấm Làm bài lần đầu dưới 0,5 s ở 4 chương (trung vị 3 lần tải).
+
+Kết quả chạy `node tests/chay-tat-ca.mjs` sau đợt 24/12: **19/19 bộ kiểm thử đạt** (12 bộ Node, 7 bộ trình duyệt).
+
+Chưa kiểm được: trình duyệt cũ thật (đã giả lập), điện thoại thật; tốc độ đo trên máy chạy thử, máy của sinh viên có thể khác.

@@ -111,6 +111,8 @@
       if (panel) panel.hidden = !on;
       if (on && focus) t.focus();
     });
+    // Sửa 24/12 (việc 4): công thức trong tab vẽ ngay khi tab hiện ra (xem ky-hieu.js, phần "vẽ khi hiện ra")
+    if (window.KyHieu && window.KyHieu.wake) window.KyHieu.wake($("tab-" + name));
     var slot = $("slot-" + name), tl = tool();
     if (slot && tl && tl.parentNode !== slot) slot.appendChild(tl);
     if (name === "hoc") startHoc();
@@ -706,7 +708,10 @@
         }).join("") + "</select>";
       list.insertBefore(wrap, cards[0]);
       var sel = wrap.querySelector("select");
-      function pick(k) { cards.forEach(function (c, i) { c.hidden = i !== k; }); }
+      function pick(k) {
+        cards.forEach(function (c, i) { c.hidden = i !== k; });
+        if (window.KyHieu && window.KyHieu.wake) window.KyHieu.wake(cards[k]);   // công thức của bài vẽ khi em chọn tới
+      }
       sel.addEventListener("change", function () { pick(Number(sel.value)); });
       pick(0);
     });

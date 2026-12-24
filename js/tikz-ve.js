@@ -159,12 +159,13 @@
     })(textEl);
     return out;
   }
-  function typesetText(t) {
+  function typesetText(t, fsKnown) {
     if (t.getAttribute("data-tz")) return;
+    // Sửa 24/12 (việc 4): cỡ chữ đọc trước khi sửa nhãn (typeset đọc hết một lượt), tránh bắt trình duyệt tính lại kiểu chữ sau mỗi nhãn
+    var fs = fsKnown || parseFloat(window.getComputedStyle(t).fontSize) || 14;
     t.setAttribute("data-tz", "1");
     var cls = t.getAttribute("class") || "";
     t.setAttribute("class", (cls ? cls + " " : "") + "tz");
-    var fs = parseFloat(window.getComputedStyle(t).fontSize) || 14;
     var drop = Math.round(fs * SUB_DY * 10) / 10;
     var pending = 0;   // độ nâng lại sau chỉ số dưới, áp cho kí tự kế tiếp
     leaves(t).forEach(function (leaf) {
@@ -194,7 +195,9 @@
   }
   function typeset(svg) {
     if (!svg || typeof document === "undefined") return;
-    Array.prototype.forEach.call(svg.querySelectorAll("text"), typesetText);
+    var texts = Array.prototype.filter.call(svg.querySelectorAll("text"), function (t) { return !t.getAttribute("data-tz"); });
+    var sizes = texts.map(function (t) { return parseFloat(window.getComputedStyle(t).fontSize) || 14; });
+    texts.forEach(function (t, i) { typesetText(t, sizes[i]); });
   }
 
   /* ----- Liên kết và mômen theo tập bài giảng (đơn vị: s = số px cho 1 cm của hình TikZ) ----- */
