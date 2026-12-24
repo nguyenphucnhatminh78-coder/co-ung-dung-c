@@ -272,7 +272,15 @@
     if (el.hasAttribute("data-tex") && !el.classList.contains("sym")) return el.getAttribute("data-tex");
     return texIn(el);
   }
-  function atomPlain(el) { return el.getAttribute("data-sym") || el.getAttribute("data-tex") || ""; }
+  // Chữ đọc được của một ký hiệu đã vẽ: chữ gốc (data-sym, data-doc do cong-thuc.js giữ), không dùng mã LaTeX (C4)
+  function atomPlain(el) { return el.getAttribute("data-sym") || el.getAttribute("data-doc") || texRead(el.getAttribute("data-tex") || ""); }
+  // Phòng khi không có chữ gốc: đọc mã LaTeX thành chữ thường (bỏ lệnh, giữ ký hiệu)
+  function texRead(t) {
+    var G = { alpha: "α", beta: "β", gamma: "γ", delta: "δ", Delta: "Δ", varepsilon: "ε", epsilon: "ε", eta: "η", theta: "θ", varphi: "φ", phi: "φ", tau: "τ", sigma: "σ", Sigma: "Σ", rho: "ρ", pi: "π", mu: "μ" };
+    return t.replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)").replace(/\\([A-Za-z]+)/g, function (m, w) {
+      return G[w] || { cdot: "·", times: "×", approx: "≈", le: "≤", leq: "≤", ge: "≥", geq: "≥", pm: "±", max: "max", min: "min", sum: "Σ" }[w] || "";
+    }).replace(/[{}]/g, "").replace(/_/g, "").replace(/\^/g, "^").replace(/\s+/g, " ").trim();
+  }
   var BOLD = { STRONG: 1, B: 1 };
   function plainAttrs(el) {
     for (var i = 0; i < el.attributes.length; i++) if (el.attributes[i].name !== "class") return false;
