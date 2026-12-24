@@ -474,7 +474,7 @@ Hai bản yêu cầu của giảng viên ngày 23/12/2026: "Hoàn thiện websit
 - Còn chờ giảng viên: hướng nhìn φ (Xoắn), dữ liệu ví dụ 10 × 20 cm, [σ] = 3 (Uốn), các "phát hiện mới" ở docs/06 mục 6.
 
 
-## 19. Sửa 24/12/2026 (nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`, từ main 9622c5f; CHƯA lên main)
+## 19. Sửa 24/12/2026 (lên main 24/12 qua PR #58, main 5414039; bản cũ 9622c5f ở nhánh `claude/web-tham-my-ygzx7y-sao-luu-2312`)
 
 Chi tiết, số đo và kiểm thử: `docs/BAO_CAO_RA_SOAT.md` mục K. Tóm tắt cho người làm tiếp:
 - Nút khi chưa có kết quả ứng suất (`js/xoan.js` runCheck, runTwist, #mz-dz-load; `js/keo-nen.js` runCheck, runElong): nhắn
@@ -493,7 +493,7 @@ Chi tiết, số đo và kiểm thử: `docs/BAO_CAO_RA_SOAT.md` mục K. Tóm t
 - Kiểm thử mới: `tests/sua-24-12.test.js`, `tests/mau-du-phong.test.js`, `tests/trinh-duyet/nut-bao-loi.mjs`, `tests/trinh-duyet/mau-du-phong.mjs`,
   `tests/trinh-duyet/ve-khi-hien.mjs` (có đo tốc độ, CPU chậm 4 lần).
 
-## 20. Sửa theo rà soát độc lập 24/12/2026 (cùng nhánh `claude/web-tham-my-ygzx7y-sua-nut-im`; CHƯA lên main)
+## 20. Sửa theo rà soát độc lập 24/12/2026 (lên main 24/12 qua PR #58, main 5414039)
 
 Chi tiết từng việc, số trước → sau: `docs/BAO_CAO_RA_SOAT.md` mục L. Ghi chú kỹ thuật cho người sửa tiếp:
 - `js/tikz-ve.js` `declutter(svg)`: chỉ chạy cho `svg.uon-svg`, `svg.beam-svg`; đo hộp bao thật của nhãn, nhãn đè (> 8 % nhãn nhỏ) hoặc lòi ngang thì dời
