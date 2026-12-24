@@ -287,7 +287,7 @@ số quá 4 chữ số thập phân (xem M4).
 | Tầng tính toán (200 đề) | 0 lỗi | 0 lỗi | 0 lỗi | 0 lỗi |
 | Kiểm thử hiện có (33 bộ, gồm tốc độ) | đạt | | | |
 | Số in so với đối chứng, số học, NaN, KaTeX, JavaScript | 0 | 0 | 0 | 0 |
-| Tràn ngang, nhãn đè, nhãn ra ngoài khung, chữ < 9,5 px | 0 | 0 | 0 | 0 (768, 1280; 320 và 390 đang chạy lúc viết) |
+| Tràn ngang, nhãn đè, nhãn ra ngoài khung, chữ < 9,5 px | 0 | 0 | 0 | 0 (320, 320-cu, 768, 1280; 390 đang chạy lúc viết) |
 | Nét gạch qua nhãn, đề 1–4 tải | 4 đề: 60, 84, 144, 169 | 14 đề: 20, 55, 61, 79, 110, 117, 131, 143, 160, 165, 167, 178, 182, 193 | 0 | 0 |
 | Số quá 4 chữ số thập phân | 3 đề (dòng đáp số, M1 việc 4) | 2 đề (6: "≈ 7,60003 cm" cố ý; 139) | 152 đề (bảng ΔL) | 79 đề (bảng φ, θ) |
 
