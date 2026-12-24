@@ -177,21 +177,21 @@
   --fs-2xl: clamp(1.7rem, 4.6vw, 2.6rem);   /* tiêu đề trang */
 
   --bg: var(--c-bg);
-  --bg-alt: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
+  --bg-alt: #f4f6fd; /* màu thường trước color-mix */ --bg-alt: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
   --surface: var(--c-surface);
   --text: var(--c-ink);
   --muted: var(--c-muted);
-  --border: color-mix(in srgb, var(--c-line) 50%, var(--c-surface));
+  --border: #e5eaf0; /* màu thường trước color-mix */ --border: color-mix(in srgb, var(--c-line) 50%, var(--c-surface));
   --border-strong: var(--c-line);
   --primary: var(--c-primary);
-  --primary-dark: color-mix(in srgb, var(--c-primary) 55%, var(--c-ink));
-  --ink: color-mix(in srgb, var(--c-primary) 10%, var(--c-ink));
-  --ring: color-mix(in srgb, var(--c-primary) 22%, transparent);
+  --primary-dark: #1c3a8c; /* màu thường trước color-mix */ --primary-dark: color-mix(in srgb, var(--c-primary) 55%, var(--c-ink));
+  --ink: #1a2641; /* màu thường trước color-mix */ --ink: color-mix(in srgb, var(--c-primary) 10%, var(--c-ink));
+  --ring: rgba(29, 78, 216, 0.22); /* màu thường trước color-mix */ --ring: color-mix(in srgb, var(--c-primary) 22%, transparent);
   /* 2 độ bo góc: thẻ lớn và nút/ô nhỏ (999px = viên thuốc, 50% = tròn là hình dạng, không phải bo góc) */
   --radius: 14px;
   --radius-sm: 8px;
-  --shadow: 0 1px 2px color-mix(in srgb, var(--c-ink) 4%, transparent), 0 4px 18px color-mix(in srgb, var(--c-ink) 6%, transparent);
-  --shadow-lg: 0 2px 4px color-mix(in srgb, var(--c-ink) 5%, transparent), 0 14px 36px color-mix(in srgb, var(--c-ink) 10%, transparent);
+  --shadow: 0 1px 2px rgba(26, 34, 48, 0.04), 0 4px 18px rgba(26, 34, 48, 0.06); /* màu thường trước color-mix */ --shadow: 0 1px 2px color-mix(in srgb, var(--c-ink) 4%, transparent), 0 4px 18px color-mix(in srgb, var(--c-ink) 6%, transparent);
+  --shadow-lg: 0 2px 4px rgba(26, 34, 48, 0.05), 0 14px 36px rgba(26, 34, 48, 0.1); /* màu thường trước color-mix */ --shadow-lg: 0 2px 4px color-mix(in srgb, var(--c-ink) 5%, transparent), 0 14px 36px color-mix(in srgb, var(--c-ink) 10%, transparent);
   --header-h: 60px;
   --subnav-h: 52px;
 
@@ -234,7 +234,7 @@ li {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
+  background: #c6d3f5; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { ::selection { background: #c6d3f5; } } /* dự phòng */
 
 :focus-visible {
@@ -255,10 +255,10 @@ li {
 
 /* ===== Header ===== */
 .site-header {
-  background: color-mix(in srgb, color-mix(in srgb, var(--c-primary) 30%, var(--c-ink)) 94%, transparent);
+  background: rgba(27, 47, 98, 0.94); /* màu thường trước color-mix */ background: color-mix(in srgb, color-mix(in srgb, var(--c-primary) 30%, var(--c-ink)) 94%, transparent);
   -webkit-backdrop-filter: saturate(160%) blur(10px);
   backdrop-filter: saturate(160%) blur(10px);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--c-surface) 6%, transparent), 0 6px 20px color-mix(in srgb, var(--c-ink) 18%, transparent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px rgba(26, 34, 48, 0.18); /* màu thường trước color-mix */ box-shadow: 0 1px 0 color-mix(in srgb, var(--c-surface) 6%, transparent), 0 6px 20px color-mix(in srgb, var(--c-ink) 18%, transparent);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .site-header { background: rgba(27, 47, 98, 0.94); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px rgba(26, 34, 48, 0.18); } } /* dự phòng */
 
 .brand {
@@ -275,7 +275,7 @@ li {
   width: 30px;
   height: 30px;
   border-radius: var(--radius-sm);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-surface) 18%, transparent);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); /* màu thường trước color-mix */ box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-surface) 18%, transparent);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .brand-mark { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); } } /* dự phòng */
 
 .main-nav ul {
@@ -286,20 +286,20 @@ li {
   position: relative;
   padding: 7px 14px;
   border-radius: 999px;
-  color: color-mix(in srgb, var(--c-surface) 86%, transparent);
+  color: rgba(255, 255, 255, 0.86); /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-surface) 86%, transparent);
   font-size: var(--fs-sm);
   transition: background 0.2s, color 0.2s;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .main-nav a { color: rgba(255, 255, 255, 0.86); } } /* dự phòng */
 
 .main-nav a:hover,
 .main-nav a:focus-visible {
-  background: color-mix(in srgb, var(--c-surface) 12%, transparent);
+  background: rgba(255, 255, 255, 0.12); /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-surface) 12%, transparent);
   color: var(--c-surface);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .main-nav a:hover, .main-nav a:focus-visible { background: rgba(255, 255, 255, 0.12); } } /* dự phòng */
 
 .main-nav a[aria-current="page"] {
-  background: color-mix(in srgb, var(--c-surface) 16%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-surface) 22%, transparent);
+  background: rgba(255, 255, 255, 0.16); /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-surface) 16%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); /* màu thường trước color-mix */ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-surface) 22%, transparent);
   color: var(--c-surface);
   font-weight: 650;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .main-nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); } } /* dự phòng */
@@ -309,7 +309,7 @@ li {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background:
+  background: radial-gradient(900px 420px at 85% -10%, rgba(0, 90, 200, 0.35), transparent 60%), radial-gradient(700px 380px at -10% 120%, rgba(0, 90, 200, 0.28), transparent 60%), linear-gradient(135deg, #1b2f62 0%, #1c3a8c 48%, var(--c-primary) 100%); /* màu thường trước color-mix */ background:
     radial-gradient(900px 420px at 85% -10%, color-mix(in srgb, var(--c-load) 35%, transparent), transparent 60%),
     radial-gradient(700px 380px at -10% 120%, color-mix(in srgb, var(--c-load) 28%, transparent), transparent 60%),
     linear-gradient(135deg, color-mix(in srgb, var(--c-primary) 30%, var(--c-ink)) 0%, color-mix(in srgb, var(--c-primary) 55%, var(--c-ink)) 48%, var(--c-primary) 100%);
@@ -322,24 +322,24 @@ li {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image:
+  background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px); /* màu thường trước color-mix */ background-image:
     linear-gradient(color-mix(in srgb, var(--c-surface) 6%, transparent) 1px, transparent 1px),
     linear-gradient(90deg, color-mix(in srgb, var(--c-surface) 6%, transparent) 1px, transparent 1px);
   background-size: 32px 32px;
-  -webkit-mask-image: linear-gradient(180deg, color-mix(in srgb, var(--c-ink) 90%, transparent), color-mix(in srgb, var(--c-ink) 15%, transparent));
-  mask-image: linear-gradient(180deg, color-mix(in srgb, var(--c-ink) 90%, transparent), color-mix(in srgb, var(--c-ink) 15%, transparent));
+  -webkit-mask-image: linear-gradient(180deg, rgba(26, 34, 48, 0.9), rgba(26, 34, 48, 0.15)); /* màu thường trước color-mix */ -webkit-mask-image: linear-gradient(180deg, color-mix(in srgb, var(--c-ink) 90%, transparent), color-mix(in srgb, var(--c-ink) 15%, transparent));
+  mask-image: linear-gradient(180deg, rgba(26, 34, 48, 0.9), rgba(26, 34, 48, 0.15)); /* màu thường trước color-mix */ mask-image: linear-gradient(180deg, color-mix(in srgb, var(--c-ink) 90%, transparent), color-mix(in srgb, var(--c-ink) 15%, transparent));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hero::before { background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px); -webkit-mask-image: linear-gradient(180deg, rgba(26, 34, 48, 0.9), rgba(26, 34, 48, 0.15)); mask-image: linear-gradient(180deg, rgba(26, 34, 48, 0.9), rgba(26, 34, 48, 0.15)); } } /* dự phòng */
 
 .hero h1 {
   font-size: var(--fs-2xl);
   font-weight: 800;
   letter-spacing: 0.005em;
-  text-shadow: 0 2px 18px color-mix(in srgb, var(--c-ink) 25%, transparent);
+  text-shadow: 0 2px 18px rgba(26, 34, 48, 0.25); /* màu thường trước color-mix */ text-shadow: 0 2px 18px color-mix(in srgb, var(--c-ink) 25%, transparent);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hero h1 { text-shadow: 0 2px 18px rgba(26, 34, 48, 0.25); } } /* dự phòng */
 
 .hero-lead {
   font-size: var(--fs-lg);
-  color: color-mix(in srgb, var(--c-surface) 88%, transparent);
+  color: rgba(255, 255, 255, 0.88); /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-surface) 88%, transparent);
   opacity: 1;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hero-lead { color: rgba(255, 255, 255, 0.88); } } /* dự phòng */
 
@@ -355,7 +355,7 @@ li {
   right: 0;
   bottom: 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--c-surface) 50%, transparent));
+  background: linear-gradient(90deg, var(--accent), rgba(255, 255, 255, 0.5)); /* màu thường trước color-mix */ background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--c-surface) 50%, transparent));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hero-module::after { background: linear-gradient(90deg, var(--accent), rgba(255, 255, 255, 0.5)); } } /* dự phòng */
 
 .hero-module h1 {
@@ -368,21 +368,21 @@ li {
 }
 
 .breadcrumb {
-  color: color-mix(in srgb, var(--c-surface) 80%, transparent);
+  color: rgba(255, 255, 255, 0.8); /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-surface) 80%, transparent);
   opacity: 1;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .breadcrumb { color: rgba(255, 255, 255, 0.8); } } /* dự phòng */
 
 .breadcrumb-link {
   color: var(--c-surface);
-  text-decoration-color: color-mix(in srgb, var(--c-surface) 45%, transparent);
+  text-decoration-color: rgba(255, 255, 255, 0.45); /* màu thường trước color-mix */ text-decoration-color: color-mix(in srgb, var(--c-surface) 45%, transparent);
   text-underline-offset: 3px;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .breadcrumb-link { text-decoration-color: rgba(255, 255, 255, 0.45); } } /* dự phòng */
 
 .module-num {
   margin-bottom: 10px;
   padding: 3px 12px 3px 10px;
-  background: color-mix(in srgb, var(--c-surface) 12%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-surface) 22%, transparent);
+  background: rgba(255, 255, 255, 0.12); /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-surface) 12%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); /* màu thường trước color-mix */ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-surface) 22%, transparent);
   font-size: var(--fs-xs);
   letter-spacing: 0.08em;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .module-num { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); } } /* dự phòng */
@@ -395,7 +395,7 @@ li {
   margin-right: 8px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-surface) 25%, transparent);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25); /* màu thường trước color-mix */ box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-surface) 25%, transparent);
   vertical-align: 1px;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .module-num::before { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25); } } /* dự phòng */
 
@@ -404,11 +404,11 @@ li {
   position: sticky;
   top: var(--header-h);
   z-index: 40;
-  background: color-mix(in srgb, var(--c-surface) 90%, transparent);
+  background: rgba(255, 255, 255, 0.9); /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-surface) 90%, transparent);
   -webkit-backdrop-filter: saturate(160%) blur(10px);
   backdrop-filter: saturate(160%) blur(10px);
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--c-ink) 4%, transparent);
+  box-shadow: 0 4px 14px rgba(26, 34, 48, 0.04); /* màu thường trước color-mix */ box-shadow: 0 4px 14px color-mix(in srgb, var(--c-ink) 4%, transparent);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .subnav-bar { background: rgba(255, 255, 255, 0.9); box-shadow: 0 4px 14px rgba(26, 34, 48, 0.04); } } /* dự phòng */
 
 .subnav-bar .subnav ul {
@@ -447,7 +447,7 @@ li {
 
 .subnav-bar .subnav-link:hover,
 .subnav-bar .subnav-link:focus-visible {
-  background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
+  background: #e8edfb; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
   color: var(--primary-dark);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .subnav-bar .subnav-link:hover, .subnav-bar .subnav-link:focus-visible { background: #e8edfb; } } /* dự phòng */
 
@@ -478,8 +478,8 @@ html:has(.subnav-bar) {
 
 .section-alt {
   background: var(--bg-alt);
-  border-top: 1px solid color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
-  border-bottom: 1px solid color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
+  border-top: 1px solid #e8edfb; /* màu thường trước color-mix */ border-top: 1px solid color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
+  border-bottom: 1px solid #e8edfb; /* màu thường trước color-mix */ border-bottom: 1px solid color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .section-alt { border-top: 1px solid #e8edfb; border-bottom: 1px solid #e8edfb; } } /* dự phòng */
 
 .section h2 {
@@ -489,8 +489,8 @@ html:has(.subnav-bar) {
 
 .section-tag {
   padding: 3px 12px 3px 10px;
-  background: color-mix(in srgb, var(--c-primary) 15%, var(--c-surface));
-  color: color-mix(in srgb, var(--c-primary) 80%, var(--c-ink));
+  background: #dde4f9; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 15%, var(--c-surface));
+  color: #1c45b6; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-primary) 80%, var(--c-ink));
   font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -531,16 +531,16 @@ html:has(.subnav-bar) {
 }
 
 .rule-svg {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c-primary) 5%, var(--c-surface)), color-mix(in srgb, var(--c-primary) 5%, var(--c-surface)));
+  background: linear-gradient(180deg, #f4f6fd, #f4f6fd); /* màu thường trước color-mix */ background: linear-gradient(180deg, color-mix(in srgb, var(--c-primary) 5%, var(--c-surface)), color-mix(in srgb, var(--c-primary) 5%, var(--c-surface)));
   border: 1px solid var(--c-bg);
   border-radius: var(--radius-sm);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .rule-svg { background: linear-gradient(180deg, #f4f6fd, #f4f6fd); } } /* dự phòng */
 
 .rule-card .card-note {
-  border-left: 3px solid color-mix(in srgb, var(--c-warn) 85%, var(--c-surface));
+  border-left: 3px solid #dd7726; /* màu thường trước color-mix */ border-left: 3px solid color-mix(in srgb, var(--c-warn) 85%, var(--c-surface));
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: color-mix(in srgb, var(--c-warn) 5%, var(--c-surface));
-  color: color-mix(in srgb, var(--c-warn) 55%, var(--c-ink));
+  background: #fdf7f2; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-warn) 5%, var(--c-surface));
+  color: #824416; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-warn) 55%, var(--c-ink));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .rule-card .card-note { border-left: 3px solid #dd7726; background: #fdf7f2; color: #824416; } } /* dự phòng */
 
 /* ===== Trang chủ: thẻ module ===== */
@@ -564,7 +564,7 @@ html:has(.subnav-bar) {
   inset: 0 0 auto;
   height: 5px;
   background: var(--card-accent);
-  background: linear-gradient(90deg, var(--card-accent), color-mix(in srgb, var(--card-accent) 45%, var(--c-surface)));
+  background: linear-gradient(90deg, var(--card-accent), #99afed); /* màu thường trước color-mix */ background: linear-gradient(90deg, var(--card-accent), color-mix(in srgb, var(--card-accent) 45%, var(--c-surface)));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .module-card::before { background: linear-gradient(90deg, var(--card-accent), #99afed); } } /* dự phòng */
 
 .module-card:nth-child(1) { --card-accent: var(--mod-1); }
@@ -583,10 +583,10 @@ html:has(.subnav-bar) {
 
 .module-card-num {
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
+  background: #e4eafa; /* màu thường trước color-mix */ background: #e8edfb; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
   background: color-mix(in srgb, var(--card-accent) 12%, var(--c-surface));
   color: var(--card-accent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
+  box-shadow: inset 0 0 0 1px #c0cdf4; /* màu thường trước color-mix */ box-shadow: inset 0 0 0 1px #c6d3f5; /* màu thường trước color-mix */ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card-accent) 28%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .module-card-num { background: #e8edfb; background: #e4eafa; box-shadow: inset 0 0 0 1px #c6d3f5; box-shadow: inset 0 0 0 1px #c0cdf4; } } /* dự phòng */
 
@@ -623,8 +623,8 @@ html:has(.subnav-bar) {
 }
 
 .module-card-btn:hover {
-  background: color-mix(in srgb, var(--card-accent) 82%, var(--c-ink));
-  border-color: color-mix(in srgb, var(--card-accent) 82%, var(--c-ink));
+  background: #1c46ba; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--card-accent) 82%, var(--c-ink));
+  border-color: #1c46ba; /* màu thường trước color-mix */ border-color: color-mix(in srgb, var(--card-accent) 82%, var(--c-ink));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .module-card-btn:hover { background: #1c46ba; border-color: #1c46ba; } } /* dự phòng */
 
 /* ===== Nút ===== */
@@ -632,7 +632,7 @@ html:has(.subnav-bar) {
   border-width: 1.5px;
   border-radius: var(--radius-sm);
   letter-spacing: 0.005em;
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--c-primary) 22%, transparent), 0 4px 12px color-mix(in srgb, var(--c-primary) 14%, transparent);
+  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.22), 0 4px 12px rgba(29, 78, 216, 0.14); /* màu thường trước color-mix */ box-shadow: 0 1px 2px color-mix(in srgb, var(--c-primary) 22%, transparent), 0 4px 12px color-mix(in srgb, var(--c-primary) 14%, transparent);
   transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.15s;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .btn { box-shadow: 0 1px 2px rgba(29, 78, 216, 0.22), 0 4px 12px rgba(29, 78, 216, 0.14); } } /* dự phòng */
 
@@ -651,12 +651,12 @@ html:has(.subnav-bar) {
 
 .btn-outline {
   background: var(--c-surface);
-  border-color: color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--c-ink) 5%, transparent);
+  border-color: #c6d3f5; /* màu thường trước color-mix */ border-color: color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
+  box-shadow: 0 1px 2px rgba(26, 34, 48, 0.05); /* màu thường trước color-mix */ box-shadow: 0 1px 2px color-mix(in srgb, var(--c-ink) 5%, transparent);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .btn-outline { border-color: #c6d3f5; box-shadow: 0 1px 2px rgba(26, 34, 48, 0.05); } } /* dự phòng */
 
 .btn-outline:hover {
-  background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
+  background: #e8edfb; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
   border-color: var(--primary);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .btn-outline:hover { background: #e8edfb; } } /* dự phòng */
 
@@ -677,7 +677,7 @@ html:has(.subnav-bar) {
 
 .field input:hover,
 .field select:hover {
-  border-color: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
+  border-color: #9297a0; /* màu thường trước color-mix */ border-color: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .field input:hover, .field select:hover { border-color: #9297a0; } } /* dự phòng */
 
 .field input:focus,
@@ -701,7 +701,7 @@ html:has(.subnav-bar) {
 }
 
 .field label {
-  color: color-mix(in srgb, var(--c-ink) 90%, var(--c-surface));
+  color: #313845; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-ink) 90%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .field label { color: #313845; } } /* dự phòng */
 
 .field-group legend {
@@ -717,14 +717,14 @@ html:has(.subnav-bar) {
 /* ===== Hộp ghi chú ===== */
 .note-scope {
   padding: 12px 16px;
-  border-left: 4px solid color-mix(in srgb, var(--c-primary) 75%, var(--c-surface));
+  border-left: 4px solid #557ae2; /* màu thường trước color-mix */ border-left: 4px solid color-mix(in srgb, var(--c-primary) 75%, var(--c-surface));
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
-  color: color-mix(in srgb, var(--c-primary) 55%, var(--c-ink));
+  background: #f4f6fd; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
+  color: #1c3a8c; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-primary) 55%, var(--c-ink));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .note-scope { border-left: 4px solid #557ae2; background: #f4f6fd; color: #1c3a8c; } } /* dự phòng */
 
 .tip {
-  border-left: 4px solid color-mix(in srgb, var(--c-warn) 75%, var(--c-surface));
+  border-left: 4px solid #e18740; /* màu thường trước color-mix */ border-left: 4px solid color-mix(in srgb, var(--c-warn) 75%, var(--c-surface));
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .tip { border-left: 4px solid #e18740; } } /* dự phòng */
 
@@ -758,7 +758,7 @@ html:has(.subnav-bar) {
 }
 
 .summary-table th {
-  background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
+  background: #f4f6fd; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
   color: var(--ink);
   font-size: var(--fs-sm);
   font-weight: 700;
@@ -770,7 +770,7 @@ html:has(.subnav-bar) {
 }
 
 :where(.summary-table) tbody tr:hover td {
-  background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
+  background: #f4f6fd; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { :where(.summary-table) tbody tr:hover td { background: #f4f6fd; } } /* dự phòng */
 
 :where(.summary-table) tbody tr:last-child td {
@@ -814,7 +814,7 @@ html:has(.subnav-bar) {
 .chapter-link:hover,
 .chapter-link:focus-visible {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
+  border-color: #c6d3f5; /* màu thường trước color-mix */ border-color: color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
   box-shadow: var(--shadow-lg);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .chapter-link:hover, .chapter-link:focus-visible { border-color: #c6d3f5; } } /* dự phòng */
 
@@ -843,8 +843,8 @@ html:has(.subnav-bar) {
 /* ===== Footer ===== */
 .site-footer {
   padding: 36px 0;
-  background: color-mix(in srgb, var(--c-primary) 10%, var(--c-ink));
-  color: color-mix(in srgb, var(--c-bg) 65%, var(--c-ink));
+  background: #1a2641; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 10%, var(--c-ink));
+  color: #a8acb4; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-bg) 65%, var(--c-ink));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .site-footer { background: #1a2641; color: #a8acb4; } } /* dự phòng */
 
 .footer-nav ul {
@@ -858,7 +858,7 @@ html:has(.subnav-bar) {
 }
 
 .footer-nav a {
-  color: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
+  color: #e8edfb; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
   text-decoration: none;
   font-weight: 500;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .footer-nav a { color: #e8edfb; } } /* dự phòng */
@@ -926,7 +926,7 @@ html:has(.subnav-bar) {
 .path-step:hover,
 .path-step:focus-visible {
   border-color: var(--accent, var(--primary));
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--c-ink) 8%, transparent);
+  box-shadow: 0 6px 18px rgba(26, 34, 48, 0.08); /* màu thường trước color-mix */ box-shadow: 0 6px 18px color-mix(in srgb, var(--c-ink) 8%, transparent);
   transform: translateY(-1px);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .path-step:hover, .path-step:focus-visible { box-shadow: 0 6px 18px rgba(26, 34, 48, 0.08); } } /* dự phòng */
 
@@ -1218,8 +1218,8 @@ html:has(.subnav-bar) {
 /* ===== Điện thoại & máy tính bảng ===== */
 @media (max-width: 720px) {
   .main-nav {
-    background: color-mix(in srgb, color-mix(in srgb, var(--c-primary) 30%, var(--c-ink)) 98%, transparent);
-    box-shadow: 0 16px 30px color-mix(in srgb, var(--c-ink) 30%, transparent);
+    background: rgba(27, 47, 98, 0.98); /* màu thường trước color-mix */ background: color-mix(in srgb, color-mix(in srgb, var(--c-primary) 30%, var(--c-ink)) 98%, transparent);
+    box-shadow: 0 16px 30px rgba(26, 34, 48, 0.3); /* màu thường trước color-mix */ box-shadow: 0 16px 30px color-mix(in srgb, var(--c-ink) 30%, transparent);
   } @supports not (color: color-mix(in srgb, red 50%, blue)) { .main-nav { background: rgba(27, 47, 98, 0.98); box-shadow: 0 16px 30px rgba(26, 34, 48, 0.3); } } /* dự phòng */
 
   .main-nav a {
@@ -1715,25 +1715,25 @@ svg tspan.tz-s {
 }
 
 .nz-svg .leader {
-  stroke: color-mix(in srgb, var(--c-bg) 60%, var(--c-ink));
+  stroke: #9da2aa; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-bg) 60%, var(--c-ink));
   stroke-width: 0.7;
   stroke-dasharray: 2.5 2;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .leader { stroke: #9da2aa; } } /* dự phòng */
 
 .nz-svg .ext-line {
-  stroke: color-mix(in srgb, var(--c-ink) 50%, var(--c-surface));
+  stroke: #8c9198; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-ink) 50%, var(--c-surface));
   stroke-width: 0.5;
   stroke-dasharray: none;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .ext-line { stroke: #8c9198; } } /* dự phòng */
 
 .nz-svg .grid-line {
-  stroke: color-mix(in srgb, var(--c-bg) 60%, var(--c-ink));
+  stroke: #9da2aa; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-bg) 60%, var(--c-ink));
   stroke-width: 0.6;
   stroke-dasharray: 3 2;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .grid-line { stroke: #9da2aa; } } /* dự phòng */
 
 .nz-svg .dim-line {
-  stroke: color-mix(in srgb, var(--c-ink) 80%, var(--c-surface));
+  stroke: #484e59; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-ink) 80%, var(--c-surface));
   stroke-width: 0.6;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .dim-line { stroke: #484e59; } } /* dự phòng */
 
@@ -1752,12 +1752,12 @@ svg tspan.tz-s {
 /* Biểu đồ nội lực: vùng dương posfill viền amblue, vùng âm negfill viền reactred (diagpos / diagneg) */
 .nz-svg .nz-pos,
 .uon-svg .uon-pos {
-  fill: color-mix(in srgb, var(--c-load) 20%, var(--c-surface));
+  fill: #ccdef4; /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-load) 20%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .nz-pos, .uon-svg .uon-pos { fill: #ccdef4; } } /* dự phòng */
 
 .nz-svg .nz-neg,
 .uon-svg .uon-neg {
-  fill: color-mix(in srgb, var(--c-react) 15%, var(--c-surface));
+  fill: #f7dddd; /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-react) 15%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .nz-neg, .uon-svg .uon-neg { fill: #f7dddd; } } /* dự phòng */
 
 .nz-svg .nz-fill {
@@ -1800,36 +1800,36 @@ svg tspan.tz-s {
 /* Làm nổi bật trong chế độ hướng dẫn: vàng nhạt, nét mảnh */
 .nz-svg .nz-ring {
   fill: none;
-  stroke: color-mix(in srgb, var(--c-warn) 70%, var(--c-surface));
+  stroke: #e38f4d; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-warn) 70%, var(--c-surface));
   stroke-width: 2;
   stroke-dasharray: 5 3;
   stroke-opacity: 0.9;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .nz-ring { stroke: #e38f4d; } } /* dự phòng */
 
 .nz-svg .nz-ring-soft {
-  fill: color-mix(in srgb, var(--c-warn) 12%, transparent);
-  stroke: color-mix(in srgb, var(--c-warn) 70%, var(--c-surface));
+  fill: rgba(215, 95, 0, 0.12); /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-warn) 12%, transparent);
+  stroke: #e38f4d; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-warn) 70%, var(--c-surface));
   stroke-width: 1.6;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .nz-ring-soft { fill: rgba(215, 95, 0, 0.12); stroke: #e38f4d; } } /* dự phòng */
 
 .nz-svg .nz-hl {
-  stroke: color-mix(in srgb, var(--c-warn) 80%, var(--c-surface));
+  stroke: #df7f33; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-warn) 80%, var(--c-surface));
   stroke-width: 3.5;
   stroke-opacity: 0.85;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .nz-hl { stroke: #df7f33; } } /* dự phòng */
 
 .nz-svg .nz-hl-dot {
-  fill: color-mix(in srgb, var(--c-warn) 80%, var(--c-surface));
+  fill: #df7f33; /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-warn) 80%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .nz-hl-dot { fill: #df7f33; } } /* dự phòng */
 
 .nz-svg .is-hl .nz-t,
 .nz-svg .is-hl .nz-cap,
 .nz-svg .is-hl-text {
-  fill: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
+  fill: #b1530a; /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .is-hl .nz-t, .nz-svg .is-hl .nz-cap, .nz-svg .is-hl-text { fill: #b1530a; } } /* dự phòng */
 
 .nz-svg .nz-student {
-  fill: color-mix(in srgb, var(--c-line) 18%, transparent);
+  fill: rgba(203, 213, 225, 0.18); /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-line) 18%, transparent);
   stroke: var(--c-muted);
   stroke-width: 1.2;
   stroke-dasharray: 4 3;
@@ -1840,7 +1840,7 @@ svg tspan.tz-s {
 }
 
 .nz-svg .nz-student.is-wrong {
-  fill: color-mix(in srgb, var(--c-react) 10%, transparent);
+  fill: rgba(205, 30, 30, 0.1); /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-react) 10%, transparent);
   stroke: var(--c-react);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .nz-student.is-wrong { fill: rgba(205, 30, 30, 0.1); } } /* dự phòng */
 
@@ -1870,13 +1870,13 @@ svg tspan.tz-s {
 
 /* Đoạn nguy hiểm (|σ|, |τ| lớn nhất): warnorange */
 .nz-svg .nz-badge.is-danger rect {
-  fill: color-mix(in srgb, var(--c-warn) 20%, var(--c-surface));
+  fill: #f7dfcc; /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-warn) 20%, var(--c-surface));
   stroke: var(--c-warn);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .nz-badge.is-danger rect { fill: #f7dfcc; } } /* dự phòng */
 
 .nz-svg .nz-danger-bar,
 .nz-svg .mz-tau-max {
-  fill: color-mix(in srgb, var(--c-warn) 28%, transparent);
+  fill: rgba(215, 95, 0, 0.28); /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-warn) 28%, transparent);
   stroke: var(--c-warn);
   stroke-width: 1;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .nz-danger-bar, .nz-svg .mz-tau-max { fill: rgba(215, 95, 0, 0.28); } } /* dự phòng */
@@ -1889,7 +1889,7 @@ svg tspan.tz-s {
 }
 
 .stress-table tr.is-danger td {
-  background: color-mix(in srgb, var(--c-warn) 20%, var(--c-surface));
+  background: #f7dfcc; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-warn) 20%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .stress-table tr.is-danger td { background: #f7dfcc; } } /* dự phòng */
 
 .danger-tag {
@@ -1908,7 +1908,7 @@ svg tspan.tz-s {
 }
 
 .nz-svg .mz-center {
-  stroke: color-mix(in srgb, var(--c-ink) 65%, var(--c-surface));
+  stroke: #6a6f78; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-ink) 65%, var(--c-surface));
   stroke-width: 0.6;
   stroke-dasharray: 9 2.5 1.5 2.5;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .mz-center { stroke: #6a6f78; } } /* dự phòng */
@@ -1932,11 +1932,11 @@ svg tspan.tz-s {
 
 .nz-svg .is-hl .mz-arc,
 .nz-svg .is-hl .mz-arc-back {
-  stroke: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
+  stroke: #b1530a; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .is-hl .mz-arc, .nz-svg .is-hl .mz-arc-back { stroke: #b1530a; } } /* dự phòng */
 
 .nz-svg .mz-vline {
-  stroke: color-mix(in srgb, var(--c-bg) 60%, var(--c-ink));
+  stroke: #9da2aa; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-bg) 60%, var(--c-ink));
   stroke-width: 0.6;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .mz-vline { stroke: #9da2aa; } } /* dự phòng */
 
@@ -1950,13 +1950,13 @@ svg tspan.tz-s {
 }
 
 .nz-svg .mz-sec-dac {
-  fill: color-mix(in srgb, var(--c-ink) 25%, var(--c-surface));
+  fill: #c6c8cb; /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-ink) 25%, var(--c-surface));
   stroke: var(--c-ink);
   stroke-width: 0.8;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .mz-sec-dac { fill: #c6c8cb; } } /* dự phòng */
 
 .nz-svg .mz-sec-rong {
-  fill: color-mix(in srgb, var(--c-ink) 25%, var(--c-surface));
+  fill: #c6c8cb; /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-ink) 25%, var(--c-surface));
   stroke: var(--c-ink);
   stroke-width: 0.8;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .mz-sec-rong { fill: #c6c8cb; } } /* dự phòng */
@@ -1980,7 +1980,7 @@ svg tspan.tz-s {
 }
 
 .uon-svg .uon-qband {
-  fill: color-mix(in srgb, var(--c-load) 10%, var(--c-surface));
+  fill: #e6eef9; /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-load) 10%, var(--c-surface));
   fill-opacity: 0.55;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .uon-svg .uon-qband { fill: #e6eef9; } } /* dự phòng */
 
@@ -2039,12 +2039,12 @@ svg tspan.tz-s {
 }
 
 .uon-svg .uon-dim {
-  stroke: color-mix(in srgb, var(--c-ink) 80%, var(--c-surface));
+  stroke: #484e59; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-ink) 80%, var(--c-surface));
   stroke-width: 0.6;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .uon-svg .uon-dim { stroke: #484e59; } } /* dự phòng */
 
 .uon-svg .uon-ext {
-  stroke: color-mix(in srgb, var(--c-ink) 50%, var(--c-surface));
+  stroke: #8c9198; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-ink) 50%, var(--c-surface));
   stroke-width: 0.5;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .uon-svg .uon-ext { stroke: #8c9198; } } /* dự phòng */
 
@@ -2171,12 +2171,12 @@ svg tspan.tz-s {
 }
 
 .beam-svg .dim .dim-main {
-  stroke: color-mix(in srgb, var(--c-ink) 80%, var(--c-surface));
+  stroke: #484e59; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-ink) 80%, var(--c-surface));
   stroke-width: 0.6;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .beam-svg .dim .dim-main { stroke: #484e59; } } /* dự phòng */
 
 .beam-svg .dim .dim-ext {
-  stroke: color-mix(in srgb, var(--c-ink) 50%, var(--c-surface));
+  stroke: #8c9198; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-ink) 50%, var(--c-surface));
   stroke-width: 0.5;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .beam-svg .dim .dim-ext { stroke: #8c9198; } } /* dự phòng */
 
@@ -2198,14 +2198,14 @@ svg tspan.tz-s {
 
 /* Vùng được tô / khoanh khi hướng dẫn: vàng nhạt, nét mảnh */
 .fbd .highlight {
-  fill: color-mix(in srgb, var(--c-warn) 16%, transparent);
-  stroke: color-mix(in srgb, var(--c-warn) 70%, var(--c-surface));
+  fill: rgba(215, 95, 0, 0.16); /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-warn) 16%, transparent);
+  stroke: #e38f4d; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-warn) 70%, var(--c-surface));
   stroke-width: 1.6;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .fbd .highlight { fill: rgba(215, 95, 0, 0.16); stroke: #e38f4d; } } /* dự phòng */
 
 .fbd .ring {
-  fill: color-mix(in srgb, var(--c-warn) 10%, transparent);
-  stroke: color-mix(in srgb, var(--c-warn) 70%, var(--c-surface));
+  fill: rgba(215, 95, 0, 0.1); /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-warn) 10%, transparent);
+  stroke: #e38f4d; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-warn) 70%, var(--c-surface));
   stroke-width: 1.6;
   stroke-dasharray: 5 3;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .fbd .ring { fill: rgba(215, 95, 0, 0.1); stroke: #e38f4d; } } /* dự phòng */
@@ -2269,7 +2269,7 @@ svg tspan.tz-d {
 }
 
 .nz-svg .nz-collar {
-  fill: color-mix(in srgb, var(--c-ink) 45%, var(--c-surface));
+  fill: #989ca2; /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-ink) 45%, var(--c-surface));
   stroke: var(--c-ink);
   stroke-width: 0.8;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .nz-collar { fill: #989ca2; } } /* dự phòng */
@@ -2363,7 +2363,7 @@ svg tspan.tz-d {
 
 /* ===== Tĩnh học: đường gióng dài từ điểm đặt xuống đường kích thước (#beam-svg) ===== */
 .beam-svg .dim-exts .dim-ext {
-  stroke: color-mix(in srgb, var(--c-ink) 50%, var(--c-surface));
+  stroke: #8c9198; /* màu thường trước color-mix */ stroke: color-mix(in srgb, var(--c-ink) 50%, var(--c-surface));
   stroke-width: 0.8;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .beam-svg .dim-exts .dim-ext { stroke: #8c9198; } } /* dự phòng */
 
@@ -2394,8 +2394,8 @@ svg tspan.tz-d {
 .check-bad {
   padding: 8px 12px;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--c-react) 10%, var(--c-surface));
-  color: color-mix(in srgb, var(--c-react) 60%, var(--c-ink));
+  background: #fae9e9; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-react) 10%, var(--c-surface));
+  color: #852025; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-react) 60%, var(--c-ink));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .check-bad { background: #fae9e9; color: #852025; } } /* dự phòng */
 
 /* A4 – Kéo–nén: ô phụ "Tính F từ d" */
@@ -2404,7 +2404,7 @@ svg tspan.tz-d {
   padding: 10px 12px;
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--c-navy) 5%, var(--c-surface));
+  background: #f3f6f9; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-navy) 5%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .f-from-d { background: #f3f6f9; } } /* dự phòng */
 
 .f-from-d-title {
@@ -2424,7 +2424,7 @@ svg tspan.tz-d {
 }
 
 .f-from-d .field-note.is-error {
-  color: color-mix(in srgb, var(--c-react) 90%, var(--c-ink));
+  color: #bb1e20; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-react) 90%, var(--c-ink));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .f-from-d .field-note.is-error { color: #bb1e20; } } /* dự phòng */
 
 /* A3 – "Nhìn hình, chọn dấu" (Kéo–nén) */
@@ -2517,7 +2517,7 @@ svg tspan.tz-d {
 }
 
 .sign-pick-msg.is-bad {
-  color: color-mix(in srgb, var(--c-react) 60%, var(--c-ink));
+  color: #852025; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-react) 60%, var(--c-ink));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .sign-pick-msg.is-bad { color: #852025; } } /* dự phòng */
 
 /* A1 – nút "Làm thử 1 bài" ở đầu trang module */
@@ -2530,7 +2530,7 @@ svg tspan.tz-d {
 }
 
 .hero-try span {
-  color: color-mix(in srgb, var(--c-surface) 88%, transparent);
+  color: rgba(255, 255, 255, 0.88); /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-surface) 88%, transparent);
   font-size: var(--fs-sm);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hero-try span { color: rgba(255, 255, 255, 0.88); } } /* dự phòng */
 
@@ -2549,7 +2549,7 @@ svg tspan.tz-d {
 }
 
 .btn.btn-try:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--c-surface) 70%, transparent);
+  outline: 3px solid rgba(255, 255, 255, 0.7); /* màu thường trước color-mix */ outline: 3px solid color-mix(in srgb, var(--c-surface) 70%, transparent);
   outline-offset: 2px;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .btn.btn-try:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.7); } } /* dự phòng */
 
@@ -2610,7 +2610,7 @@ section[data-fold].is-folded h2 {
 
 /* ===== A5 – Tĩnh học: lực phân bố q, lực xiên (góc α), nhiều tải trọng, ngàm ===== */
 .beam-svg .tt-qband {
-  fill: color-mix(in srgb, var(--c-load) 10%, var(--c-surface));
+  fill: #e6eef9; /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-load) 10%, var(--c-surface));
   fill-opacity: 0.55;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .beam-svg .tt-qband { fill: #e6eef9; } } /* dự phòng */
 
@@ -2941,7 +2941,7 @@ h4 .sym .katex {
   border: 0;
   border-left: 4px solid var(--c-primary);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface));
+  background: #f1f4fd; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface));
   color: var(--text);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .note-scope, .support-card .card-note, .section-note, .approx-warn, .term-note, .tool-howto, .sign-box, .example-continue { background: #f1f4fd; } } /* dự phòng */
 
@@ -2952,7 +2952,7 @@ h4 .sym .katex {
   border: 0;
   border-left: 4px solid var(--c-warn);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: color-mix(in srgb, var(--c-warn) 8%, var(--c-surface));
+  background: #fcf2eb; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-warn) 8%, var(--c-surface));
   color: var(--text);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .rule-card .card-note, .tip, .dev-notice, .danger-note { background: #fcf2eb; } } /* dự phòng */
 
@@ -2962,7 +2962,7 @@ h4 .sym .katex {
 }
 
 .nz-svg .mz-head-fill.is-hl-head {
-  fill: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
+  fill: #b1530a; /* màu thường trước color-mix */ fill: color-mix(in srgb, var(--c-warn) 80%, var(--c-ink));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .nz-svg .mz-head-fill.is-hl-head { fill: #b1530a; } } /* dự phòng */
 
 /* B3: thẻ liên kết đồng đều: hình, tên, một câu mô tả, nhiều nhất một khung ghi chú, số ẩn, nút */
@@ -3102,7 +3102,7 @@ h4 .sym .katex {
 
 .tier-remember {
   border-left: 4px solid var(--c-navy);
-  background: color-mix(in srgb, var(--c-navy) 4%, var(--c-surface));
+  background: #f6f8fa; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-navy) 4%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .tier-remember { background: #f6f8fa; } } /* dự phòng */
 
 .tier-do {
@@ -3117,7 +3117,7 @@ h4 .sym .katex {
   margin: 10px 0 0;
   padding: 8px 10px;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--c-moment) 6%, var(--c-surface));
+  background: #f0f7f4; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-moment) 6%, var(--c-surface));
   font-size: var(--fs-sm);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .tier-example { background: #f0f7f4; } } /* dự phòng */
 
@@ -3154,9 +3154,9 @@ h4 .sym .katex {
   justify-content: space-between;
   margin-top: 16px;
   padding: 10px 14px;
-  border: 1px solid color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
+  border: 1px solid #c6d3f5; /* màu thường trước color-mix */ border: 1px solid color-mix(in srgb, var(--c-primary) 25%, var(--c-surface));
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
+  background: #f4f6fd; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .try-bar { border: 1px solid #c6d3f5; background: #f4f6fd; } } /* dự phòng */
 
 .try-bar-text {
@@ -3237,12 +3237,12 @@ h4 .sym .katex {
 
 .warmup-opt.is-ok {
   border-color: var(--c-moment);
-  background: color-mix(in srgb, var(--c-moment) 10%, var(--c-surface));
+  background: #e6f2ed; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-moment) 10%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .warmup-opt.is-ok { background: #e6f2ed; } } /* dự phòng */
 
 .warmup-opt.is-bad {
   border-color: var(--c-react);
-  background: color-mix(in srgb, var(--c-react) 7%, var(--c-surface));
+  background: #fcefef; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-react) 7%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .warmup-opt.is-bad { background: #fcefef; } } /* dự phòng */
 
 .warmup-hint {
@@ -3304,13 +3304,13 @@ h4 .sym .katex {
   background: var(--c-surface);
   color: var(--c-navy);
   font-size: var(--fs-lg);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--c-ink) 22%, transparent);
+  box-shadow: 0 6px 20px rgba(26, 34, 48, 0.22); /* màu thường trước color-mix */ box-shadow: 0 6px 20px color-mix(in srgb, var(--c-ink) 22%, transparent);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .btn.btn-start { box-shadow: 0 6px 20px rgba(26, 34, 48, 0.22); } } /* dự phòng */
 
 .btn.btn-start:hover,
 .btn.btn-start:focus-visible {
-  border-color: color-mix(in srgb, var(--c-surface) 85%, var(--c-load));
-  background: color-mix(in srgb, var(--c-surface) 88%, var(--c-load));
+  border-color: #d9e6f7; /* màu thường trước color-mix */ border-color: color-mix(in srgb, var(--c-surface) 85%, var(--c-load));
+  background: #e0ebf8; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-surface) 88%, var(--c-load));
   color: var(--c-navy);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .btn.btn-start:hover, .btn.btn-start:focus-visible { border-color: #d9e6f7; background: #e0ebf8; } } /* dự phòng */
 
@@ -3489,7 +3489,7 @@ h4 .sym .katex {
   padding: 3px 10px;
   border: 1px solid var(--c-line);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--c-surface) 92%, transparent);
+  background: rgba(255, 255, 255, 0.92); /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-surface) 92%, transparent);
   color: var(--c-muted);
   font: inherit;
   font-size: var(--fs-xs);
@@ -3529,7 +3529,7 @@ img.fig-zoomable {
 }
 
 .fig-zoom::backdrop {
-  background: color-mix(in srgb, var(--c-ink) 55%, transparent);
+  background: rgba(26, 34, 48, 0.55); /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-ink) 55%, transparent);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .fig-zoom::backdrop { background: rgba(26, 34, 48, 0.55); } } /* dự phòng */
 
 .fig-zoom-bar {
@@ -3624,7 +3624,7 @@ img.fig-zoomable {
 }
 
 .hero {
-  background: linear-gradient(160deg, color-mix(in srgb, var(--c-navy) 88%, var(--c-ink)) 0%, var(--c-navy) 100%);
+  background: linear-gradient(160deg, #154281 0%, var(--c-navy) 100%); /* màu thường trước color-mix */ background: linear-gradient(160deg, color-mix(in srgb, var(--c-navy) 88%, var(--c-ink)) 0%, var(--c-navy) 100%);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hero { background: linear-gradient(160deg, #154281 0%, var(--c-navy) 100%); } } /* dự phòng */
 
 .hero h1 {
@@ -3633,7 +3633,7 @@ img.fig-zoomable {
 
 .hero-module::after {
   height: 3px;
-  background: color-mix(in srgb, var(--c-surface) 35%, transparent);
+  background: rgba(255, 255, 255, 0.35); /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-surface) 35%, transparent);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hero-module::after { background: rgba(255, 255, 255, 0.35); } } /* dự phòng */
 
 /* Trang chủ: chữ bên trái, hình bên phải như một tờ bản vẽ */
@@ -3651,7 +3651,7 @@ img.fig-zoomable {
 
 .hero-kicker {
   margin: 0 0 10px;
-  color: color-mix(in srgb, var(--c-surface) 78%, transparent);
+  color: rgba(255, 255, 255, 0.78); /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-surface) 78%, transparent);
   font-size: var(--fs-sm);
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -3665,7 +3665,7 @@ img.fig-zoomable {
 
 .hero-sub {
   margin: 4px 0 14px;
-  color: color-mix(in srgb, var(--c-surface) 92%, transparent);
+  color: rgba(255, 255, 255, 0.92); /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-surface) 92%, transparent);
   font-size: var(--fs-xl);
   font-weight: 500;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hero-sub { color: rgba(255, 255, 255, 0.92); } } /* dự phòng */
@@ -3678,10 +3678,10 @@ img.fig-zoomable {
 .hero-sheet {
   margin: 0;
   padding: 18px 20px 12px;
-  border: 1px solid color-mix(in srgb, var(--c-surface) 30%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.3); /* màu thường trước color-mix */ border: 1px solid color-mix(in srgb, var(--c-surface) 30%, transparent);
   border-radius: var(--radius);
   background: var(--c-surface);
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--c-ink) 28%, transparent);
+  box-shadow: 0 10px 30px rgba(26, 34, 48, 0.28); /* màu thường trước color-mix */ box-shadow: 0 10px 30px color-mix(in srgb, var(--c-ink) 28%, transparent);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hero-sheet { border: 1px solid rgba(255, 255, 255, 0.3); box-shadow: 0 10px 30px rgba(26, 34, 48, 0.28); } } /* dự phòng */
 
 .hero-sheet img {
@@ -3739,7 +3739,7 @@ img.fig-zoomable {
   margin: 0 0 18px;
   padding: 14px;
   border-bottom: 1px solid var(--c-line);
-  background: color-mix(in srgb, var(--c-primary) 4%, var(--c-surface));
+  background: #f6f8fd; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 4%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .module-card-fig { background: #f6f8fd; } } /* dự phòng */
 
 .module-card-fig img {
@@ -3831,7 +3831,7 @@ img.fig-zoomable {
 .size-pick {
   padding: 8px 12px;
   border-left: 3px solid var(--c-primary);
-  background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
+  background: #f4f6fd; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .size-pick { background: #f4f6fd; } } /* dự phòng */
 
 .unfold-steps {
@@ -3871,7 +3871,7 @@ img.fig-zoomable {
 
 .home-hero h1 {
   margin: 0;
-  color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
+  color: #163b70; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
   font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
   font-weight: 700;
   line-height: 1.15;
@@ -4152,7 +4152,7 @@ img.fig-zoomable {
 }
 
 .hero-module h1 {
-  color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
+  color: #163b70; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-navy) 70%, var(--c-ink));
   font-weight: 700;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hero-module h1 { color: #163b70; } } /* dự phòng */
 
@@ -4168,7 +4168,7 @@ img.fig-zoomable {
 
 .hero-module .breadcrumb-link {
   color: var(--c-primary);
-  text-decoration-color: color-mix(in srgb, var(--c-primary) 40%, transparent);
+  text-decoration-color: rgba(29, 78, 216, 0.4); /* màu thường trước color-mix */ text-decoration-color: color-mix(in srgb, var(--c-primary) 40%, transparent);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .hero-module .breadcrumb-link { text-decoration-color: rgba(29, 78, 216, 0.4); } } /* dự phòng */
 
 .hero-module .module-num {
@@ -4232,8 +4232,8 @@ img.fig-zoomable {
 }
 
 .builder-actions .btn[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--c-primary) 45%, var(--c-surface));
-  background: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface));
+  border-color: #99afed; /* màu thường trước color-mix */ border-color: color-mix(in srgb, var(--c-primary) 45%, var(--c-surface));
+  background: #edf1fc; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface));
   color: var(--primary-dark);
   box-shadow: none;
   cursor: default;
@@ -4300,7 +4300,7 @@ img.fig-zoomable {
 
 .predict-opt.is-ok {
   border-color: var(--c-moment);
-  background: color-mix(in srgb, var(--c-moment) 8%, var(--c-surface));
+  background: #ebf5f0; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-moment) 8%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .predict-opt.is-ok { background: #ebf5f0; } } /* dự phòng */
 
 .predict-opt.is-ok::before {
@@ -4310,7 +4310,7 @@ img.fig-zoomable {
 
 .predict-opt.is-bad {
   border-color: var(--c-react);
-  background: color-mix(in srgb, var(--c-react) 6%, var(--c-surface));
+  background: #fcf2f2; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-react) 6%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .predict-opt.is-bad { background: #fcf2f2; } } /* dự phòng */
 
 .predict-opt.is-bad::before {
@@ -4328,11 +4328,11 @@ img.fig-zoomable {
 }
 
 .predict-fb.is-ok {
-  color: color-mix(in srgb, var(--c-moment) 75%, var(--c-ink));
+  color: #076a40; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-moment) 75%, var(--c-ink));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .predict-fb.is-ok { color: #076a40; } } /* dự phòng */
 
 .predict-fb.is-bad {
-  color: color-mix(in srgb, var(--c-react) 70%, var(--c-ink));
+  color: #971f23; /* màu thường trước color-mix */ color: color-mix(in srgb, var(--c-react) 70%, var(--c-ink));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .predict-fb.is-bad { color: #971f23; } } /* dự phòng */
 
 .predict-tools {
@@ -4363,7 +4363,7 @@ img.fig-zoomable {
   min-height: 36px;
   margin-left: 8px;
   padding: 4px 12px;
-  border: 1px solid color-mix(in srgb, var(--c-surface) 45%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.45); /* màu thường trước color-mix */ border: 1px solid color-mix(in srgb, var(--c-surface) 45%, transparent);
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--c-surface);
@@ -4375,11 +4375,11 @@ img.fig-zoomable {
 
 .present-toggle:hover,
 .present-toggle[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--c-surface) 16%, transparent);
+  background: rgba(255, 255, 255, 0.16); /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-surface) 16%, transparent);
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .present-toggle:hover, .present-toggle[aria-pressed="true"] { background: rgba(255, 255, 255, 0.16); } } /* dự phòng */
 
 .present-toggle:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--c-surface) 70%, transparent);
+  outline: 3px solid rgba(255, 255, 255, 0.7); /* màu thường trước color-mix */ outline: 3px solid color-mix(in srgb, var(--c-surface) 70%, transparent);
   outline-offset: 2px;
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .present-toggle:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.7); } } /* dự phòng */
 
@@ -4456,7 +4456,7 @@ html.is-present {
   .main-nav.open {
     z-index: 60;
     background: #1b2f62;
-    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--c-ink) 45%, transparent);
+    box-shadow: 0 0 0 100vmax rgba(26, 34, 48, 0.45); /* màu thường trước color-mix */ box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--c-ink) 45%, transparent);
     clip-path: inset(0 0 -100vmax 0);
   } @supports not (color: color-mix(in srgb, red 50%, blue)) { .main-nav.open { box-shadow: 0 0 0 100vmax rgba(26, 34, 48, 0.45); } } /* dự phòng */
 }
@@ -4546,7 +4546,7 @@ html.is-present {
 }
 
 .tsel-btn:hover {
-  border-color: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
+  border-color: #9297a0; /* màu thường trước color-mix */ border-color: color-mix(in srgb, var(--c-bg) 55%, var(--c-ink));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .tsel-btn:hover { border-color: #9297a0; } } /* dự phòng */
 
 .tsel-btn:focus-visible,
@@ -4610,7 +4610,7 @@ html.is-present {
 }
 
 .tsel-list li.is-active {
-  background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
+  background: #e8edfb; /* màu thường trước color-mix */ background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface));
 } @supports not (color: color-mix(in srgb, red 50%, blue)) { .tsel-list li.is-active { background: #e8edfb; } } /* dự phòng */
 
 .tsel-list li[aria-selected="true"] {

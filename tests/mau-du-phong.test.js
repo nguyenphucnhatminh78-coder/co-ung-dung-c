@@ -5,7 +5,7 @@
 "use strict";
 var fs = require("fs"), path = require("path");
 var SUP = " @supports not (color: color-mix(in srgb, red 50%, blue)) { ";
-var fails = 0, n = 0, total = 0;
+var fails = 0, n = 0, total = 0, before = 0;
 function expect(name, ok, extra) { n++; if (!ok) fails++; if (!ok) console.log("SAI  " + name + "  " + (extra || "")); }
 function rules(css) {
   var out = [], i = 0;
@@ -44,11 +44,19 @@ function rules(css) {
       total++;
       var m = ok && new RegExp("[{;] " + d[0].replace(/[-]/g, "\\-") + ": ([^;]*);").exec(line.slice(SUP.length + r.sel.length));
       expect(f + " · " + r.sel + " { " + d[0] + " } có màu dự phòng ngay sau quy tắc", m && !/color-mix|color\(srgb|var\(--(bg-alt|border|primary-dark|green-bg|wrong-bg|shadow)/.test(m[1]), line.slice(0, 160));
+      // B8 (rà soát độc lập 24/12): "mỗi chỗ color-mix() có một dòng màu thường đặt ngay trước" (cùng thuộc tính, trong cùng quy tắc)
+      var body = css.slice(0, r.end);
+      var at = body.lastIndexOf(d[0] + ": " + d[1].replace(/\s+/g, " ").slice(0, 20));
+      var raw = css.slice(css.lastIndexOf("{", r.end - 2) + 1, r.end - 1);
+      var re = new RegExp("(?:^|[;{\\s])" + d[0].replace(/-/g, "\\-") + ":\\s*([^;]*);\\s*(?:\\/\\*[^*]*\\*\\/\\s*)?" + d[0].replace(/-/g, "\\-") + ":\\s*[^;]*color-mix\\(");
+      var mb = re.exec(raw);
+      expect(f + " · " + r.sel + " { " + d[0] + " } có dòng màu thường ngay trước dòng color-mix", mb && !/color-mix/.test(mb[1]), raw.replace(/\s+/g, " ").slice(0, 160));
+      before += mb ? 1 : 0;
     });
   });
   var raw = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@supports not \(color: color-mix\(in srgb, red 50%, blue\)\)/g, "");
   var nMix = (raw.match(/color-mix\(/g) || []).length, nFb = (css.match(/\/\* dự phòng \*\//g) || []).length;
   expect(f + ": số dòng dự phòng khớp số quy tắc có color-mix", nFb === rules(css).filter(function (r) { return r.decls.some(function (d) { return d[1].indexOf("color-mix(") >= 0; }); }).length, nFb + " / " + nMix);
 });
-console.log(fails ? fails + " / " + n + " kiểm tra SAI" : "Tất cả " + n + " kiểm tra đạt (" + total + " dòng color-mix đều có màu dự phòng ngay sau quy tắc)");
+console.log(fails ? fails + " / " + n + " kiểm tra SAI" : "Tất cả " + n + " kiểm tra đạt (" + total + " dòng color-mix đều có màu dự phòng ngay sau quy tắc, " + before + " dòng có màu thường ngay trước)");
 process.exit(fails ? 1 : 0);
