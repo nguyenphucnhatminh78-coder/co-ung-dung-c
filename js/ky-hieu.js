@@ -170,8 +170,9 @@
     var a = text.slice(0, i).replace(/\s+$/, "");
     var b = text.slice(i + 1).replace(/^\s+/, "");
     var prev = a.slice(-1), next = b.charAt(0);
-    if (/[0-9]/.test(prev)) return false;                       // "20 N·m": đơn vị
+    if (/[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(prev)) return false;             // "20 N·m", "10⁷ N/m²": đơn vị
     if (next === "·" && /^·\s*m(?![\p{L}])/u.test(b)) return false; // "N·m"
+    if (ch === "N" && /^\/\s*(m|mm|cm)[²³]?(?![\p{L}\p{N}])/u.test(b)) return false; // "N/m²", "N/mm²": đơn vị (B5)
     if (ch === ch.toLowerCase()) return "=≥≤<>".indexOf(next) >= 0 && next !== "" && prev !== "·" && prev !== "/"; // q = 0; không phải "kN·m"
     if (prev === "-" && !/(^|\s)-$/.test(a)) prev = "";         // "A-B": tên đoạn
     if (prev === "-" && !/^\s/.test(text.slice(a.length))) prev = "";
@@ -240,7 +241,7 @@
     colon: /:/y,
     root: /[√∛](?=\()/y,
     fn: /(?:sin|cos|tan|cotg|cot|tg)(?![\p{L}0-9])/yu,
-    unitw: new RegExp("(?:kN|MN|MPa|kPa|kW|cm|mm|rad)[²³⁴]?(?:[·/]" + UBASE + ")*(?![\\p{L}\\p{N}])", "yu")
+    unitw: new RegExp("(?:(?:kN|MN|MPa|kPa|kW|cm|mm|rad)[²³⁴]?(?:[·/]" + UBASE + ")*|N(?:[·/]" + UBASE + ")+)(?![\\p{L}\\p{N}])", "yu")   // "N·m", "N/m²" đứng riêng cũng là đơn vị (B5)
   };
   var FN_TEX = { sin: "\\sin ", cos: "\\cos ", tan: "\\tan ", tg: "\\operatorname{tg} ", cot: "\\cot ", cotg: "\\operatorname{cotg} " };
   var REL_TEX = { "=": "=", "≈": "\\approx ", "≠": "\\neq ", "≤": "\\le ", "≥": "\\ge ", "<": "<", ">": ">", "⇒": "\\Rightarrow ", "→": "\\rightarrow ", "⇔": "\\Leftrightarrow " };
