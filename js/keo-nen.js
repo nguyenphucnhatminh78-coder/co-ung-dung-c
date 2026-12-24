@@ -2186,7 +2186,7 @@ function buildGuide(res, pts) {
       }
 
       // Sửa 24/12 (việc 1): chưa có kết quả ứng suất thì nhắn đúng một câu và đưa con trỏ tới ô F sai (hoặc nút Tính ứng suất)
-      var NO_SIG = "Hãy bấm Tính ứng suất trước (kiểm tra lại các ô báo đỏ).";
+      var NO_SIG = "Hãy bấm Tính ứng suất trước (xem lại các ô báo đỏ).";
       function focusBadSec() {
         var pnl = document.getElementById("nz-panel");
         var bad = pnl.querySelector("#nz-F0[aria-invalid=true], #nz-sections input[aria-invalid=true]") ||

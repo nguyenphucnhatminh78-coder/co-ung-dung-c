@@ -10,7 +10,7 @@ import { chromium } from "playwright";
 const BASE = process.argv[2] || "http://127.0.0.1:8080";
 const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 let fails = 0;
-const NOSIG = /Hãy bấm Tính ứng suất trước \(kiểm tra lại các ô báo đỏ\)/;   // câu thầy giao 24/12
+const NOSIG = /Hãy bấm Tính ứng suất trước \(xem lại các ô báo đỏ\)/;   // câu thầy giao (tin rà soát độc lập 24/12)
 const focusId = (p) => p.evaluate(() => (document.activeElement || {}).id || "");
 function expect(name, ok, extra) { if (!ok) fails++; console.log((ok ? "ok   " : "SAI  ") + name + (ok ? "" : "  " + (extra || ""))); }
 async function open(pg) {
@@ -60,7 +60,7 @@ for (const [val, label] of [["0", "D = 0"], ["", "D để trống"], ["abc", "D 
     const msg = await p.evaluate((id) => { const b = document.getElementById(id); b.click();
       const box = b.closest(".strength-block, .stiff-sub, [id$=-elong], [id$=-strength]") || document;
       const m = [...box.querySelectorAll(".form-message")].map((e) => e.textContent.trim()).filter(Boolean); return m.join(" "); }, id);
-    expect(`Kéo – nén · chưa có ứng suất · bấm ${id}: có lời báo`, /Hãy bấm Tính ứng suất trước \(kiểm tra lại các ô báo đỏ\)/.test(msg), msg);
+    expect(`Kéo – nén · chưa có ứng suất · bấm ${id}: có lời báo`, /Hãy bấm Tính ứng suất trước \(xem lại các ô báo đỏ\)/.test(msg), msg);
   }
   expect("Kéo – nén · Học: không lỗi JavaScript", p._errs.length === 0, p._errs.join(" | "));
   // tính lại được sau khi sửa

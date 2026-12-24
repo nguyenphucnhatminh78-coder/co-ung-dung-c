@@ -1596,3 +1596,13 @@ html:has(main.khung) {
   list-style: none;
   color: var(--c-muted);
 }
+
+/* Rà soát độc lập 24/12 (A1): phương trình dài trong lời giải Tĩnh học tự xuống dòng tại dấu +, −, =, ⇔ (KaTeX ngắt giữa các khối sau
+   phép toán và quan hệ); không ngắt được thì cuộn ngang riêng trong dòng phương trình. Trang không bao giờ rộng hơn màn hình. */
+.solution > *,
+.solution-block,
+.solve-steps > * { min-width: 0; }
+.solution .eq-num { white-space: normal; }
+.solution .math-run .katex,
+.solution .katex { white-space: normal; }
+.solution .equations li { max-width: 100%; overflow-x: auto; overflow-y: hidden; }

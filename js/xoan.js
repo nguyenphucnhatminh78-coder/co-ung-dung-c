@@ -2815,7 +2815,7 @@ function buildGuide(res, pts) {
       }
 
       // Sửa 24/12 (việc 1): chưa có kết quả ứng suất thì nhắn đúng một câu và đưa con trỏ tới ô tiết diện sai (hoặc nút Tính ứng suất tiếp)
-      var NO_TAU = "Hãy bấm Tính ứng suất trước (kiểm tra lại các ô báo đỏ).";
+      var NO_TAU = "Hãy bấm Tính ứng suất trước (xem lại các ô báo đỏ).";
       function focusBadSec() {
         var bad = panel.querySelector("#mz-s0 input[aria-invalid=true], #mz-sections input[aria-invalid=true]") ||
           Array.prototype.filter.call(panel.querySelectorAll("#mz-s0 input, #mz-sections input"), function (x) { return x.offsetParent && !x.value.trim(); })[0] ||

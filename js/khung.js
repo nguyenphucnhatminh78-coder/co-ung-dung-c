@@ -578,7 +578,7 @@
       var tgt = g.length ? g[g.length - 1] : pn;
       if (badMsg && /-msg$/.test(badMsg.id || "")) {
         // Sửa 24/12 (việc 1): nút tính trước đó không ra kết quả → dừng chuỗi, nhắn, đưa con trỏ tới ô báo đỏ
-        pathMsg(nav, "Hãy bấm Tính ứng suất trước (kiểm tra lại các ô báo đỏ).");
+        pathMsg(nav, "Hãy bấm Tính ứng suất trước (xem lại các ô báo đỏ).");
         var badIn = tool().querySelector("#" + P + "-panel input[aria-invalid=true]");
         if (badIn) { badIn.focus({ preventScroll: true }); badIn.scrollIntoView({ behavior: "smooth", block: "center" }); }
         else if (badMsg.scrollIntoView) badMsg.scrollIntoView({ behavior: "smooth", block: "center" });
