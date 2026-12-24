@@ -16,6 +16,7 @@
  * i  Chuẩn thẩm mỹ phần 2 đo ở 390 × 844: chiều cao tab khi mới mở, cỡ chữ, vùng bấm ≥ 44 px, một nút chính mỗi màn hình,
  *    đoạn ghi chú ≤ 2 dòng. Chiều cao tab là ngưỡng cứng; các chuẩn còn lại so với bản trước (không được tệ hơn) khi có --so-voi.
  * VII Kích thước màn hình 320×568 … 1920×1080: không lỗi, không tràn; trình chiếu ở 1366×768 giữ bước đang học.
+ * T   Tràn ngang sau khi bấm: 4 chương × 3 tab × 320/360/390 px, cả trình duyệt chưa hiểu :has() (sửa 24/12 chiều).
  * VIII Đổi đề sau khi chấm, sửa ô sau khi chấm, nút và chữ trong hình không chồng nhau, điều hướng tab.
  */
 import { chromium } from "playwright";
@@ -25,7 +26,7 @@ const args = process.argv.slice(2);
 const BASE = args.find((a) => /^https?:/.test(a)) || "http://127.0.0.1:8080";
 const jsonOut = args.includes("--json") ? args[args.indexOf("--json") + 1] : null;
 const CMP = args.includes("--so-voi") ? args[args.indexOf("--so-voi") + 1] : null;   // máy chủ bản trước, để so chuẩn i
-const ONLY = args.includes("--chi") ? args[args.indexOf("--chi") + 1].split(",") : null;   // chạy riêng vài phần: a,b,c,h,VII,VIII
+const ONLY = args.includes("--chi") ? args[args.indexOf("--chi") + 1].split(",") : null;   // chạy riêng vài phần: a,b,c,h,VII,T,VIII
 const run = (c) => !ONLY || ONLY.includes(c);
 const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 
@@ -443,6 +444,44 @@ for (const pg of CHAP) {
 
 } catch (e) { rec("lỗi", false, "bài thử dừng: " + e.message.split("\n")[0]); }
 
+/* ============ T: tràn ngang sau khi bấm (sửa 24/12 chiều, việc 1) ============
+ * 4 chương × 3 tab × 320, 360, 390 px (điện thoại), ở trình duyệt thường và trình duyệt chưa hiểu :has().
+ * Học: đi hết Lộ trình; Làm bài: đề ngẫu nhiên, mọi nút tính (…-go), Xem lời giải đầy đủ; Tra cứu: mở mọi mục gập.
+ * Sau mỗi bước: document.documentElement.scrollWidth ≤ bề rộng màn đã đặt. */
+if (run("T")) try {
+for (const noHas of [false, true]) for (const W of [320, 360, 390]) for (const pg of CHAP) {
+  const ctx = await b.newContext({ viewport: { width: W, height: 800 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  if (noHas) await ctx.route(/\/css\/[a-z-]+\.css/, async (r) => {
+    const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace(/:has\(/g, ":khong-co-has("), headers: { ...res.headers(), "content-type": "text/css" } });
+  });
+  const p = await ctx.newPage(); p.setDefaultTimeout(8000);
+  const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+  await p.goto(`${BASE}/${pg}.html`, { waitUntil: "networkidle" }); await sleep(p, 400);
+  const worst = await p.evaluate(async (W) => {
+    const wait = () => new Promise((r) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 30));
+    let worst = { sw: document.documentElement.scrollWidth, at: "mở trang" };
+    const look = (at) => { const sw = document.documentElement.scrollWidth; if (sw > worst.sw) worst = { sw, at }; };
+    const tab = async (id) => { const t = document.getElementById(id); if (t) { t.click(); await wait(); } };
+    await tab("tab-hoc-btn");
+    const steps = [...document.querySelectorAll("#hoc-path .hoc-path-btn")];
+    for (let i = 0; i < steps.length; i++) { steps[i].click(); await wait(); look("Học, Lộ trình " + (i + 1)); }
+    await tab("tab-lam-btn"); look("Làm bài");
+    for (let k = 0; k < 3; k++) {
+      const rnd = [...document.querySelectorAll("#tab-lam button[id$='-random']")].find((x) => x.getClientRects().length);
+      if (rnd) { rnd.click(); await wait(); look("Làm bài, đề ngẫu nhiên " + (k + 1)); }
+      for (const bt of [...document.querySelectorAll("#tab-lam button")].filter((x) => /-(go|full|stress|ben|tau)$|btn-(full|stress|ben|tau)|btn-all-steps|btn-release/.test(x.id))) {
+        if (bt.disabled || !bt.getClientRects().length) continue;
+        bt.click(); await wait(); look("Làm bài, nút " + bt.id + " (đề " + (k + 1) + ")");
+      }
+    }
+    await tab("tab-tra-btn"); document.querySelectorAll("#tab-tra details").forEach((d) => { d.open = true; }); await wait(); look("Tra cứu, mở mọi mục");
+    return worst;
+  }, W).catch((e) => ({ sw: -1, at: "lỗi: " + e.message.slice(0, 80) }));
+  rec("T", worst.sw >= 0 && worst.sw <= W && errs.length === 0, `${pg} @${W}${noHas ? " (chưa có :has)" : ""}: trang rộng nhất ${worst.sw}px ở "${worst.at}" ${errs.slice(0, 1).join("")}`);
+  await ctx.close();
+}
+} catch (e) { rec("lỗi", false, "bài thử dừng: " + e.message.split("\n")[0]); }
+
 /* ============ VIII: nút, ô nhập không đè chữ hay nét vẽ trong hình; điều hướng ============ */
 if (run("VIII")) try {
 for (const pg of CHAP) for (const t of ["", "#lam-bai"]) {
@@ -480,7 +519,7 @@ for (const pg of CHAP) for (const t of ["", "#lam-bai"]) {
 await b.close();
 
 /* ---------- Kết quả ---------- */
-const ORDER = ["a", "b", "c", "e", "f", "h", "i", "VII", "VIII", "lỗi"];
+const ORDER = ["a", "b", "c", "e", "f", "h", "i", "VII", "T", "VIII", "lỗi"];
 let fail = 0;
 for (const c of ORDER) {
   const r = R[c] || { dat: 0, sai: [] };

@@ -1623,6 +1623,13 @@ html:has(main.khung) {
  * Không thu hình nhỏ hơn mức chữ còn 11 px (js/keo-nen.js đặt min-width theo bề rộng viewBox); khung hẹp hơn thì cuộn ngang trong khung hình.
  * Chữ Việt trong nhãn (tspan.tz-v) giữ đủ cỡ chữ của nhãn như lúc đo chỗ (không thu 0,86). */
 @media (max-width: 600px) {
-  .khung .builder-figure:has(> #nz-svg) { overflow-x: auto; }
+  .khung #nz-tool .builder-figure { overflow-x: auto; }
 }
+/* Sửa 24/12 chiều (việc 1): không dùng :has() (trình duyệt chưa hiểu :has() bỏ cả quy tắc, hình đẩy trang rộng ra).
+ * Các khối chứa hình Kéo – nén không bị hình kéo giãn: chỉ khung hình cuộn ngang, trang không rộng hơn màn hình. */
+#nz-tool,
+#nz-tool .nz-builder > *,
+#nz-tool .builder-output,
+#nz-tool .builder-figure,
+#nz-form { min-width: 0; max-width: 100%; }
 #nz-svg.is-narrow tspan.tz-v { font-size: 1em; }
