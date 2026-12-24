@@ -31,6 +31,13 @@ LON.forEach(function (v) {
 NHAN.forEach(function (v) {
   expect("Vẫn nhận " + v, !isNaN(T.parseNum(v)) && !isNaN(U.parseNum(v)) && !isNaN(K.parseNum(v)) && !isNaN(X.parseNum(v)) && !LT.parseInput(v).err);
 });
+// Đổi đơn vị ở Xoắn (mm → cm, N·m → kN·m) không được sinh số dài rồi bị báo "Số quá lớn" nhầm (bộ đề ngẫu nhiên bắt được, seed 5)
+["87", "1234", "33,3", "0,7"].forEach(function (v) {
+  var D = X.toBase(v, X.UNIT_D.mm.f), M = X.toBase(v, X.UNIT_M.Nm.f);
+  var xs = X.validateShaftSections({ kind: "dac", D: D, d: "" }, [], 6);
+  var xm = X.validate({ L: "6", moments: [{ x: "1", M: M, sign: "pos" }] });
+  expect("Xoắn: D = " + v + " mm, M = " + v + " N·m vẫn nhận (đổi ra " + D + " cm, " + M + " kN·m)", xs.ok && xm.ok, [xs.errors, xm.errors]);
+});
 expect("Ô trống vẫn báo hãy nhập", /Hãy nhập/.test(K.validateE("").error));
 expect("Chữ vẫn báo hãy nhập một số", /Hãy nhập một số/.test(K.validateE("abc").error));
 console.log(fails ? fails + " / " + n + " ca SAI" : "Tất cả " + n + " ca đạt");

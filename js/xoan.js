@@ -821,7 +821,9 @@
   function toBase(raw, factor) {
     var v = parseNum(raw);
     if (isNaN(v) || factor === 1) return raw;
-    return String(v * factor);
+    // Sửa 24/12 chiều: 87 mm × 0,1 = 8.700000000000001 (17 ký tự) bị bước "Số quá lớn" từ chối nhầm; làm tròn 12 chữ số có nghĩa
+    // (số người dùng gõ quá 15 ký tự hoặc quá 10⁹ đã trả NaN ở parseNum nên vẫn bị từ chối như cũ)
+    return String(Number((v * factor).toPrecision(12)));
   }
 
   function unitOptions(map, sel) {
