@@ -28,7 +28,7 @@ function runOne(cmd, args, label) {
 }
 
 // 1. Kiểm thử Node (tính toán, chấm điểm, đối chiếu độc lập với giáo trình)
-for (const f of readdirSync(HERE).filter((f) => f.endsWith(".test.js")).sort()) runOne(process.execPath, [join(HERE, f)], f);
+for (const f of readdirSync(HERE).filter((f) => /\.test\.m?js$/.test(f)).sort()) runOne(process.execPath, [join(HERE, f)], f);
 
 // 2. Kiểm thử trình duyệt
 if (!onlyNode) {

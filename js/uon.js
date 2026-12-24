@@ -56,8 +56,52 @@
   function fmt(x) {
     var r = rAbs(clean(x), 1000);
     if (r === 0) r = 0;
-    return String(r).replace(".", ",").replace("-", "−");
+    var s = String(r).replace(".", ",").replace("-", "−");
+    nhoSo(s, clean(x));
+    return s;
   }
+
+  /* Sửa 24/12 chiều (việc 4): phép tính in ra "a · b = c" phải đúng khi bấm máy với a, b như đã in.
+   * fmt ghi nhớ số nào đã làm tròn khi in; biểu thức số in ra không cho đúng c (lệch quá nửa đơn vị chữ số cuối)
+   * thì in lại các số đã làm tròn với thêm chữ số cho tới khi khớp. Kết quả c giữ nguyên 3 chữ số thập phân. */
+  var DA_IN = {};   // chuỗi số đã in (trị tuyệt đối) → các giá trị chính xác đã in ra chuỗi đó
+  function nhoSo(s, x) {
+    var k = s.replace("−", ""), ax = Math.abs(x);
+    if (Math.abs(rAbs(ax, 1000) - ax) < 1e-12) return;
+    var l = DA_IN[k] || (DA_IN[k] = []);
+    if (!l.some(function (v) { return Math.abs(v - ax) < 1e-12; }) && l.length < 4) l.push(ax);
+  }
+  function tinhChu(t) {
+    var e = String(t).replace(/<[^>]+>/g, "").replace(/−/g, "-").replace(/,/g, ".").replace(/·|×/g, "*");
+    if (!/^[\d.+\-*\/()\s]+$/.test(e) || !/\d/.test(e)) return NaN;
+    try { var v = Function("return (" + e + ")")(); return typeof v === "number" && isFinite(v) ? v : NaN; } catch (er) { return NaN; }
+  }
+  function khopIn(expr, x) {
+    var shown = rAbs(clean(x), 1000);
+    var dung = function (t) { var v = tinhChu(t); return isNaN(v) || Math.abs(v - shown) <= 0.0005 * (1 + 1e-4) + 1e-12; };   // giá trị đúng nằm ngay ranh giới làm tròn: cho phép lệch rất nhỏ
+    if (dung(expr)) return expr;
+    // các số trong biểu thức đã làm tròn khi in; một chuỗi có thể ứng với vài giá trị: thử lần lượt (tối đa 64 cách)
+    var toks = [];
+    (expr.match(/\d+(?:,\d+)?/g) || []).forEach(function (m) { if (DA_IN[m] && toks.indexOf(m) < 0) toks.push(m); });
+    var combos = [{}];
+    toks.forEach(function (k) {
+      var next = [];
+      combos.forEach(function (c) { DA_IN[k].forEach(function (v) { if (next.length < 64) { var o = {}; for (var q in c) o[q] = c[q]; o[k] = v; next.push(o); } }); });
+      combos = next;
+    });
+    for (var d = 4; d <= 9; d++) {
+      for (var i = 0; i < combos.length; i++) {
+        var c = combos[i];
+        var t = expr.replace(/\d+(?:,\d+)?/g, function (m) { return c[m] === undefined ? m : String(rAbs(c[m], Math.pow(10, d))).replace(".", ","); });
+        if (dung(t)) return t;
+      }
+    }
+    return expr;
+  }
+  // " = " khi số in ra đúng bằng giá trị, " ≈ " khi đã làm tròn
+  function eqU(x) { var c = clean(x); return Math.abs(rAbs(c, 1000) - c) > 1e-9 * Math.max(1, Math.abs(c)) ? " ≈ " : " = "; }
+  // a + b, a − |b| (không viết "+ −")
+  function cong(a, b) { return fmt(a) + (clean(b) < 0 ? " − " + fmt(-b) : " + " + fmt(b)); }
 
   function fmtS(x) {
     var c = clean(x);
@@ -175,6 +219,7 @@
   }
 
   function solve(model) {
+    DA_IN = {};   // việc 4: số đã làm tròn của đề này
     var pts = buildPoints(model);
     var n = normLoads(model);
     var s = model.support;
@@ -539,7 +584,7 @@ function buildGuide(r) {
       }
       var sg = segs[i];
       if (sg) {
-        qList.push("<li>Đoạn " + sg.name + ": " + shapeQ(sg) + (sg.q !== 0 ? "; biến thiên = diện tích q = " + fmtS(sg.q) + " · " + fmt(sg.len) + " = " + fmtS(sg.q * sg.len) + " kN" : "") +
+        qList.push("<li>Đoạn " + sg.name + ": " + shapeQ(sg) + (sg.q !== 0 ? "; biến thiên = diện tích q = " + khopIn(fmtS(sg.q) + " · " + fmt(sg.len), sg.q * sg.len) + eqU(sg.q * sg.len) + fmtS(sg.q * sg.len) + " kN" : "") +
           ": " + fmt(sg.Q0) + " → " + fmt(sg.Q1) + " kN.</li>");
       }
     });
@@ -561,7 +606,7 @@ function buildGuide(r) {
         // C2 (rà soát độc lập 24/12): đoạn có Q_y = 0 thì không viết số hạng nhân 0
         var zeroQ = sg.q === 0 && Math.abs(sg.Q0) < 1e-9;
         mList.push("<li>Đoạn " + sg.name + ": " + shapeM(sg) + "; diện tích " + QY + (zeroQ ? " bằng 0 (" + QY + " = 0 trên đoạn này)" : " = " +
-          (sg.q === 0 ? fmtS(sg.Q0) + " · " + fmt(sg.len) : "(" + fmt(sg.Q0) + " + " + fmt(sg.Q1) + ")/2 · " + fmt(sg.len)) + " = " + fmtS(area)) +
+          khopIn(sg.q === 0 ? fmtS(sg.Q0) + " · " + fmt(sg.len) : "(" + cong(sg.Q0, sg.Q1) + ")/2 · " + fmt(sg.len), area) + eqU(area) + fmtS(area)) +
           " ⇒ " + MX + " " + fmt(sg.M0) + " → <strong>" + fmt(sg.M1) + "</strong> kN·m.</li>");
       }
     });
@@ -574,7 +619,7 @@ function buildGuide(r) {
       html: (zs.length
         ? "<ul class=\"guide-list\">" + zs.map(function (sg) {
             return "<li>Đoạn " + sg.name + " có q, " + QY + " đổi dấu tại cách " + nameAt(pts, sg.x0) + " một đoạn " + fmt(sg.zero.d) + " m (= |" + fmt(sg.Q0) + "| / " + fmt(Math.abs(sg.q)) +
-              "). Tại đó " + MX + " đạt cực trị: " + MX + " = " + fmt(sg.M0) + " + " + fmt(sg.Q0) + " · " + fmt(sg.zero.d) + " / 2 = <strong>" + fmt(sg.zero.M) + " kN·m</strong>.</li>";
+              "). Tại đó " + MX + " đạt cực trị: " + MX + " = " + khopIn(cong(sg.M0, sg.Q0) + " · " + fmt(sg.zero.d) + " / 2", sg.zero.M) + eqU(sg.zero.M) + "<strong>" + fmt(sg.zero.M) + " kN·m</strong>.</li>";
           }).join("") + "</ul>"
         : "<p>Dầm này không có chỗ nào " + QY + " = 0 ở giữa đoạn, nên chỉ cần xem " + MX + " tại các điểm " + pts.map(function (p) { return p.name; }).join(", ") + ".</p>") +
         "<p>|" + MX + "|<sub>max</sub> = <strong>" + fmt(r.Mmax) + " kN·m</strong>" + (r.MmaxAt.length ? " tại " + r.MmaxAt.map(function (w) { return w.at; }).join(", ") : "") +

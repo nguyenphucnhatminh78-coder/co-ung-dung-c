@@ -98,8 +98,51 @@
     if (Math.abs(x) < EPS) x = 0;
     var r = rAbs(x, 1000);
     if (r === 0) r = 0; // bỏ "-0"
-    return String(r).replace(".", ",").replace("-", "−");
+    var s = String(r).replace(".", ",").replace("-", "−");
+    nhoSo(s, x);
+    return s;
   }
+
+  /* Sửa 24/12 chiều (việc 4): phép tính in ra "a − b = c" phải đúng khi bấm máy với a, b như đã in.
+   * fmt ghi nhớ số nào đã làm tròn khi in (trị tuyệt đối → giá trị chính xác). Khi một biểu thức số in ra không cho đúng c
+   * (lệch quá nửa đơn vị chữ số cuối của c), in lại các số đã làm tròn trong biểu thức với thêm chữ số (4, 5, … chữ số thập phân)
+   * cho tới khi khớp. Kết quả c (đáp số) giữ nguyên 3 chữ số thập phân như cũ. */
+  var DA_IN = {};   // chuỗi số đã in (trị tuyệt đối) → các giá trị chính xác đã in ra chuỗi đó
+  function nhoSo(s, x) {
+    var k = s.replace("−", ""), ax = Math.abs(x);
+    if (Math.abs(rAbs(ax, 1000) - ax) < 1e-12) return;
+    var l = DA_IN[k] || (DA_IN[k] = []);
+    if (!l.some(function (v) { return Math.abs(v - ax) < 1e-12; }) && l.length < 4) l.push(ax);
+  }
+  function tinhChu(t) {
+    var e = String(t).replace(/<[^>]+>/g, "").replace(/−/g, "-").replace(/,/g, ".").replace(/·|×/g, "*");
+    if (!/^[\d.+\-*\/()\s]+$/.test(e) || !/\d/.test(e)) return NaN;
+    try { var v = Function("return (" + e + ")")(); return typeof v === "number" && isFinite(v) ? v : NaN; } catch (er) { return NaN; }
+  }
+  function khopIn(expr, x) {
+    var shown = rAbs(x, 1000);
+    var dung = function (t) { var v = tinhChu(t); return isNaN(v) || Math.abs(v - shown) <= 0.0005 * (1 + 1e-4) + 1e-12; };   // giá trị đúng nằm ngay ranh giới làm tròn: cho phép lệch rất nhỏ
+    if (dung(expr)) return expr;
+    // các số trong biểu thức đã làm tròn khi in; một chuỗi có thể ứng với vài giá trị: thử lần lượt (tối đa 64 cách)
+    var toks = [];
+    (expr.match(/\d+(?:,\d+)?/g) || []).forEach(function (m) { if (DA_IN[m] && toks.indexOf(m) < 0) toks.push(m); });
+    var combos = [{}];
+    toks.forEach(function (k) {
+      var next = [];
+      combos.forEach(function (c) { DA_IN[k].forEach(function (v) { if (next.length < 64) { var o = {}; for (var q in c) o[q] = c[q]; o[k] = v; next.push(o); } }); });
+      combos = next;
+    });
+    for (var d = 4; d <= 9; d++) {
+      for (var i = 0; i < combos.length; i++) {
+        var c = combos[i];
+        var t = expr.replace(/\d+(?:,\d+)?/g, function (m) { return c[m] === undefined ? m : String(rAbs(c[m], Math.pow(10, d))).replace(".", ","); });
+        if (dung(t)) return t;
+      }
+    }
+    return expr;
+  }
+  // "biểu thức = c" (hoặc ≈ c): biểu thức đã khớp với c
+  function bang(expr, x) { return khopIn(expr, x) + eq(x); }
 
   // Dấu "=" khi số in ra đúng bằng giá trị tính, "≈" khi đã làm tròn (rà soát lần 3, trang 4)
   function eq(x) {
@@ -332,6 +375,7 @@
   /* ===== Tính phản lực ===== */
 
   function solve(model) {
+    DA_IN = {};   // việc 4: số đã làm tròn của đề này (solve tạo chuỗi số của các thành phần lực)
     var nm = pointNames(model);
     var fm = buildForces(model);
     var sumFx = 0;
@@ -1086,7 +1130,7 @@
         : "<p>Theo phương ngang có " + XA + " (sang phải: dấu +) và thành phần ngang của lực xiên (sang phải: +, sang trái: −). " +
           "Lực thẳng đứng không có thành phần ngang" + (r.moms.length ? "; ngẫu lực (cặp hai lực bằng nhau, ngược chiều, chỉ làm vật quay; trên hình là mômen m) không xuất hiện trong phương trình hình chiếu" : "") + ".</p>" +
           "<p class=\"eq-line\">ΣX = 0: " + joinTerms(fxSym) + " = 0 ⇔ " + joinTerms(fxNum) + " = 0</p>" +
-          "<p class=\"eq-line\">→ " + XA + " = " + (fxLoads.length > 1 ? joinTerms(flip(fxLoads)) + " = " : "") + "<strong>" + fmt(r.X) + " kN</strong></p>")
+          "<p class=\"eq-line\">→ " + XA + " = " + (fxLoads.length > 1 ? bang(joinTerms(flip(fxLoads)), r.X) : "") + "<strong>" + fmt(r.X) + " kN</strong></p>")
     });
 
     // ΣY
@@ -1106,7 +1150,7 @@
         body: fyIntro +
           "<p class=\"eq-line\">ΣY = 0: " + joinTerms(fySym) + " = 0 ⇔ " + joinTerms(fyNum) + " = 0</p>" +
           "<p>Ngàm chỉ có một phản lực thẳng đứng nên phương trình này chỉ có <strong>1 ẩn</strong>.</p>" +
-          "<p class=\"eq-line\">→ " + YA + " = " + (fyLoadsNum.length > 1 ? joinTerms(flip(fyLoadsNum)) + eq(r.Y) : "") + "<strong>" + fmt(r.Y) + " kN</strong></p>"
+          "<p class=\"eq-line\">→ " + YA + " = " + (fyLoadsNum.length > 1 ? bang(joinTerms(flip(fyLoadsNum)), r.Y) : "") + "<strong>" + fmt(r.Y) + " kN</strong></p>"
       });
     }
 
@@ -1126,17 +1170,17 @@
         body: "<p>Lấy mômen tại " + A + " vì " + XA + " và " + YA + " đi qua " + A + ", nên phương trình chỉ còn một ẩn là " + YB + ".</p>" +
           "<ul>" + mItems.join("") + "</ul>" +
           "<p class=\"eq-line\">Σm<sub>" + A + "</sub> = 0: " + joinTerms(maNum) + " = 0</p>" +
-          "<p class=\"eq-line\">Chuyển vế: " + YB + "·" + dAbsT + " = " + joinTerms(moved) +
-          (moved.length > 1 ? eq(rhs) + fmt(rhs) : "") + "</p>" +
-          "<p class=\"eq-line\">→ " + YB + " = " + paren(rhs) + " / " + dAbsT + eq(r.Y2) + "<strong>" + fmt(r.Y2) + " kN</strong></p>"
+          "<p class=\"eq-line\">Chuyển vế: " + YB + "·" + dAbsT + " = " +
+          (moved.length > 1 ? bang(joinTerms(moved), rhs) + fmt(rhs) : joinTerms(moved)) + "</p>" +
+          "<p class=\"eq-line\">→ " + YB + " = " + bang(paren(rhs) + " / " + dAbsT, r.Y2) + "<strong>" + fmt(r.Y2) + " kN</strong></p>"
       });
 
       steps.push({
         title: "Thay " + YB + " vào ΣY = 0 để tìm " + YA,
         body: "<p class=\"eq-line\">Từ " + joinTerms(fySym) + " = 0 → " + YA + " = " + joinTerms(flip(fyLoadsSym).concat([{ sign: -1, text: YB }])) + "</p>" +
           // C2 (rà soát độc lập 24/12): Y_B = 0 thì không viết "− 0", ghi rõ lý do
-          "<p class=\"eq-line\">" + YA + " = " + joinTerms(flip(fyLoadsNum).concat(Math.abs(r.Y2) < EPS ? [] : [{ sign: -1, text: paren(r.Y2) }])) +
-          eq(r.Y) + "<strong>" + fmt(r.Y) + " kN</strong>" + (Math.abs(r.Y2) < EPS ? " (" + YB + " = 0 nên số hạng này bằng 0)" : "") + "</p>"
+          "<p class=\"eq-line\">" + YA + " = " + bang(joinTerms(flip(fyLoadsNum).concat(Math.abs(r.Y2) < EPS ? [] : [{ sign: -1, text: paren(r.Y2) }])), r.Y) +
+          "<strong>" + fmt(r.Y) + " kN</strong>" + (Math.abs(r.Y2) < EPS ? " (" + YB + " = 0 nên số hạng này bằng 0)" : "") + "</p>"
       });
     } else {
       mItems = ["<li>" + XA + " và " + YA + " đi qua " + A + " → cánh tay đòn bằng 0 → mômen bằng 0.</li>",
@@ -1147,7 +1191,7 @@
         body: "<p>Lấy mômen tại ngàm " + A + " vì " + XA + " và " + YA + " đi qua " + A + ", nên phương trình chỉ còn một ẩn là " + MA + ".</p>" +
           "<ul>" + mItems.join("") + "</ul>" +
           "<p class=\"eq-line\">Σm<sub>" + A + "</sub> = 0: " + joinTerms(maNum) + " = 0</p>" +
-          "<p class=\"eq-line\">→ " + MA + " = " + joinTerms(flip(rest)) + eq(r.mA) + "<strong>" + fmt(r.mA) + " kN·m</strong></p>"
+          "<p class=\"eq-line\">→ " + MA + " = " + bang(joinTerms(flip(rest)), r.mA) + "<strong>" + fmt(r.mA) + " kN·m</strong></p>"
       });
     }
 
