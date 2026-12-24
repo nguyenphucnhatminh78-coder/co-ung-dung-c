@@ -218,7 +218,8 @@ export function kiemChu(chup) {
   for (const c of chup) for (const k of c.katexLoi) loi.push({ loai: "lỗi KaTeX", chi_tiet: k });
   // Số hình, mục của giáo trình ("Hình 6.3", "H8.30", "mục 7.2") không phải số thập phân
   them("dấu chấm thập phân", /(?<![\d.])\d+\.\d+(?![\d.])/, chu.replace(/(Hình|H|mục|Mục|Bảng|Chương|Ví dụ)\s*\d+\.\d+/g, "").replace(/\d+\.\d+\.\d+/g, ""));
-  them("số 0 thừa cuối số", /(?<![\d,])\d+,\d*0(?![\d,])/, chu.replace(/10⁻?\d/g, ""));
+  // bỏ lũy thừa "·10⁻⁵" (chỉ số mũ viết bằng chữ số nhỏ); bản trước bỏ nhầm "10" + chữ số thường, biến 0,0104 thành 0,0
+  them("số 0 thừa cuối số", /(?<![\d,])\d+,\d*0(?![\d,])/, chu.replace(/10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, ""));
   them("ký hiệu dính liền đơn vị", /\d(kN|cm|mm|MPa)(?![a-zA-Z])/, chu);
   them("chữ viết tắt", /(?<![\p{L}])(KĐH|FBD|ĐKB|ĐKC|SĐLK)(?![\p{L}])/u, chu);
   for (const t of tex) {
