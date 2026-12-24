@@ -219,7 +219,10 @@ dòng đó lúc đọc rồi bỏ trống lúc tính, xóa luôn dòng màu thư
 dòng đặt trước thì sai màu ở 5.762 phần tử của 6 trang (Trang chủ 63, Tĩnh học 592, Kéo – nén 1.604, Xoắn 2.113, Uốn 1.139, Bảng dấu 251); giữ thêm
 khối `@supports not (color: color-mix(…))` ngay sau quy tắc (đã có từ sáng) thì 0 phần tử sai. Vì vậy giữ cả hai. Trình duyệt mới không đổi gì.
 
-Kết quả chạy `node tests/chay-tat-ca.mjs` sau đợt này: KET_QUA_CHAY.
+Kết quả chạy `node tests/chay-tat-ca.mjs` sau đợt này: **29/30 bộ kiểm thử đạt** (15 bộ Node, 15/16 bộ trình duyệt; có 217/217 đối chiếu độc lập,
+34 bài nhập đúng chấm đúng). Bộ còn lại là phép đo tốc độ `ve-khi-hien.mjs`: khi chạy chung cả bộ (máy đang bận), bấm Làm bài lần đầu ở Tĩnh học
+509 ms, Uốn 531 ms (ngưỡng 500 ms, CPU chậm 4 lần); chạy riêng thì đạt (Tĩnh học 470 ms, Uốn 464 ms). Đo cùng lúc, bản sáng 24/12 (`b5c0856`)
+cũng ra 400–520 ms, nên đây là phép đo sát ngưỡng, không phải chậm đi do đợt này; việc dàn nhãn đã dời sang lúc trình duyệt rảnh để bớt 20–40 ms.
 
 Chưa kiểm được: điện thoại thật, trình duyệt cũ thật (đã giả lập), trình đọc màn hình thật (đã kiểm chữ ẩn).
 
