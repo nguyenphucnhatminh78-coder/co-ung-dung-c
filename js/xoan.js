@@ -330,7 +330,7 @@
     return [
       { title: "Đọc " + MZ + " của từng đoạn",
         html: "<p>Đọc " + MZ + " (kN·m) trên biểu đồ:</p>" +
-          list(function (q) { return nm(q) + ": " + MZ + " = " + fmtS(q.Mz) + " kN·m · " + secText(q); }) +
+          list(function (q) { return nm(q) + ": " + MZ + " = " + fmtS(q.Mz) + " kN·m; " + secText(q); }) +
           (pure.length ? "<p class=\"section-note\">" + pure.map(function (p) { return p.name; }).join(", ") +
             " là điểm đổi tiết diện, không phải mômen ngoài: " + MZ + " <strong>không có bước nhảy</strong>, nhưng tiết diện thay đổi nên phải tính lại " +
             JR + ", " + WO + ", " + TMAX + ".</p>" : "") },
@@ -526,7 +526,7 @@
       "<div class=\"tau-check-head\"><span class=\"tau-check-icon\" aria-hidden=\"true\">" + (c.ok ? "✔" : "✘") + "</span>" +
       "<p class=\"strength-verdict tau-verdict\">" + tauVerdict(c) + "</p></div>" +
       "<p class=\"strength-line\">" + (c.danger.length > 1 ? "Các đoạn nguy hiểm" : "Đoạn nguy hiểm") + ": " + tauDangerText(c) + "</p>" +
-      "<p class=\"strength-line\">" + TMAX + " = <strong>" + c.maxText + "</strong> kN/cm² · " + ALLOW_T + " = <strong>" + c.allowText + "</strong> kN/cm²</p>" +
+      "<p class=\"strength-line\">" + TMAX + " = <strong>" + c.maxText + "</strong> kN/cm²; " + ALLOW_T + " = <strong>" + c.allowText + "</strong> kN/cm²</p>" +
       tauCompareText(c) + tauMeter(c) + "</div>" + tauApproxNote(c);
   }
 
@@ -727,7 +727,7 @@
       "<div class=\"tau-check-head\"><span class=\"tau-check-icon\" aria-hidden=\"true\">" + (c.ok ? "✔" : "✘") + "</span>" +
       "<p class=\"strength-verdict tau-verdict\">" + stiffVerdict(c) + "</p></div>" +
       "<p class=\"strength-line\">Đoạn có |" + TH + "| lớn nhất: " + dn + "</p>" +
-      "<p class=\"strength-line\">" + THMAX + " = <strong>" + c.maxText + "</strong> " + c.unitText + " · " + ALLOW_TH + " = <strong>" + c.allowText + "</strong> " + c.unitText + "</p>" +
+      "<p class=\"strength-line\">" + THMAX + " = <strong>" + c.maxText + "</strong> " + c.unitText + "; " + ALLOW_TH + " = <strong>" + c.allowText + "</strong> " + c.unitText + "</p>" +
       stiffCompare(c) + stiffMeter(c) + "</div>" + approx;
   }
 
@@ -740,7 +740,7 @@
       { title: "Đổi đơn vị cho thống nhất",
         html: "<p>" + MZ + " đổi sang <strong>kN·cm</strong> (1 kN·m = 100 kN·cm), chiều dài đoạn đổi sang <strong>cm</strong> (1 m = 100 cm), " +
           "G (kN/cm²), " + JR + " (cm⁴).</p>" +
-          list(function (q) { return nm(q) + ": " + MZ + " = " + fmtS(q.MzCm) + " kN·cm · l = " + fmt(q.lcm) + " cm · " + JR + " ≈ 0,1D⁴" + (q.kind === "rong" ? "(1 − η⁴)" : "") + " = " + fmt3(q.J) + " cm⁴"; }) +
+          list(function (q) { return nm(q) + ": " + MZ + " = " + fmtS(q.MzCm) + " kN·cm; l = " + fmt(q.lcm) + " cm; " + JR + " ≈ 0,1D⁴" + (q.kind === "rong" ? "(1 − η⁴)" : "") + " = " + fmt3(q.J) + " cm⁴"; }) +
           "<p>G = " + fmt(t.G) + " kN/cm².</p>" },
       { title: "Tính góc xoắn từng đoạn φ = " + MZ + "·l / (G·" + JR + ")",
         html: "<p><strong>Giữ nguyên dấu của " + MZ + "</strong> (giáo trình nhắc: phải chú ý dấu của " + MZ + " và tiết diện của từng đoạn).</p>" +
@@ -1786,7 +1786,7 @@ function buildGuide(res, pts) {
       var what = p.x < EPS ? "đầu tự do" : near(p.x, res.L) ? "ngàm" : "";
       if (p.moment) what += (what ? ", " : "") + "có mômen";
       return p.name + " (x = " + fmt(p.x) + " m" + (what ? ", " + what : "") + ")";
-    }).join(" · ");
+    }).join("; ");
     var segList = segs.map(function (s) {
       return "<strong>" + segName(pts, s.x0, s.x1) + "</strong> (x = " + fmt(s.x0) + " → " + fmt(s.x1) + " m)";
     }).join("; ");
@@ -1915,24 +1915,24 @@ function buildGuide(res, pts) {
    * Ví dụ 9: d = 0,6D với D = 12 cm đã chọn ở câu c của giáo trình → d = 7,2 cm.
    */
   var TEXTBOOK = [
-    { label: "Ví dụ 4", note: "Hình 8.14 · N·m, d = 50 mm, [τ] = 14·10⁷ N/m²", L: "1,4", mUnit: "Nm",
+    { label: "Ví dụ 4", note: "Hình 8.14: N·m, d = 50 mm, [τ] = 14·10⁷ N/m²", L: "1,4", mUnit: "Nm",
       moments: [{ x: "0", M: "150", sign: "pos" }, { x: "0,5", M: "325", sign: "neg" }, { x: "0,9", M: "75", sign: "neg" }],
       s0: { kind: "dac", D: "50", d: "" }, changes: [], allow: "140000000", dUnit: "mm", sUnit: "Nm2" },
-    { label: "Ví dụ 5", note: "Hình 8.15 · N·m, chọn d theo bền, [τ] = 14", L: "1,2", mUnit: "Nm",
+    { label: "Ví dụ 5", note: "Hình 8.15: N·m, chọn d theo bền, [τ] = 14", L: "1,2", mUnit: "Nm",
       map: "Tên điểm: A, B, C, D trên website ứng với A, C, D, E trong giáo trình (đoạn AB, BC, CD ứng với AC, CD, DE).",
       moments: [{ x: "0", M: "150", sign: "pos" }, { x: "0,4", M: "280", sign: "neg" }, { x: "0,7", M: "40", sign: "neg" }],
       s0: { kind: "dac", D: "2", d: "" }, changes: [], allow: "14", design: "ben" },
-    { label: "Ví dụ 6", note: "Hình 8.16 · trục bậc d₁ = 5, d₂ = 6 · [τ] = 10 · góc xoắn", L: "0,65",
+    { label: "Ví dụ 6", note: "Hình 8.16: trục bậc d₁ = 5, d₂ = 6; [τ] = 10; góc xoắn", L: "0,65",
       moments: [{ x: "0", M: "1", sign: "pos" }, { x: "0,2", M: "2,5", sign: "neg" }, { x: "0,5", M: "3,5", sign: "pos" }],
       s0: { kind: "dac", D: "5", d: "" }, changes: [{ x: "0,4", kind: "dac", D: "6", d: "" }], allow: "10", G: "8000" },
-    { label: "Ví dụ 7", note: "Hình 8.17 · ngàm A đặt bên phải (đổi chiều trục) · G = 1,15·10⁴", L: "0,8", mUnit: "Nm",
+    { label: "Ví dụ 7", note: "Hình 8.17: ngàm A đặt bên phải (đổi chiều trục); G = 1,15·10⁴", L: "0,8", mUnit: "Nm",
       map: "Giáo trình đặt ngàm A bên trái; website quay trục 180° để ngàm ở bên phải. A trên website là C trong giáo trình, C trên website là A trong giáo trình; φ<sub>A</sub> trên website là φ<sub>C</sub> của giáo trình. Vì quay trục, chiều mũi tên các mômen trên hình đổi, nhưng M<sub>z</sub> từng đoạn giữ nguyên.",
       moments: [{ x: "0", M: "450", sign: "pos" }, { x: "0,5", M: "250", sign: "neg" }],
       s0: { kind: "dac", D: "3", d: "" }, changes: [{ x: "0,5", kind: "dac", D: "5", d: "" }], allow: "", G: "11500" },
-    { label: "Ví dụ 8", note: "Hình 8.18 · d = 75 mm · [τ] = 12 · [θ] = 0,1 rad/m", L: "0,8",
+    { label: "Ví dụ 8", note: "Hình 8.18: d = 75 mm; [τ] = 12; [θ] = 0,1 rad/m", L: "0,8",
       moments: [{ x: "0", M: "7", sign: "pos" }, { x: "0,3", M: "3", sign: "pos" }],
       s0: { kind: "dac", D: "7,5", d: "" }, changes: [], allow: "12", G: "8000", allowTh: "0,1", thUnit: "radm" },
-    { label: "Ví dụ 9", note: "Hình 8.19 · tròn rỗng D = 12, d = 7,2 · [τ] = 20 · góc xoắn", L: "1,8",
+    { label: "Ví dụ 9", note: "Hình 8.19: tròn rỗng D = 12, d = 7,2; [τ] = 20; góc xoắn", L: "1,8",
       moments: [{ x: "0", M: "40", sign: "neg" }, { x: "0,6", M: "90", sign: "pos" }, { x: "1,2", M: "20", sign: "neg" }],
       s0: { kind: "rong", D: "12", d: "7,2" }, changes: [], allow: "20", G: "8000" }
   ];
@@ -2648,7 +2648,7 @@ function buildGuide(res, pts) {
       panel.innerHTML =
         "<div class=\"solution-block\"><h3>Tính ứng suất tiếp từng đoạn</h3>" +
         tbPicker() +
-        "<p class=\"unit-line\">Đơn vị: D, d (cm) · " + JR + " (cm⁴) · " + WO + " (cm³) · " + MZ + " (kN·m → kN·cm) · " + TMAX + " (kN/cm²) · Công thức: " +
+        "<p class=\"unit-line\">Đơn vị: D, d (cm); " + JR + " (cm⁴); " + WO + " (cm³); " + MZ + " (kN·m → kN·cm); " + TMAX + " (kN/cm²). Công thức: " +
         TMAX + " = |" + MZ + "| / " + WO + "</p>" +
         "<div class=\"field mz-unit-d ext-only\"><label for=\"mz-unit-d\">Đơn vị đường kính D, d</label><select id=\"mz-unit-d\">" + unitOptions(UNIT_D, tau.dUnit) + "</select></div>" +
         "<h4>Tiết diện ban đầu (từ đầu trái)</h4>" +
@@ -2664,7 +2664,7 @@ function buildGuide(res, pts) {
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"mz-tau-go\">Tính ứng suất tiếp</button></div>" +
         "<div id=\"mz-tau-out\"></div>" +
         "<div class=\"strength-block tau-strength\" id=\"mz-strength\" hidden><h3>Kiểm tra bền</h3>" +
-        "<p class=\"unit-line\">Điều kiện bền: " + TMAX + " = |" + MZ + "| / " + WO + " ≤ " + ALLOW_T + " · Đơn vị: kN/cm²</p>" +
+        "<p class=\"unit-line\">Điều kiện bền: " + TMAX + " = |" + MZ + "| / " + WO + " ≤ " + ALLOW_T + ". Đơn vị: kN/cm²</p>" +
         "<div class=\"stiff-fields\"><div class=\"field\"><label for=\"mz-allow\">Ứng suất tiếp cho phép [τ] (<span id=\"mz-allow-u\">" + UNIT_S[tau.sUnit].t + "</span>)</label>" +
         "<input id=\"mz-allow\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"mz-allow-err\">" +
         "<p class=\"field-error\" id=\"mz-allow-err\"></p></div>" +
@@ -2675,7 +2675,7 @@ function buildGuide(res, pts) {
         "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-check-guide\">Hướng dẫn tôi kiểm tra bền</button></div>" +
         "<div id=\"mz-check-out\"></div></div>" +
         "<div class=\"strength-block tau-strength twist-block\" id=\"mz-twist\" hidden><h3>Góc xoắn và kiểm tra cứng</h3>" +
-        "<p class=\"unit-line\">φ = " + MZ + "·l / (G·" + JR + ") (rad) · " + TH + " = " + MZ + " / (G·" + JR + ") · Đơn vị: " + MZ + " kN·cm, l cm, G kN/cm², " + JR + " cm⁴</p>" +
+        "<p class=\"unit-line\">φ = " + MZ + "·l / (G·" + JR + ") (rad); " + TH + " = " + MZ + " / (G·" + JR + "). Đơn vị: " + MZ + " (kN·cm), l (cm), G (kN/cm²), " + JR + " (cm⁴)</p>" +
         "<div class=\"stiff-fields\"><div class=\"field\"><label for=\"mz-G\">Môđun đàn hồi trượt G (<span id=\"mz-G-u\">" + UNIT_S[tau.gUnit].t + "</span>)</label>" +
         "<input id=\"mz-G\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"mz-G-err mz-G-note\">" +
         "<p class=\"field-error\" id=\"mz-G-err\"></p></div>" +
@@ -2698,7 +2698,7 @@ function buildGuide(res, pts) {
         "<button type=\"button\" class=\"btn btn-outline\" id=\"mz-stiff-guide\">Hướng dẫn tôi kiểm tra cứng</button></div>" +
         "<div id=\"mz-stiff-out\"></div></div></div>" +
         "<div class=\"strength-block tau-strength ext-only\" id=\"mz-design\" hidden><h3>Chọn kích thước · Tải trọng cho phép</h3>" +
-        "<p class=\"unit-line\">Dùng [τ], G, [θ] đã nhập ở trên. Bền: " + WO + " ≥ |" + MZ + "|/[τ], " + MZ + " ≤ [τ]·" + WO + " · Cứng: " + JR + " ≥ |" + MZ + "|/(G·[θ]), " + MZ + " ≤ [θ]·G·" + JR + "</p>" +
+        "<p class=\"unit-line\">Dùng [τ], G, [θ] đã nhập ở trên. Bền: " + WO + " ≥ |" + MZ + "|/[τ], " + MZ + " ≤ [τ]·" + WO + ". Cứng: " + JR + " ≥ |" + MZ + "|/(G·[θ]), " + MZ + " ≤ [θ]·G·" + JR + "</p>" +
         "<div class=\"stiff-fields\"><div class=\"field\"><label for=\"mz-dz-kind\">Trục cần chọn</label><select id=\"mz-dz-kind\"><option value=\"dac\">Tròn đặc</option><option value=\"rong\">Tròn rỗng, biết η = d/D</option></select></div>" +
         "<div class=\"field\" id=\"mz-dz-eta-f\" hidden><label for=\"mz-dz-eta\">η = d/D (0 &lt; η &lt; 1)</label><input id=\"mz-dz-eta\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\"></div></div>" +
         "<p class=\"form-message\" id=\"mz-dz-msg\" role=\"alert\"></p>" +

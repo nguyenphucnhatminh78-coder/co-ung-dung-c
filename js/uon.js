@@ -696,7 +696,7 @@ function buildGuide(r) {
       "<div class=\"tau-check-head\"><span class=\"tau-check-icon\" aria-hidden=\"true\">" + (c.ok ? "✔" : "✘") + "</span>" +
       "<p class=\"strength-verdict tau-verdict\">" + bendVerdict(c) + "</p></div>" +
       "<p class=\"strength-line\">Mặt cắt nguy hiểm: <strong>" + (c.where || "—") + "</strong>, |" + MX + "|<sub>max</sub> = " + fmt(c.M) + " kN·m = " + fmt(c.Mcm) + " kN·cm</p>" +
-      "<p class=\"strength-line\">" + (c.sPi !== undefined ? wName(c, false) : "W<sub>x</sub>") + " = " + fmt(c.geo.W) + " cm³ → σ<sub>max</sub> = <strong>" + c.sText + "</strong> kN/cm² · [σ] = <strong>" + c.aText + "</strong> kN/cm²</p>" +
+      "<p class=\"strength-line\">" + (c.sPi !== undefined ? wName(c, false) : "W<sub>x</sub>") + " = " + fmt(c.geo.W) + " cm³ → σ<sub>max</sub> = <strong>" + c.sText + "</strong> kN/cm²; [σ] = <strong>" + c.aText + "</strong> kN/cm²</p>" +
       "<p class=\"strength-compare\">σ<sub>max</sub> = " + c.sText + " " + c.sign + " [σ] = " + c.aText + "</p>" + zeroNote +
       (c.sPi !== undefined && !c.differs ? "<p class=\"field-note\">Đối chiếu công thức chính xác " + wName(c, true) + ": σ<sub>max</sub> = " + fmtD(c.sPi, 3) + " kN/cm², cùng kết luận.</p>" : "") +
       "<div class=\"tau-meter\" aria-hidden=\"true\"><div class=\"tau-meter-row\"><span class=\"tau-meter-name\">σ<sub>max</sub></span><span class=\"tau-meter-track\">" +
@@ -1359,18 +1359,18 @@ function buildGuide(r) {
 
   var TEXTBOOK = [
     { label: "Bài mở đầu", note: "Dầm đơn giản · 1 lực giữa nhịp", data: EXAMPLE, intro: true },
-    { label: "Ví dụ 1", note: "Hình 6.3 · m, P₁ lên, P₂ xuống", data: TEXTBOOK_VD1 },
-    { label: "Ví dụ 2", note: "Hình 6.4 · m tại gối C", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" },
+    { label: "Ví dụ 1", note: "Hình 6.3: m, P₁ lên, P₂ xuống", data: TEXTBOOK_VD1 },
+    { label: "Ví dụ 2", note: "Hình 6.4: m tại gối C", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" },
       loads: [{ kind: "P", x: "1", x2: "", val: "10", dir: "down" }, { kind: "m", x: "2", x2: "", val: "20", dir: "cw" }, { kind: "P", x: "3", x2: "", val: "30", dir: "up" }] } },
-    { label: "Ví dụ 3", note: "Hình 6.13 · P, m", data: { L: "3", support: { type: "goi", pin: "0", roller: "3" },
+    { label: "Ví dụ 3", note: "Hình 6.13: P, m", data: { L: "3", support: { type: "goi", pin: "0", roller: "3" },
       loads: [{ kind: "P", x: "1", x2: "", val: "40", dir: "down" }, { kind: "m", x: "2", x2: "", val: "25", dir: "ccw" }] } },
-    { label: "Ví dụ 4", note: "Hình 6.14 · q trên AB", data: { L: "3", support: { type: "goi", pin: "0", roller: "3" },
+    { label: "Ví dụ 4", note: "Hình 6.14: q trên AB", data: { L: "3", support: { type: "goi", pin: "0", roller: "3" },
       loads: [{ kind: "q", x: "0", x2: "1", val: "20", dir: "down" }, { kind: "P", x: "2", x2: "", val: "10", dir: "down" }] } },
-    { label: "Ví dụ 5", note: "Hình 6.15 · ngàm phải, q, M cực trị", data: { L: "6", support: { type: "ngam-phai" },
+    { label: "Ví dụ 5", note: "Hình 6.15: ngàm phải, q, M cực trị", data: { L: "6", support: { type: "ngam-phai" },
       loads: [{ kind: "P", x: "0", x2: "", val: "6", dir: "up" }, { kind: "m", x: "2", x2: "", val: "20", dir: "cw" }, { kind: "q", x: "2", x2: "4", val: "8", dir: "down" }] } },
-    { label: "Ví dụ 6", note: "Hình 6.16 · m tại A", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" },
+    { label: "Ví dụ 6", note: "Hình 6.16: m tại A", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" },
       loads: [{ kind: "m", x: "0", x2: "", val: "16", dir: "cw" }, { kind: "P", x: "1", x2: "", val: "20", dir: "down" }, { kind: "P", x: "3", x2: "", val: "8", dir: "up" }] } },
-    { label: "Ví dụ 7", note: "Hình 6.17 · Y<sub>A</sub> hướng xuống", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" },
+    { label: "Ví dụ 7", note: "Hình 6.17: Y<sub>A</sub> hướng xuống", data: { L: "3", support: { type: "goi", pin: "0", roller: "2" },
       loads: [{ kind: "m", x: "1", x2: "", val: "30", dir: "cw" }, { kind: "P", x: "1", x2: "", val: "10", dir: "up" }, { kind: "P", x: "3", x2: "", val: "20", dir: "down" }] } }
   ];
 
@@ -1946,7 +1946,7 @@ function buildGuide(r) {
     function showBen() {
       var kindOpts = SECTION_KINDS.map(function (k) { return "<option value=\"" + k.v + "\">" + k.t + "</option>"; }).join("");
       panel.innerHTML = "<div class=\"solution-block\"><h3>Ứng suất uốn và điều kiện bền</h3>" +
-        "<p class=\"unit-line\">σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub> ≤ [σ] · " + MX + " (kN·m → kN·cm) · W<sub>x</sub> (cm³) · σ (kN/cm²) · chỉ kiểm tra ứng suất pháp, bỏ qua ảnh hưởng của lực cắt · áp dụng cho dầm một tiết diện, vật liệu dẻo ([σ]<sub>k</sub> = [σ]<sub>n</sub> = [σ])</p>" +
+        "<p class=\"unit-line\">σ<sub>max</sub> = |" + MX + "|<sub>max</sub> / W<sub>x</sub> ≤ [σ]. Đơn vị: " + MX + " (kN·m → kN·cm), W<sub>x</sub> (cm³), σ (kN/cm²). Chỉ kiểm tra ứng suất pháp, bỏ qua ảnh hưởng của lực cắt; áp dụng cho dầm một tiết diện, vật liệu dẻo ([σ]<sub>k</sub> = [σ]<sub>n</sub> = [σ])</p>" +
         "<p class=\"danger-note\">|" + MX + "|<sub>max</sub> = " + fmt(current.Mmax) + " kN·m" + (current.MmaxAt.length ? " tại " + current.MmaxAt.map(function (w) { return w.at; }).join(", ") : "") + " (mặt cắt nguy hiểm).</p>" +
         "<div class=\"strength-block tau-strength\"><h3>Kiểm tra bền</h3>" +
         "<div class=\"field\"><label for=\"uon-sk\">Dạng mặt cắt</label><select id=\"uon-sk\">" + kindOpts + "</select></div>" +

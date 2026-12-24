@@ -410,7 +410,7 @@
     return [
       { title: "Đổi đơn vị cho thống nhất",
         html: "<p>Chiều dài đoạn đổi sang <strong>cm</strong> (1 m = 100 cm) vì F tính bằng cm² và E bằng kN/cm²; " + NZ + " giữ đơn vị kN.</p>" +
-          list(function (q) { return nm(q) + ": " + NZ + " = " + fmtS(q.N) + " kN · L = " + fmt(q.Lcm) + " cm · F = " + fmtF(q.F) + " cm²"; }) +
+          list(function (q) { return nm(q) + ": " + NZ + " = " + fmtS(q.N) + " kN; L = " + fmt(q.Lcm) + " cm; F = " + fmtF(q.F) + " cm²"; }) +
           "<p>E = " + fmt(t.E) + " kN/cm².</p>" },
       { title: "Tính ΔL<sub>i</sub> từng đoạn = " + NZ + "·L<sub>i</sub> / (E·F<sub>i</sub>)",
         html: "<p>Trên mỗi đoạn " + NZ + ", E và F đều không đổi (biểu đồ " + NZ + " là hình chữ nhật), nên dùng được công thức này. <strong>Giữ nguyên dấu " + NZ + "</strong>: kéo (+) làm đoạn giãn, nén (−) làm đoạn co.</p>" +
@@ -1237,7 +1237,7 @@ function buildGuide(res, pts) {
       if (p.force) what += (what ? ", " : "") + "có lực";
       if (p.change) what += (what ? ", " : "") + "đổi tiết diện";
       return p.name + " (x = " + fmt(p.x) + " m" + (what ? ", " + what : "") + ")";
-    }).join(" · ");
+    }).join("; ");
     var hasSection = pts.some(function (p) { return p.change && !p.force; });
     steps.push({
       no: 2, title: "Xác định vị trí các ngoại lực",
@@ -1373,10 +1373,10 @@ function buildGuide(res, pts) {
    * Ví dụ 4 (Hình 7.8): d = 20 mm → F = 3,1416 cm²; dài 600 mm; P = 50 kN kéo.
    */
   var TEXTBOOK = [
-    { label: "Ví dụ 5", note: "Hình 7.6 · d = 5 cm (F = 19,635 cm²) · E = 2·10⁴", L: "1,5",
+    { label: "Ví dụ 5", note: "Hình 7.6: d = 5 cm (F = 19,635 cm²); E = 2·10⁴", L: "1,5",
       loads: [{ x: "0", P: "30", sign: "keo" }, { x: "0,5", P: "50", sign: "nen" }, { x: "1,1", P: "60", sign: "keo" }],
       F0: "19,635", changes: [], E: "20000" },
-    { label: "Ví dụ 4", note: "Hình 7.8 · d = 20 mm (F ≈ 3,142 cm²) · E = 2·10⁴", L: "0,6",
+    { label: "Ví dụ 4", note: "Hình 7.8: d = 20 mm (F ≈ 3,142 cm²); E = 2·10⁴", L: "0,6",
       loads: [{ x: "0", P: "50", sign: "keo" }], F0: "3,1416", changes: [], E: "20000" }
   ];
 
@@ -2108,7 +2108,7 @@ function buildGuide(res, pts) {
       panel.innerHTML =
         "<div class=\"solution-block\"><h3>Tính ứng suất từng đoạn</h3>" +
         tbPicker() +
-        "<p class=\"unit-line\">Đơn vị: " + NZ + " (kN) · F (cm²) → " + SIG + " (kN/cm²) · Công thức: " + SIG + " = " + NZ + " / F</p>" +
+        "<p class=\"unit-line\">Đơn vị: " + NZ + " (kN), F (cm²) → " + SIG + " (kN/cm²). Công thức: " + SIG + " = " + NZ + " / F</p>" +
         "<div class=\"field f0-field\"><label for=\"nz-F0\">F ban đầu của thanh (cm²)</label>" +
         "<input id=\"nz-F0\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-F0-err\">" +
         "<p class=\"field-error\" id=\"nz-F0-err\"></p>" +
@@ -2129,7 +2129,7 @@ function buildGuide(res, pts) {
         "<div class=\"builder-actions\"><button type=\"button\" class=\"btn\" id=\"nz-stress-go\">Tính ứng suất</button></div>" +
         "<div id=\"nz-stress-out\"></div>" +
         "<div class=\"strength-block\" id=\"nz-strength\" hidden><h3>Kiểm tra bền</h3>" +
-        "<p class=\"unit-line\">Điều kiện bền: |" + SIG + "|<sub>max</sub> ≤ [σ] · Đơn vị: kN/cm² · Áp dụng cho vật liệu dẻo ([σ]<sub>k</sub> = [σ]<sub>n</sub> = [σ])</p>" +
+        "<p class=\"unit-line\">Điều kiện bền: |" + SIG + "|<sub>max</sub> ≤ [σ]. Đơn vị: kN/cm². Áp dụng cho vật liệu dẻo ([σ]<sub>k</sub> = [σ]<sub>n</sub> = [σ])</p>" +
         "<div class=\"field f0-field\"><label for=\"nz-allow\">Ứng suất cho phép [σ] (kN/cm²)</label>" +
         "<input id=\"nz-allow\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-allow-err\">" +
         "<p class=\"field-error\" id=\"nz-allow-err\"></p>" +
@@ -2139,7 +2139,7 @@ function buildGuide(res, pts) {
         "<button type=\"button\" class=\"btn btn-outline\" id=\"nz-check-guide\">Hướng dẫn tôi kiểm tra bền</button></div>" +
         "<div id=\"nz-check-out\"></div></div>" +
         "<div class=\"strength-block tau-strength twist-block\" id=\"nz-elong\" hidden><h3>Biến dạng dọc</h3>" +
-        "<p class=\"unit-line\">ΔL = Σ " + NZ + "·L<sub>i</sub> / (E·F<sub>i</sub>) · ε = ΔL / L (trung bình cả thanh) · Đơn vị: " + NZ + " kN, L<sub>i</sub> cm, E kN/cm², F cm² → ΔL cm</p>" +
+        "<p class=\"unit-line\">ΔL = Σ " + NZ + "·L<sub>i</sub> / (E·F<sub>i</sub>); ε = ΔL / L (trung bình cả thanh). Đơn vị: " + NZ + " (kN), L<sub>i</sub> (cm), E (kN/cm²), F (cm²) → ΔL (cm)</p>" +
         "<div class=\"field f0-field\"><label for=\"nz-E\">Môđun đàn hồi E (kN/cm²)</label>" +
         "<input id=\"nz-E\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"nz-E-err nz-E-note\">" +
         "<p class=\"field-error\" id=\"nz-E-err\"></p>" +
