@@ -172,6 +172,9 @@ function giaTri(side) {
 }
 function laSoDon(side) {
   const t = side.trim().replace(/\s+/g, "");
+  // số viết dạng a·10ⁿ (ví dụ −5,53·10⁻³) cũng là một số đứng riêng
+  const mm = /^(-?\d+)(?:\.(\d+))?\*10\^\(?(-?\d+)\)?$/.exec(t);
+  if (mm) { const k = 10 ** Number(mm[3]); return { v: Number(mm[1] + (mm[2] ? "." + mm[2] : "")) * k, tol: 0.5 * 10 ** -(mm[2] ? mm[2].length : 0) * k }; }
   const m = /^(-?)(\d+)(?:\.(\d+))?(°)?$/.exec(t);
   if (!m) return null;
   const f = m[4] ? Math.PI / 180 : 1;   // số đo góc (độ) đổi ra rad, sai số đổi theo

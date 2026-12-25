@@ -478,7 +478,7 @@
           if (j === 0) A = [A[0] + dx * 2.5 / L, A[1] + dy * 2.5 / L];
           if (j + 2 === pts.length) B = [B[0] - dx * 2.5 / L, B[1] - dy * 2.5 / L];
         }
-        segs.push([A[0], A[1], B[0], B[1]]);
+        segs.push([A[0], A[1], B[0], B[1], Math.min(A[0], B[0]), Math.max(A[0], B[0]), Math.min(A[1], B[1]), Math.max(A[1], B[1])]);
       }
     });
     var cat = function (sg, b) {
@@ -493,7 +493,10 @@
     };
     var netHit = function (b) {
       var hh = b.y2 - b.y1, sb = { x1: b.x1 - 0.5, x2: b.x2 + 0.5, y1: b.y1 + 0.18 * hh, y2: b.y2 - 0.18 * hh };   // (25/12) cả mép trái phải của chữ
-      var n = 0; segs.forEach(function (sg) { if (cat(sg, sb)) n++; }); return n;
+      // (25/12) loại nhanh theo hộp bao của đoạn trước khi cắt (bước xếp nhãn chạy nhanh hơn trên điện thoại chậm)
+      var n = 0;
+      for (var q = 0; q < segs.length; q++) { var sg = segs[q]; if (sg[5] < sb.x1 || sg[4] > sb.x2 || sg[7] < sb.y1 || sg[6] > sb.y2) continue; if (cat(sg, sb)) n++; }
+      return n;
     };
     var left = vb[0] + 1, right = vb[0] + vb[2] - 1;
     items.forEach(function (it) {
