@@ -610,7 +610,8 @@
   // Số rất nhỏ: n chữ số có nghĩa; |x| < 0,001 viết dạng a·10⁻ⁿ (như giáo trình: −5,5·10⁻⁴ rad)
   var SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
   /* Rà soát 23/12 (quy tắc hiển thị số): không truyền n thì |x| ≥ 0,1 ghi 4 chữ số có nghĩa nhưng tối đa 3 chữ số thập phân,
-   * |x| < 0,1 ghi 3 chữ số có nghĩa (0,0173; 0,00223), |x| < 0,001 ghi a·10⁻ⁿ. Truyền n khi cần thêm chữ số để phân biệt hai số. */
+   * |x| < 0,1 ghi 3 chữ số có nghĩa (0,0173), |x| < 0,001 ghi a·10⁻ⁿ. Truyền n khi cần thêm chữ số để phân biệt hai số.
+   * Sửa 25/12 (thầy chọn): số cần quá 4 chữ số thập phân cũng ghi a·10⁻ⁿ (0,00223 → 2,23·10⁻³). */
   function fmtSig(x, n) {
     if (x === 0 || Math.abs(x) < 1e-15) return "0";
     if (!n) {
@@ -624,7 +625,9 @@
     }
     var sign = x < 0 ? "−" : "";
     var a = Math.abs(x);
-    if (a < 1e-3) {
+    // Sửa 25/12 (thầy chọn "−1,25·10⁻³"): số cần quá 4 chữ số thập phân (0,00125) cũng viết dạng a·10⁻ⁿ
+    var sThuong = String(Number(a.toPrecision(n)));
+    if (a < 1e-3 || /e/.test(sThuong) && a < 1 || (sThuong.split(".")[1] || "").length > 4) {
       var e = Math.floor(Math.log10(a));
       var m = a / Math.pow(10, e);
       var ms = Number(m.toPrecision(n));

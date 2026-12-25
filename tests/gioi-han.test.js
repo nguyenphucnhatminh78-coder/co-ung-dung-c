@@ -99,7 +99,8 @@ expect("Xoắn bền · không có khung xanh 'thỏa' chung", /tau-check is-ok|
 expect("Xoắn bền · hai kết quả đặt cạnh nhau: một thỏa, một không thỏa", /warn-side is-ok/.test(htmlT) && /warn-side is-fail/.test(htmlT), true);
 expect("Xoắn bền · có nguyên nhân và tách kết luận bài tập với thiết kế thật", /Vì sao khác/.test(htmlT) && /Kết luận của bài tập/.test(htmlT) && /Khi thiết kế thật/.test(htmlT), true);
 var c22 = X.checkStiff(t, 0.022001, "radm");
-expect("Xoắn cứng · [θ] = 0,022001 in đủ chữ số ở cả hai số so sánh", /0,022001/.test(c22.allowText + " " + (c22.piAllowText || "")), true);
+// 25/12: thầy chọn số cần quá 4 chữ số thập phân viết dạng a·10⁻ⁿ, nên 0,022001 in là 2,2001·10⁻² (vẫn đủ chữ số để phân biệt)
+expect("Xoắn cứng · [θ] = 0,022001 in đủ chữ số ở cả hai số so sánh", /0,022001|2,2001·10⁻²/.test(c22.allowText + " " + (c22.piAllowText || "")), true);
 
 if (fails) { console.log(fails + " kiểm thử SAI"); process.exit(1); }
 console.log("Tất cả kiểm thử đều đúng.");
