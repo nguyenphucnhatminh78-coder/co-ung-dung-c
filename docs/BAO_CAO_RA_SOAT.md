@@ -329,7 +329,7 @@ và Uốn 14 đề (7 %), liệt kê ở bảng trên; 2.500 đề mỗi chươn
 - **Nét gạch qua nhãn** (GitHub, 200 đề mỗi chương, mọi cỡ màn): Tĩnh học **4 → 0 đề**; Uốn **14 → 9 đề** (seed 20, 55, 61, 131, 167, 177, 178, 182, 193;
   chủ yếu đường dẫn ngang của nhãn biểu đồ chạm số khác, vài chỗ đường cong M chạm số). Cách sửa: xếp nhãn tránh mọi nét kể cả vòng tròn gối,
   thêm vòng tìm chỗ xa hơn khi vòng gần không có chỗ sạch, mặt nạ trắng đi theo nhãn, Mmax chọn chỗ ít nét cắt nhất.
-- **Lỗi thật bộ đề tìm thêm và đã sửa:** Kéo – nén in "ε = ΔL/L = 0,0175/580 ≈ 3,03·10⁻⁵" (bấm máy ra 3,02·10⁻⁵) ở 57/200 đề, do ΔL in 3 chữ số
+- **Lỗi thật bộ đề tìm thêm và đã sửa:** Kéo – nén in "ε = ΔL/L = 0,0175/580 ≈ 3,03·10⁻⁵" (bấm máy ra 3,02·10⁻⁵) ở 57/200 đề (và seed 52: ε đúng bằng 1,895·10⁻⁵, nằm ngay ranh giới làm tròn), do ΔL in 3 chữ số
   có nghĩa còn ε tính từ ΔL chưa làm tròn. Nay ΔL ở dòng này in thêm chữ số khi cần (thường 4) để phép chia ra đúng ε; tương tự E·ε = σ.
   Giá trị ε, σ không đổi. Thử 400.000 cặp ΔL, L ngẫu nhiên: 0 sai.
 - **Bộ đo:** đọc "a·10ⁿ" là một số; "φA = −5,53·10⁻³ rad ≈ −0,3167°" là đổi đơn vị, không phải phép tính sai.

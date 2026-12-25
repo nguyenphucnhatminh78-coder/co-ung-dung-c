@@ -381,16 +381,27 @@
     if (m[1]) v *= Math.pow(10, Number(m[1].split("").map(function (ch) { for (var k in SUP) if (SUP[k] === ch) return k; return ch; }).join("")));
     return v;
   }
+  // Nửa đơn vị chữ số cuối của một số đã in (ví dụ "1,89·10⁻⁵" → 0,005·10⁻⁵)
+  function nuaDonVi(txt) {
+    var m = String(txt).replace("−", "").split("·10");
+    var k = (m[0].split(",")[1] || "").length;
+    var e = m[1] ? Number(m[1].split("").map(function (ch) { for (var q in SUP) if (SUP[q] === ch) return q; return ch; }).join("")) : 0;
+    return 0.5 * Math.pow(10, e - k);
+  }
+  // Giá trị đúng nằm ngay ranh giới làm tròn (ví dụ 0,01137 / 600 = 1,895·10⁻⁵ in "1,89·10⁻⁵" do sai số dấu phẩy động): chấp nhận lệch đúng nửa đơn vị
+  function sat(v, dich) { return Math.abs(v - sigVal(dich)) <= nuaDonVi(dich) * (1 + 1e-9) + 1e-300; }
   // ε = ΔL / L ≈ ε: ΔL in thêm chữ số (3 → 10 chữ số có nghĩa, thường 3–4) tới khi phép chia các số đã in ra đúng ε đã in (yêu cầu 24/12, việc 4)
   function chiaKhop(a, b, q) {
     var dich = fmtSig(q);
     for (var n = 3; n <= 10; n++) { var t = fmtSig(a, n); if (fmtSig(sigVal(t) / b) === dich) return t; }   // ε nằm sát ranh giới làm tròn (khoảng 0,02 % đề) cần thêm chữ số
+    for (n = 3; n <= 10; n++) { t = fmtSig(a, n); if (sat(sigVal(t) / b, dich)) return t; }
     return fmtSig(a);
   }
   // E · ε ≈ σ: ε in thêm chữ số tới khi tích các số đã in ra đúng σ đã in
   function nhanKhop(a, k, q) {
     var dich = fmtSig(q);
     for (var n = 3; n <= 10; n++) { var t = fmtSig(a, n); if (fmtSig(sigVal(t) * k) === dich) return t; }
+    for (n = 3; n <= 10; n++) { t = fmtSig(a, n); if (sat(sigVal(t) * k, dich)) return t; }
     return fmtSig(a);
   }
   function relSig(x, n) { var v = sigVal(fmtSig(x, n)); return Math.abs(v - x) > 1e-12 * Math.max(1e-300, Math.abs(x)) ? " ≈ " : " = "; }
