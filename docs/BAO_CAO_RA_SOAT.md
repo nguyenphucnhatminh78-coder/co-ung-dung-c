@@ -321,3 +321,23 @@ và Uốn 14 đề (7 %), liệt kê ở bảng trên; 2.500 đề mỗi chươn
 - 2.500 đề trình duyệt mỗi chương và 250.000 đề tính toán qua lịch đêm: chưa chạy trên GitHub (cần gộp main). Trên máy làm việc đã chạy
   250.000 đề tầng tính toán mỗi chương, 0 lỗi.
 - Kiểm thử tốc độ "Làm bài lần đầu < 500 ms khi CPU chậm 4 lần" sai trên máy làm việc ở cả bản `3e90aac` (655/537 ms) lẫn bản mới (629/524 ms); đạt trên GitHub.
+
+### M7. Đợt 25/12/2026 (vẫn trên nhánh, chưa gộp main; main vẫn `cc1ce22`)
+
+- **Số nhỏ trong bảng ΔL, φ, θ** in dạng a·10⁻ⁿ theo lựa chọn của giảng viên: −0,00125 → **−1,25·10⁻³**; 0,0104 giữ nguyên (không quá 4 chữ số thập phân).
+  Lỗi "số quá 4 chữ số thập phân" ở Kéo – nén (152 đề) và Xoắn (79 đề) trên GitHub: còn 0.
+- **Nét gạch qua nhãn** (GitHub, 200 đề mỗi chương, mọi cỡ màn): Tĩnh học **4 → 0 đề**; Uốn **14 → 9 đề** (seed 20, 55, 61, 131, 167, 177, 178, 182, 193;
+  chủ yếu đường dẫn ngang của nhãn biểu đồ chạm số khác, vài chỗ đường cong M chạm số). Cách sửa: xếp nhãn tránh mọi nét kể cả vòng tròn gối,
+  thêm vòng tìm chỗ xa hơn khi vòng gần không có chỗ sạch, mặt nạ trắng đi theo nhãn, Mmax chọn chỗ ít nét cắt nhất.
+- **Lỗi thật bộ đề tìm thêm và đã sửa:** Kéo – nén in "ε = ΔL/L = 0,0175/580 ≈ 3,03·10⁻⁵" (bấm máy ra 3,02·10⁻⁵) ở 57/200 đề, do ΔL in 3 chữ số
+  có nghĩa còn ε tính từ ΔL chưa làm tròn. Nay ΔL ở dòng này in thêm chữ số khi cần (thường 4) để phép chia ra đúng ε; tương tự E·ε = σ.
+  Giá trị ε, σ không đổi. Thử 400.000 cặp ΔL, L ngẫu nhiên: 0 sai.
+- **Bộ đo:** đọc "a·10ⁿ" là một số; "φA = −5,53·10⁻³ rad ≈ −0,3167°" là đổi đơn vị, không phải phép tính sai.
+- **Kiểm thử tốc độ:** bước xếp nhãn loại nhanh theo hộp bao đoạn; GitHub lượt 6: "Kiểm thử hiện có" 33/33 đạt (lượt 4 Tĩnh học 505 ms, ngưỡng 500).
+- **Còn làm "Tất cả kiểm thử" đỏ:** chỉ còn các mục M4.2, M4.3 (chờ giảng viên quyết) và 9 đề Uốn có nét gạch.
+  - M4.2: Tĩnh học seed 125, 170, 179 (dòng đáp số mômen in 5–6 chữ số thập phân để bấm máy ra đúng đáp số).
+  - M4.3: Uốn seed 6 "≈ 7,60003 cm" và seed 139 "σmax = 1043,75/1043,77 ≈ 0,99998 kN/cm²" (dòng giải thích vì sao vừa đủ / chọn kích thước lớn hơn).
+  - Đề xuất M4.3 (không cần quá 4 chữ số): so sánh lập phương "h³ ≥ 438,984 > 7,6³ = 438,976 ⇒ h > 7,6 cm ⇒ chọn 7,7 cm";
+    và "1043,75 < 1043,77 ⇒ σmax < [σ] = 1 kN/cm² → thỏa".
+  - Đề xuất M4.2: giữ thêm chữ số ở dòng đáp số (chỉ khoảng 1,5 % đề Tĩnh học), và cho bộ đo chấp nhận tới 6 chữ số ở dòng đáp số.
+- **Bản xem thử riêng** đã cập nhật theo các commit trên.
