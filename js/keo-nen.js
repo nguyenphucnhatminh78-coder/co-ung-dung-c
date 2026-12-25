@@ -381,6 +381,18 @@
     if (m[1]) v *= Math.pow(10, Number(m[1].split("").map(function (ch) { for (var k in SUP) if (SUP[k] === ch) return k; return ch; }).join("")));
     return v;
   }
+  // ε = ΔL / L ≈ ε: ΔL in thêm chữ số (3 → 6 chữ số có nghĩa) tới khi phép chia các số đã in ra đúng ε đã in (yêu cầu 24/12, việc 4)
+  function chiaKhop(a, b, q) {
+    var dich = fmtSig(q);
+    for (var n = 3; n <= 6; n++) { var t = fmtSig(a, n); if (fmtSig(sigVal(t) / b) === dich) return t; }
+    return fmtSig(a);
+  }
+  // E · ε ≈ σ: ε in thêm chữ số tới khi tích các số đã in ra đúng σ đã in
+  function nhanKhop(a, k, q) {
+    var dich = fmtSig(q);
+    for (var n = 3; n <= 6; n++) { var t = fmtSig(a, n); if (fmtSig(sigVal(t) * k) === dich) return t; }
+    return fmtSig(a);
+  }
   function relSig(x, n) { var v = sigVal(fmtSig(x, n)); return Math.abs(v - x) > 1e-12 * Math.max(1e-300, Math.abs(x)) ? " ≈ " : " = "; }
 
   function fmtSigS(x) {
@@ -430,7 +442,7 @@
       "<p class=\"twist-value\">ΔL<sub>" + t.name + "</sub> = " + fmtSig(t.dL) + " cm</p>" +
       "<p class=\"twist-dir\">" + (a < 1e-15 ? "Chiều dài thanh không đổi."
         : "Thanh " + t.name + " bị <strong class=\"" + (t.dL > 0 ? "dir-keo" : "dir-nen") + "\">" + elongWord(t.dL) + "</strong> một đoạn " + fmtSig(a) + " cm.") + "</p>" +
-      "<p class=\"twist-dir\">Biến dạng dọc tương đối trung bình của cả thanh: ε = ΔL / L = " + fmtSig(t.dL) + " / " + fmt(t.Lcm) + relSig(t.eps) + fmtSig(t.eps) + "</p>" +
+      "<p class=\"twist-dir\">Biến dạng dọc tương đối trung bình của cả thanh: ε = ΔL / L = " + chiaKhop(t.dL, t.Lcm, t.eps) + " / " + fmt(t.Lcm) + relSig(t.eps) + fmtSig(t.eps) + "</p>" +
       (Math.abs(t.eps) > 0.01 ? "<p class=\"field-note\">Biến dạng lớn bất thường (hơn 1 % chiều dài). Định luật Hooke chỉ đúng khi vật liệu còn đàn hồi; hãy kiểm tra lại số liệu và đơn vị (F theo cm², E theo kN/cm²).</p>" : "") +
       "</div></div>";
   }
@@ -457,7 +469,7 @@
         html: elongResult(t) +
           "<p>Định luật Hooke: σ<sub>z</sub> = E·ε<sub>z</sub>. Kiểm tra trên từng đoạn (ε = ΔL/L):</p>" +
           list(function (q) {
-            return nm(q) + ": ε = " + fmtSig(q.dL) + " / " + fmt(q.Lcm) + relSig(q.eps) + fmtSig(q.eps) + " → E·ε = " + fmt(t.E) + " · " + fmtSig(q.eps) + relSig(t.E * q.eps) + "<strong>" + fmtSig(t.E * q.eps) + " kN/cm²</strong> = σ<sub>z</sub>";
+            return nm(q) + ": ε = " + chiaKhop(q.dL, q.Lcm, q.eps) + " / " + fmt(q.Lcm) + relSig(q.eps) + fmtSig(q.eps) + " → E·ε = " + fmt(t.E) + " · " + nhanKhop(q.eps, t.E, t.E * q.eps) + relSig(t.E * q.eps) + "<strong>" + fmtSig(t.E * q.eps) + " kN/cm²</strong> = σ<sub>z</sub>";
           }) }
     ];
   }
