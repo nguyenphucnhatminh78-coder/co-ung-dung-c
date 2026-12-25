@@ -381,16 +381,16 @@
     if (m[1]) v *= Math.pow(10, Number(m[1].split("").map(function (ch) { for (var k in SUP) if (SUP[k] === ch) return k; return ch; }).join("")));
     return v;
   }
-  // ε = ΔL / L ≈ ε: ΔL in thêm chữ số (3 → 6 chữ số có nghĩa) tới khi phép chia các số đã in ra đúng ε đã in (yêu cầu 24/12, việc 4)
+  // ε = ΔL / L ≈ ε: ΔL in thêm chữ số (3 → 10 chữ số có nghĩa, thường 3–4) tới khi phép chia các số đã in ra đúng ε đã in (yêu cầu 24/12, việc 4)
   function chiaKhop(a, b, q) {
     var dich = fmtSig(q);
-    for (var n = 3; n <= 6; n++) { var t = fmtSig(a, n); if (fmtSig(sigVal(t) / b) === dich) return t; }
+    for (var n = 3; n <= 10; n++) { var t = fmtSig(a, n); if (fmtSig(sigVal(t) / b) === dich) return t; }   // ε nằm sát ranh giới làm tròn (khoảng 0,02 % đề) cần thêm chữ số
     return fmtSig(a);
   }
   // E · ε ≈ σ: ε in thêm chữ số tới khi tích các số đã in ra đúng σ đã in
   function nhanKhop(a, k, q) {
     var dich = fmtSig(q);
-    for (var n = 3; n <= 6; n++) { var t = fmtSig(a, n); if (fmtSig(sigVal(t) * k) === dich) return t; }
+    for (var n = 3; n <= 10; n++) { var t = fmtSig(a, n); if (fmtSig(sigVal(t) * k) === dich) return t; }
     return fmtSig(a);
   }
   function relSig(x, n) { var v = sigVal(fmtSig(x, n)); return Math.abs(v - x) > 1e-12 * Math.max(1e-300, Math.abs(x)) ? " ≈ " : " = "; }
