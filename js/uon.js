@@ -1345,7 +1345,8 @@ function buildGuide(r) {
       // Vật cản: tên biểu đồ, chấm tiết diện nguy hiểm
       labBox.push([0, 16 + vW(kind === "Q" ? "Qy (kN)" : "Mx (kN·m)") * 1.2, y0 - 22, y0 - 1]);   // D6: hộp tên biểu đồ rộng hơn (chữ KaTeX rộng hơn ước lượng)
       // Chấm tiết diện nguy hiểm: chừa phía trên/dưới sát chấm cho chính giá trị của nó
-      if (kind === "M") r.MmaxAt.forEach(function (w) { labBox.push([X(w.x) - 6, X(w.seg ? w.x2 : w.x) + 6, Y(w.M) - 2, Y(w.M) + 2]); });
+      // (sửa 25/12: hộp chấm cao bằng cả chấm bán kính 5, để số khác không chạm vào chấm)
+      if (kind === "M") r.MmaxAt.forEach(function (w) { labBox.push([X(w.x) - 6, X(w.seg ? w.x2 : w.x) + 6, Y(w.M) - 6, Y(w.M) + 6]); });
       // D6: chấm đỏ bán kính 5: trị số của chính điểm đó đặt cách chấm thêm vài px, không chạm chấm
       var dotGap = function (q) { return kind === "M" && r.MmaxAt.some(function (w) { return Math.abs(X(w.x) - q.x) < 8 && near(w.M, q.v); }) ? 5 : 0; };
       reqs.sort(function (p1, p2) { return Math.abs(p2.v) - Math.abs(p1.v); });
@@ -1444,7 +1445,18 @@ function buildGuide(r) {
         // Trong các chỗ thỏa điều kiện: chọn chỗ gần điểm nhất (đường dẫn ngắn), ưu tiên phía ngoài vùng biểu đồ
         var diem = function (c) { var d = dan(c); return Math.floor(c[3]) * 10 + (c[3] % 1 >= 0.7 - 1e-9 ? 4 : c[3] % 1 > 0 ? 2 : 0) + (d ? Math.hypot(d[2] - d[0], d[3] - d[1]) * 0.15 : 0); };
         var tot = cands.filter(free).sort(function (c1, c2) { return diem(c1) - diem(c2); });
-        var pick = tot[0] || cands.filter(free0)[0] || cands[0];
+        // (sửa 25/12) không chỗ nào thỏa hết: trong các chỗ không chồng nhãn, chọn chỗ ít nét đi qua nhất (nét biểu đồ, đường dẫn
+        // có sẵn, đường dẫn của chính nó đi qua nhãn khác), thay vì lấy chỗ đầu tiên
+        var soNet = function (c) {
+          var b1 = bx(c[0], c[1], c[2]), hop = [b1[0] - 1, b1[1] + 1, b1[2] + 1, b1[3]], n = 0;
+          net.forEach(function (sgm) { if (catHop(sgm, hop)) n++; });
+          leaders.forEach(function (sgm) { if (catHop(sgm, hop)) n++; });
+          var d = dan(c);
+          if (d) labBox.forEach(function (o) { if (catHop(d, [o[0] - 1, o[1] + 1, o[2], o[3]])) n++; });
+          if (b1[2] < BAND_TOP || b1[3] > BAND_BOT) n += 0.5;
+          return n;
+        };
+        var pick = tot[0] || cands.filter(free0).sort(function (c1, c2) { return soNet(c1) * 100 + diem(c1) - soNet(c2) * 100 - diem(c2); })[0] || cands[0];
         labBox.push(bx(pick[0], pick[1], pick[2]));
         var dPick = dan(pick);
         if (dPick) leaders.push(dPick);

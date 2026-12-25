@@ -162,6 +162,11 @@
     if (cs.visibility === "hidden" || cs.display === "none" || cs.stroke === "none" || !cs.stroke) return 0;
     var w = parseFloat(cs.strokeWidth); if (!(w > 0)) return 0;
     if (parseFloat(cs.strokeOpacity) === 0 || parseFloat(cs.opacity) === 0) return 0;
+    // khối cha bị ẩn (display none, opacity 0: ví dụ phản lực chưa hiện ở bước "sơ đồ") thì nét không hiện trên màn
+    for (var a = el.parentElement; a && a.tagName.toLowerCase() !== "svg"; a = a.parentElement) {
+      var ca = getComputedStyle(a);
+      if (ca.display === "none" || ca.visibility === "hidden" || parseFloat(ca.opacity) === 0) return 0;
+    }
     return w;
   }
   function hopNhan(t) {
