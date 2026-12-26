@@ -65,7 +65,9 @@ function recheck(rr, o) {
 var r1 = beam("10,001");
 var oc = U.chooseSize(r1, 10, "circle");
 /* Hiệu chỉnh D7 23/12: chọn theo bước 0,1 cm; D tối thiểu trông như số tròn thì ghi thêm chữ số và giải thích */
-expect("Uốn · 10,001 kN · D tối thiểu ghi thêm chữ số (10,0003) và giải thích", /10,0003 cm \(lớn hơn 10 cm một chút/.test(U.chooseText(oc)), true);
+/* Sửa 26/12 (thầy chọn "Làm theo đề xuất"): không in 10,0003 (5 chữ số) mà so sánh lập phương, tối đa 4 chữ số thập phân */
+expect("Uốn · 10,001 kN · D tối thiểu so sánh lập phương (∛(100,01 / 0,1) > 10 cm, vì 1000,1 > 10³ = 1000)", /∛\(100,01 \/ 0,1\) &gt;|∛\(100,01 \/ 0,1\) > 10 cm, vì 100,01 \/ 0,1 = 1000,1 (&gt;|>) 10³ = 1000 \(lớn hơn 10 cm một chút/.test(U.chooseText(oc)), true);
+expect("Uốn · 10,001 kN · không còn số 5 chữ số thập phân", /\d,\d{5}/.test(U.chooseText(oc).replace(/<[^>]+>/g, "")), false);
 expect("Uốn · 10,001 kN · chọn D = 10,1", oc.pick.D, 10.1);
 expect("Uốn · 10,001 kN · D chọn nhập lại thỏa", recheck(r1, oc), true);
 var r12 = beam("12");
