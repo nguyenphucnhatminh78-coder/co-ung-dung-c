@@ -341,3 +341,20 @@ và Uốn 14 đề (7 %), liệt kê ở bảng trên; 2.500 đề mỗi chươn
     và "1043,75 < 1043,77 ⇒ σmax < [σ] = 1 kN/cm² → thỏa".
   - Đề xuất M4.2: giữ thêm chữ số ở dòng đáp số (chỉ khoảng 1,5 % đề Tĩnh học), và cho bộ đo chấp nhận tới 6 chữ số ở dòng đáp số.
 - **Bản xem thử riêng** đã cập nhật theo các commit trên.
+
+### M8. Đợt 26/12/2026 (giảng viên chọn "Làm theo đề xuất" cho dòng số dài; vẫn trên nhánh, main vẫn `cc1ce22`)
+
+- **Uốn, giá trị nhỏ nhất sát số tròn bước 0,1:** "h ≥ ∛(6·1,5·48,776) ≈ 7,60003 cm" đổi thành
+  "h ≥ ∛(6·1,5·48,776) > 7,6 cm, vì 6·1,5·48,776 = 438,984 > 7,6³ = 438,976 (lớn hơn 7,6 cm một chút, nên phải làm tròn lên)". Áp dụng cho tròn đặc,
+  vành khăn, chữ nhật. Kích thước chọn, đáp số không đổi.
+- **Uốn, σmax sát [σ]:** "σmax = 1043,75 / 1043,77 ≈ 0,99998 kN/cm² ≤ [σ]" đổi thành "σmax = 1043,75 / 1043,77 ≤ [σ] = 1 kN/cm², vì 1043,75 < 1 · 1043,77 = 1043,77 → thỏa".
+- **Tĩnh học, dòng đáp số** ("→ X = … ≈ đáp số in đậm", lớp `dong-dap-so`): giữ tới 6 chữ số thập phân khi cần để bấm máy ra đúng đáp số;
+  bộ đo chỉ cho tới 6 chữ số ở các dòng này, các dòng khác vẫn tối đa 4.
+- **Nét gạch qua trị số biểu đồ Uốn** (9 đề còn lại: seed 20, 55, 61, 131, 167, 177, 178, 182, 193): đầu đường dẫn dừng ở mép hộp chữ thật; trị số bị nét
+  hoặc đường dẫn đi qua thì dời tới chỗ gần mà sạch hẳn (đường dẫn mới không cắt chữ nào); dấu +/− không có chỗ sạch thì bỏ.
+  Đo nhanh trên máy, 200 đề × 320/390/1280 px: Uốn **0 đề** còn nét gạch (cả 5–6 tải).
+- **Còn lại, không làm đỏ kiểm tra:** Tĩnh học seed 180, chỉ ở trạng thái "Giải phóng liên kết" (320, 390 px): nhãn "P₁ = 0,05 kN" chạm đầu mũi tên Y_A.
+  Bộ đo GitHub không chụp trạng thái này; thử dời nhãn thì nhãn đè hàng kích thước nên giữ nguyên.
+- `tests/gioi-han.test.js`: kiểm thử "10,0003" đổi theo cách viết so sánh lập phương.
+- **GitHub Actions** (lượt 51881411431, commit `b46a79c`, 200 đề mỗi chương × 4 cỡ màn): **"Tất cả kiểm thử" xanh** lần đầu. Cả 18 việc đạt:
+  "Kiểm thử hiện có" 33/33 (cả kiểm thử tốc độ), tầng tính toán 0 lỗi, 4 chương 0 lỗi khoa học, 0 lỗi thẩm mỹ ở đề 1–4 tải, 0 đề 5–6 tải phải liệt kê.
