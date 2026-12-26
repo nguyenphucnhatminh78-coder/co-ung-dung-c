@@ -157,6 +157,7 @@
     return { t: t, v: v };
   }
   // "biểu thức = c" (hoặc ≈ c): biểu thức đã khớp với c
+  // Dòng đáp số (lớp dong-dap-so): được in tới 6 chữ số thập phân để bấm máy ra đúng đáp số in đậm (thầy chọn "Làm theo đề xuất", 26/12)
   function bang(expr, x) { return khopIn(expr, x) + eq(x); }
 
   // Dấu "=" khi số in ra đúng bằng giá trị tính, "≈" khi đã làm tròn (rà soát lần 3, trang 4)
@@ -1145,7 +1146,7 @@
         : "<p>Theo phương ngang có " + XA + " (sang phải: dấu +) và thành phần ngang của lực xiên (sang phải: +, sang trái: −). " +
           "Lực thẳng đứng không có thành phần ngang" + (r.moms.length ? "; ngẫu lực (cặp hai lực bằng nhau, ngược chiều, chỉ làm vật quay; trên hình là mômen m) không xuất hiện trong phương trình hình chiếu" : "") + ".</p>" +
           "<p class=\"eq-line\">ΣX = 0: " + joinTerms(fxSym) + " = 0 ⇔ " + joinTerms(fxNum) + " = 0</p>" +
-          "<p class=\"eq-line\">→ " + XA + " = " + (fxLoads.length > 1 ? bang(joinTerms(flip(fxLoads)), r.X) : "") + "<strong>" + fmt(r.X) + " kN</strong></p>")
+          "<p class=\"eq-line dong-dap-so\">→ " + XA + " = " + (fxLoads.length > 1 ? bang(joinTerms(flip(fxLoads)), r.X) : "") + "<strong>" + fmt(r.X) + " kN</strong></p>")
     });
 
     // ΣY
@@ -1165,7 +1166,7 @@
         body: fyIntro +
           "<p class=\"eq-line\">ΣY = 0: " + joinTerms(fySym) + " = 0 ⇔ " + joinTerms(fyNum) + " = 0</p>" +
           "<p>Ngàm chỉ có một phản lực thẳng đứng nên phương trình này chỉ có <strong>1 ẩn</strong>.</p>" +
-          "<p class=\"eq-line\">→ " + YA + " = " + (fyLoadsNum.length > 1 ? bang(joinTerms(flip(fyLoadsNum)), r.Y) : "") + "<strong>" + fmt(r.Y) + " kN</strong></p>"
+          "<p class=\"eq-line dong-dap-so\">→ " + YA + " = " + (fyLoadsNum.length > 1 ? bang(joinTerms(flip(fyLoadsNum)), r.Y) : "") + "<strong>" + fmt(r.Y) + " kN</strong></p>"
       });
     }
 
@@ -1188,14 +1189,14 @@
           "<p class=\"eq-line\">Σm<sub>" + A + "</sub> = 0: " + joinTerms(maNum) + " = 0</p>" +
           "<p class=\"eq-line\">Chuyển vế: " + YB + "·" + dAbsT + " = " +
           (moved.length > 1 ? rhsTG.t + eq(rhsTG.v) + fmt(rhsTG.v) : joinTerms(moved)) + "</p>" +
-          "<p class=\"eq-line\">→ " + YB + " = " + bang(paren(rhsTG.v) + " / " + dAbsT, r.Y2) + "<strong>" + fmt(r.Y2) + " kN</strong></p>"
+          "<p class=\"eq-line dong-dap-so\">→ " + YB + " = " + bang(paren(rhsTG.v) + " / " + dAbsT, r.Y2) + "<strong>" + fmt(r.Y2) + " kN</strong></p>"
       });
 
       steps.push({
         title: "Thay " + YB + " vào ΣY = 0 để tìm " + YA,
         body: "<p class=\"eq-line\">Từ " + joinTerms(fySym) + " = 0 → " + YA + " = " + joinTerms(flip(fyLoadsSym).concat([{ sign: -1, text: YB }])) + "</p>" +
           // C2 (rà soát độc lập 24/12): Y_B = 0 thì không viết "− 0", ghi rõ lý do
-          "<p class=\"eq-line\">" + YA + " = " + bang(joinTerms(flip(fyLoadsNum).concat(Math.abs(r.Y2) < EPS ? [] : [{ sign: -1, text: paren(r.Y2) }])), r.Y) +
+          "<p class=\"eq-line dong-dap-so\">" + YA + " = " + bang(joinTerms(flip(fyLoadsNum).concat(Math.abs(r.Y2) < EPS ? [] : [{ sign: -1, text: paren(r.Y2) }])), r.Y) +
           "<strong>" + fmt(r.Y) + " kN</strong>" + (Math.abs(r.Y2) < EPS ? " (" + YB + " = 0 nên số hạng này bằng 0)" : "") + "</p>"
       });
     } else {
@@ -1207,7 +1208,7 @@
         body: "<p>Lấy mômen tại ngàm " + A + " vì " + XA + " và " + YA + " đi qua " + A + ", nên phương trình chỉ còn một ẩn là " + MA + ".</p>" +
           "<ul>" + mItems.join("") + "</ul>" +
           "<p class=\"eq-line\">Σm<sub>" + A + "</sub> = 0: " + joinTerms(maNum) + " = 0</p>" +
-          "<p class=\"eq-line\">→ " + MA + " = " + bang(joinTerms(flip(rest)), r.mA) + "<strong>" + fmt(r.mA) + " kN·m</strong></p>"
+          "<p class=\"eq-line dong-dap-so\">→ " + MA + " = " + bang(joinTerms(flip(rest)), r.mA) + "<strong>" + fmt(r.mA) + " kN·m</strong></p>"
       });
     }
 

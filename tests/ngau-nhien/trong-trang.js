@@ -298,6 +298,12 @@
     [].slice.call(c.querySelectorAll("svg, script, style, select, option, button, .visually-hidden" + (boCongThuc ? ", .katex, [data-tex]" : ""))).forEach(function (x) { x.remove(); });
     [].slice.call(c.querySelectorAll("[data-sym]")).forEach(function (x) { x.replaceWith(document.createTextNode(x.getAttribute("data-sym"))); });
     [].slice.call(c.querySelectorAll(".katex")).forEach(function (x) { var a = x.querySelector("annotation"); x.replaceWith(document.createTextNode(x.getAttribute("data-doc") || (a ? a.textContent : x.textContent))); });
+    // Dòng đáp số Tĩnh học (lớp dong-dap-so): cho phép tới 6 chữ số thập phân (thầy chọn 26/12); từ 7 chữ số vẫn báo lỗi
+    if (boCongThuc) [].slice.call(c.querySelectorAll(".dong-dap-so")).forEach(function (d) {
+      var w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT), n, ds = [];
+      while ((n = w.nextNode())) ds.push(n);
+      ds.forEach(function (t) { t.nodeValue = t.nodeValue.replace(/(\d+,)(\d{5,6})(?!\d)/g, function (m, a, b) { return a + b.slice(0, 4) + "§"; }); });
+    });
     [].slice.call(c.querySelectorAll("p, li, div, tr, h1, h2, h3, h4, h5, summary, br, td, th")).forEach(function (x) { x.appendChild(document.createTextNode(/^(TD|TH)$/.test(x.tagName) ? " " : "\n")); });
     return c.textContent.replace(/[ \t]+/g, " ");
   }

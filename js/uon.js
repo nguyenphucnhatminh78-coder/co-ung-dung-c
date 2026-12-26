@@ -866,6 +866,34 @@ function buildGuide(r) {
     while (d < 9 && Number(x.toFixed(d)) <= g) d++;
     return fmtD(x, d) + " cm" + (d > 3 ? " (lớn hơn " + fmt(g) + " cm một chút, nên phải làm tròn lên)" : "");
   }
+  /* Sửa 26/12 (thầy chọn "Làm theo đề xuất"): giá trị nhỏ nhất chỉ lớn hơn số tròn bước 0,1 một chút (ví dụ 7,60003):
+   * không in thêm chữ số mà so sánh lập phương, tối đa 4 chữ số thập phân: "∛(6·1,5·48,776) > 7,6 cm, vì 6·1,5·48,776 = 438,984 > 7,6³ = 438,976".
+   * rText: biểu thức dưới căn như đã in; rVal: giá trị bấm máy của đúng biểu thức đã in. */
+  function sauCan(x, rText, rVal) {
+    var g = Math.floor(x * 10 + 1e-9) / 10;
+    if (!(x > g + 1e-12) || Number(x.toFixed(3)) > g || !(g > 0)) return " ≈ " + fmtMinD(x);
+    var g3 = Number(Math.pow(g, 3).toFixed(3));
+    for (var d = 3; d <= 4; d++) {
+      var rs = fmtD(rVal, d), rv = Number(rs.replace(",", "."));
+      if (rv > g3) return " > " + fmt(g) + " cm, vì " + rText + (Math.abs(rv - rVal) > 1e-9 * Math.max(1, rVal) ? " ≈ " : " = ") + rs +
+        " &gt; " + fmt(g) + "³ = " + fmtD(g3, 3) + " (lớn hơn " + fmt(g) + " cm một chút, nên phải làm tròn lên)";
+    }
+    return " ≈ " + fmtMinD(x);
+  }
+  // σmax = M / W sát [σ] (ví dụ 0,99998 ≤ 1): so sánh M với [σ]·W thay cho in thêm chữ số
+  function kiemChon(M, W, allow) {
+    var pr = fmtPair(M / W, allow), Ws = fmtD(W, 3), Wv = Number(Ws.replace(",", ".")), Mv = rAbs(M, 1000);
+    var head = "σ<sub>max</sub> = " + fmt(M) + " / " + Ws;
+    if (pr.extra) {
+      var P = allow * Wv;
+      for (var d = 2; d <= 4; d++) {
+        var ps = fmtD(P, d), pv = Number(ps.replace(",", "."));
+        if (Mv < pv || sameNum(Mv, pv) && sameNum(Mv, P)) return head + " ≤ [σ] = " + fmt(allow) + " kN/cm², vì " + fmt(M) + (sameNum(Mv, pv) ? " = " : " &lt; ") +
+          fmt(allow) + " · " + Ws + (Math.abs(pv - P) > 1e-9 * Math.max(1, P) ? " ≈ " : " = ") + ps + " → thỏa.";
+      }
+    }
+    return head + " ≈ " + pr.a + " kN/cm² ≤ [σ] = " + pr.b + " kN/cm² → thỏa.";
+  }
   function chooseText(o, book) {
     if (o.zero) {
       return "<p>|" + MX + "|<sub>max</sub> = 0: tải truyền trực tiếp vào gối, dầm không bị uốn trong mô hình này.</p>" +
@@ -879,15 +907,14 @@ function buildGuide(r) {
       "<p>Đổi |" + MX + "|<sub>max</sub> = " + fmt(o.Mcm / 100) + " kN·m = " + fmt(o.Mcm) + " kN·cm. Điều kiện bền: W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] = " +
       fmt(o.Mcm) + " / " + fmt(allow) + " ≈ " + fmtD(o.Wmin, 3) + " cm³.</p>";
     if (o.kind === "circle")
-      s += "<p>Tròn đặc, W<sub>x</sub> ≈ 0,1D³ (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / 0,1) ≈ " + fmtMinD(o.D) + ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm.</p>";
+      s += "<p>Tròn đặc, W<sub>x</sub> ≈ 0,1D³ (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / 0,1)" + sauCan(o.D, fmtD(o.Wmin, 3) + " / 0,1", Number(o.Wmin.toFixed(3)) / 0.1) + ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm.</p>";
     if (ring)
-      s += "<p>Vành khăn d = " + fmt(o.eta) + "D, W<sub>x</sub> ≈ 0,1D³(1 − η⁴) (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / (0,1·(1 − " + fmt(o.eta) + "⁴))) ≈ " + fmtMinD(o.D) +
+      s += "<p>Vành khăn d = " + fmt(o.eta) + "D, W<sub>x</sub> ≈ 0,1D³(1 − η⁴) (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / (0,1·(1 − " + fmt(o.eta) + "⁴)))" + sauCan(o.D, fmtD(o.Wmin, 3) + " / (0,1·(1 − " + fmt(o.eta) + "⁴))", Number(o.Wmin.toFixed(3)) / (0.1 * (1 - Math.pow(rAbs(o.eta, 1000), 4)))) +
         ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm, d = " + fmt(o.eta) + " · " + fmt(p.D) + (Math.abs(rAbs(p.d, 1000) - p.d) > 1e-9 ? " ≈ " : " = ") + fmt(p.d) + " cm.</p>";
     if (rect)
-      s += "<p>Chữ nhật b = h/" + fmt(o.k) + ": W<sub>x</sub> = b·h²/6 = h³/(6·" + fmt(o.k) + ") ≥ " + fmtD(o.Wmin, 3) + " ⇒ h ≥ ∛(6·" + fmt(o.k) + "·" + fmtD(o.Wmin, 3) + ") ≈ " + fmtMinD(o.h) +
+      s += "<p>Chữ nhật b = h/" + fmt(o.k) + ": W<sub>x</sub> = b·h²/6 = h³/(6·" + fmt(o.k) + ") ≥ " + fmtD(o.Wmin, 3) + " ⇒ h ≥ ∛(6·" + fmt(o.k) + "·" + fmtD(o.Wmin, 3) + ")" + sauCan(o.h, "6·" + fmt(o.k) + "·" + fmtD(o.Wmin, 3), 6 * rAbs(o.k, 1000) * Number(o.Wmin.toFixed(3))) +
         ", b = h/" + fmt(o.k) + " ≈ " + fmtD(o.b, 3) + " cm. Làm tròn lên theo bước 0,1 cm: h = " + fmt(p.h) + " cm, b = " + fmt(p.h) + "/" + fmt(o.k) + " ≈ " + fmt(p.b) + " cm.</p>";
-    var sP = o.Mcm / p.W, pr = fmtPair(sP, allow);
-    s += "<p>Kiểm tra với kích thước chọn: W<sub>x</sub> ≈ " + fmtD(p.W, 3) + " cm³ → σ<sub>max</sub> = " + fmt(o.Mcm) + " / " + fmtD(p.W, 3) + " ≈ " + pr.a + " kN/cm² ≤ [σ] = " + pr.b + " kN/cm² → thỏa.</p>";
+    s += "<p>Kiểm tra với kích thước chọn: W<sub>x</sub> ≈ " + fmtD(p.W, 3) + " cm³ → " + kiemChon(o.Mcm, p.W, allow) + "</p>";
     if (!rect) {
       var sPi = o.Mcm / p.Wpi, okPi = leqLimit(sPi, allow), pp = fmtPair(sPi, allow);
       s += "<details class=\"size-more\"><summary>Mở rộng (không bắt buộc)</summary>" +
