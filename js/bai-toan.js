@@ -657,6 +657,8 @@
         var st = below ? 18 : -18;
         it.cands = [[toRight ? far[0] + 4 : far[0] - 4, ly2, toRight ? "start" : "end", st],
           [toRight ? far[0] - 4 : far[0] + 4, ly2, toRight ? "end" : "start", st]];
+        // (26/12) thêm chỗ ở phía bên kia điểm đặt, ngang đầu xa (khi phía đầu xa vướng phản lực ở gối)
+        if (below) it.cands.push(far[0] >= px ? [px - 6, ly2, "end", 0] : [px + 6, ly2, "start", 0]);
         // Đường lực xiên: thêm vài điểm vật cản dọc theo mũi tên
         for (var t = 0.2; t < 1; t += 0.2) {
           var qx = P0[0] + (far[0] - P0[0]) * t;
@@ -816,6 +818,8 @@
       Ys.forEach(function (p) {
         var px = X(p[0]);
         el("line", { x1: px, y1: BY + 64, x2: px, y2: bottom + 1, "class": "force-red" }, re);
+        // (26/12) mũi tên phản lực là vật cản khi đặt nhãn lực (thầy nhắc: nhãn P₁ chạm mũi tên Y_A khi bấm Giải phóng liên kết)
+        obst.push({ x0: px - 3, x1: px + 3, y0: bottom, y1: BY + 66 });
         var lr = px + 8 + 24 <= W - 2;
         fixed(re, lr ? px + 8 : px - 8, BY + 60, [["Y"], [p[1], true]], "lbl-red", lr ? "start" : "end");
       });
