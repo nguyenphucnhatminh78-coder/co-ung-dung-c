@@ -15,6 +15,8 @@
   function parseInput(text) {
     var s = String(text).replace(/^\s+|\s+$/g, "").replace(/[\u2212\u2013]/g, "-");
     if (s === "") return { empty: true, err: "Hãy nhập một số." };
+    // Sửa 24/12 chiều (việc 5): dài quá 15 ký tự cũng không nhận
+    if (s.length > 15) return { err: "Số quá lớn: chỉ nhập số có trị tuyệt đối không quá 10⁹ và dài không quá 15 ký tự." };
     var exp = 0;
     var m = s.match(/^([+-]?[\d.,]+)\s*(?:[eE]|[·*×x.]\s*10\s*\^?)\s*([+-]?\d{1,3})$/);
     if (m && /\d/.test(m[1])) { s = m[1]; exp = Number(m[2]); }
@@ -25,7 +27,7 @@
     s = s.replace(",", ".");
     if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return { err: "Hãy nhập một số (ví dụ: 12; −0,0048 hoặc 2,38·10⁻³)." };
     var x = Number(s + (exp ? "e" + exp : ""));
-    if (!Number.isFinite(x) || Math.abs(x) > MAX_ABS) return { err: "Số quá lớn. Kiểm tra lại đơn vị." };
+    if (!Number.isFinite(x) || Math.abs(x) > MAX_ABS) return { err: "Số quá lớn: chỉ nhập số có trị tuyệt đối không quá 10⁹ và dài không quá 15 ký tự. Kiểm tra lại đơn vị." };
     var digits = s.replace(/^[+-]/, "");
     var dot = digits.indexOf(".");
     var dec = (dot < 0 ? 0 : digits.length - dot - 1) - exp;

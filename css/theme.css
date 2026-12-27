@@ -3164,7 +3164,11 @@ h4 .sym .katex {
   font-size: var(--fs-sm);
 }
 
-.builder.is-try,
+/* Sửa 24/12 chiều: tách riêng hai quy tắc. Trình duyệt chưa hiểu :has() bỏ CẢ danh sách chọn, mất luôn
+ * .builder.is-try { minmax(0, 1fr) }: lời giải kéo cột lưới, trang rộng 362–728 px ở màn 320 px. */
+.builder.is-try {
+  grid-template-columns: minmax(0, 1fr);
+}
 .builder.is-try:has(:is(#uon-form, #nz-form, #mz-form, form)) {
   grid-template-columns: minmax(0, 1fr);
 }

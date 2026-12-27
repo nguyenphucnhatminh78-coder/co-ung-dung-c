@@ -15,10 +15,31 @@
 
   // Đọc số, chấp nhận dấu phẩy thập phân (2,5) và dấu chấm (2.5)
   function parseNum(text) {
+    if (tooBig(text)) return NaN;
     var s = String(text).trim().replace(",", ".");
     if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return NaN;
     return Number(s);
   }
+  /* Sửa 24/12 chiều (việc 5): số có trị tuyệt đối trên 10⁹ hoặc dài quá 15 ký tự: không nhận, báo "Số quá lớn".
+   * parseNum trả NaN cho số như vậy; markBig thay lời báo của đúng ô đó (lời báo có cùng cấu trúc với dữ liệu nhập). */
+  var TOO_BIG = "Số quá lớn: chỉ nhập số có trị tuyệt đối không quá 10⁹ và dài không quá 15 ký tự.";
+  function tooBig(text) {
+    var s = String(text === undefined || text === null ? "" : text).trim();
+    if (!s) return false;
+    if (s.length > 15) return true;
+    var v = Number(s.replace(",", ".").replace(/\u2212/g, "-"));
+    return isFinite(v) && Math.abs(v) > 1e9;
+  }
+  function markBig(raw, err) {
+    if (!raw || !err || typeof err !== "object") return;
+    Object.keys(err).forEach(function (k) {
+      var r = raw[k] !== undefined ? raw[k] : (raw.support && raw.support[k] !== undefined ? raw.support[k] : undefined);
+      if (typeof err[k] === "string") { if (err[k] && (typeof r === "string" || typeof r === "number") && tooBig(r)) err[k] = TOO_BIG; }
+      else if (err[k] && typeof err[k] === "object") markBig(r, err[k]);
+    });
+  }
+  function wrapOne(f) { return function (raw) { var r = f.apply(null, arguments); if (r && !r.ok && tooBig(raw)) r.error = TOO_BIG; return r; }; }
+
 
   // Làm tròn để tránh sai số dấu phẩy động khi cộng dồn
   function clean(x) {
@@ -325,7 +346,8 @@
   // 4 chữ số có nghĩa; |x| < 0,001 viết dạng a·10⁻ⁿ
   var SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
   /* Rà soát 23/12 (quy tắc hiển thị số): không truyền n thì |x| ≥ 0,1 ghi 4 chữ số có nghĩa nhưng tối đa 3 chữ số thập phân,
-   * |x| < 0,1 ghi 3 chữ số có nghĩa (0,0173; 0,00223), |x| < 0,001 ghi a·10⁻ⁿ. Truyền n khi cần thêm chữ số để phân biệt hai số. */
+   * |x| < 0,1 ghi 3 chữ số có nghĩa (0,0173), |x| < 0,001 ghi a·10⁻ⁿ. Truyền n khi cần thêm chữ số để phân biệt hai số.
+   * Sửa 25/12 (thầy chọn): số cần quá 4 chữ số thập phân cũng ghi a·10⁻ⁿ (0,00223 → 2,23·10⁻³). */
   function fmtSig(x, n) {
     if (x === 0 || Math.abs(x) < 1e-15) return "0";
     if (!n) {
@@ -339,7 +361,9 @@
     }
     var sign = x < 0 ? "−" : "";
     var a = Math.abs(x);
-    if (a < 1e-3) {
+    // Sửa 25/12 (thầy chọn "−1,25·10⁻³"): số cần quá 4 chữ số thập phân (0,00125) cũng viết dạng a·10⁻ⁿ
+    var sThuong = String(Number(a.toPrecision(n)));
+    if (a < 1e-3 || /e/.test(sThuong) && a < 1 || (sThuong.split(".")[1] || "").length > 4) {
       var e = Math.floor(Math.log10(a));
       var ms = Number((a / Math.pow(10, e)).toPrecision(n));
       if (ms >= 10) { ms = ms / 10; e += 1; }
@@ -356,6 +380,29 @@
     var v = Number(m[0]);
     if (m[1]) v *= Math.pow(10, Number(m[1].split("").map(function (ch) { for (var k in SUP) if (SUP[k] === ch) return k; return ch; }).join("")));
     return v;
+  }
+  // Nửa đơn vị chữ số cuối của một số đã in (ví dụ "1,89·10⁻⁵" → 0,005·10⁻⁵)
+  function nuaDonVi(txt) {
+    var m = String(txt).replace("−", "").split("·10");
+    var k = (m[0].split(",")[1] || "").length;
+    var e = m[1] ? Number(m[1].split("").map(function (ch) { for (var q in SUP) if (SUP[q] === ch) return q; return ch; }).join("")) : 0;
+    return 0.5 * Math.pow(10, e - k);
+  }
+  // Giá trị đúng nằm ngay ranh giới làm tròn (ví dụ 0,01137 / 600 = 1,895·10⁻⁵ in "1,89·10⁻⁵" do sai số dấu phẩy động): chấp nhận lệch đúng nửa đơn vị
+  function sat(v, dich) { return Math.abs(v - sigVal(dich)) <= nuaDonVi(dich) * (1 + 1e-9) + 1e-300; }
+  // ε = ΔL / L ≈ ε: ΔL in thêm chữ số (3 → 10 chữ số có nghĩa, thường 3–4) tới khi phép chia các số đã in ra đúng ε đã in (yêu cầu 24/12, việc 4)
+  function chiaKhop(a, b, q) {
+    var dich = fmtSig(q);
+    for (var n = 3; n <= 10; n++) { var t = fmtSig(a, n); if (fmtSig(sigVal(t) / b) === dich) return t; }   // ε nằm sát ranh giới làm tròn (khoảng 0,02 % đề) cần thêm chữ số
+    for (n = 3; n <= 10; n++) { t = fmtSig(a, n); if (sat(sigVal(t) / b, dich)) return t; }
+    return fmtSig(a);
+  }
+  // E · ε ≈ σ: ε in thêm chữ số tới khi tích các số đã in ra đúng σ đã in
+  function nhanKhop(a, k, q) {
+    var dich = fmtSig(q);
+    for (var n = 3; n <= 10; n++) { var t = fmtSig(a, n); if (fmtSig(sigVal(t) * k) === dich) return t; }
+    for (n = 3; n <= 10; n++) { t = fmtSig(a, n); if (sat(sigVal(t) * k, dich)) return t; }
+    return fmtSig(a);
   }
   function relSig(x, n) { var v = sigVal(fmtSig(x, n)); return Math.abs(v - x) > 1e-12 * Math.max(1e-300, Math.abs(x)) ? " ≈ " : " = "; }
 
@@ -406,7 +453,7 @@
       "<p class=\"twist-value\">ΔL<sub>" + t.name + "</sub> = " + fmtSig(t.dL) + " cm</p>" +
       "<p class=\"twist-dir\">" + (a < 1e-15 ? "Chiều dài thanh không đổi."
         : "Thanh " + t.name + " bị <strong class=\"" + (t.dL > 0 ? "dir-keo" : "dir-nen") + "\">" + elongWord(t.dL) + "</strong> một đoạn " + fmtSig(a) + " cm.") + "</p>" +
-      "<p class=\"twist-dir\">Biến dạng dọc tương đối trung bình của cả thanh: ε = ΔL / L = " + fmtSig(t.dL) + " / " + fmt(t.Lcm) + relSig(t.eps) + fmtSig(t.eps) + "</p>" +
+      "<p class=\"twist-dir\">Biến dạng dọc tương đối trung bình của cả thanh: ε = ΔL / L = " + chiaKhop(t.dL, t.Lcm, t.eps) + " / " + fmt(t.Lcm) + relSig(t.eps) + fmtSig(t.eps) + "</p>" +
       (Math.abs(t.eps) > 0.01 ? "<p class=\"field-note\">Biến dạng lớn bất thường (hơn 1 % chiều dài). Định luật Hooke chỉ đúng khi vật liệu còn đàn hồi; hãy kiểm tra lại số liệu và đơn vị (F theo cm², E theo kN/cm²).</p>" : "") +
       "</div></div>";
   }
@@ -433,7 +480,7 @@
         html: elongResult(t) +
           "<p>Định luật Hooke: σ<sub>z</sub> = E·ε<sub>z</sub>. Kiểm tra trên từng đoạn (ε = ΔL/L):</p>" +
           list(function (q) {
-            return nm(q) + ": ε = " + fmtSig(q.dL) + " / " + fmt(q.Lcm) + relSig(q.eps) + fmtSig(q.eps) + " → E·ε = " + fmt(t.E) + " · " + fmtSig(q.eps) + relSig(t.E * q.eps) + "<strong>" + fmtSig(t.E * q.eps) + " kN/cm²</strong> = σ<sub>z</sub>";
+            return nm(q) + ": ε = " + chiaKhop(q.dL, q.Lcm, q.eps) + " / " + fmt(q.Lcm) + relSig(q.eps) + fmtSig(q.eps) + " → E·ε = " + fmt(t.E) + " · " + nhanKhop(q.eps, t.E, t.E * q.eps) + relSig(t.E * q.eps) + "<strong>" + fmtSig(t.E * q.eps) + " kN/cm²</strong> = σ<sub>z</sub>";
           }) }
     ];
   }
@@ -484,8 +531,9 @@
   var measureCtx = null;
 
   // Đo đúng như khi hiển thị (mỗi đoạn chữ một font) để thuật toán xếp nhãn không bị lệch
+  var V_FULL = false;   // hình hẹp: chữ tiếng Việt (tz-v) hiện bằng cỡ chữ toán (CSS #nz-svg.is-narrow tspan.tz-v), đo cũng theo cỡ đó
   function textWidth(text, font) {
-    if (typeof window !== "undefined" && window.TikzVe) return window.TikzVe.measure(text, window.TikzVe.pxOf(font));
+    if (typeof window !== "undefined" && window.TikzVe) return window.TikzVe.measure(text, window.TikzVe.pxOf(font), V_FULL ? 1 : undefined);
     if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
     measureCtx.font = font;
     return measureCtx.measureText(text).width;
@@ -628,6 +676,7 @@
     var narrow = !compact && W < 480;
     F_SMALL = narrow ? F_SMALL_NARROW : F_SMALL_WIDE;
     svg.classList.toggle("is-narrow", narrow);
+    V_FULL = narrow;
     var M = 6;
     var pts = view.points || specialPoints(res, []);
     var TZ = typeof window !== "undefined" && window.TikzVe;
@@ -1541,6 +1590,12 @@ function buildGuide(res, pts) {
       })
     };
   }
+
+  // Việc 5 (24/12 chiều): báo "Số quá lớn" ở đúng ô
+  validate = (function (f) { return function (raw) { var r = f(raw); markBig(raw, r.errors); return r; }; })(validate);
+  validateSections = (function (f) { return function (a, b, L) { var r = f(a, b, L); markBig({ F0: a, changes: b }, r.errors); return r; }; })(validateSections);
+  validateAllow = wrapOne(validateAllow);
+  validateE = wrapOne(validateE);
 
   function init() {
     var form = document.getElementById("nz-form");

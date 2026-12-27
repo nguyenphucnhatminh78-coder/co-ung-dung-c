@@ -20,10 +20,31 @@
 
   /* ===================== Tiện ích số ===================== */
   function parseNum(text) {
+    if (tooBig(text)) return NaN;
     var s = String(text).trim().replace(",", ".");
     if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return NaN;
     return Number(s);
   }
+  /* Sửa 24/12 chiều (việc 5): số có trị tuyệt đối trên 10⁹ hoặc dài quá 15 ký tự: không nhận, báo "Số quá lớn".
+   * parseNum trả NaN cho số như vậy; markBig thay lời báo của đúng ô đó (lời báo có cùng cấu trúc với dữ liệu nhập). */
+  var TOO_BIG = "Số quá lớn: chỉ nhập số có trị tuyệt đối không quá 10⁹ và dài không quá 15 ký tự.";
+  function tooBig(text) {
+    var s = String(text === undefined || text === null ? "" : text).trim();
+    if (!s) return false;
+    if (s.length > 15) return true;
+    var v = Number(s.replace(",", ".").replace(/\u2212/g, "-"));
+    return isFinite(v) && Math.abs(v) > 1e9;
+  }
+  function markBig(raw, err) {
+    if (!raw || !err || typeof err !== "object") return;
+    Object.keys(err).forEach(function (k) {
+      var r = raw[k] !== undefined ? raw[k] : (raw.support && raw.support[k] !== undefined ? raw.support[k] : undefined);
+      if (typeof err[k] === "string") { if (err[k] && (typeof r === "string" || typeof r === "number") && tooBig(r)) err[k] = TOO_BIG; }
+      else if (err[k] && typeof err[k] === "object") markBig(r, err[k]);
+    });
+  }
+  function wrapOne(f) { return function (raw) { var r = f.apply(null, arguments); if (r && !r.ok && tooBig(raw)) r.error = TOO_BIG; return r; }; }
+
 
   function clean(x) {
     var r = Math.round(x * 1e9) / 1e9;
@@ -35,8 +56,67 @@
   function fmt(x) {
     var r = rAbs(clean(x), 1000);
     if (r === 0) r = 0;
-    return String(r).replace(".", ",").replace("-", "−");
+    var s = String(r).replace(".", ",").replace("-", "−");
+    nhoSo(s, clean(x));
+    return s;
   }
+
+  /* Sửa 24/12 chiều (việc 4): phép tính in ra "a · b = c" phải đúng khi bấm máy với a, b như đã in.
+   * fmt ghi nhớ số nào đã làm tròn khi in; biểu thức số in ra không cho đúng c (lệch quá nửa đơn vị chữ số cuối)
+   * thì in lại các số đã làm tròn với thêm chữ số cho tới khi khớp. Kết quả c giữ nguyên 3 chữ số thập phân. */
+  var DA_IN = {};   // chuỗi số đã in (trị tuyệt đối) → các giá trị chính xác đã in ra chuỗi đó
+  function nhoSo(s, x) {
+    var k = s.replace("−", ""), ax = Math.abs(x);
+    if (Math.abs(rAbs(ax, 1000) - ax) < 1e-12) return;
+    var l = DA_IN[k] || (DA_IN[k] = []);
+    if (!l.some(function (v) { return Math.abs(v - ax) < 1e-12; }) && l.length < 4) l.push(ax);
+  }
+  function tinhChu(t) {
+    var e = String(t).replace(/<[^>]+>/g, "").replace(/−/g, "-").replace(/,/g, ".").replace(/·|×/g, "*");
+    if (!/^[\d.+\-*\/()\s]+$/.test(e) || !/\d/.test(e)) return NaN;
+    try { var v = Function("return (" + e + ")")(); return typeof v === "number" && isFinite(v) ? v : NaN; } catch (er) { return NaN; }
+  }
+  function khopIn(expr, x) {
+    var shown = rAbs(clean(x), 1000);
+    var dung = function (t) { var v = tinhChu(t); return isNaN(v) || Math.abs(v - shown) <= 0.0005 * (1 + 1e-4) + 1e-12; };   // giá trị đúng nằm ngay ranh giới làm tròn: cho phép lệch rất nhỏ
+    if (dung(expr)) return expr;
+    // các số trong biểu thức đã làm tròn khi in; một chuỗi có thể ứng với vài giá trị: thử lần lượt (tối đa 64 cách)
+    var toks = [];
+    (expr.match(/\d+(?:,\d+)?/g) || []).forEach(function (m) { if (DA_IN[m] && toks.indexOf(m) < 0) toks.push(m); });
+    var combos = [{}];
+    toks.forEach(function (k) {
+      var next = [];
+      combos.forEach(function (c) { DA_IN[k].forEach(function (v) { if (next.length < 64) { var o = {}; for (var q in c) o[q] = c[q]; o[k] = v; next.push(o); } }); });
+      combos = next;
+    });
+    // Tối đa 4 chữ số thập phân (yêu cầu 24/12: không in số quá 4 chữ số thập phân). Không khớp được thì KHOP.lech = true và
+    // KHOP.giaTri = giá trị bấm máy của biểu thức đã in (4 chữ số): dòng trung gian in kết quả theo giá trị đó.
+    var t4 = expr;
+    // dòng trung gian (trungGian): tối đa 4 chữ số; dòng đáp số: in thêm tới 6 chữ số khi 4 chữ số chưa đủ (hiếm, khoảng 1 %)
+    for (var d = 4; d <= (KHOP.trungGian ? 4 : 6); d++) {
+      for (var i = 0; i < combos.length; i++) {
+        var c = combos[i];
+        var t = expr.replace(/\d+(?:,\d+)?/g, function (m) { return c[m] === undefined ? m : String(rAbs(c[m], Math.pow(10, d))).replace(".", ","); });
+        if (i === 0 && d === 4) t4 = t;
+        if (dung(t)) return t;
+      }
+    }
+    KHOP.lech = true; KHOP.giaTri = tinhChu(t4);
+    return t4;
+  }
+  var KHOP = { lech: false, giaTri: NaN, trungGian: false };
+  // Dòng trung gian "biểu thức = c": c lấy theo đúng các số đã in (bấm máy ra đúng c); đáp số in đậm không đi qua hàm này
+  function trungGian(expr, x) {
+    KHOP.lech = false; KHOP.trungGian = true;
+    var t = khopIn(expr, x);
+    KHOP.trungGian = false;
+    var v = KHOP.lech && !isNaN(KHOP.giaTri) ? KHOP.giaTri : x;
+    return { t: t, v: v };
+  }
+  // " = " khi số in ra đúng bằng giá trị, " ≈ " khi đã làm tròn
+  function eqU(x) { var c = clean(x); return Math.abs(rAbs(c, 1000) - c) > 1e-9 * Math.max(1, Math.abs(c)) ? " ≈ " : " = "; }
+  // a + b, a − |b| (không viết "+ −")
+  function cong(a, b) { return fmt(a) + (clean(b) < 0 ? " − " + fmt(-b) : " + " + fmt(b)); }
 
   function fmtS(x) {
     var c = clean(x);
@@ -154,6 +234,7 @@
   }
 
   function solve(model) {
+    DA_IN = {};   // việc 4: số đã làm tròn của đề này
     var pts = buildPoints(model);
     var n = normLoads(model);
     var s = model.support;
@@ -518,7 +599,7 @@ function buildGuide(r) {
       }
       var sg = segs[i];
       if (sg) {
-        qList.push("<li>Đoạn " + sg.name + ": " + shapeQ(sg) + (sg.q !== 0 ? "; biến thiên = diện tích q = " + fmtS(sg.q) + " · " + fmt(sg.len) + " = " + fmtS(sg.q * sg.len) + " kN" : "") +
+        qList.push("<li>Đoạn " + sg.name + ": " + shapeQ(sg) + (sg.q !== 0 ? "; biến thiên = diện tích q = " + (function (k) { return k.t + eqU(k.v) + fmtS(k.v); })(trungGian(fmtS(sg.q) + " · " + fmt(sg.len), sg.q * sg.len)) + " kN" : "") +
           ": " + fmt(sg.Q0) + " → " + fmt(sg.Q1) + " kN.</li>");
       }
     });
@@ -540,7 +621,7 @@ function buildGuide(r) {
         // C2 (rà soát độc lập 24/12): đoạn có Q_y = 0 thì không viết số hạng nhân 0
         var zeroQ = sg.q === 0 && Math.abs(sg.Q0) < 1e-9;
         mList.push("<li>Đoạn " + sg.name + ": " + shapeM(sg) + "; diện tích " + QY + (zeroQ ? " bằng 0 (" + QY + " = 0 trên đoạn này)" : " = " +
-          (sg.q === 0 ? fmtS(sg.Q0) + " · " + fmt(sg.len) : "(" + fmt(sg.Q0) + " + " + fmt(sg.Q1) + ")/2 · " + fmt(sg.len)) + " = " + fmtS(area)) +
+          (function (k) { return k.t + eqU(k.v) + fmtS(k.v); })(trungGian(sg.q === 0 ? fmtS(sg.Q0) + " · " + fmt(sg.len) : "(" + cong(sg.Q0, sg.Q1) + ")/2 · " + fmt(sg.len), area))) +
           " ⇒ " + MX + " " + fmt(sg.M0) + " → <strong>" + fmt(sg.M1) + "</strong> kN·m.</li>");
       }
     });
@@ -553,7 +634,7 @@ function buildGuide(r) {
       html: (zs.length
         ? "<ul class=\"guide-list\">" + zs.map(function (sg) {
             return "<li>Đoạn " + sg.name + " có q, " + QY + " đổi dấu tại cách " + nameAt(pts, sg.x0) + " một đoạn " + fmt(sg.zero.d) + " m (= |" + fmt(sg.Q0) + "| / " + fmt(Math.abs(sg.q)) +
-              "). Tại đó " + MX + " đạt cực trị: " + MX + " = " + fmt(sg.M0) + " + " + fmt(sg.Q0) + " · " + fmt(sg.zero.d) + " / 2 = <strong>" + fmt(sg.zero.M) + " kN·m</strong>.</li>";
+              "). Tại đó " + MX + " đạt cực trị: " + MX + " = " + khopIn(cong(sg.M0, sg.Q0) + " · " + fmt(sg.zero.d) + " / 2", sg.zero.M) + eqU(sg.zero.M) + "<strong>" + fmt(sg.zero.M) + " kN·m</strong>.</li>";
           }).join("") + "</ul>"
         : "<p>Dầm này không có chỗ nào " + QY + " = 0 ở giữa đoạn, nên chỉ cần xem " + MX + " tại các điểm " + pts.map(function (p) { return p.name; }).join(", ") + ".</p>") +
         "<p>|" + MX + "|<sub>max</sub> = <strong>" + fmt(r.Mmax) + " kN·m</strong>" + (r.MmaxAt.length ? " tại " + r.MmaxAt.map(function (w) { return w.at; }).join(", ") : "") +
@@ -785,6 +866,34 @@ function buildGuide(r) {
     while (d < 9 && Number(x.toFixed(d)) <= g) d++;
     return fmtD(x, d) + " cm" + (d > 3 ? " (lớn hơn " + fmt(g) + " cm một chút, nên phải làm tròn lên)" : "");
   }
+  /* Sửa 26/12 (thầy chọn "Làm theo đề xuất"): giá trị nhỏ nhất chỉ lớn hơn số tròn bước 0,1 một chút (ví dụ 7,60003):
+   * không in thêm chữ số mà so sánh lập phương, tối đa 4 chữ số thập phân: "∛(6·1,5·48,776) > 7,6 cm, vì 6·1,5·48,776 = 438,984 > 7,6³ = 438,976".
+   * rText: biểu thức dưới căn như đã in; rVal: giá trị bấm máy của đúng biểu thức đã in. */
+  function sauCan(x, rText, rVal) {
+    var g = Math.floor(x * 10 + 1e-9) / 10;
+    if (!(x > g + 1e-12) || Number(x.toFixed(3)) > g || !(g > 0)) return " ≈ " + fmtMinD(x);
+    var g3 = Number(Math.pow(g, 3).toFixed(3));
+    for (var d = 3; d <= 4; d++) {
+      var rs = fmtD(rVal, d), rv = Number(rs.replace(",", "."));
+      if (rv > g3) return " > " + fmt(g) + " cm, vì " + rText + (Math.abs(rv - rVal) > 1e-9 * Math.max(1, rVal) ? " ≈ " : " = ") + rs +
+        " &gt; " + fmt(g) + "³ = " + fmtD(g3, 3) + " (lớn hơn " + fmt(g) + " cm một chút, nên phải làm tròn lên)";
+    }
+    return " ≈ " + fmtMinD(x);
+  }
+  // σmax = M / W sát [σ] (ví dụ 0,99998 ≤ 1): so sánh M với [σ]·W thay cho in thêm chữ số
+  function kiemChon(M, W, allow) {
+    var pr = fmtPair(M / W, allow), Ws = fmtD(W, 3), Wv = Number(Ws.replace(",", ".")), Mv = rAbs(M, 1000);
+    var head = "σ<sub>max</sub> = " + fmt(M) + " / " + Ws;
+    if (pr.extra) {
+      var P = allow * Wv;
+      for (var d = 2; d <= 4; d++) {
+        var ps = fmtD(P, d), pv = Number(ps.replace(",", "."));
+        if (Mv < pv || sameNum(Mv, pv) && sameNum(Mv, P)) return head + " ≤ [σ] = " + fmt(allow) + " kN/cm², vì " + fmt(M) + (sameNum(Mv, pv) ? " = " : " &lt; ") +
+          fmt(allow) + " · " + Ws + (Math.abs(pv - P) > 1e-9 * Math.max(1, P) ? " ≈ " : " = ") + ps + " → thỏa.";
+      }
+    }
+    return head + " ≈ " + pr.a + " kN/cm² ≤ [σ] = " + pr.b + " kN/cm² → thỏa.";
+  }
   function chooseText(o, book) {
     if (o.zero) {
       return "<p>|" + MX + "|<sub>max</sub> = 0: tải truyền trực tiếp vào gối, dầm không bị uốn trong mô hình này.</p>" +
@@ -798,15 +907,14 @@ function buildGuide(r) {
       "<p>Đổi |" + MX + "|<sub>max</sub> = " + fmt(o.Mcm / 100) + " kN·m = " + fmt(o.Mcm) + " kN·cm. Điều kiện bền: W<sub>x</sub> ≥ |" + MX + "|<sub>max</sub> / [σ] = " +
       fmt(o.Mcm) + " / " + fmt(allow) + " ≈ " + fmtD(o.Wmin, 3) + " cm³.</p>";
     if (o.kind === "circle")
-      s += "<p>Tròn đặc, W<sub>x</sub> ≈ 0,1D³ (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / 0,1) ≈ " + fmtMinD(o.D) + ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm.</p>";
+      s += "<p>Tròn đặc, W<sub>x</sub> ≈ 0,1D³ (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / 0,1)" + sauCan(o.D, fmtD(o.Wmin, 3) + " / 0,1", Number(o.Wmin.toFixed(3)) / 0.1) + ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm.</p>";
     if (ring)
-      s += "<p>Vành khăn d = " + fmt(o.eta) + "D, W<sub>x</sub> ≈ 0,1D³(1 − η⁴) (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / (0,1·(1 − " + fmt(o.eta) + "⁴))) ≈ " + fmtMinD(o.D) +
+      s += "<p>Vành khăn d = " + fmt(o.eta) + "D, W<sub>x</sub> ≈ 0,1D³(1 − η⁴) (giáo trình): D ≥ ∛(" + fmtD(o.Wmin, 3) + " / (0,1·(1 − " + fmt(o.eta) + "⁴)))" + sauCan(o.D, fmtD(o.Wmin, 3) + " / (0,1·(1 − " + fmt(o.eta) + "⁴))", Number(o.Wmin.toFixed(3)) / (0.1 * (1 - Math.pow(rAbs(o.eta, 1000), 4)))) +
         ". Làm tròn lên theo bước 0,1 cm: D = " + fmt(p.D) + " cm, d = " + fmt(o.eta) + " · " + fmt(p.D) + (Math.abs(rAbs(p.d, 1000) - p.d) > 1e-9 ? " ≈ " : " = ") + fmt(p.d) + " cm.</p>";
     if (rect)
-      s += "<p>Chữ nhật b = h/" + fmt(o.k) + ": W<sub>x</sub> = b·h²/6 = h³/(6·" + fmt(o.k) + ") ≥ " + fmtD(o.Wmin, 3) + " ⇒ h ≥ ∛(6·" + fmt(o.k) + "·" + fmtD(o.Wmin, 3) + ") ≈ " + fmtMinD(o.h) +
+      s += "<p>Chữ nhật b = h/" + fmt(o.k) + ": W<sub>x</sub> = b·h²/6 = h³/(6·" + fmt(o.k) + ") ≥ " + fmtD(o.Wmin, 3) + " ⇒ h ≥ ∛(6·" + fmt(o.k) + "·" + fmtD(o.Wmin, 3) + ")" + sauCan(o.h, "6·" + fmt(o.k) + "·" + fmtD(o.Wmin, 3), 6 * rAbs(o.k, 1000) * Number(o.Wmin.toFixed(3))) +
         ", b = h/" + fmt(o.k) + " ≈ " + fmtD(o.b, 3) + " cm. Làm tròn lên theo bước 0,1 cm: h = " + fmt(p.h) + " cm, b = " + fmt(p.h) + "/" + fmt(o.k) + " ≈ " + fmt(p.b) + " cm.</p>";
-    var sP = o.Mcm / p.W, pr = fmtPair(sP, allow);
-    s += "<p>Kiểm tra với kích thước chọn: W<sub>x</sub> ≈ " + fmtD(p.W, 3) + " cm³ → σ<sub>max</sub> = " + fmt(o.Mcm) + " / " + fmtD(p.W, 3) + " ≈ " + pr.a + " kN/cm² ≤ [σ] = " + pr.b + " kN/cm² → thỏa.</p>";
+    s += "<p>Kiểm tra với kích thước chọn: W<sub>x</sub> ≈ " + fmtD(p.W, 3) + " cm³ → " + kiemChon(o.Mcm, p.W, allow) + "</p>";
     if (!rect) {
       var sPi = o.Mcm / p.Wpi, okPi = leqLimit(sPi, allow), pp = fmtPair(sPi, allow);
       s += "<details class=\"size-more\"><summary>Mở rộng (không bắt buộc)</summary>" +
@@ -1161,6 +1269,12 @@ function buildGuide(r) {
     });
     // Biểu đồ
     var top = TOP0;
+    // Việc 2 (24/12 chiều): chữ kích thước xếp xuống hàng dưới đường kích thước thì dời biểu đồ xuống 16 px,
+    // để tên biểu đồ "Qy (kN)" không đè lên chữ đó (trước đây bộ dàn nhãn đẩy chữ kích thước lên trùng đường kích thước)
+    if (!tight && (showQ || showM) && dLay.some(function (d) { return d.row; })) {
+      top += 16; H += 16;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    }
     var clipN = 0;
     function diagram(kind, y0) {
       var H2 = 110;
@@ -1204,6 +1318,8 @@ function buildGuide(r) {
           if (hmin < NEED) continue;
           var cy0 = AY - sgn * Math.min(hmin, 60) / 2;
           if (labBox.some(function (bx) { return cx + BOX + 3 > bx[0] && cx - BOX - 3 < bx[1] && cy0 + BOX + 3 > bx[2] && cy0 - BOX - 3 < bx[3]; })) continue;
+          // Việc 2: dấu ⊕/⊖ không nằm trên đường dẫn của nhãn số
+          if (leaders.some(function (sgm) { return catHop(sgm, [cx - BOX - 2, cx + BOX + 2, cy0 - BOX - 2, cy0 + BOX + 2]); })) continue;
           var score = Math.min(hmin, NEED + 8) - Math.abs(cx - (a + b) / 2) * 0.05;
           if (!best || score > best.score) best = { score: score, x: cx, h: Math.min(hmin, 60) };
         }
@@ -1256,10 +1372,50 @@ function buildGuide(r) {
       // Vật cản: tên biểu đồ, chấm tiết diện nguy hiểm
       labBox.push([0, 16 + vW(kind === "Q" ? "Qy (kN)" : "Mx (kN·m)") * 1.2, y0 - 22, y0 - 1]);   // D6: hộp tên biểu đồ rộng hơn (chữ KaTeX rộng hơn ước lượng)
       // Chấm tiết diện nguy hiểm: chừa phía trên/dưới sát chấm cho chính giá trị của nó
-      if (kind === "M") r.MmaxAt.forEach(function (w) { labBox.push([X(w.x) - 6, X(w.seg ? w.x2 : w.x) + 6, Y(w.M) - 2, Y(w.M) + 2]); });
+      // (sửa 25/12: hộp chấm cao bằng cả chấm bán kính 5, để số khác không chạm vào chấm)
+      if (kind === "M") r.MmaxAt.forEach(function (w) { labBox.push([X(w.x) - 6, X(w.seg ? w.x2 : w.x) + 6, Y(w.M) - 6, Y(w.M) + 6]); });
       // D6: chấm đỏ bán kính 5: trị số của chính điểm đó đặt cách chấm thêm vài px, không chạm chấm
       var dotGap = function (q) { return kind === "M" && r.MmaxAt.some(function (w) { return Math.abs(X(w.x) - q.x) < 8 && near(w.M, q.v); }) ? 5 : 0; };
       reqs.sort(function (p1, p2) { return Math.abs(p2.v) - Math.abs(p1.v); });
+      /* Sửa 24/12 chiều (việc 2): nhãn số không được để nét vẽ đi qua. Trước khi chọn chỗ cho nhãn, dựng các nét của
+       * biểu đồ (đường biểu đồ, nét đứng tại bước nhảy, trục); chỗ đặt nhãn phải: không chạm các nét đó, nằm trong dải
+       * của biểu đồ (không lên hàng kích thước phía trên), đường dẫn (nếu có) không đi qua nhãn khác hay tên biểu đồ,
+       * và đường dẫn đã có không đi qua nhãn mới. */
+      var net = [];
+      r.segments.forEach(function (sg) {
+        var N = kind === "M" && sg.q !== 0 ? 16 : 1, prevPt = null;
+        for (var j = 0; j <= N; j++) {
+          var x = sg.x0 + sg.len * j / N;
+          var v = kind === "Q" ? (j === 0 ? sg.Q0 : j === N ? sg.Q1 : r.Qat(x, "L")) : (j === 0 ? sg.M0 : j === N ? sg.M1 : r.Mat(x, "L"));
+          var pt = [X(x), Y(v)];
+          if (prevPt) net.push([prevPt[0], prevPt[1], pt[0], pt[1]]);
+          prevPt = pt;
+        }
+      });
+      r.points.forEach(function (p) {
+        var a1 = kind === "Q" ? p.QL : p.ML, b1 = kind === "Q" ? p.QR : p.MR;
+        if (!near(a1, b1)) net.push([X(p.x), Y(a1), X(p.x), Y(b1)]);
+        else if (Math.abs(a1) > 1e-9 && (p.x < 1e-9 || p.x > r.L - 1e-9)) net.push([X(p.x), AY, X(p.x), Y(a1)]);
+      });
+      r.segments.forEach(function (sg) {   // nét đứng ở hai đầu vùng tô (đầu dầm, chỗ biểu đồ bắt đầu khác 0)
+        var v0 = kind === "Q" ? sg.Q0 : sg.M0, v1 = kind === "Q" ? sg.Q1 : sg.M1;
+        if (Math.abs(v0) > 1e-9) net.push([X(sg.x0), AY, X(sg.x0), Y(v0)]);
+        if (Math.abs(v1) > 1e-9) net.push([X(sg.x1), AY, X(sg.x1), Y(v1)]);
+      });
+      net.push([X0, AY, X1, AY]);
+      if (kind === "M") r.segments.forEach(function (sg) { if (sg.zero) net.push([X(sg.zero.x), AY, X(sg.zero.x), Y(sg.zero.M)]); });
+      var leaders = [];
+      var catHop = function (sgm, b1) {   // đoạn thẳng đi qua bên trong hộp b1 = [trái, phải, trên, dưới] (Liang–Barsky)
+        var x0 = sgm[0], y0s = sgm[1], dx = sgm[2] - x0, dy = sgm[3] - y0s, t0 = 0, t1 = 1;
+        var pp = [-dx, dx, -dy, dy], qq = [x0 - b1[0], b1[1] - x0, y0s - b1[2], b1[3] - y0s];
+        for (var i2 = 0; i2 < 4; i2++) {
+          if (pp[i2] === 0) { if (qq[i2] <= 0) return false; continue; }
+          var rr = qq[i2] / pp[i2];
+          if (pp[i2] < 0) { if (rr > t1) return false; if (rr > t0) t0 = rr; } else { if (rr < t0) return false; if (rr < t1) t1 = rr; }
+        }
+        return t1 - t0 > 1e-6;
+      };
+      var BAND_TOP = y0 - 20, BAND_BOT = AY + H2 / 2 + 16;
       reqs.forEach(function (q) {
         var str = fmt(q.v), w = vW(str), side = q.v > 0 ? -1 : 1, py = Y(q.v);
         var bx = function (x, yb, an) {
@@ -1277,14 +1433,61 @@ function buildGuide(r) {
           if (q.anchor === "middle") { cands.push([q.x - 3, yb, "end", k + 0.5], [q.x + 3, yb, "start", k + 0.5]); }
           else cands.push([q.x + (q.anchor === "start" ? -1 : 1) * (w + 6), yb, q.anchor, k + 0.5]);
         }
+        // Việc 2: thêm chỗ ở phía bên kia của điểm (bên trong vùng biểu đồ) và lùi ra xa theo chiều ngang
+        for (var k2 = 0; k2 < 3; k2++) {
+          var yb2 = py + (side < 0 ? 14 + 16 * k2 : -5 - 16 * k2);
+          cands.push([q.x + 4, yb2, "start", k2 + 0.75], [q.x - 4, yb2, "end", k2 + 0.75]);
+          if (q.anchor === "middle") cands.push([q.x, yb2, "middle", k2 + 0.7]);
+          // ngay bên phải tên biểu đồ (điểm nằm sát mép trái, chỗ phía trên bị tên biểu đồ chiếm)
+          var tR = labBox[0][1] + 6;
+          if (k2 < 2 && tR > q.x - w && tR < W - w) cands.push([tR, py + (side < 0 ? -5 - 16 * k2 : 14 + 16 * k2), "start", k2 + 0.6]);
+          var yb3 = py + (side < 0 ? -5 - 16 * k2 : 14 + 16 * k2);
+          cands.push([q.x + 2 * w + 12, yb3, "start", k2 + 0.8], [q.x - 2 * w - 12, yb3, "end", k2 + 0.8]);
+        }
+        var laXa = function (c) { return c[3] >= 1 || (c[3] % 1 > 0 && q.anchor !== "middle") || c[3] % 1 >= 0.75 - 1e-9 || Math.abs(c[3] % 1 - 0.6) < 1e-9; };
+        var dan = function (c) {   // đường dẫn của chỗ c (nếu chỗ đó xa điểm)
+          if (!laXa(c)) return null;
+          var ly = c[1] < py ? c[1] + 4 : c[1] - 12;
+          var lx = c[2] === "start" ? c[0] + 3 : c[2] === "end" ? c[0] - 3 : c[0];
+          return [q.x, py + (ly < py ? -3 : 3), lx, ly];
+        };
         var free = function (c) {
+          var b1 = bx(c[0], c[1], c[2]);
+          if (labBox.some(function (o) { return b1[0] < o[1] + 2 && b1[1] > o[0] - 2 && b1[2] < o[3] && b1[3] > o[2]; })) return false;
+          // Việc 2: trong dải biểu đồ, không chạm nét biểu đồ, không bị đường dẫn có sẵn đi qua
+          if (b1[2] < BAND_TOP || b1[3] > BAND_BOT) return false;
+          var hop = [b1[0] - 1, b1[1] + 1, b1[2] + 1, b1[3]];
+          if (net.some(function (sgm) { return catHop(sgm, hop); })) return false;
+          if (leaders.some(function (sgm) { return catHop(sgm, hop); })) return false;
+          var d = dan(c);
+          if (d && labBox.some(function (o) { return catHop(d, [o[0] - 1, o[1] + 1, o[2], o[3]]); })) return false;
+          return true;
+        };
+        // Lần lượt nới điều kiện nếu không có chỗ nào thỏa hết (giữ cách cũ: không chồng nhãn)
+        var free0 = function (c) {
           var b1 = bx(c[0], c[1], c[2]);
           return !labBox.some(function (o) { return b1[0] < o[1] + 2 && b1[1] > o[0] - 2 && b1[2] < o[3] && b1[3] > o[2]; });
         };
         cands = cands.map(function (c) { return [clampX(c[0], c[2]), c[1], c[2], c[3]]; });
-        var pick = cands.filter(free)[0] || cands[0];
+        // Trong các chỗ thỏa điều kiện: chọn chỗ gần điểm nhất (đường dẫn ngắn), ưu tiên phía ngoài vùng biểu đồ
+        var diem = function (c) { var d = dan(c); return Math.floor(c[3]) * 10 + (c[3] % 1 >= 0.7 - 1e-9 ? 4 : c[3] % 1 > 0 ? 2 : 0) + (d ? Math.hypot(d[2] - d[0], d[3] - d[1]) * 0.15 : 0); };
+        var tot = cands.filter(free).sort(function (c1, c2) { return diem(c1) - diem(c2); });
+        // (sửa 25/12) không chỗ nào thỏa hết: trong các chỗ không chồng nhãn, chọn chỗ ít nét đi qua nhất (nét biểu đồ, đường dẫn
+        // có sẵn, đường dẫn của chính nó đi qua nhãn khác), thay vì lấy chỗ đầu tiên
+        var soNet = function (c) {
+          var b1 = bx(c[0], c[1], c[2]), hop = [b1[0] - 1, b1[1] + 1, b1[2] + 1, b1[3]], n = 0;
+          net.forEach(function (sgm) { if (catHop(sgm, hop)) n++; });
+          leaders.forEach(function (sgm) { if (catHop(sgm, hop)) n++; });
+          var d = dan(c);
+          if (d) labBox.forEach(function (o) { if (catHop(d, [o[0] - 1, o[1] + 1, o[2], o[3]])) n++; });
+          if (b1[2] < BAND_TOP || b1[3] > BAND_BOT) n += 0.5;
+          return n;
+        };
+        var pick = tot[0] || cands.filter(free0).sort(function (c1, c2) { return soNet(c1) * 100 + diem(c1) - soNet(c2) * 100 - diem(c2); })[0] || cands[0];
         labBox.push(bx(pick[0], pick[1], pick[2]));
-        vals.push({ q: q, str: str, x: pick[0], y: pick[1], an: pick[2], far: pick[3] >= 1 || (pick[3] % 1 > 0 && q.anchor !== "middle"), py: py, side: side });
+        var dPick = dan(pick);
+        if (dPick) leaders.push(dPick);
+        vals.push({ q: q, str: str, x: pick[0], y: pick[1], an: pick[2], far: !!dPick, py: py, side: side, dan: dPick });
       });
       // Đường cong theo từng đoạn
       r.segments.forEach(function (sg) {
@@ -1316,11 +1519,7 @@ function buildGuide(r) {
       el("line", { x1: X0, y1: AY, x2: X1, y2: AY, "class": "uon-axis" }, gd);
       // Nhãn giá trị (vị trí đã chọn ở trên); nhãn dời xa điểm của nó có đường dẫn mảnh
       vals.forEach(function (o) {
-        if (o.far) {
-          var ly = o.side < 0 ? o.y + 4 : o.y - 12;
-          var lx = o.an === "start" ? o.x + 3 : o.an === "end" ? o.x - 3 : o.x;
-          el("line", { x1: o.q.x, y1: o.py + o.side * 3, x2: lx, y2: ly, "class": "uon-leader" }, gd);
-        }
+        if (o.dan) el("line", { x1: o.dan[0], y1: o.dan[1], x2: o.dan[2], y2: o.dan[3], "class": "uon-leader" }, gd);
         txt(gd, o.x, o.y, o.str, "uon-val" + o.q.cls, o.an);
       });
       if (kind === "M") {
@@ -1516,6 +1715,10 @@ function buildGuide(r) {
   }
 
   /* ===================== Giao diện ===================== */
+  // Việc 5 (24/12 chiều): báo "Số quá lớn" ở đúng ô
+  validate = (function (f) { return function (raw) { var r = f(raw); markBig(raw, r.errors); return r; }; })(validate);
+  validateSection = (function (f) { return function (raw) { var r = f(raw); markBig(raw, r.errors); return r; }; })(validateSection);
+
   function init() {
     var form = document.getElementById("uon-form");
     if (!form) return;

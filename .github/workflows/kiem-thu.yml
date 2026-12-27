@@ -1,0 +1,106 @@
+# Kiểm thử mỗi lần đẩy mã hoặc mở PR (yêu cầu 24/12/2026, phần 3).
+# - Toàn bộ kiểm thử hiện có (Node + trình duyệt).
+# - Bộ đề ngẫu nhiên: 200 đề mỗi chương với seed CỐ ĐỊNH 0–199, cộng các seed hồi quy (seed-hoi-quy.json)
+#   và đề mẫu cố định (de-mau.json); tầng tính toán và tầng trình duyệt ở 4 cỡ màn (cỡ 320 có thêm "trình duyệt cũ").
+# Muốn "đỏ thì không được gộp": bật bảo vệ nhánh main, bắt buộc kiểm tra "Tất cả kiểm thử" (xem tests/ngau-nhien/README.md).
+name: Kiểm thử
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kiem-thu-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kiem-thu-hien-co:
+    name: Kiểm thử hiện có
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Cài Playwright (Chromium)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Chạy toàn bộ kiểm thử
+        run: node tests/chay-tat-ca.mjs
+
+  tinh-toan:
+    name: Đề ngẫu nhiên · tính toán
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 200 đề mỗi chương (seed 0–199) + seed hồi quy + đề mẫu
+        run: node tests/ngau-nhien/chay.mjs --tang tinh-toan --so 200 --hoi-quy --mau --ten day-ma --ra ket-qua-nn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ngau-nhien-tinh-toan
+          path: ket-qua-nn
+          if-no-files-found: ignore
+
+  trinh-duyet:
+    name: Đề ngẫu nhiên · ${{ matrix.chuong }} · ${{ matrix.man }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        chuong: [tinh-hoc, uon, keo-nen, xoan]
+        man: ["320,320-cu", "390,390-cu", "768", "1280"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Cài Playwright (Chromium)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Bật máy chủ tĩnh
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 2
+      - name: 200 đề (seed 0–199) + seed hồi quy + đề mẫu
+        run: >
+          node tests/ngau-nhien/chay.mjs --tang trinh-duyet --chuong ${{ matrix.chuong }} --man ${{ matrix.man }}
+          --so 200 --hoi-quy --mau --anh --base http://127.0.0.1:8080 --ten day-ma --ra ket-qua-nn
+      - name: Tên tệp kết quả
+        if: always()
+        id: ten
+        run: echo "ten=ngau-nhien-${{ matrix.chuong }}-$(echo '${{ matrix.man }}' | tr ',' '_')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ steps.ten.outputs.ten }}
+          path: ket-qua-nn
+          if-no-files-found: ignore
+
+  tat-ca:
+    # Một kiểm tra duy nhất để đặt làm "bắt buộc" khi bảo vệ nhánh main: đỏ nếu bất kỳ việc nào ở trên đỏ.
+    name: Tất cả kiểm thử
+    needs: [kiem-thu-hien-co, tinh-toan, trinh-duyet]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kết quả
+        run: |
+          echo "Kiểm thử hiện có: ${{ needs.kiem-thu-hien-co.result }}"
+          echo "Tính toán: ${{ needs.tinh-toan.result }}"
+          echo "Trình duyệt: ${{ needs.trinh-duyet.result }}"
+          test "${{ needs.kiem-thu-hien-co.result }}" = success
+          test "${{ needs.tinh-toan.result }}" = success
+          test "${{ needs.trinh-duyet.result }}" = success

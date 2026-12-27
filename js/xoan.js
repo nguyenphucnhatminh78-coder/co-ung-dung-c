@@ -18,10 +18,31 @@
 
   // Đọc số, chấp nhận dấu phẩy thập phân (2,5) và dấu chấm (2.5)
   function parseNum(text) {
+    if (tooBig(text)) return NaN;
     var s = String(text).trim().replace(",", ".");
     if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return NaN;
     return Number(s);
   }
+  /* Sửa 24/12 chiều (việc 5): số có trị tuyệt đối trên 10⁹ hoặc dài quá 15 ký tự: không nhận, báo "Số quá lớn".
+   * parseNum trả NaN cho số như vậy; markBig thay lời báo của đúng ô đó (lời báo có cùng cấu trúc với dữ liệu nhập). */
+  var TOO_BIG = "Số quá lớn: chỉ nhập số có trị tuyệt đối không quá 10⁹ và dài không quá 15 ký tự.";
+  function tooBig(text) {
+    var s = String(text === undefined || text === null ? "" : text).trim();
+    if (!s) return false;
+    if (s.length > 15) return true;
+    var v = Number(s.replace(",", ".").replace(/\u2212/g, "-"));
+    return isFinite(v) && Math.abs(v) > 1e9;
+  }
+  function markBig(raw, err) {
+    if (!raw || !err || typeof err !== "object") return;
+    Object.keys(err).forEach(function (k) {
+      var r = raw[k] !== undefined ? raw[k] : (raw.support && raw.support[k] !== undefined ? raw.support[k] : undefined);
+      if (typeof err[k] === "string") { if (err[k] && (typeof r === "string" || typeof r === "number") && tooBig(r)) err[k] = TOO_BIG; }
+      else if (err[k] && typeof err[k] === "object") markBig(r, err[k]);
+    });
+  }
+  function wrapOne(f) { return function (raw) { var r = f.apply(null, arguments); if (r && !r.ok && tooBig(raw)) r.error = TOO_BIG; return r; }; }
+
 
   // Làm tròn để tránh sai số dấu phẩy động khi cộng dồn
   function clean(x) {
@@ -589,7 +610,8 @@
   // Số rất nhỏ: n chữ số có nghĩa; |x| < 0,001 viết dạng a·10⁻ⁿ (như giáo trình: −5,5·10⁻⁴ rad)
   var SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
   /* Rà soát 23/12 (quy tắc hiển thị số): không truyền n thì |x| ≥ 0,1 ghi 4 chữ số có nghĩa nhưng tối đa 3 chữ số thập phân,
-   * |x| < 0,1 ghi 3 chữ số có nghĩa (0,0173; 0,00223), |x| < 0,001 ghi a·10⁻ⁿ. Truyền n khi cần thêm chữ số để phân biệt hai số. */
+   * |x| < 0,1 ghi 3 chữ số có nghĩa (0,0173), |x| < 0,001 ghi a·10⁻ⁿ. Truyền n khi cần thêm chữ số để phân biệt hai số.
+   * Sửa 25/12 (thầy chọn): số cần quá 4 chữ số thập phân cũng ghi a·10⁻ⁿ (0,00223 → 2,23·10⁻³). */
   function fmtSig(x, n) {
     if (x === 0 || Math.abs(x) < 1e-15) return "0";
     if (!n) {
@@ -603,7 +625,9 @@
     }
     var sign = x < 0 ? "−" : "";
     var a = Math.abs(x);
-    if (a < 1e-3) {
+    // Sửa 25/12 (thầy chọn "−1,25·10⁻³"): số cần quá 4 chữ số thập phân (0,00125) cũng viết dạng a·10⁻ⁿ
+    var sThuong = String(Number(a.toPrecision(n)));
+    if (a < 1e-3 || /e/.test(sThuong) && a < 1 || (sThuong.split(".")[1] || "").length > 4) {
       var e = Math.floor(Math.log10(a));
       var m = a / Math.pow(10, e);
       var ms = Number(m.toPrecision(n));
@@ -800,7 +824,9 @@
   function toBase(raw, factor) {
     var v = parseNum(raw);
     if (isNaN(v) || factor === 1) return raw;
-    return String(v * factor);
+    // Sửa 24/12 chiều: 87 mm × 0,1 = 8.700000000000001 (17 ký tự) bị bước "Số quá lớn" từ chối nhầm; làm tròn 12 chữ số có nghĩa
+    // (số người dùng gõ quá 15 ký tự hoặc quá 10⁹ đã trả NaN ở parseNum nên vẫn bị từ chối như cũ)
+    return String(Number((v * factor).toPrecision(12)));
   }
 
   function unitOptions(map, sel) {
@@ -968,8 +994,9 @@
   var measureCtx = null;
 
   // Đo đúng như khi hiển thị (mỗi đoạn chữ một font) để thuật toán xếp nhãn không bị lệch
+  var V_FULL = false;   // hình thu nhỏ trên điện thoại hẹp (.is-narrow): chữ tiếng Việt (tz-v) hiện và đo bằng cỡ chữ toán
   function textWidth(str, font) {
-    if (typeof window !== "undefined" && window.TikzVe) return window.TikzVe.measure(str, window.TikzVe.pxOf(font));
+    if (typeof window !== "undefined" && window.TikzVe) return window.TikzVe.measure(str, window.TikzVe.pxOf(font), V_FULL ? 1 : undefined);
     if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
     measureCtx.font = font;
     return measureCtx.measureText(str).width;
@@ -1066,6 +1093,10 @@
   function drawFigure(svg, res, view) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var W = view.W;
+    // Sửa 24/12 chiều: hình bị thu dưới 80 % (màn ≈ 320 px) thì chữ tiếng Việt bằng cỡ chữ toán, để trên màn không nhỏ hơn 9,5 px
+    var shown = svg.getBoundingClientRect ? svg.getBoundingClientRect().width : 0;
+    V_FULL = !view.compact && shown > 0 && shown < W * 0.8;
+    if (svg.classList) svg.classList.toggle("is-narrow", V_FULL);
     var X0 = 64;
     var X1 = W - 54;
     var L = res.L;
@@ -1425,8 +1456,9 @@
       var base = tierBase(lb.t);
       if (lb.shelf) {
         // Nhãn trên hoặc bên trái đường gióng: nét gạch chân nối nhãn vào đỉnh đường gióng
-        el("line", { x1: lb.left, y1: base + 4, x2: Math.max(lb.px, lb.right), y2: base + 4, "class": "mz-vline" }, g);
-        el("line", { x1: lb.px, y1: base + 4, x2: lb.px, y2: BY, "class": "mz-vline" }, g);
+        // (sửa 24/12 chiều: base + 7 thay cho base + 4, để nét gạch chân không cắt chỉ số dưới của m₃)
+        el("line", { x1: lb.left, y1: base + 7, x2: Math.max(lb.px, lb.right), y2: base + 7, "class": "mz-vline" }, g);
+        el("line", { x1: lb.px, y1: base + 7, x2: lb.px, y2: BY, "class": "mz-vline" }, g);
       } else {
         el("line", { x1: lb.px, y1: base - 12, x2: lb.px, y2: BY, "class": "mz-vline" }, g);
       }
@@ -1452,9 +1484,23 @@
 
     // Kích thước
     var gDim = el("g", { "class": "nz-dims" + (hl.moments ? " is-hl" : "") }, gBar);
+    // Sửa 24/12 chiều (bộ đề ngẫu nhiên): đường gióng ở hai đầu thanh đi xuống tới kích thước L, có thể đi qua chữ kích thước
+    // đoạn ngắn đã dời xuống hàng dưới: ngắt đường gióng quanh chữ (cách 2 px), như bản vẽ kỹ thuật.
+    var dimBoxes = dims.filter(function (dm) { return dm.row > 0; }).map(function (dm) {
+      var yb = dimRowBase(dm.row);
+      return { x1: dm.left - 2, x2: dm.right + 2, y1: yb - 12, y2: yb + 4 };
+    });
     bounds.forEach(function (bx, bi) {
       var end = bi === 0 || bi === bounds.length - 1;
-      el("line", { x1: X(bx), y1: lettersBottom + 2, x2: X(bx), y2: (end ? totalY : chainY) + 4, "class": "ext-line" }, gDim);
+      var xx = X(bx), y0 = lettersBottom + 2, y1 = (end ? totalY : chainY) + 4;
+      var cuts = dimBoxes.filter(function (bb) { return xx >= bb.x1 && xx <= bb.x2 && bb.y2 > y0 && bb.y1 < y1; })
+        .sort(function (p, q) { return p.y1 - q.y1; });
+      var ya = y0;
+      cuts.forEach(function (bb) {
+        if (bb.y1 > ya) el("line", { x1: xx, y1: ya, x2: xx, y2: bb.y1, "class": "ext-line" }, gDim);
+        ya = Math.max(ya, bb.y2);
+      });
+      if (y1 > ya) el("line", { x1: xx, y1: ya, x2: xx, y2: y1, "class": "ext-line" }, gDim);
     });
     dims.forEach(function (dm) {
       dimLine(gDim, dm.a, dm.b, chainY);
@@ -2155,6 +2201,13 @@ function buildGuide(res, pts) {
       })
     };
   }
+
+  // Việc 5 (24/12 chiều): báo "Số quá lớn" ở đúng ô
+  validate = (function (f) { return function (raw) { var r = f(raw); markBig(raw, r.errors); return r; }; })(validate);
+  validateShaftSections = (function (f) { return function (a, b, L) { var r = f(a, b, L); markBig({ s0: a, changes: b }, r.errors); return r; }; })(validateShaftSections);
+  validateAllowTau = wrapOne(validateAllowTau);
+  validatePositive = wrapOne(validatePositive);
+  validatePower = (function (f) { return function (a, b) { var r = f(a, b); markBig({ N: a, n: b }, r.errors); return r; }; })(validatePower);
 
   function init() {
     var form = document.getElementById("mz-form");

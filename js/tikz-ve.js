@@ -113,17 +113,18 @@
 
   /* ----- Đo bề rộng ----- */
   var ctx = null;
-  function fontOf(k, px) {
+  function fontOf(k, px, kv) {
     if (k === "m") return "italic 400 " + px + "px " + MATH;
-    if (k === "v") return "400 " + (px * SANS_K) + "px " + SANS;
+    if (k === "v") return "400 " + (px * (kv || SANS_K)) + "px " + SANS;
     if (k === "d") return "400 " + px + "px " + SANS;
     return "400 " + px + "px " + MAIN;
   }
-  function measure(str, px) {
+  // kv: tỉ lệ cỡ chữ tiếng Việt so với chữ toán (mặc định SANS_K); hình hẹp trên điện thoại (.is-narrow) dùng 1 vì CSS đặt tz-v = 1em
+  function measure(str, px, kv) {
     if (typeof document === "undefined") return String(str).length * px * 0.5;
     if (!ctx) ctx = document.createElement("canvas").getContext("2d");
     return runs(str).reduce(function (w, r) {
-      ctx.font = fontOf(r.k, r.sub ? px * SUB_K : px);
+      ctx.font = fontOf(r.k, r.sub ? px * SUB_K : px, kv);
       return w + ctx.measureText(r.t).width;
     }, 0);
   }
@@ -417,6 +418,8 @@
         for (var a = t.parentNode; a && a !== svg; a = a.parentNode) {
           if (a.hasAttribute && (a.hasAttribute("transform") || /part-(reaction|support)/.test(a.getAttribute("class") || ""))) return;
         }
+        var mk0 = t.previousElementSibling;   // nền che sau nhãn đi cùng chữ (sửa 25/12)
+        if (mk0 && mk0.classList && mk0.classList.contains("lbl-mask")) svg.appendChild(mk0);
         svg.appendChild(t);
         if (t.classList.contains("tt-angle-text")) t.classList.add("tz-halo");
       });
@@ -427,7 +430,9 @@
       var r = t.getBoundingClientRect();
       if (!r.width) return null;
       var a = toUser(r.left, r.top), b = toUser(r.right, r.bottom);
-      var m = t.getCTM ? t.getCTM() : null;
+      // Hệ số đổi từ tọa độ của hình (viewBox) sang tọa độ riêng của chữ (để dời đúng bằng transform).
+      // Sửa 24/12 chiều: trước đây lấy getCTM() của chữ (gồm cả hệ số thu phóng của khung hình), dời lệch theo hệ số đó.
+      var m = t.getCTM && svg.getCTM ? svg.getCTM().inverse().multiply(t.getCTM()) : null;
       return { t: t, i: i, rank: rankOf(t), x1: a.x, y1: a.y, x2: b.x, y2: b.y, sx: m && m.a ? m.a : 1, sy: m && m.d ? m.d : 1 };
     }).filter(Boolean);
     items.sort(function (p, q) { return p.rank - q.rank || p.i - q.i; });
@@ -442,31 +447,212 @@
       });
       return worst;
     };
+    /* Sửa 24/12 chiều (việc 2): nét vẽ (mũi tên, đường kích thước, đường gióng, đường biểu đồ, đường dẫn) không được đi qua chữ.
+     * Dựng các nét thành đoạn thẳng (tọa độ của hình); nhãn tải trọng, phản lực, kích thước, góc đang bị nét đi qua thì dời như
+     * khi chồng nhãn, và chỗ mới phải tránh cả nhãn lẫn nét. Hộp chữ bỏ phần đệm trên dưới của dòng (18% mỗi bên). */
+    var segs = [];
+    Array.prototype.forEach.call(svg.querySelectorAll("line, polyline, polygon, path, rect, circle"), function (e) {
+      if (e.closest("text, defs, marker, clipPath, mask, pattern, symbol")) return;
+      var cs = window.getComputedStyle(e);
+      // (sửa 25/12) phản lực chỉ hiện khi bấm "Giải phóng liên kết" nhưng nhãn dùng chung vị trí: tính cả nét phản lực đang ẩn
+      var phanLuc = e.closest && e.closest("[class*='part-reaction']");
+      if ((!phanLuc && (cs.display === "none" || cs.visibility === "hidden")) || !cs.stroke || cs.stroke === "none" || !(parseFloat(cs.strokeWidth) > 0) || parseFloat(cs.strokeOpacity) === 0) return;
+      var m = e.getCTM ? e.getCTM() : null, mi = svg.getCTM ? svg.getCTM() : null;
+      if (!m || !mi) return;
+      var M = mi.inverse().multiply(m);
+      var T = function (x, y) { var q = svg.createSVGPoint(); q.x = x; q.y = y; q = q.matrixTransform(M); return [q.x, q.y]; };
+      var pts = [], tag = e.tagName.toLowerCase(), closed = false;
+      try {
+        if (tag === "line") pts = [T(e.x1.baseVal.value, e.y1.baseVal.value), T(e.x2.baseVal.value, e.y2.baseVal.value)];
+        else if (tag === "polyline" || tag === "polygon") { for (var i = 0; i < e.points.numberOfItems; i++) { var q = e.points.getItem(i); pts.push(T(q.x, q.y)); } closed = tag === "polygon"; }
+        else if (tag === "rect") { var x = e.x.baseVal.value, y = e.y.baseVal.value, ww = e.width.baseVal.value, hh = e.height.baseVal.value; pts = [T(x, y), T(x + ww, y), T(x + ww, y + hh), T(x, y + hh)]; closed = true; }
+        else if (tag === "circle") { var ccx = e.cx.baseVal.value, ccy = e.cy.baseVal.value, rr = e.r.baseVal.value; if (!(rr > 0)) return; for (var c2 = 0; c2 < 16; c2++) { var an = c2 * Math.PI / 8; pts.push(T(ccx + rr * Math.cos(an), ccy + rr * Math.sin(an))); } closed = true; }   // (sửa 25/12) gối, khớp: vòng tròn cũng là nét
+        else { var len = e.getTotalLength(); if (!(len > 0)) return; var n = Math.min(200, Math.max(2, Math.ceil(len / 3))); for (var k = 0; k <= n; k++) { var p2 = e.getPointAtLength(len * k / n); pts.push(T(p2.x, p2.y)); } }
+      } catch (er) { return; }
+      if (closed && pts.length) pts.push(pts[0]);
+      var leader = /leader/.test(e.getAttribute("class") || "");
+      for (var j = 0; j + 1 < pts.length; j++) {
+        var A = pts[j], B = pts[j + 1];
+        if (leader) {
+          var dx = B[0] - A[0], dy = B[1] - A[1], L = Math.sqrt(dx * dx + dy * dy); if (L < 5.5) continue;
+          if (j === 0) A = [A[0] + dx * 2.5 / L, A[1] + dy * 2.5 / L];
+          if (j + 2 === pts.length) B = [B[0] - dx * 2.5 / L, B[1] - dy * 2.5 / L];
+        }
+        segs.push([A[0], A[1], B[0], B[1], Math.min(A[0], B[0]), Math.max(A[0], B[0]), Math.min(A[1], B[1]), Math.max(A[1], B[1]), e]);
+      }
+    });
+    var cat = function (sg, b) {
+      var x0 = sg[0], y0 = sg[1], dx = sg[2] - x0, dy = sg[3] - y0, t0 = 0, t1 = 1;
+      var pp = [-dx, dx, -dy, dy], qq = [x0 - b.x1, b.x2 - x0, y0 - b.y1, b.y2 - y0];
+      for (var i = 0; i < 4; i++) {
+        if (pp[i] === 0) { if (qq[i] <= 0) return false; continue; }
+        var r = qq[i] / pp[i];
+        if (pp[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; }
+      }
+      return t1 - t0 > 1e-6;
+    };
+    var netHit = function (b, boQua, le) {
+      // le (26/12): chừa thêm mép cho trị số và dấu biểu đồ Uốn, để nét sát mép chữ (lệch dưới 1 px) không còn chạm chữ
+      var hh = b.y2 - b.y1, m = le || 0, sb = { x1: b.x1 - 0.5 - m, x2: b.x2 + 0.5 + m, y1: b.y1 + 0.18 * hh - m, y2: b.y2 - 0.18 * hh + m };   // (25/12) cả mép trái phải của chữ
+      // (25/12) loại nhanh theo hộp bao của đoạn trước khi cắt (bước xếp nhãn chạy nhanh hơn trên điện thoại chậm)
+      // boQua: đường dẫn của chính nhãn (26/12: đầu đường dẫn được cắt lại theo hộp chữ thật ở bước cuối)
+      var n = 0;
+      for (var q = 0; q < segs.length; q++) { var sg = segs[q]; if (sg[8] === boQua) continue; if (sg[5] < sb.x1 || sg[4] > sb.x2 || sg[7] < sb.y1 || sg[6] > sb.y2) continue; if (cat(sg, sb)) n++; }
+      return n;
+    };
+    // (26/12) đường dẫn của trị số biểu đồ Uốn (line.uon-leader đứng ngay trước chữ), tọa độ của hình
+    var leaderOf = function (t) {
+      var mk = t.previousElementSibling;
+      if (!mk || !mk.classList || !mk.classList.contains("uon-leader") || !mk.getCTM || !svg.getCTM) return null;
+      var M = svg.getCTM().inverse().multiply(mk.getCTM());
+      var T = function (x, y) { var q = svg.createSVGPoint(); q.x = x; q.y = y; q = q.matrixTransform(M); return [q.x, q.y]; };
+      return { el: mk, M: M, a: T(mk.x1.baseVal.value, mk.y1.baseVal.value), b: T(mk.x2.baseVal.value, mk.y2.baseVal.value) };
+    };
+    var allBox = items.map(function (o) { return { x1: o.x1, x2: o.x2, y1: o.y1, y2: o.y2 }; });
+    // đường dẫn mới (đầu nối dời theo chữ) có đi qua hộp chữ khác không
+    var danCat = function (ld, dx, dy, idx) {
+      var sg = [ld.a[0], ld.a[1], ld.b[0] + dx, ld.b[1] + dy], n = 0;
+      allBox.forEach(function (o, j) {
+        if (j === idx) return;
+        var hh = o.y2 - o.y1;
+        if (cat(sg, { x1: o.x1 - 0.5, x2: o.x2 + 0.5, y1: o.y1 + 0.18 * hh, y2: o.y2 - 0.18 * hh })) n++;
+      });
+      return n;
+    };
     var left = vb[0] + 1, right = vb[0] + vb[2] - 1;
-    items.forEach(function (it) {
+    items.forEach(function (it, idx) {
       var w = it.x2 - it.x1, h = it.y2 - it.y1;
+      var ld = it.rank === 4 ? leaderOf(it.t) : null, boQua = ld ? ld.el : null;
+      var le = it.rank === 4 || /\buon-sign\b/.test(it.t.getAttribute("class") || "") ? 0.8 : 0;
       var box = function (dx, dy) { return { x1: it.x1 + dx, x2: it.x2 + dx, y1: it.y1 + dy, y2: it.y2 + dy }; };
       var inX = function (b) { return b.x1 >= left && b.x2 <= right; };
       // dời vào trong bề ngang hình trước (nhãn sát mép)
       var sx0 = it.x1 < left ? left - it.x1 : it.x2 > right ? right - it.x2 : 0;
       var best = [sx0, 0], bestC = Infinity;
-      if (it.rank > 0 && hit(box(sx0, 0)) > 0) {
+      // nhãn tải trọng, phản lực, kích thước, góc (hạng 1–3, và nhãn Tĩnh học hạng 5) bị nét vẽ đi qua cũng dời
+      // (26/12) trị số biểu đồ Uốn (hạng 4) bị nét đi qua cũng dời gần, chỉ tới chỗ sạch hẳn (kể cả đường dẫn của nó)
+      // và trị số có đường dẫn đi qua chữ khác cũng dời (tìm chỗ mà đường dẫn không cắt chữ nào)
+      var netCo = it.rank > 0 && (netHit(box(sx0, 0), boQua, le) > 0 || (ld && danCat(ld, sx0, 0, idx) > 0));
+      if (it.rank > 0 && (hit(box(sx0, 0)) > 0 || netCo)) {
         // thử các chỗ quanh vị trí cũ, chọn chỗ không đè mà gần nhất (dời ngang được tính nặng hơn dời dọc một chút)
         var half = h / 2 + 1, side = w / 2 + 3, cands = [];
         for (var k = 1; k <= 12; k++) { cands.push([sx0, -k * half], [sx0, k * half]); }
         for (var j = 1; j <= 3; j++) for (var k2 = -4; k2 <= 4; k2++) { cands.push([sx0 - j * side, k2 * half], [sx0 + j * side, k2 * half]); }
-        cands.forEach(function (cd) {
+        // Chỉ bị nét đi qua (không chồng nhãn): chỉ dời gần (trong khung hình hiện có), và chỉ khi chỗ mới sạch cả nhãn lẫn nét;
+        // không có chỗ như vậy thì giữ nguyên (dời xa làm nhãn rời khỏi vật của nó, có khi ra ngoài khung)
+        var chiNet = netCo && hit(box(sx0, 0)) === 0;
+        var inY = function (b) { return b.y1 >= vb[1] + 1 && b.y2 <= vb[1] + vb[3] - 1; };
+        var thu = function (cd) {
           var b1 = box(cd[0], cd[1]);
           if (!inX(b1)) return;
-          var cost = hit(b1) * 1000 + Math.abs(cd[1]) + Math.abs(cd[0]) * 1.2;
+          var dc = ld ? danCat(ld, cd[0], cd[1], idx) : 0;
+          if (chiNet && (!inY(b1) || Math.abs(cd[1]) > 6 * half + 1e-6 || Math.abs(cd[0] - sx0) > 3 * side + 1e-6 || hit(b1) > 0 || netHit(b1, boQua, le) > 0 || dc > 0)) return;
+          // (sửa 25/12: nét đi qua chữ phạt 400, gần bằng chồng nhãn, để nhãn không nằm đè lên thân dầm, mũi tên, gối)
+          // (25/12) cả trị số biểu đồ (hạng 4) khi phải dời vì chồng nhãn cũng tránh nét
+          var cost = hit(b1) * 1000 + (netHit(b1, boQua, le) + dc) * 400 + Math.abs(cd[1]) + Math.abs(cd[0]) * 1.2;
           if (cost < bestC) { bestC = cost; best = cd; }
-        });
+        };
+        cands.forEach(thu);
+        // (sửa 25/12) vòng trong không có chỗ sạch (còn đè nhãn hay bị nét đi qua): thử thêm một vòng xa hơn, chỉ nhận chỗ sạch hẳn
+        if (chiNet ? bestC === Infinity : bestC >= 400) {
+          var bestTrong = best, cTrong = bestC;
+          var ngoai = [];
+          for (var j3 = 0; j3 <= 5; j3++) for (var k3 = -10; k3 <= 10; k3++) {
+            if (j3 <= 3 && Math.abs(k3) <= 4) continue;
+            ngoai.push([sx0 - j3 * side, k3 * half], [sx0 + j3 * side, k3 * half]);
+          }
+          best = null; bestC = Infinity;
+          ngoai.forEach(function (cd) {
+            var b1 = box(cd[0], cd[1]); if (!inX(b1) || !inY(b1) || hit(b1) > 0 || netHit(b1, boQua, le) > 0 || (ld && danCat(ld, cd[0], cd[1], idx) > 0)) return;
+            var cost = Math.abs(cd[1]) + Math.abs(cd[0]) * 1.2; if (cost < bestC) { bestC = cost; best = cd; }
+          });
+          if (!best) { best = bestTrong; bestC = cTrong; }
+        }
+      }
+      // (26/12) dấu +/− của biểu đồ Uốn không tìm được chỗ sạch (vẫn bị nét đi qua hay chồng chữ): bỏ dấu đó (màu tô và dấu của trị số đã cho biết dấu)
+      if (/\buon-sign\b/.test(it.t.getAttribute("class") || "")) {
+        var bS = box(best[0], best[1]);
+        if (hit(bS) > 0 || netHit(bS, null, le) > 0) { it.t.setAttribute("visibility", "hidden"); return; }
       }
       if (best[0] || best[1]) {
-        it.t.setAttribute("transform", "translate(" + (Math.round(best[0] / it.sx * 10) / 10) + " " + (Math.round(best[1] / it.sy * 10) / 10) + ")");
+        var trf = "translate(" + (Math.round(best[0] / it.sx * 10) / 10) + " " + (Math.round(best[1] / it.sy * 10) / 10) + ")";
+        it.t.setAttribute("transform", trf);
         it.t.classList.add("tz-moved");
+        // (sửa 25/12) nền che sau nhãn (Tĩnh học, rect.lbl-mask ngay trước chữ) đi theo chữ, không để lại vệt trắng ở chỗ cũ
+        var mk = it.t.previousElementSibling;
+        if (mk && mk.classList && mk.classList.contains("lbl-mask")) mk.setAttribute("transform", trf);
+        // (25/12) Uốn: đường dẫn của trị số (line.uon-leader ngay trước chữ) đổi đầu nối theo chữ đã dời
+        if (mk && mk.classList && mk.classList.contains("uon-leader")) {
+          var tx = Math.round(best[0] / it.sx * 10) / 10, ty = Math.round(best[1] / it.sy * 10) / 10;
+          mk.setAttribute("x2", mk.x2.baseVal.value + tx); mk.setAttribute("y2", mk.y2.baseVal.value + ty);
+          // (26/12) đường dẫn ở vị trí mới thay cho vị trí cũ trong danh sách nét: nhãn đặt sau phải tránh đường dẫn mới
+          var ldN = leaderOf(it.t);
+          if (ldN) {
+            for (var z = segs.length - 1; z >= 0; z--) if (segs[z][8] === mk) segs.splice(z, 1);
+            var A2 = ldN.a, B2 = ldN.b, ddx = B2[0] - A2[0], ddy = B2[1] - A2[1], LL = Math.sqrt(ddx * ddx + ddy * ddy);
+            if (LL >= 5.5) {
+              A2 = [A2[0] + ddx * 2.5 / LL, A2[1] + ddy * 2.5 / LL]; B2 = [B2[0] - ddx * 2.5 / LL, B2[1] - ddy * 2.5 / LL];
+              segs.push([A2[0], A2[1], B2[0], B2[1], Math.min(A2[0], B2[0]), Math.max(A2[0], B2[0]), Math.min(A2[1], B2[1]), Math.max(A2[1], B2[1]), mk]);
+            }
+          }
+        }
       }
       placed.push(box(best[0], best[1]));
+      allBox[idx] = box(best[0], best[1]);
+    });
+    /* (26/12) Uốn: đầu đường dẫn dừng ở mép hộp chữ thật (hộp ước lượng khi vẽ nhỏ hơn chữ kiểu toán nên đường dẫn có khi chạm vào chữ);
+     * đường dẫn còn quá ngắn thì bỏ. */
+    items.forEach(function (it, idx) {
+      if (it.rank !== 4) return;
+      var ld = leaderOf(it.t); if (!ld) return;
+      var b0 = allBox[idx], g = 1.5, bb = { x1: b0.x1 - g, x2: b0.x2 + g, y1: b0.y1 + 0.18 * (b0.y2 - b0.y1) - g, y2: b0.y2 - 0.18 * (b0.y2 - b0.y1) + g };
+      var x0 = ld.a[0], y0 = ld.a[1], dx = ld.b[0] - x0, dy = ld.b[1] - y0, t0 = 0, t1 = 1, ok = true;
+      var pp = [-dx, dx, -dy, dy], qq = [x0 - bb.x1, bb.x2 - x0, y0 - bb.y1, bb.y2 - y0];
+      for (var i = 0; i < 4 && ok; i++) {
+        if (pp[i] === 0) { if (qq[i] < 0) ok = false; continue; }
+        var r = qq[i] / pp[i];
+        if (pp[i] < 0) { if (r > t1) ok = false; else if (r > t0) t0 = r; } else { if (r < t0) ok = false; else if (r < t1) t1 = r; }
+      }
+      if (!ok || t1 - t0 <= 1e-6) return;            // đường dẫn không chạm hộp chữ
+      var ex = x0 + dx * t0, ey = y0 + dy * t0;
+      if (Math.hypot(ex - x0, ey - y0) < 6) { ld.el.setAttribute("visibility", "hidden"); return; }
+      var inv = ld.M.inverse(), q = svg.createSVGPoint(); q.x = ex; q.y = ey; q = q.matrixTransform(inv);
+      ld.el.setAttribute("x2", Math.round(q.x * 10) / 10); ld.el.setAttribute("y2", Math.round(q.y * 10) / 10);
+    });
+
+    /* Sửa 24/12 chiều (việc 2): đường gióng (dim-ext, uon-ext, ext-line) đi qua chữ thì ngắt đoạn sau chữ (như bản vẽ kỹ thuật:
+     * nét mảnh nhường chỗ cho chữ), cách chữ 2 px. Chỉ ngắt đường gióng; mũi tên, đường biểu đồ không ngắt. */
+    var boxesUser = placed.map(function (b) { var hh = b.y2 - b.y1; return { x1: b.x1 - 2, x2: b.x2 + 2, y1: b.y1 + 0.12 * hh - 2, y2: b.y2 - 0.12 * hh + 2 }; });
+    Array.prototype.forEach.call(svg.querySelectorAll("line.dim-ext, line.uon-ext, line.ext-line"), function (e) {
+      if (e.hasAttribute("data-ngat")) return;
+      var m0 = e.getCTM && svg.getCTM ? svg.getCTM().inverse().multiply(e.getCTM()) : null;
+      if (!m0 || Math.abs(m0.b) > 1e-9 || Math.abs(m0.c) > 1e-9) return;   // chỉ xử lý khi không xoay
+      var x1 = e.x1.baseVal.value, y1 = e.y1.baseVal.value, x2 = e.x2.baseVal.value, y2 = e.y2.baseVal.value;
+      var U = function (x, y) { return [m0.a * x + m0.e, m0.d * y + m0.f]; };
+      var A = U(x1, y1), B = U(x2, y2), cuts = [];
+      boxesUser.forEach(function (b) {
+        // đoạn tham số t ∈ [0,1] của đường nằm trong hộp b (Liang–Barsky)
+        var dx = B[0] - A[0], dy = B[1] - A[1], t0 = 0, t1 = 1, pp = [-dx, dx, -dy, dy], qq = [A[0] - b.x1, b.x2 - A[0], A[1] - b.y1, b.y2 - A[1]];
+        for (var i = 0; i < 4; i++) {
+          if (pp[i] === 0) { if (qq[i] < 0) return; continue; }
+          var r = qq[i] / pp[i];
+          if (pp[i] < 0) { if (r > t1) return; if (r > t0) t0 = r; } else { if (r < t0) return; if (r < t1) t1 = r; }
+        }
+        if (t1 - t0 > 1e-6) cuts.push([t0, t1]);
+      });
+      if (!cuts.length) return;
+      cuts.sort(function (p, q) { return p[0] - q[0]; });
+      var keep = [], t = 0;
+      cuts.forEach(function (c) { if (c[0] > t + 1e-6) keep.push([t, c[0]]); t = Math.max(t, c[1]); });
+      if (t < 1 - 1e-6) keep.push([t, 1]);
+      e.setAttribute("data-ngat", "1");
+      keep.forEach(function (k, i) {
+        var f = i === 0 ? e : e.cloneNode(false);
+        f.setAttribute("x1", x1 + (x2 - x1) * k[0]); f.setAttribute("y1", y1 + (y2 - y1) * k[0]);
+        f.setAttribute("x2", x1 + (x2 - x1) * k[1]); f.setAttribute("y2", y1 + (y2 - y1) * k[1]);
+        if (i > 0) e.parentNode.insertBefore(f, e.nextSibling);
+      });
+      if (!keep.length) e.setAttribute("visibility", "hidden");
     });
     // nới khung theo chiều cao để không nhãn nào bị cắt
     var top = vb[1], bot = vb[1] + vb[3];

@@ -65,10 +65,31 @@
 
   // Đọc số, chấp nhận cả dấu phẩy thập phân (2,5) và dấu chấm (2.5)
   function parseNum(text) {
+    if (tooBig(text)) return NaN;
     var s = String(text === undefined ? "" : text).trim().replace(",", ".");
     if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return NaN;
     return Number(s);
   }
+  /* Sửa 24/12 chiều (việc 5): số có trị tuyệt đối trên 10⁹ hoặc dài quá 15 ký tự: không nhận, báo "Số quá lớn".
+   * parseNum trả NaN cho số như vậy; markBig thay lời báo của đúng ô đó (lời báo có cùng cấu trúc với dữ liệu nhập). */
+  var TOO_BIG = "Số quá lớn: chỉ nhập số có trị tuyệt đối không quá 10⁹ và dài không quá 15 ký tự.";
+  function tooBig(text) {
+    var s = String(text === undefined || text === null ? "" : text).trim();
+    if (!s) return false;
+    if (s.length > 15) return true;
+    var v = Number(s.replace(",", ".").replace(/\u2212/g, "-"));
+    return isFinite(v) && Math.abs(v) > 1e9;
+  }
+  function markBig(raw, err) {
+    if (!raw || !err || typeof err !== "object") return;
+    Object.keys(err).forEach(function (k) {
+      var r = raw[k] !== undefined ? raw[k] : (raw.support && raw.support[k] !== undefined ? raw.support[k] : undefined);
+      if (typeof err[k] === "string") { if (err[k] && (typeof r === "string" || typeof r === "number") && tooBig(r)) err[k] = TOO_BIG; }
+      else if (err[k] && typeof err[k] === "object") markBig(r, err[k]);
+    });
+  }
+  function wrapOne(f) { return function (raw) { var r = f.apply(null, arguments); if (r && !r.ok && tooBig(raw)) r.error = TOO_BIG; return r; }; }
+
 
   // Định dạng số: tối đa 3 chữ số thập phân, dùng dấu phẩy
   // Làm tròn đối xứng: làm tròn trị tuyệt đối rồi gắn dấu, để x và −x in ra cùng chữ số (rà soát độc lập 24/12, B2)
@@ -77,8 +98,67 @@
     if (Math.abs(x) < EPS) x = 0;
     var r = rAbs(x, 1000);
     if (r === 0) r = 0; // bỏ "-0"
-    return String(r).replace(".", ",").replace("-", "−");
+    var s = String(r).replace(".", ",").replace("-", "−");
+    nhoSo(s, x);
+    return s;
   }
+
+  /* Sửa 24/12 chiều (việc 4): phép tính in ra "a − b = c" phải đúng khi bấm máy với a, b như đã in.
+   * fmt ghi nhớ số nào đã làm tròn khi in (trị tuyệt đối → giá trị chính xác). Khi một biểu thức số in ra không cho đúng c
+   * (lệch quá nửa đơn vị chữ số cuối của c), in lại các số đã làm tròn trong biểu thức với thêm chữ số (4, 5, … chữ số thập phân)
+   * cho tới khi khớp. Kết quả c (đáp số) giữ nguyên 3 chữ số thập phân như cũ. */
+  var DA_IN = {};   // chuỗi số đã in (trị tuyệt đối) → các giá trị chính xác đã in ra chuỗi đó
+  function nhoSo(s, x) {
+    var k = s.replace("−", ""), ax = Math.abs(x);
+    if (Math.abs(rAbs(ax, 1000) - ax) < 1e-12) return;
+    var l = DA_IN[k] || (DA_IN[k] = []);
+    if (!l.some(function (v) { return Math.abs(v - ax) < 1e-12; }) && l.length < 4) l.push(ax);
+  }
+  function tinhChu(t) {
+    var e = String(t).replace(/<[^>]+>/g, "").replace(/−/g, "-").replace(/,/g, ".").replace(/·|×/g, "*");
+    if (!/^[\d.+\-*\/()\s]+$/.test(e) || !/\d/.test(e)) return NaN;
+    try { var v = Function("return (" + e + ")")(); return typeof v === "number" && isFinite(v) ? v : NaN; } catch (er) { return NaN; }
+  }
+  function khopIn(expr, x) {
+    var shown = rAbs(x, 1000);
+    var dung = function (t) { var v = tinhChu(t); return isNaN(v) || Math.abs(v - shown) <= 0.0005 * (1 + 1e-4) + 1e-12; };   // giá trị đúng nằm ngay ranh giới làm tròn: cho phép lệch rất nhỏ
+    if (dung(expr)) return expr;
+    // các số trong biểu thức đã làm tròn khi in; một chuỗi có thể ứng với vài giá trị: thử lần lượt (tối đa 64 cách)
+    var toks = [];
+    (expr.match(/\d+(?:,\d+)?/g) || []).forEach(function (m) { if (DA_IN[m] && toks.indexOf(m) < 0) toks.push(m); });
+    var combos = [{}];
+    toks.forEach(function (k) {
+      var next = [];
+      combos.forEach(function (c) { DA_IN[k].forEach(function (v) { if (next.length < 64) { var o = {}; for (var q in c) o[q] = c[q]; o[k] = v; next.push(o); } }); });
+      combos = next;
+    });
+    // Tối đa 4 chữ số thập phân (yêu cầu 24/12: không in số quá 4 chữ số thập phân). Không khớp được thì KHOP.lech = true và
+    // KHOP.giaTri = giá trị bấm máy của biểu thức đã in (4 chữ số): dòng trung gian in kết quả theo giá trị đó.
+    var t4 = expr;
+    // dòng trung gian (trungGian): tối đa 4 chữ số; dòng đáp số: in thêm tới 6 chữ số khi 4 chữ số chưa đủ (hiếm, khoảng 1 %)
+    for (var d = 4; d <= (KHOP.trungGian ? 4 : 6); d++) {
+      for (var i = 0; i < combos.length; i++) {
+        var c = combos[i];
+        var t = expr.replace(/\d+(?:,\d+)?/g, function (m) { return c[m] === undefined ? m : String(rAbs(c[m], Math.pow(10, d))).replace(".", ","); });
+        if (i === 0 && d === 4) t4 = t;
+        if (dung(t)) return t;
+      }
+    }
+    KHOP.lech = true; KHOP.giaTri = tinhChu(t4);
+    return t4;
+  }
+  var KHOP = { lech: false, giaTri: NaN, trungGian: false };
+  // Dòng trung gian "biểu thức = c": c lấy theo đúng các số đã in (bấm máy ra đúng c); đáp số in đậm không đi qua hàm này
+  function trungGian(expr, x) {
+    KHOP.lech = false; KHOP.trungGian = true;
+    var t = khopIn(expr, x);
+    KHOP.trungGian = false;
+    var v = KHOP.lech && !isNaN(KHOP.giaTri) ? KHOP.giaTri : x;
+    return { t: t, v: v };
+  }
+  // "biểu thức = c" (hoặc ≈ c): biểu thức đã khớp với c
+  // Dòng đáp số (lớp dong-dap-so): được in tới 6 chữ số thập phân để bấm máy ra đúng đáp số in đậm (thầy chọn "Làm theo đề xuất", 26/12)
+  function bang(expr, x) { return khopIn(expr, x) + eq(x); }
 
   // Dấu "=" khi số in ra đúng bằng giá trị tính, "≈" khi đã làm tròn (rà soát lần 3, trang 4)
   function eq(x) {
@@ -311,6 +391,7 @@
   /* ===== Tính phản lực ===== */
 
   function solve(model) {
+    DA_IN = {};   // việc 4: số đã làm tròn của đề này (solve tạo chuỗi số của các thành phần lực)
     var nm = pointNames(model);
     var fm = buildForces(model);
     var sumFx = 0;
@@ -1065,7 +1146,7 @@
         : "<p>Theo phương ngang có " + XA + " (sang phải: dấu +) và thành phần ngang của lực xiên (sang phải: +, sang trái: −). " +
           "Lực thẳng đứng không có thành phần ngang" + (r.moms.length ? "; ngẫu lực (cặp hai lực bằng nhau, ngược chiều, chỉ làm vật quay; trên hình là mômen m) không xuất hiện trong phương trình hình chiếu" : "") + ".</p>" +
           "<p class=\"eq-line\">ΣX = 0: " + joinTerms(fxSym) + " = 0 ⇔ " + joinTerms(fxNum) + " = 0</p>" +
-          "<p class=\"eq-line\">→ " + XA + " = " + (fxLoads.length > 1 ? joinTerms(flip(fxLoads)) + " = " : "") + "<strong>" + fmt(r.X) + " kN</strong></p>")
+          "<p class=\"eq-line dong-dap-so\">→ " + XA + " = " + (fxLoads.length > 1 ? bang(joinTerms(flip(fxLoads)), r.X) : "") + "<strong>" + fmt(r.X) + " kN</strong></p>")
     });
 
     // ΣY
@@ -1085,7 +1166,7 @@
         body: fyIntro +
           "<p class=\"eq-line\">ΣY = 0: " + joinTerms(fySym) + " = 0 ⇔ " + joinTerms(fyNum) + " = 0</p>" +
           "<p>Ngàm chỉ có một phản lực thẳng đứng nên phương trình này chỉ có <strong>1 ẩn</strong>.</p>" +
-          "<p class=\"eq-line\">→ " + YA + " = " + (fyLoadsNum.length > 1 ? joinTerms(flip(fyLoadsNum)) + eq(r.Y) : "") + "<strong>" + fmt(r.Y) + " kN</strong></p>"
+          "<p class=\"eq-line dong-dap-so\">→ " + YA + " = " + (fyLoadsNum.length > 1 ? bang(joinTerms(flip(fyLoadsNum)), r.Y) : "") + "<strong>" + fmt(r.Y) + " kN</strong></p>"
       });
     }
 
@@ -1100,22 +1181,23 @@
         ": <strong>" + (r.d > 0 ? "+ " : "− ") + YB + "·" + dAbsT + "</strong>.</li>"].concat(ma.items);
       var rhs = r.Y2 * Math.abs(r.d);   // = Y_B·|d|
       var moved = r.d > 0 ? flip(rest) : rest;
+      var rhsTG = moved.length > 1 ? trungGian(joinTerms(moved), rhs) : { t: "", v: rhs };
       steps.push({
         title: "Viết Σm<sub>" + A + "</sub> = 0 để tìm " + YB,
         body: "<p>Lấy mômen tại " + A + " vì " + XA + " và " + YA + " đi qua " + A + ", nên phương trình chỉ còn một ẩn là " + YB + ".</p>" +
           "<ul>" + mItems.join("") + "</ul>" +
           "<p class=\"eq-line\">Σm<sub>" + A + "</sub> = 0: " + joinTerms(maNum) + " = 0</p>" +
-          "<p class=\"eq-line\">Chuyển vế: " + YB + "·" + dAbsT + " = " + joinTerms(moved) +
-          (moved.length > 1 ? eq(rhs) + fmt(rhs) : "") + "</p>" +
-          "<p class=\"eq-line\">→ " + YB + " = " + paren(rhs) + " / " + dAbsT + eq(r.Y2) + "<strong>" + fmt(r.Y2) + " kN</strong></p>"
+          "<p class=\"eq-line\">Chuyển vế: " + YB + "·" + dAbsT + " = " +
+          (moved.length > 1 ? rhsTG.t + eq(rhsTG.v) + fmt(rhsTG.v) : joinTerms(moved)) + "</p>" +
+          "<p class=\"eq-line dong-dap-so\">→ " + YB + " = " + bang(paren(rhsTG.v) + " / " + dAbsT, r.Y2) + "<strong>" + fmt(r.Y2) + " kN</strong></p>"
       });
 
       steps.push({
         title: "Thay " + YB + " vào ΣY = 0 để tìm " + YA,
         body: "<p class=\"eq-line\">Từ " + joinTerms(fySym) + " = 0 → " + YA + " = " + joinTerms(flip(fyLoadsSym).concat([{ sign: -1, text: YB }])) + "</p>" +
           // C2 (rà soát độc lập 24/12): Y_B = 0 thì không viết "− 0", ghi rõ lý do
-          "<p class=\"eq-line\">" + YA + " = " + joinTerms(flip(fyLoadsNum).concat(Math.abs(r.Y2) < EPS ? [] : [{ sign: -1, text: paren(r.Y2) }])) +
-          eq(r.Y) + "<strong>" + fmt(r.Y) + " kN</strong>" + (Math.abs(r.Y2) < EPS ? " (" + YB + " = 0 nên số hạng này bằng 0)" : "") + "</p>"
+          "<p class=\"eq-line dong-dap-so\">" + YA + " = " + bang(joinTerms(flip(fyLoadsNum).concat(Math.abs(r.Y2) < EPS ? [] : [{ sign: -1, text: paren(r.Y2) }])), r.Y) +
+          "<strong>" + fmt(r.Y) + " kN</strong>" + (Math.abs(r.Y2) < EPS ? " (" + YB + " = 0 nên số hạng này bằng 0)" : "") + "</p>"
       });
     } else {
       mItems = ["<li>" + XA + " và " + YA + " đi qua " + A + " → cánh tay đòn bằng 0 → mômen bằng 0.</li>",
@@ -1126,7 +1208,7 @@
         body: "<p>Lấy mômen tại ngàm " + A + " vì " + XA + " và " + YA + " đi qua " + A + ", nên phương trình chỉ còn một ẩn là " + MA + ".</p>" +
           "<ul>" + mItems.join("") + "</ul>" +
           "<p class=\"eq-line\">Σm<sub>" + A + "</sub> = 0: " + joinTerms(maNum) + " = 0</p>" +
-          "<p class=\"eq-line\">→ " + MA + " = " + joinTerms(flip(rest)) + eq(r.mA) + "<strong>" + fmt(r.mA) + " kN·m</strong></p>"
+          "<p class=\"eq-line dong-dap-so\">→ " + MA + " = " + bang(joinTerms(flip(rest)), r.mA) + "<strong>" + fmt(r.mA) + " kN·m</strong></p>"
       });
     }
 
@@ -1276,6 +1358,9 @@
   }
 
   /* ===== Điều khiển giao diện ===== */
+
+  // Việc 5 (24/12 chiều): báo "Số quá lớn" ở đúng ô
+  validate = (function (f) { return function (raw) { var r = f(raw); markBig(raw, r.errors); return r; }; })(validate);
 
   function init() {
     var form = document.getElementById("beam-form");

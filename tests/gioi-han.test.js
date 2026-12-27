@@ -2,6 +2,8 @@
  * Chạy: node tests/gioi-han.test.js. Mỗi ô của bảng ba mức: không thỏa / thỏa tại dấu bằng / thỏa còn dư.
  */
 "use strict";
+// Việc 5 (24/12 chiều): ô nhập nhận tối đa 15 ký tự; kích thước đưa vào ô ghi 10 chữ số có nghĩa
+function so10(x) { return String(+Number(x).toPrecision(10)); }
 global.document = { addEventListener: function () {}, querySelector: function () { return null; }, querySelectorAll: function () { return []; }, getElementById: function () { return null; } };
 global.window = { addEventListener: function () {} };
 var U = require("../js/uon.js");
@@ -54,16 +56,18 @@ function beam(P, x) {
   return U.solve(vv.model);
 }
 function recheck(rr, o) {
-  var sc = o.kind === "circle" ? { kind: "circle", D: String(o.pick.D).replace(".", ",") }
-    : o.kind === "ring" ? { kind: "ring", D: String(o.pick.D).replace(".", ","), d: String(o.pick.d).replace(".", ",") }
-    : { kind: "rect", b: String(o.pick.b).replace(".", ","), h: String(o.pick.h).replace(".", ",") };
+  var sc = o.kind === "circle" ? { kind: "circle", D: so10(o.pick.D).replace(".", ",") }
+    : o.kind === "ring" ? { kind: "ring", D: so10(o.pick.D).replace(".", ","), d: so10(o.pick.d).replace(".", ",") }
+    : { kind: "rect", b: so10(o.pick.b).replace(".", ","), h: so10(o.pick.h).replace(".", ",") };
   var vs = U.validateSection(sc);
   return vs.sec ? U.checkBend(rr, vs.sec, 10).ok : "lỗi mặt cắt";
 }
 var r1 = beam("10,001");
 var oc = U.chooseSize(r1, 10, "circle");
 /* Hiệu chỉnh D7 23/12: chọn theo bước 0,1 cm; D tối thiểu trông như số tròn thì ghi thêm chữ số và giải thích */
-expect("Uốn · 10,001 kN · D tối thiểu ghi thêm chữ số (10,0003) và giải thích", /10,0003 cm \(lớn hơn 10 cm một chút/.test(U.chooseText(oc)), true);
+/* Sửa 26/12 (thầy chọn "Làm theo đề xuất"): không in 10,0003 (5 chữ số) mà so sánh lập phương, tối đa 4 chữ số thập phân */
+expect("Uốn · 10,001 kN · D tối thiểu so sánh lập phương (∛(100,01 / 0,1) > 10 cm, vì 1000,1 > 10³ = 1000)", /∛\(100,01 \/ 0,1\) &gt;|∛\(100,01 \/ 0,1\) > 10 cm, vì 100,01 \/ 0,1 = 1000,1 (&gt;|>) 10³ = 1000 \(lớn hơn 10 cm một chút/.test(U.chooseText(oc)), true);
+expect("Uốn · 10,001 kN · không còn số 5 chữ số thập phân", /\d,\d{5}/.test(U.chooseText(oc).replace(/<[^>]+>/g, "")), false);
 expect("Uốn · 10,001 kN · chọn D = 10,1", oc.pick.D, 10.1);
 expect("Uốn · 10,001 kN · D chọn nhập lại thỏa", recheck(r1, oc), true);
 var r12 = beam("12");
@@ -97,7 +101,8 @@ expect("Xoắn bền · không có khung xanh 'thỏa' chung", /tau-check is-ok|
 expect("Xoắn bền · hai kết quả đặt cạnh nhau: một thỏa, một không thỏa", /warn-side is-ok/.test(htmlT) && /warn-side is-fail/.test(htmlT), true);
 expect("Xoắn bền · có nguyên nhân và tách kết luận bài tập với thiết kế thật", /Vì sao khác/.test(htmlT) && /Kết luận của bài tập/.test(htmlT) && /Khi thiết kế thật/.test(htmlT), true);
 var c22 = X.checkStiff(t, 0.022001, "radm");
-expect("Xoắn cứng · [θ] = 0,022001 in đủ chữ số ở cả hai số so sánh", /0,022001/.test(c22.allowText + " " + (c22.piAllowText || "")), true);
+// 25/12: thầy chọn số cần quá 4 chữ số thập phân viết dạng a·10⁻ⁿ, nên 0,022001 in là 2,2001·10⁻² (vẫn đủ chữ số để phân biệt)
+expect("Xoắn cứng · [θ] = 0,022001 in đủ chữ số ở cả hai số so sánh", /0,022001|2,2001·10⁻²/.test(c22.allowText + " " + (c22.piAllowText || "")), true);
 
 if (fails) { console.log(fails + " kiểm thử SAI"); process.exit(1); }
 console.log("Tất cả kiểm thử đều đúng.");

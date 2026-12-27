@@ -1,0 +1,151 @@
+# Bộ đề ngẫu nhiên chạy hằng đêm (yêu cầu 24/12/2026, phần 3).
+# - Tầng tính toán: 250.000 đề mỗi chương; tầng trình duyệt: 2.500 đề mỗi chương × 4 cỡ màn (chia 5 phần × 4 cỡ màn = 20 việc mỗi chương).
+# - Seed MỚI theo ngày (số ngày kể từ 01/01/1970, giờ UTC): không lặp lại đêm trước.
+# - Đêm nào có lỗi: tự mở một Issue (loại lỗi, số đề bị, seed, lệnh chạy lại; ảnh chụp ở mục Artifacts).
+# - Seed lỗi được thêm vĩnh viễn vào tests/ngau-nhien/seed-hoi-quy.json; docs/NGAU-NHIEN.md cộng dồn số đề, số lỗi.
+# Lịch chỉ chạy trên nhánh mặc định (main). Chạy tay: tab Actions → "Đề ngẫu nhiên hằng đêm" → Run workflow.
+name: Đề ngẫu nhiên hằng đêm
+
+on:
+  schedule:
+    - cron: "0 19 * * *"   # 02:00 giờ Việt Nam
+  workflow_dispatch:
+    inputs:
+      so_tinh_toan:
+        description: "Số đề tầng tính toán mỗi chương"
+        default: "250000"
+      so_moi_phan:
+        description: "Số đề tầng trình duyệt mỗi phần (5 phần mỗi chương)"
+        default: "500"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ngau-nhien-dem
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    name: Chọn seed theo ngày
+    runs-on: ubuntu-latest
+    outputs:
+      ngay: ${{ steps.s.outputs.ngay }}
+      day: ${{ steps.s.outputs.day }}
+    steps:
+      - id: s
+        run: |
+          echo "ngay=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+          echo "day=$(( $(date -u +%s) / 86400 ))" >> "$GITHUB_OUTPUT"
+
+  tinh-toan:
+    name: Tính toán · ${{ matrix.chuong }}
+    needs: seed
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        chuong: [tinh-hoc, uon, keo-nen, xoan]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tầng tính toán
+        env:
+          SO: ${{ github.event.inputs.so_tinh_toan || '250000' }}
+          DAY: ${{ needs.seed.outputs.day }}
+        run: |
+          node tests/ngau-nhien/chay.mjs --tang tinh-toan --chuong ${{ matrix.chuong }} \
+            --tu $(( DAY * SO )) --so "$SO" --ten dem --ra ket-qua-nn || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dem-tinh-toan-${{ matrix.chuong }}
+          path: ket-qua-nn
+          if-no-files-found: ignore
+
+  trinh-duyet:
+    name: Trình duyệt · ${{ matrix.chuong }} · ${{ matrix.man }} · phần ${{ matrix.phan }}
+    needs: seed
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        chuong: [tinh-hoc, uon, keo-nen, xoan]
+        man: ["320", "390", "768", "1280"]
+        phan: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Cài Playwright (Chromium)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Bật máy chủ tĩnh
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 2
+      - name: Tầng trình duyệt
+        env:
+          SO: ${{ github.event.inputs.so_moi_phan || '500' }}
+          DAY: ${{ needs.seed.outputs.day }}
+        run: |
+          node tests/ngau-nhien/chay.mjs --tang trinh-duyet --chuong ${{ matrix.chuong }} --man ${{ matrix.man }} \
+            --tu $(( 1000000000 + DAY * SO * 5 + ${{ matrix.phan }} * SO )) --so "$SO" --anh \
+            --base http://127.0.0.1:8080 --ten dem --ra ket-qua-nn || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dem-trinh-duyet-${{ matrix.chuong }}-${{ matrix.man }}-${{ matrix.phan }}
+          path: ket-qua-nn
+          if-no-files-found: ignore
+
+  tong-hop:
+    name: Tổng hợp, cập nhật NGAU-NHIEN.md, mở Issue
+    needs: [seed, tinh-toan, trinh-duyet]
+    if: always() && needs.seed.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write   # chỉ để đẩy docs/NGAU-NHIEN.md và tests/ngau-nhien/seed-hoi-quy.json
+      issues: write     # chỉ để mở Issue khi có lỗi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dem-*
+          path: ket-qua-dem
+      - name: Gộp kết quả
+        id: gop
+        run: |
+          if node tests/ngau-nhien/tong-hop-dem.mjs --vao ket-qua-dem --ngay "${{ needs.seed.outputs.ngay }}" \
+               --issue issue.md --lan-chay "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"; then
+            echo "co_loi=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "co_loi=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Đẩy hai tệp kết quả
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/NGAU-NHIEN.md tests/ngau-nhien/seed-hoi-quy.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Đề ngẫu nhiên đêm ${{ needs.seed.outputs.ngay }}: cập nhật NGAU-NHIEN.md, seed hồi quy"
+          # Nhánh main có bảo vệ chặn đẩy thẳng thì đẩy sang nhánh ket-qua-ngau-nhien (gộp tay sau).
+          git push origin HEAD:${{ github.ref_name }} || git push --force origin HEAD:refs/heads/ket-qua-ngau-nhien
+      - name: Mở Issue khi có lỗi
+        if: steps.gop.outputs.co_loi == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "${{ github.repository }}" \
+            --title "Đề ngẫu nhiên đêm ${{ needs.seed.outputs.ngay }}: có lỗi" --body-file issue.md
