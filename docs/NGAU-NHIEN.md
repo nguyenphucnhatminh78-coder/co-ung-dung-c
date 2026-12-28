@@ -5,8 +5,23 @@ Cách dùng bộ đề, các tầng kiểm tra và cách chạy lại một đ�
 
 ## Số đề đã chạy theo ngày
 
-Chưa có lượt chạy hằng đêm nào. Lịch hằng đêm chỉ chạy khi tệp lịch đã nằm trên nhánh main.
+Mỗi ô: số đề tầng tính toán / số lượt tầng trình duyệt (đề × cỡ màn). Cột lỗi đếm lỗi tính đỏ; đề 5–6 tải chỉ có lỗi thẩm mỹ thì liệt kê riêng.
+
+| Ngày | Tĩnh học | Uốn | Kéo – nén | Xoắn | Lỗi | Liệt kê (5–6 tải) |
+|---|---|---|---|---|---|---|
+| 2026-12-27 | 250.000 / 10.000 | 250.000 / 10.000 | 250.000 / 10.000 | 250.000 / 10.000 | **81** | 42 |
+| **Cộng dồn** | 250.000 / 10.000 | 250.000 / 10.000 | 250.000 / 10.000 | 250.000 / 10.000 | 81 | 42 |
+
+## Số lỗi theo loại (cộng dồn)
+
+| Chương · loại lỗi | Số lỗi |
+|---|---|
+| Uốn · số học sai | 48 |
+| Kéo – nén · số quá 4 chữ số thập phân | 20 |
+| Uốn · công thức vượt khung lời giải | 7 |
+| Kéo – nén · nét gạch qua chữ | 4 |
+| Tĩnh học · nét gạch qua chữ | 2 |
 
 <!-- DU-LIEU
-{"dem":[]}
+{"dem":[{"ngay":"2026-12-27","so_de":{"keo-nen · tính toán":250000,"tinh-hoc · tính toán":250000,"uon · tính toán":250000,"xoan · tính toán":250000,"keo-nen · trình duyệt":10000,"tinh-hoc · trình duyệt":10000,"uon · trình duyệt":10000,"xoan · trình duyệt":10000},"loi":{"keo-nen · số quá 4 chữ số thập phân":20,"keo-nen · nét gạch qua chữ":4,"tinh-hoc · nét gạch qua chữ":2,"uon · số học sai":48,"uon · công thức vượt khung lời giải":7},"de_loi":{"keo-nen · số quá 4 chữ số thập phân":5,"keo-nen · nét gạch qua chữ":2,"tinh-hoc · nét gạch qua chữ":1,"uon · số học sai":12,"uon · công thức vượt khung lời giải":7},"liet_ke_5_6_tai":42}]}
 -->
