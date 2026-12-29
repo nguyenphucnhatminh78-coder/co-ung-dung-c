@@ -10,18 +10,21 @@ Mỗi ô: số đề tầng tính toán / số lượt tầng trình duyệt (đ
 | Ngày | Tĩnh học | Uốn | Kéo – nén | Xoắn | Lỗi | Liệt kê (5–6 tải) |
 |---|---|---|---|---|---|---|
 | 2026-12-27 | 250.000 / 10.000 | 250.000 / 10.000 | 250.000 / 10.000 | 250.000 / 10.000 | **81** | 42 |
-| **Cộng dồn** | 250.000 / 10.000 | 250.000 / 10.000 | 250.000 / 10.000 | 250.000 / 10.000 | 81 | 42 |
+| 2026-12-29 | 250.000 / 10.000 | 250.000 / 10.000 | 250.000 / 10.000 | 250.000 / 10.000 | **68** | 26 |
+| **Cộng dồn** | 500.000 / 20.000 | 500.000 / 20.000 | 500.000 / 20.000 | 500.000 / 20.000 | 149 | 68 |
 
 ## Số lỗi theo loại (cộng dồn)
 
 | Chương · loại lỗi | Số lỗi |
 |---|---|
-| Uốn · số học sai | 48 |
-| Kéo – nén · số quá 4 chữ số thập phân | 20 |
-| Uốn · công thức vượt khung lời giải | 7 |
-| Kéo – nén · nét gạch qua chữ | 4 |
+| Uốn · số học sai | 92 |
+| Kéo – nén · số quá 4 chữ số thập phân | 28 |
+| Uốn · công thức vượt khung lời giải | 16 |
+| Kéo – nén · nét gạch qua chữ | 6 |
+| Tĩnh học · số học sai | 4 |
 | Tĩnh học · nét gạch qua chữ | 2 |
+| Uốn · nét gạch qua chữ | 1 |
 
 <!-- DU-LIEU
-{"dem":[{"ngay":"2026-12-27","so_de":{"keo-nen · tính toán":250000,"tinh-hoc · tính toán":250000,"uon · tính toán":250000,"xoan · tính toán":250000,"keo-nen · trình duyệt":10000,"tinh-hoc · trình duyệt":10000,"uon · trình duyệt":10000,"xoan · trình duyệt":10000},"loi":{"keo-nen · số quá 4 chữ số thập phân":20,"keo-nen · nét gạch qua chữ":4,"tinh-hoc · nét gạch qua chữ":2,"uon · số học sai":48,"uon · công thức vượt khung lời giải":7},"de_loi":{"keo-nen · số quá 4 chữ số thập phân":5,"keo-nen · nét gạch qua chữ":2,"tinh-hoc · nét gạch qua chữ":1,"uon · số học sai":12,"uon · công thức vượt khung lời giải":7},"liet_ke_5_6_tai":42}]}
+{"dem":[{"ngay":"2026-12-27","so_de":{"keo-nen · tính toán":250000,"tinh-hoc · tính toán":250000,"uon · tính toán":250000,"xoan · tính toán":250000,"keo-nen · trình duyệt":10000,"tinh-hoc · trình duyệt":10000,"uon · trình duyệt":10000,"xoan · trình duyệt":10000},"loi":{"keo-nen · số quá 4 chữ số thập phân":20,"keo-nen · nét gạch qua chữ":4,"tinh-hoc · nét gạch qua chữ":2,"uon · số học sai":48,"uon · công thức vượt khung lời giải":7},"de_loi":{"keo-nen · số quá 4 chữ số thập phân":5,"keo-nen · nét gạch qua chữ":2,"tinh-hoc · nét gạch qua chữ":1,"uon · số học sai":12,"uon · công thức vượt khung lời giải":7},"liet_ke_5_6_tai":42},{"ngay":"2026-12-29","so_de":{"keo-nen · tính toán":250000,"tinh-hoc · tính toán":250000,"uon · tính toán":250000,"xoan · tính toán":250000,"keo-nen · trình duyệt":10000,"tinh-hoc · trình duyệt":10000,"uon · trình duyệt":10000,"xoan · trình duyệt":10000},"loi":{"keo-nen · số quá 4 chữ số thập phân":8,"keo-nen · nét gạch qua chữ":2,"tinh-hoc · số học sai":4,"uon · số học sai":44,"uon · công thức vượt khung lời giải":9,"uon · nét gạch qua chữ":1},"de_loi":{"keo-nen · số quá 4 chữ số thập phân":2,"keo-nen · nét gạch qua chữ":1,"tinh-hoc · số học sai":1,"uon · số học sai":11,"uon · công thức vượt khung lời giải":9,"uon · nét gạch qua chữ":1},"liet_ke_5_6_tai":26}]}
 -->
