@@ -49,6 +49,31 @@
    "seed": 1052042252,
    "loai": "nét gạch qua chữ",
    "ngay": "2026-12-29"
+  },
+  {
+   "seed": 1052045403,
+   "loai": "số quá 4 chữ số thập phân",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052045426,
+   "loai": "số quá 4 chữ số thập phân",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052045815,
+   "loai": "số quá 4 chữ số thập phân",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052045874,
+   "loai": "số quá 4 chữ số thập phân",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052047276,
+   "loai": "số quá 4 chữ số thập phân",
+   "ngay": "2026-12-31"
   }
  ],
  "tinh-hoc": [
@@ -61,6 +86,16 @@
    "seed": 1052040411,
    "loai": "số học sai",
    "ngay": "2026-12-29"
+  },
+  {
+   "seed": 1052046023,
+   "loai": "số học sai",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052047355,
+   "loai": "nét gạch qua chữ",
+   "ngay": "2026-12-31"
   }
  ],
  "uon": [
@@ -263,6 +298,66 @@
    "seed": 1052040559,
    "loai": "nét gạch qua chữ",
    "ngay": "2026-12-29"
+  },
+  {
+   "seed": 1052045066,
+   "loai": "số học sai",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052045096,
+   "loai": "số học sai",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052045337,
+   "loai": "số học sai",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052045755,
+   "loai": "số học sai",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052045852,
+   "loai": "số học sai",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052046072,
+   "loai": "số học sai",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052046627,
+   "loai": "số học sai",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052046654,
+   "loai": "số học sai",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052047343,
+   "loai": "số học sai",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052047431,
+   "loai": "số học sai",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052045544,
+   "loai": "công thức vượt khung lời giải",
+   "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052047495,
+   "loai": "công thức vượt khung lời giải",
+   "ngay": "2026-12-31"
   }
  ]
 }
