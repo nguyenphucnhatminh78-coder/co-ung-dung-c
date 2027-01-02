@@ -74,6 +74,16 @@
    "seed": 1052047276,
    "loai": "số quá 4 chữ số thập phân",
    "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052052459,
+   "loai": "số quá 4 chữ số thập phân",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052051655,
+   "loai": "nét gạch qua chữ",
+   "ngay": "2027-01-02"
   }
  ],
  "tinh-hoc": [
@@ -96,6 +106,21 @@
    "seed": 1052047355,
    "loai": "nét gạch qua chữ",
    "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052050083,
+   "loai": "nét gạch qua chữ",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052050250,
+   "loai": "nét gạch qua chữ",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052051276,
+   "loai": "nét gạch qua chữ",
+   "ngay": "2027-01-02"
   }
  ],
  "uon": [
@@ -358,6 +383,98 @@
    "seed": 1052047495,
    "loai": "công thức vượt khung lời giải",
    "ngay": "2026-12-31"
+  },
+  {
+   "seed": 1052050032,
+   "loai": "số học sai",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052050581,
+   "loai": "số học sai",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052050737,
+   "loai": "số học sai",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052050895,
+   "loai": "số học sai",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052051355,
+   "loai": "số học sai",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052051382,
+   "loai": "số học sai",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052051476,
+   "loai": "số học sai",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052051705,
+   "loai": "số học sai",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052051726,
+   "loai": "số học sai",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052051971,
+   "loai": "số học sai",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052052047,
+   "loai": "số học sai",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052052308,
+   "loai": "số học sai",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052052332,
+   "loai": "số học sai",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052050067,
+   "loai": "công thức vượt khung lời giải",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052050094,
+   "loai": "công thức vượt khung lời giải",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052051434,
+   "loai": "công thức vượt khung lời giải",
+   "ngay": "2027-01-02"
+  },
+  {
+   "seed": 1052050873,
+   "loai": "nét gạch qua chữ",
+   "ngay": "2027-01-02"
+  }
+ ],
+ "xoan": [
+  {
+   "seed": 1052051182,
+   "loai": "nét gạch qua chữ",
+   "ngay": "2027-01-02"
   }
  ]
 }
